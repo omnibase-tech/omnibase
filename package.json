@@ -11,7 +11,7 @@
 		"generate:changelogs": "bun ./scripts/generate-changelogs.ts",
 		"generate:docs:typedoc": "bun ./scripts/generate-docs.ts --typedoc",
 		"generate:docs:openapi": "bun ./scripts/generate-docs.ts --openapi",
-		"build:packages": "bun run --cwd sdk/js build && bun run --cwd sdk/react build && bun run --cwd sdk/nextjs build && bun run --cwd components/shadcn build && bun run --cwd packages/cli build",
+		"build:packages": "bun run --cwd sdk/js build && bun run --cwd components/shadcn build && bun run --cwd packages/cli build",
 		"test": "./scripts/test-all.sh",
 		"test:api": "make -C apps/api test",
 		"prepush": "bash .husky/pre-push",
@@ -42,8 +42,6 @@
 	},
 	"workspaces": [
 		"sdk/js",
-		"sdk/react",
-		"sdk/nextjs",
 		"components/*",
 		"packages/cli",
 		"apps/*"

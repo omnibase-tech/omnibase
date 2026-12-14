@@ -2,5 +2,5 @@
 	"title": "Authentication",
 	"description": "User authentication and session management",
 	"icon": "KeyRound",
-	"pages": ["flows", "sessions", "middleware", "api-keys"]
+	"pages": ["flows", "sessions", "api-keys"]
 }

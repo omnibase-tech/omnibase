@@ -2,7 +2,7 @@ import aliasManifest from "../content/version-aliases.json";
 import fallbackManifest from "../content/version-fallbacks.json";
 import versionData from "../content/versions.json";
 
-type Section = "api" | "cli" | "nextjs" | "react" | "shadcn";
+type Section = "api" | "cli" | "shadcn";
 type VersionAliases = Partial<Record<string, Record<string, string>>>;
 type VersionFallbacks = Partial<
 	Record<string, Record<string, Record<string, string>>>
@@ -35,14 +35,12 @@ const prefixes: [string, string][] = [
 	["/reference/api/v1", "/api"],
 	["/reference/api", "/api"],
 	["/reference/cli", "/cli"],
-	["/reference/sdk/nextjs", "/nextjs"],
-	["/reference/sdk/react", "/react"],
 	["/reference/sdk/shadcn", "/shadcn"],
 	["/components", "/shadcn"],
 ];
 
 const versionPattern = /^(?:dev|\d+\.\d+(?:\.\d+)?)/;
-const sections = new Set(["api", "cli", "nextjs", "react", "shadcn"]);
+const sections = new Set(["api", "cli", "shadcn"]);
 
 function isSection(segment: string | undefined): segment is Section {
 	return segment !== undefined && sections.has(segment);

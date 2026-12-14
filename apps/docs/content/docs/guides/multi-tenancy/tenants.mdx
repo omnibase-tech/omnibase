@@ -184,13 +184,12 @@ console.log('Active Tenant:', tenant?.name);
 // app/actions.ts
 'use server';
 
-import { createClient } from '@omnibase/sdk';
-import { getSessionConfiguration } from '@omnibase/nextjs/auth';
+import { createClient } from '@/lib/server';
 import { revalidatePath } from 'next/cache';
 
 export async function switchTenant(formData: FormData) {
   const tenantId = formData.get('tenant_id') as string;
-  const omnibase = createClient(await getSessionConfiguration());
+  const omnibase = await createClient();
 
   await omnibase.tenants.switchActiveTenant({ tenantId });
 

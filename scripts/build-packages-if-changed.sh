@@ -33,8 +33,6 @@ has() { printf '%s\n' "$CHANGED" | grep -qE "$1"; }
 
 PLAN=""
 if has '^sdk/js/'; then PLAN="$PLAN sdk/js"; fi
-if has '^sdk/react/'; then PLAN="$PLAN sdk/react"; fi
-if has '^sdk/nextjs/'; then PLAN="$PLAN sdk/nextjs"; fi
 if has '^components/shadcn/'; then PLAN="$PLAN components/shadcn"; fi
 if has '^packages/cli/'; then PLAN="$PLAN packages/cli"; fi
 

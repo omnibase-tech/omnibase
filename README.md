@@ -212,15 +212,13 @@ The docs are also available as [`llms.txt`](https://docs.omnibase.tech/llms.txt)
 
 ## Packages
 
-| Package                                                              | Path                                                 | Description                                                                                    |
-| -------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [`@omnibase/cli`](https://www.npmjs.com/package/@omnibase/cli)       | [`packages/cli`](packages/cli)                       | Local stack, migrations, config sync, and managed-hosting commands                             |
-| [`@omnibase/sdk`](https://www.npmjs.com/package/@omnibase/sdk)       | [`sdk/js`](sdk/js)                                   | TypeScript client generated from the OpenAPI spec                                              |
-| Go SDK                                                               | [`sdk/go`](sdk/go)                                   | Go client generated from the OpenAPI spec                                                      |
-| [`@omnibase/nextjs`](https://www.npmjs.com/package/@omnibase/nextjs) | [`sdk/nextjs`](sdk/nextjs)                           | Next.js auth flows, session handling, and middleware (being replaced, see [roadmap](#roadmap)) |
-| [`@omnibase/react`](https://www.npmjs.com/package/@omnibase/react)   | [`sdk/react`](sdk/react)                             | React hooks and context (being replaced, see [roadmap](#roadmap))                              |
-| [`@omnibase/shadcn`](https://www.npmjs.com/package/@omnibase/shadcn) | [`components/shadcn`](components/shadcn)             | shadcn/ui auth, tenant, and pricing components (being replaced, see [roadmap](#roadmap))       |
-| `openapi-facade`                                                     | [`packages/openapi-facade`](packages/openapi-facade) | Generator for the namespaced SDK facades                                                       |
+| Package                                                              | Path                                                 | Description                                                                              |
+| -------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [`@omnibase/cli`](https://www.npmjs.com/package/@omnibase/cli)       | [`packages/cli`](packages/cli)                       | Local stack, migrations, config sync, and managed-hosting commands                       |
+| [`@omnibase/sdk`](https://www.npmjs.com/package/@omnibase/sdk)       | [`sdk/js`](sdk/js)                                   | TypeScript client generated from the OpenAPI spec                                        |
+| Go SDK                                                               | [`sdk/go`](sdk/go)                                   | Go client generated from the OpenAPI spec                                                |
+| [`@omnibase/shadcn`](https://www.npmjs.com/package/@omnibase/shadcn) | [`components/shadcn`](components/shadcn)             | shadcn/ui auth, tenant, and pricing components (being replaced, see [roadmap](#roadmap)) |
+| `openapi-facade`                                                     | [`packages/openapi-facade`](packages/openapi-facade) | Generator for the namespaced SDK facades                                                 |
 
 | App       | Path                               | Description                                                                                                                   |
 | --------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -255,7 +253,7 @@ OmniBase is in **alpha** and working toward its first beta. APIs may still chang
 
 - Auth flow routes and session token exchange in the API, so any framework or language can log users in with the core SDK ([#286](https://github.com/omnibase-tech/omnibase/issues/286), [#287](https://github.com/omnibase-tech/omnibase/issues/287))
 - A component library written once in Mitosis and generated for React, Vue, Svelte, Solid, Angular, and more ([#256](https://github.com/omnibase-tech/omnibase/issues/256))
-- `@omnibase/nextjs`, `@omnibase/react`, and `@omnibase/shadcn` deprecated in favor of the above
+- `@omnibase/shadcn` deprecated in favor of the above
 
 **Planned**
 
