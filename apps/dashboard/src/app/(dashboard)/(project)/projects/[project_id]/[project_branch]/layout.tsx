@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { UnifiedLayoutClient } from "@/components/layout-client";
 import { getOmnibaseConfiguration } from "@/lib/server";
+import { isUnauthorized } from "@/lib/session";
 import { SIDEBAR_COOKIE } from "@/lib/sidebar-constant";
 import {
 	getAllProjects,
@@ -39,16 +40,17 @@ export default async function ProjectLayout({
 
 	const config = await getOmnibaseConfiguration();
 	const authApi = new AuthApi(config);
-	const response = await authApi.listTenants();
-	const tenantItems = response.tenants ?? [];
-
-	if (tenantItems.length === 0) {
-		redirect("/auth/onboarding");
+	let response: Awaited<ReturnType<typeof authApi.listTenants>>;
+	try {
+		response = await authApi.listTenants();
+	} catch (error) {
+		if (isUnauthorized(error)) redirect("/api/auth/logout");
+		throw error;
 	}
-
+	const tenantItems = response.tenants ?? [];
 	const activeTenantItem = tenantItems.find((t) => t.isActive);
 	if (!activeTenantItem) {
-		redirect("/auth/onboarding");
+		redirect("/onboarding");
 	}
 
 	const tenants = tenantItems.map((t) => t.tenant);

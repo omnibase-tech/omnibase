@@ -1,4 +1,3 @@
-import { protectedRoute } from "@omnibase/nextjs/auth";
 import { AuthApi } from "@omnibase/sdk";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -6,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { UnifiedLayoutClient } from "@/components/layout-client";
 import { getOmnibaseConfiguration } from "@/lib/server";
+import { isUnauthorized } from "@/lib/session";
 import { SIDEBAR_COOKIE } from "@/lib/sidebar-constant";
 
 export const metadata: Metadata = {
@@ -18,21 +18,20 @@ export default async function ProjectLayout({
 }: {
 	children: ReactNode;
 }) {
-	await protectedRoute("/auth/login");
-
 	const config = await getOmnibaseConfiguration();
 	const authApi = new AuthApi(config);
 
-	const response = await authApi.listTenants();
-	const tenantItems = response.tenants ?? [];
-
-	if (tenantItems.length === 0) {
-		return redirect("/auth/onboarding");
+	let response: Awaited<ReturnType<typeof authApi.listTenants>>;
+	try {
+		response = await authApi.listTenants();
+	} catch (error) {
+		if (isUnauthorized(error)) redirect("/api/auth/logout");
+		throw error;
 	}
-
+	const tenantItems = response.tenants ?? [];
 	const activeTenantItem = tenantItems.find((t) => t.isActive);
 	if (!activeTenantItem) {
-		return redirect("/auth/onboarding");
+		return redirect("/onboarding");
 	}
 
 	const tenants = tenantItems.map((t) => t.tenant);

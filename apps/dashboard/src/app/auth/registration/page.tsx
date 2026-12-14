@@ -54,11 +54,7 @@ export default async function RegisterPage({
 						id: flow.id,
 						body,
 					});
-					await handleAuthFlowResult(
-						"registration",
-						result,
-						"/auth/onboarding",
-					);
+					await handleAuthFlowResult("registration", result, "/onboarding");
 				}}
 			/>
 		</div>

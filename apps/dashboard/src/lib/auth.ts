@@ -1,4 +1,3 @@
-import { OIDC_INIT_CODE_COOKIE, setSessionToken } from "@omnibase/nextjs/auth";
 import type {
 	AuthFlowContinue,
 	AuthFlowResult,
@@ -7,6 +6,7 @@ import type {
 import _ from "lodash";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { OIDC_INIT_CODE_COOKIE, setSessionToken } from "@/lib/session";
 
 export type AuthFlowType =
 	| "login"
