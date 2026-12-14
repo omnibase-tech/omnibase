@@ -10,11 +10,12 @@ import (
 )
 
 type AuthCtx struct {
-	Method   authn.AuthMethod
-	UserID   uuid.UUID
-	TenantID uuid.UUID
-	Session  *kratos.Session
-	Identity *kratos.Identity
+	Method       authn.AuthMethod
+	UserID       uuid.UUID
+	TenantID     uuid.UUID
+	Session      *kratos.Session
+	Identity     *kratos.Identity
+	SessionToken string
 }
 
 func (a *AuthCtx) Resolve(ctx huma.Context) []error {
@@ -30,5 +31,6 @@ func (a *AuthCtx) Resolve(ctx huma.Context) []error {
 	a.TenantID = principal.TenantID
 	a.Session = principal.Session
 	a.Identity = principal.Identity
+	a.SessionToken = principal.SessionToken
 	return nil
 }

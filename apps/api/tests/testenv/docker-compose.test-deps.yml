@@ -121,6 +121,8 @@ services:
       - HASHER_ARGON2_KEY_LENGTH=32
     entrypoint: ["/bin/sh", "/usr/local/bin/entrypoint.sh"]
     command: serve --dev --watch-courier
+    volumes:
+      - ./templates:/tmp/auth/templates:ro
     ports:
       - target: 4433
         protocol: tcp
