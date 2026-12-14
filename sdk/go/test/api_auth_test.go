@@ -22,6 +22,32 @@ func Test_omnibase_AuthAPIService(t *testing.T) {
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
 
+	t.Run("Test AuthAPIService CreateAuthFlow", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var type_ string
+
+		resp, httpRes, err := apiClient.AuthAPI.CreateAuthFlow(context.Background(), type_).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AuthAPIService CreateSettingsFlow", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		resp, httpRes, err := apiClient.AuthAPI.CreateSettingsFlow(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test AuthAPIService CreateUser", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -39,6 +65,35 @@ func Test_omnibase_AuthAPIService(t *testing.T) {
 		t.Skip("skip test") // remove to run test
 
 		resp, httpRes, err := apiClient.AuthAPI.GetActiveTenant(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AuthAPIService GetAuthError", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var id string
+
+		resp, httpRes, err := apiClient.AuthAPI.GetAuthError(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AuthAPIService GetAuthFlow", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var type_ string
+		var id string
+
+		resp, httpRes, err := apiClient.AuthAPI.GetAuthFlow(context.Background(), type_, id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -70,6 +125,20 @@ func Test_omnibase_AuthAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test AuthAPIService GetSettingsFlow", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var id string
+
+		resp, httpRes, err := apiClient.AuthAPI.GetSettingsFlow(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test AuthAPIService ListTenants", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -87,6 +156,35 @@ func Test_omnibase_AuthAPIService(t *testing.T) {
 		t.Skip("skip test") // remove to run test
 
 		resp, httpRes, err := apiClient.AuthAPI.Logout(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AuthAPIService SubmitAuthFlow", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var type_ string
+		var id string
+
+		resp, httpRes, err := apiClient.AuthAPI.SubmitAuthFlow(context.Background(), type_, id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AuthAPIService SubmitSettingsFlow", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var id string
+
+		resp, httpRes, err := apiClient.AuthAPI.SubmitSettingsFlow(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

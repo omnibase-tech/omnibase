@@ -1,7 +1,19 @@
 import { AuthApi, DatabaseApi, EmailApi, InvitesApi, MembersApi, PermissionsApi, PlatformApi, RolesApi, StorageApi, StripeApi, StripeConfigApi, TenantsApi } from "../generated";
 import { Configuration } from "../generated";
 export type RequestOptions = RequestInit;
+export type AuthCreateAuthFlowParams = Pick<NonNullable<Parameters<AuthApi["createAuthFlow"]>[0]>, "type"> & {
+    body: NonNullable<Parameters<AuthApi["createAuthFlow"]>[0]>["createAuthFlowRequest"];
+};
+export type AuthGetAuthErrorParams = Pick<NonNullable<Parameters<AuthApi["getAuthError"]>[0]>, "id">;
+export type AuthGetAuthFlowParams = Pick<NonNullable<Parameters<AuthApi["getAuthFlow"]>[0]>, "id" | "type">;
+export type AuthGetSettingsFlowParams = Pick<NonNullable<Parameters<AuthApi["getSettingsFlow"]>[0]>, "id">;
 export type AuthLogoutParams = Pick<NonNullable<Parameters<AuthApi["logout"]>[0]>, "cookie">;
+export type AuthSubmitAuthFlowParams = Pick<NonNullable<Parameters<AuthApi["submitAuthFlow"]>[0]>, "id" | "type"> & {
+    body: NonNullable<Parameters<AuthApi["submitAuthFlow"]>[0]>["submitAuthFlowRequest"];
+};
+export type AuthSubmitSettingsFlowParams = Pick<NonNullable<Parameters<AuthApi["submitSettingsFlow"]>[0]>, "id"> & {
+    body: NonNullable<Parameters<AuthApi["submitSettingsFlow"]>[0]>["submitAuthFlowRequest"];
+};
 export type DatabaseGenerateDatabaseTypesParams = Pick<NonNullable<Parameters<DatabaseApi["generateDatabaseTypes"]>[0]>, "language" | "schemas">;
 export type EmailDeleteEmailTemplateParams = Pick<NonNullable<Parameters<EmailApi["deleteEmailTemplate"]>[0]>, "type">;
 export type EmailDeleteSystemEmailTemplateParams = Pick<NonNullable<Parameters<EmailApi["deleteSystemEmailTemplate"]>[0]>, "name">;
@@ -22,12 +34,19 @@ export type TenantsRolesUpdateRoleParams = Pick<NonNullable<Parameters<RolesApi[
     body: NonNullable<Parameters<RolesApi["updateRole"]>[0]>["updateRoleRequest"];
 };
 export interface AuthNamespace {
+    createAuthFlow(params: AuthCreateAuthFlowParams, opts?: RequestOptions): ReturnType<AuthApi["createAuthFlow"]>;
+    createSettingsFlow(body: NonNullable<Parameters<AuthApi["createSettingsFlow"]>[0]>["createAuthFlowRequest"], opts?: RequestOptions): ReturnType<AuthApi["createSettingsFlow"]>;
     createUser(body: NonNullable<Parameters<AuthApi["createUser"]>[0]>["createUserRequest"], opts?: RequestOptions): ReturnType<AuthApi["createUser"]>;
     getActiveTenant(opts?: RequestOptions): ReturnType<AuthApi["getActiveTenant"]>;
+    getAuthError(params: AuthGetAuthErrorParams, opts?: RequestOptions): ReturnType<AuthApi["getAuthError"]>;
+    getAuthFlow(params: AuthGetAuthFlowParams, opts?: RequestOptions): ReturnType<AuthApi["getAuthFlow"]>;
     getIdentity(opts?: RequestOptions): ReturnType<AuthApi["getIdentity"]>;
     getSession(opts?: RequestOptions): ReturnType<AuthApi["getSession"]>;
+    getSettingsFlow(params: AuthGetSettingsFlowParams, opts?: RequestOptions): ReturnType<AuthApi["getSettingsFlow"]>;
     listTenants(opts?: RequestOptions): ReturnType<AuthApi["listTenants"]>;
     logout(params: AuthLogoutParams, opts?: RequestOptions): ReturnType<AuthApi["logout"]>;
+    submitAuthFlow(params: AuthSubmitAuthFlowParams, opts?: RequestOptions): ReturnType<AuthApi["submitAuthFlow"]>;
+    submitSettingsFlow(params: AuthSubmitSettingsFlowParams, opts?: RequestOptions): ReturnType<AuthApi["submitSettingsFlow"]>;
     whoAmI(opts?: RequestOptions): ReturnType<AuthApi["whoAmI"]>;
 }
 export declare function createAuth(configuration: Configuration): AuthNamespace;

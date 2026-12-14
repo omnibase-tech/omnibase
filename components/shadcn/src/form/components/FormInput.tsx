@@ -1,10 +1,9 @@
-import type { UiNode } from "@ory/client-fetch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { isUiNodeInputAttributes } from "../types";
+import { type FlowNode, isUiNodeInputAttributes } from "../types";
 
 type FormInputProps = {
-	node: UiNode;
+	node: FlowNode;
 };
 
 export function FormInput({ node }: FormInputProps) {

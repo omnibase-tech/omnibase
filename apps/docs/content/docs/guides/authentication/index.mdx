@@ -12,139 +12,177 @@ import { KeyRound, Users, Shield, Settings } from 'lucide-react';
 
 # Authentication
 
-Omnibase Auth provides a complete authentication system with support for email/password login, social OAuth providers, multi-factor authentication, and secure session management.
+Omnibase Auth provides a complete authentication system with email/password login, social OAuth, multi-factor authentication, and secure session management. Flows are native to the API, so any language or framework can use them through the generated SDK.
 
 ## Key Features
 
 <Cards>
-  <Card title="Session Management" icon={<KeyRound />} href="/guides/authentication/sessions">
-    Server-side session handling with automatic cookie management
-  </Card>
   <Card title="Authentication Flows" icon={<Users />} href="/guides/authentication/flows">
-    Pre-built forms for login, registration, recovery, and verification
+    Login, registration, recovery, verification, and settings flows for any stack
+  </Card>
+  <Card title="Session Management" icon={<KeyRound />} href="/guides/authentication/sessions">
+    Session tokens you store server-side or send as a header
   </Card>
   <Card title="Route Protection" icon={<Shield />} href="/guides/authentication/middleware">
-    Middleware for protecting routes and managing tenant context
+    Next.js middleware for route protection and tenant checks
   </Card>
-  <Card title="Account Settings" icon={<Settings />} href="/guides/authentication/flows#settings-flow">
-    User profile management, password changes, and MFA setup
+  <Card title="Account Settings" icon={<Settings />} href="/guides/authentication/flows#per-flow-notes">
+    Profile, password, and MFA management
   </Card>
 </Cards>
+
+## How It Works
+
+Authentication runs as **native flows** in the API. Your app creates a flow, renders the returned fields, submits them back, and receives a session token. The API does not set cookies on your domain — storing the token is your app's responsibility.
+
+See [Auth Flows](/concepts/auth-flows) for the full contract: endpoints, the flow object, the submit payload, and the `flow`/`session`/`redirect`/`continue` result states.
 
 ## Supported Authentication Methods
 
 | Method | Description |
 |--------|-------------|
-| **Email/Password** | Traditional username and password authentication |
-| **Social OAuth** | Google, GitHub, and other OAuth providers |
-| **Magic Links** | Passwordless email-based login |
-| **TOTP** | Time-based one-time passwords (Google Authenticator) |
-| **WebAuthn** | Security keys and biometric authentication |
-| **Passkeys** | Modern passwordless authentication |
+| **Email/Password** | Traditional identifier and password authentication |
+| **Social OAuth** | Google, GitHub, and other OIDC providers |
+| **Magic Links / Codes** | Passwordless email login and email verification |
+| **TOTP** | Time-based one-time passwords (authenticator apps) |
+| **Recovery Codes** | Lookup secrets for account recovery |
 
 <Callout type="info">
-Authentication methods are opt-in. Enable each under `[auth.selfservice.methods.*]` in `omnibase.toml`: `password`, `code` (magic links and email codes), `totp`, `webauthn` (security keys and passkeys), and `oidc` (social providers). `omnibase init` enables only `password` and `code`.
+Authentication methods are opt-in. Enable each under `[auth.selfservice.methods.*]` in `omnibase.toml`: `password`, `code` (magic links and email codes), `totp`, `webauthn` (security keys and passkeys), and `oidc` (social providers). `omnibase init` enables only `password` and `code`. The flow submit payload covers `password`, `oidc`, `profile`, `code`, `link`, `totp`, and `lookup_secret`.
 </Callout>
 
-## Quick Start
-
-Here's how to add authentication to a Next.js application in three steps:
+## Quick Start (Next.js)
 
 <Steps>
 <Step>
 ### Install the SDKs
 
 ```bash
-bun add @omnibase/nextjs @omnibase/shadcn
+bun add @omnibase/sdk @omnibase/shadcn
 ```
 </Step>
 
 <Step>
 ### Set the API URL
 
-Add the OmniBase API URL to `.env.local`. The local API runs on port 8080:
+Add the Omnibase API URL to `.env.local`. The local API runs on port 8080:
 
 ```bash
+OMNIBASE_API_URL=http://localhost:8080
 NEXT_PUBLIC_OMNIBASE_API_URL=http://localhost:8080
 ```
-
-Importing `@omnibase/nextjs/auth` throws when this variable is missing.
 </Step>
 
 <Step>
-### Create the Auth Route
+### Add a server client
 
-Create a catch-all route at `app/auth/[...flow]/page.tsx`:
+Create a helper that forwards the session cookie to the SDK:
 
-```tsx
-import { FlowRouter } from '@omnibase/nextjs/auth';
-import {
-  LoginForm,
-  RegistrationForm,
-  RecoveryForm,
-  VerificationForm,
-  SettingsForm,
-  ErrorForm,
-} from '@omnibase/shadcn';
+```ts title="lib/server.ts"
+import { Configuration, createClient as createOmnibase } from '@omnibase/sdk';
+import { cookies } from 'next/headers';
 
-export default function AuthPage({ params, searchParams }: any) {
-  return (
-    <div className="mt-[20vh]">
-      <FlowRouter
-        params={params}
-        searchParams={searchParams}
-        url="/auth"
-        returnTo="/"
-        flowMap={{
-          login: (flow) => (
-            <LoginForm flow={flow} register_url="/auth/registration" />
-          ),
-          registration: (flow) => (
-            <RegistrationForm flow={flow} login_url="/auth/login" />
-          ),
-          recovery: (flow) => <RecoveryForm flow={flow} />,
-          verification: (flow) => <VerificationForm flow={flow} />,
-          settings: (flow) => <SettingsForm flow={flow} />,
-          error: (error) => <ErrorForm error={error} login_url="/auth/login" />,
-        }}
-        onNotFound={<div>Page not found</div>}
-      />
-    </div>
+export async function createClient() {
+  const token = (await cookies()).get('omnibase_session_token')?.value;
+  return createOmnibase(
+    new Configuration({
+      basePath: process.env.OMNIBASE_API_URL,
+      headers: token ? { 'X-Session-Token': token } : undefined,
+    }),
   );
 }
 ```
 </Step>
 
 <Step>
-### Add the Session Provider
+### Create the auth routes
 
-Wrap your app with the `SessionProvider` in `app/layout.tsx`:
+Each flow gets a page that creates the flow and handles the submit:
 
-```tsx
-import { SessionProvider } from '@omnibase/nextjs/auth';
+```tsx title="app/auth/login/page.tsx"
+import { LoginForm } from '@omnibase/shadcn';
+import { createClient } from '@/lib/server';
+import { formDataToSubmitBody, handleAuthFlowResult } from '@/lib/auth';
 
-export default async function RootLayout({
-  children,
+export default async function LoginPage({
+  searchParams,
 }: {
-  children: React.ReactNode;
+  searchParams: Promise<{ flow?: string }>;
 }) {
+  const flowId = (await searchParams).flow;
+  const omnibase = await createClient();
+  const flow = flowId
+    ? await omnibase.auth.getAuthFlow({ type: 'login', id: flowId })
+    : await omnibase.auth.createAuthFlow({ type: 'login', body: {} });
+
   return (
-    <html lang="en">
-      <body>
-        <SessionProvider>
-          {children}
-        </SessionProvider>
-      </body>
-    </html>
+    <LoginForm
+      flow={flow}
+      register_url="/auth/registration"
+      onSubmit={async (formData) => {
+        'use server';
+        const body = await formDataToSubmitBody(formData, flow.sessionTokenExchangeCode);
+        const omnibase = await createClient();
+        const result = await omnibase.auth.submitAuthFlow({
+          type: 'login',
+          id: flow.id,
+          body,
+        });
+        await handleAuthFlowResult('login', result, '/');
+      }}
+    />
+  );
+}
+```
+
+The `formDataToSubmitBody` and `handleAuthFlowResult` helpers are in the [flows guide](/guides/authentication/flows).
+</Step>
+
+<Step>
+### Add the tenant check
+
+After login, send users without a tenant to onboarding. The dashboard checks the session and renders the tenant creator:
+
+```tsx title="app/auth/onboarding/page.tsx"
+import { protectedRoute } from '@omnibase/nextjs/auth';
+import { TenantCreator } from '@omnibase/shadcn';
+import { createClient } from '@/lib/server';
+import { redirect } from 'next/navigation';
+
+export default async function OnboardingPage() {
+  const session = await protectedRoute('/auth/login');
+
+  return (
+    <TenantCreator
+      config={{
+        createForm: {
+          billingEmail: { defaultValue: session.identity?.traits.email },
+        },
+      }}
+      formActions={{
+        createOrganizationAction: async (formData) => {
+          'use server';
+          const name = String(formData.get('organizationName'));
+          const billingEmail = String(formData.get('billingEmail'));
+          const omnibase = await createClient();
+          await omnibase.tenants.createTenant({ name, billingEmail, type: 'organization' });
+          redirect('/');
+        },
+      }}
+    />
   );
 }
 ```
 </Step>
 </Steps>
 
-## Middleware Setup
+<Callout type="info" title="Other frameworks">
+The same flow works in Go, Hono, SvelteKit, or a plain server. See the [flows guide](/guides/authentication/flows) for Go and Hono + htmx recipes, and [Auth Flows](/concepts/auth-flows) for the contract.
+</Callout>
 
-Create a `middleware.ts` file in your project root to handle authentication and tenant checking:
+## Middleware Setup (Next.js)
+
+The Next.js middleware is still available for route protection and tenant checks. New framework-agnostic apps generally check the session at the edge of each request instead.
 
 ```typescript title="middleware.ts"
 import { createOmniBaseMiddleware } from '@omnibase/nextjs/middleware';
@@ -177,7 +215,12 @@ A typical Next.js project with Omnibase Auth looks like this:
 <Files>
   <Folder name="app" defaultOpen>
     <Folder name="auth">
-      <File name="[...flow]/page.tsx" />
+      <File name="login/page.tsx" />
+      <File name="registration/page.tsx" />
+      <File name="recovery/page.tsx" />
+      <File name="verification/page.tsx" />
+      <File name="error/page.tsx" />
+      <File name="callback/route.ts" />
     </Folder>
     <Folder name="api">
       <Folder name="auth">
@@ -187,76 +230,72 @@ A typical Next.js project with Omnibase Auth looks like this:
     <File name="layout.tsx" />
     <File name="page.tsx" />
   </Folder>
+  <Folder name="lib">
+    <File name="server.ts" />
+    <File name="auth.ts" />
+  </Folder>
   <File name="middleware.ts" />
 </Files>
 
 ## Authentication Flow
 
 ```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐
-│   Browser   │────▶│  Omnibase    │────▶│   Session   │
-│   Request   │     │  Auth        │     │   Cookie    │
-└─────────────┘     └──────────────┘     └─────────────┘
-                           │
-                           ▼
-                    ┌──────────────┐
-                    │   Identity   │
-                    │   Store      │
-                    └──────────────┘
+┌─────────────┐   create flow   ┌──────────────┐
+│   Browser   │────────────────▶│  Omnibase    │
+│   Request   │                 │  Auth API    │
+└─────────────┘                 └──────────────┘
+      ▲                                 │
+      │ render ui.nodes                 │ submit
+      │                                 ▼
+┌─────────────┐   session token  ┌──────────────┐
+│  App server │◀─────────────────│ AuthFlowResult│
+│  sets cookie│                  └──────────────┘
+└─────────────┘
 ```
 
-1. User submits credentials via a form (login, registration, etc.)
-2. Omnibase Auth validates the credentials and creates a session
-3. A secure HTTP-only cookie is set in the browser
-4. Subsequent requests include the cookie for authentication
+1. The app creates a flow and renders the returned fields.
+2. The user submits credentials or an OAuth provider.
+3. The API returns a `state`; the app re-renders the flow, redirects, or stores the session token.
+4. Subsequent requests send the token as `X-Session-Token` or the `omnibase_session_token` cookie.
 
 ## SDK Options
 
-Omnibase provides SDKs for different use cases:
+<Cards>
+  <Card title="TypeScript / JavaScript" href="/api">
+    `@omnibase/sdk` — generated client with an `auth` namespace for flows, sessions, and tenants
+  </Card>
+  <Card title="Go" href="/api">
+    Generated Go client with the same routes and a namespaced facade
+  </Card>
+</Cards>
 
-<Tabs items={['Next.js', 'React', 'Core API']}>
+<Tabs items={['Next.js', 'Go', 'Core API']}>
 <Tab value="Next.js">
-**Best for:** Server-side rendering, App Router, full-stack applications
-
 ```tsx
-import {
-  SessionProvider,
-  getServerSession,
-  protectedRoute,
-  FlowRouter
-} from '@omnibase/nextjs/auth';
-import { createOmniBaseMiddleware } from '@omnibase/nextjs/middleware';
-```
+import { createClient } from '@/lib/server';
 
-Features:
-- Server Components support
-- Automatic session hydration
-- Built-in middleware for route protection
-- Seamless cookie handling
+const omnibase = await createClient();
+const flow = await omnibase.auth.createAuthFlow({ type: 'login', body: {} });
+```
+- Server components and server actions
+- httpOnly session cookie
+- Optional middleware for route and tenant checks
 </Tab>
 
-<Tab value="React">
-**Best for:** Client-side applications, SPAs, custom backends
-
-```tsx
-import {
-  AuthClientProvider,
-  useSession,
-  useAuth
-} from '@omnibase/react';
+<Tab value="Go">
+```go
+client := facade.NewClient(omnibase.NewConfiguration())
+flow, err := client.Auth.CreateAuthFlow(ctx, facade.AuthCreateAuthFlowParams{
+	Type: "login",
+	Body: omnibase.CreateAuthFlowRequest{},
+})
 ```
-
-Features:
-- React Context for session state
-- `useSession` hook for accessing user data
-- Client-side session management
-- Works with any React framework
+- `html/template` or any Go view layer
+- `X-Session-Token` header or cookie
 </Tab>
 
 <Tab value="Core API">
-**Best for:** Custom implementations, non-React frameworks, server-to-server
-
-```typescript
+```ts
 import { Configuration, createClient } from '@omnibase/sdk';
 
 const omnibase = createClient(
@@ -266,31 +305,27 @@ const omnibase = createClient(
   }),
 );
 ```
-
-Features:
-- Direct API access
-- Server-to-server authentication
-- Programmatic user creation
-- Full control over authentication flow
+- Direct API access for scripts, webhooks, and admin work
+- Service key for server-to-server authentication
 </Tab>
 </Tabs>
 
 ## UI Components
 
-The `@omnibase/shadcn` package provides pre-built, customizable authentication forms:
+The `@omnibase/shadcn` package provides pre-built, customizable authentication forms. Each form takes a `flow` and an optional `onSubmit`; `LoginForm` requires `onSubmit`.
 
 | Component | Purpose |
 |-----------|---------|
 | `LoginForm` | Email/password login with optional OAuth |
 | `RegistrationForm` | New user signup with identity traits |
 | `RecoveryForm` | Password reset via email |
-| `VerificationForm` | Email verification with 6-digit code |
+| `VerificationForm` | Email verification with a code |
 | `SettingsForm` | Profile management, password change, MFA |
 | `ErrorForm` | Display authentication errors gracefully |
 | `TenantCreator` | Onboarding flow for creating/joining organizations |
 
 <Callout type="info">
-All components are built with shadcn/ui and can be customized via CSS variables or by modifying the source.
+All components are built with shadcn/ui and can be customized via CSS variables or by modifying the source. The `LoginForm` props changed: it now takes `flow` and `onSubmit` instead of `api_url` and `onToken`.
 </Callout>
 
 ## Server-Side User Creation
@@ -307,7 +342,6 @@ const omnibase = createClient(
   }),
 );
 
-// Create a new user programmatically
 const user = await omnibase.auth.createUser({
   email: 'user@example.com',
   password: 'secure-password-123',
@@ -320,14 +354,14 @@ console.log('Created user:', user.id);
 ## What's Next?
 
 <Cards>
-  <Card title="Sessions" href="/guides/authentication/sessions">
-    Deep dive into session management and providers
+  <Card title="Auth Flows concept" href="/concepts/auth-flows">
+    Endpoints, flow shapes, and the result state machine
   </Card>
   <Card title="Authentication Flows" href="/guides/authentication/flows">
-    Implement login, registration, and recovery flows
+    Next.js, Go, and Hono + htmx recipes
   </Card>
-  <Card title="Middleware" href="/guides/authentication/middleware">
-    Protect routes and manage tenant context
+  <Card title="Sessions" href="/guides/authentication/sessions">
+    Session tokens, cookies, and tenant context
   </Card>
   <Card title="Backend API Keys" href="/guides/authentication/api-keys">
     Admin and app modes for server-side callers

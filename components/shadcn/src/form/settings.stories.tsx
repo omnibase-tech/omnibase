@@ -1,7 +1,7 @@
-import type { SettingsFlow } from "@ory/client-fetch";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SettingsForm } from "./settings";
 import { mockSettingsFlow } from "./stories/settings";
+import type { AuthFlowForm } from "./types";
 
 const meta: Meta<typeof SettingsForm> = {
 	title: "Auth/Settings",
@@ -23,7 +23,7 @@ export const Settings: StoryObj<typeof meta> = {
 	args: {
 		flow: {
 			ui: mockSettingsFlow,
-		} as unknown as SettingsFlow,
+		} as unknown as AuthFlowForm,
 		Header: "Account Settings",
 	},
 };

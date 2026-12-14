@@ -100,5 +100,68 @@ func SetUpAuthRoutes(router *gin.RouterGroup, api huma.API, d Deps) {
 		Tags:        []string{"Auth"},
 	}, authn.AuthSession, nil, authHandler.WhoAmI)
 
+	register(api, d.Auth, huma.Operation{
+		OperationID: "createAuthFlow",
+		Errors:      []int{400, 401, 404, 410, 422, 500, 502},
+		Method:      http.MethodPost,
+		Path:        "/api/v1/auth/flows/{type}",
+		Summary:     "Create a native authentication flow",
+		Tags:        []string{"Auth"},
+	}, authn.AuthNone, nil, authHandler.CreateAuthFlow)
+
+	register(api, d.Auth, huma.Operation{
+		OperationID: "getAuthFlow",
+		Errors:      []int{400, 401, 404, 410, 500, 502},
+		Method:      http.MethodGet,
+		Path:        "/api/v1/auth/flows/{type}/{id}",
+		Summary:     "Get a native authentication flow",
+		Tags:        []string{"Auth"},
+	}, authn.AuthNone, nil, authHandler.GetAuthFlow)
+
+	register(api, d.Auth, huma.Operation{
+		OperationID: "submitAuthFlow",
+		Errors:      []int{400, 401, 404, 410, 422, 500, 502},
+		Method:      http.MethodPost,
+		Path:        "/api/v1/auth/flows/{type}/{id}",
+		Summary:     "Submit a native authentication flow",
+		Tags:        []string{"Auth"},
+	}, authn.AuthNone, nil, authHandler.SubmitAuthFlow)
+
+	register(api, d.Auth, huma.Operation{
+		OperationID: "getAuthError",
+		Errors:      []int{404, 500, 502},
+		Method:      http.MethodGet,
+		Path:        "/api/v1/auth/errors/{id}",
+		Summary:     "Get a native authentication error flow",
+		Tags:        []string{"Auth"},
+	}, authn.AuthNone, nil, authHandler.GetAuthError)
+
+	register(api, d.Auth, huma.Operation{
+		OperationID: "createSettingsFlow",
+		Errors:      []int{400, 401, 403, 410, 422, 500, 502},
+		Method:      http.MethodPost,
+		Path:        "/api/v1/auth/settings/flows",
+		Summary:     "Create a native settings flow",
+		Tags:        []string{"Auth"},
+	}, authn.AuthSession, nil, authHandler.CreateSettingsFlow)
+
+	register(api, d.Auth, huma.Operation{
+		OperationID: "getSettingsFlow",
+		Errors:      []int{400, 401, 403, 410, 500, 502},
+		Method:      http.MethodGet,
+		Path:        "/api/v1/auth/settings/flows/{id}",
+		Summary:     "Get a native settings flow",
+		Tags:        []string{"Auth"},
+	}, authn.AuthSession, nil, authHandler.GetSettingsFlow)
+
+	register(api, d.Auth, huma.Operation{
+		OperationID: "submitSettingsFlow",
+		Errors:      []int{400, 401, 403, 410, 422, 500, 502},
+		Method:      http.MethodPost,
+		Path:        "/api/v1/auth/settings/flows/{id}",
+		Summary:     "Submit a native settings flow",
+		Tags:        []string{"Auth"},
+	}, authn.AuthSession, nil, authHandler.SubmitSettingsFlow)
+
 	logger.Logger.Info("Auth routes registration completed")
 }

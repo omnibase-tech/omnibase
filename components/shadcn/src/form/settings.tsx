@@ -1,37 +1,33 @@
-import type { SettingsFlow, UiNodeInputAttributes } from "@ory/client-fetch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Messages } from "../components/ui/messages";
+import {
+	type AuthFlowForm,
+	type FlowNode,
+	isUiNodeInputAttributes,
+} from "./types";
 import { uiNodeKey } from "./utils";
 
 export type SettingsFormProps = {
-	flow: SettingsFlow;
+	flow: AuthFlowForm;
 	Header?: React.ReactNode;
 	className?: string;
 	sectionClassName?: string;
+	onSubmit?: string | ((formData: FormData) => void | Promise<void>);
 };
-
-// Helper function to check if node attributes are input attributes
-function isUiNodeInputAttributes(
-	attributes: unknown,
-): attributes is UiNodeInputAttributes {
-	return (
-		typeof attributes === "object" &&
-		attributes !== null &&
-		"name" in attributes &&
-		"type" in attributes
-	);
-}
 
 export function SettingsForm({
 	flow,
 	className,
 	sectionClassName,
+	onSubmit,
 }: SettingsFormProps) {
-	// Group nodes by their group property
+	const formAction = onSubmit ?? flow.ui.action;
+	const formMethod =
+		typeof formAction === "string" ? flow.ui.method : undefined;
 	const nodesByGroup = flow.ui.nodes.reduce(
 		(groups, node) => {
 			const group = node.group || "default";
@@ -41,22 +37,19 @@ export function SettingsForm({
 			groups[group].push(node);
 			return groups;
 		},
-		{} as Record<string, typeof flow.ui.nodes>,
+		{} as Record<string, FlowNode[]>,
 	);
 
-	// Get CSRF token (shared across all forms)
 	const csrfToken = flow.ui.nodes.find(
 		(node) =>
 			isUiNodeInputAttributes(node.attributes) &&
 			node.attributes.name === "csrf_token",
 	);
 
-	// Filter out groups that should be rendered as separate sections
 	const settingsGroups = Object.entries(nodesByGroup).filter(
 		([group]) => group !== "default" && group !== "oidc",
 	);
 
-	// Group titles mapping
 	const groupTitles: Record<string, string> = {
 		profile: "Profile",
 		password: "Password",
@@ -70,16 +63,13 @@ export function SettingsForm({
 		<div className={cn("space-y-6", className)}>
 			<Messages flow={flow} />
 
-			{/* Render each settings group as its own card with independent form */}
 			{settingsGroups.map(([groupName, nodes]) => {
-				// Find the submit button for this group
 				const submitButton = nodes.find(
 					(node) =>
 						isUiNodeInputAttributes(node.attributes) &&
 						node.attributes.type === "submit",
 				);
 
-				// Get all non-submit, non-hidden input nodes for this group
 				const inputNodes = nodes.filter(
 					(node) =>
 						isUiNodeInputAttributes(node.attributes) &&
@@ -87,7 +77,6 @@ export function SettingsForm({
 						node.attributes.type !== "hidden",
 				);
 
-				// Get special node types (img, text)
 				const imageNodes = nodes.filter((node) => node.type === "img");
 				const textNodes = nodes.filter((node) => node.type === "text");
 
@@ -100,10 +89,8 @@ export function SettingsForm({
 							<CardTitle>{groupTitles[groupName] || groupName}</CardTitle>
 						</CardHeader>
 						<CardContent>
-							{/* Each group gets its own form */}
-							<form action={flow.ui.action} method={flow.ui.method}>
+							<form action={formAction} method={formMethod}>
 								<div className="space-y-4">
-									{/* Include CSRF token in each form */}
 									{csrfToken &&
 										isUiNodeInputAttributes(csrfToken.attributes) && (
 											<input
@@ -114,24 +101,18 @@ export function SettingsForm({
 											/>
 										)}
 
-									{/* Render image nodes (e.g., QR codes for TOTP) */}
 									{imageNodes.map((node) => {
-										if (node.type === "img" && "src" in node.attributes) {
-											const imgAttrs = node.attributes as {
-												src?: string;
-												width?: number | string;
-												height?: number | string;
-											};
+										if (node.type === "img" && node.attributes.src) {
 											return (
 												<div
 													key={uiNodeKey(node)}
 													className="flex justify-center"
 												>
 													<img
-														src={imgAttrs.src}
+														src={node.attributes.src}
 														alt={node.meta.label?.text || "QR Code"}
-														width={imgAttrs.width}
-														height={imgAttrs.height}
+														width={node.attributes.width}
+														height={node.attributes.height}
 														className="border rounded-lg"
 													/>
 												</div>
@@ -140,14 +121,8 @@ export function SettingsForm({
 										return null;
 									})}
 
-									{/* Render text nodes (e.g., TOTP secrets) */}
 									{textNodes.map((node) => {
-										if (node.type === "text" && "text" in node.attributes) {
-											const textContent =
-												typeof node.attributes.text === "string"
-													? node.attributes.text
-													: node.attributes.text?.text || "";
-
+										if (node.type === "text" && node.attributes.text) {
 											return (
 												<div key={uiNodeKey(node)} className="space-y-2">
 													{node.meta.label?.text && (
@@ -156,7 +131,7 @@ export function SettingsForm({
 														</Label>
 													)}
 													<div className="p-3 bg-muted rounded-md font-mono text-sm break-all">
-														{textContent}
+														{node.attributes.text.text}
 													</div>
 												</div>
 											);
@@ -164,7 +139,6 @@ export function SettingsForm({
 										return null;
 									})}
 
-									{/* Render input fields */}
 									{inputNodes.map((node) => {
 										if (isUiNodeInputAttributes(node.attributes)) {
 											return (
@@ -194,7 +168,6 @@ export function SettingsForm({
 										return null;
 									})}
 
-									{/* Render submit button for this group */}
 									{submitButton &&
 										isUiNodeInputAttributes(submitButton.attributes) && (
 											<Button

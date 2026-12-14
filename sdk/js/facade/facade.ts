@@ -17,10 +17,52 @@ import {
 import { Configuration } from "../generated";
 export type RequestOptions = RequestInit;
 
+export type AuthCreateAuthFlowParams = Pick<
+	NonNullable<Parameters<AuthApi["createAuthFlow"]>[0]>,
+	"type"
+> & {
+	body: NonNullable<
+		Parameters<AuthApi["createAuthFlow"]>[0]
+	>["createAuthFlowRequest"];
+};
+
+export type AuthGetAuthErrorParams = Pick<
+	NonNullable<Parameters<AuthApi["getAuthError"]>[0]>,
+	"id"
+>;
+
+export type AuthGetAuthFlowParams = Pick<
+	NonNullable<Parameters<AuthApi["getAuthFlow"]>[0]>,
+	"id" | "type"
+>;
+
+export type AuthGetSettingsFlowParams = Pick<
+	NonNullable<Parameters<AuthApi["getSettingsFlow"]>[0]>,
+	"id"
+>;
+
 export type AuthLogoutParams = Pick<
 	NonNullable<Parameters<AuthApi["logout"]>[0]>,
 	"cookie"
 >;
+
+export type AuthSubmitAuthFlowParams = Pick<
+	NonNullable<Parameters<AuthApi["submitAuthFlow"]>[0]>,
+	"id" | "type"
+> & {
+	body: NonNullable<
+		Parameters<AuthApi["submitAuthFlow"]>[0]
+	>["submitAuthFlowRequest"];
+};
+
+export type AuthSubmitSettingsFlowParams = Pick<
+	NonNullable<Parameters<AuthApi["submitSettingsFlow"]>[0]>,
+	"id"
+> & {
+	body: NonNullable<
+		Parameters<AuthApi["submitSettingsFlow"]>[0]
+	>["submitAuthFlowRequest"];
+};
 
 export type DatabaseGenerateDatabaseTypesParams = Pick<
 	NonNullable<Parameters<DatabaseApi["generateDatabaseTypes"]>[0]>,
@@ -104,6 +146,16 @@ export type TenantsRolesUpdateRoleParams = Pick<
 };
 
 export interface AuthNamespace {
+	createAuthFlow(
+		params: AuthCreateAuthFlowParams,
+		opts?: RequestOptions,
+	): ReturnType<AuthApi["createAuthFlow"]>;
+	createSettingsFlow(
+		body: NonNullable<
+			Parameters<AuthApi["createSettingsFlow"]>[0]
+		>["createAuthFlowRequest"],
+		opts?: RequestOptions,
+	): ReturnType<AuthApi["createSettingsFlow"]>;
 	createUser(
 		body: NonNullable<
 			Parameters<AuthApi["createUser"]>[0]
@@ -113,26 +165,70 @@ export interface AuthNamespace {
 	getActiveTenant(
 		opts?: RequestOptions,
 	): ReturnType<AuthApi["getActiveTenant"]>;
+	getAuthError(
+		params: AuthGetAuthErrorParams,
+		opts?: RequestOptions,
+	): ReturnType<AuthApi["getAuthError"]>;
+	getAuthFlow(
+		params: AuthGetAuthFlowParams,
+		opts?: RequestOptions,
+	): ReturnType<AuthApi["getAuthFlow"]>;
 	getIdentity(opts?: RequestOptions): ReturnType<AuthApi["getIdentity"]>;
 	getSession(opts?: RequestOptions): ReturnType<AuthApi["getSession"]>;
+	getSettingsFlow(
+		params: AuthGetSettingsFlowParams,
+		opts?: RequestOptions,
+	): ReturnType<AuthApi["getSettingsFlow"]>;
 	listTenants(opts?: RequestOptions): ReturnType<AuthApi["listTenants"]>;
 	logout(
 		params: AuthLogoutParams,
 		opts?: RequestOptions,
 	): ReturnType<AuthApi["logout"]>;
+	submitAuthFlow(
+		params: AuthSubmitAuthFlowParams,
+		opts?: RequestOptions,
+	): ReturnType<AuthApi["submitAuthFlow"]>;
+	submitSettingsFlow(
+		params: AuthSubmitSettingsFlowParams,
+		opts?: RequestOptions,
+	): ReturnType<AuthApi["submitSettingsFlow"]>;
 	whoAmI(opts?: RequestOptions): ReturnType<AuthApi["whoAmI"]>;
 }
 
 export function createAuth(configuration: Configuration): AuthNamespace {
 	const authApi = new AuthApi(configuration);
 	return {
+		createAuthFlow: (params, opts) =>
+			authApi.createAuthFlow(
+				{ type: params.type, createAuthFlowRequest: params.body },
+				opts,
+			),
+		createSettingsFlow: (body, opts) =>
+			authApi.createSettingsFlow({ createAuthFlowRequest: body }, opts),
 		createUser: (body, opts) =>
 			authApi.createUser({ createUserRequest: body }, opts),
 		getActiveTenant: (opts) => authApi.getActiveTenant(opts),
+		getAuthError: (params, opts) => authApi.getAuthError(params, opts),
+		getAuthFlow: (params, opts) => authApi.getAuthFlow(params, opts),
 		getIdentity: (opts) => authApi.getIdentity(opts),
 		getSession: (opts) => authApi.getSession(opts),
+		getSettingsFlow: (params, opts) => authApi.getSettingsFlow(params, opts),
 		listTenants: (opts) => authApi.listTenants(opts),
 		logout: (params, opts) => authApi.logout(params, opts),
+		submitAuthFlow: (params, opts) =>
+			authApi.submitAuthFlow(
+				{
+					id: params.id,
+					type: params.type,
+					submitAuthFlowRequest: params.body,
+				},
+				opts,
+			),
+		submitSettingsFlow: (params, opts) =>
+			authApi.submitSettingsFlow(
+				{ id: params.id, submitAuthFlowRequest: params.body },
+				opts,
+			),
 		whoAmI: (opts) => authApi.whoAmI(opts),
 	};
 }

@@ -353,10 +353,11 @@ func (m *AuthMiddleware) authenticateSession(c *gin.Context, sessionToken string
 	}
 
 	principal := &authn.Principal{
-		Method:   authn.AuthSession,
-		UserID:   userID,
-		Session:  session,
-		Identity: session.Identity,
+		Method:       authn.AuthSession,
+		UserID:       userID,
+		Session:      session,
+		Identity:     session.Identity,
+		SessionToken: sessionToken,
 	}
 
 	tenant, err := m.activeTenant(c.Request.Context(), userID)

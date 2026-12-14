@@ -1,162 +1,94 @@
-import { FlowRouter, protectedRoute } from "@omnibase/nextjs/auth";
-import { InvitesApi, TenantsApi } from "@omnibase/sdk";
-import {
-	ErrorForm,
-	// - TODO: uncomment and add - Need to release shadcn package first,
-	LoginForm,
-	RecoveryForm,
-	RegistrationForm,
-	TenantCreator,
-	VerificationForm,
-} from "@omnibase/shadcn";
+import { protectedRoute } from "@omnibase/nextjs/auth";
+import { TenantCreator } from "@omnibase/shadcn";
 import { redirect } from "next/navigation";
-import { setSessionTokenAction } from "@/app/auth/actions";
-import { getOmnibaseConfiguration } from "@/lib/server";
+import { createClient } from "@/lib/server";
 
-const RAW_API_URL = process.env.NEXT_PUBLIC_OMNIBASE_API_URL;
-if (!RAW_API_URL) {
-	throw new Error("NEXT_PUBLIC_OMNIBASE_API_URL must be set");
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+function AuthErrorBanner({ error }: { error?: string }) {
+	if (!error) return null;
+
+	return (
+		<div className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+			Unable to complete the request. Please try again.
+		</div>
+	);
 }
-const API_URL: string = RAW_API_URL;
 
-export default function page({
+export default async function AuthPage({
 	params,
 	searchParams,
 }: {
 	params: Promise<{ flow: string[] }>;
-	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+	searchParams: SearchParams;
 }) {
-	return (
-		<div>
-			<FlowRouter
-				flowMap={{
-					login: () => {
-						return (
-							<LoginForm
-								api_url={API_URL}
-								onToken={setSessionTokenAction}
-								register_url="/auth/registration"
-								variant="plain"
-								Header={
-									<div className="flex flex-col gap-1">
-										<span className="text-2xl">Get started</span>
-										<span className="text-xs font-light text-muted-foreground">
-											Continue where you left off.
-										</span>
-									</div>
-								}
-								className="shadow-xl lg:shadow-none bg-card lg:bg-transparent"
-							/>
-						);
-					},
-					registration: (flow) => {
-						return (
-							<RegistrationForm
-								flow={flow}
-								login_url="/auth/login"
-								variant="plain"
-								Header={
-									<div className="flex flex-col gap-1">
-										<span className="text-2xl">Get started</span>
-										<span className="text-xs font-light text-muted-foreground">
-											Continue where you left off.
-										</span>
-									</div>
-								}
-								className="shadow-xl lg:shadow-none bg-card lg:bg-transparent"
-							/>
-						);
-					},
-					recovery: (flow) => {
-						return <RecoveryForm flow={flow} />;
-					},
-					verification: (flow) => {
-						return <VerificationForm flow={flow} />;
-					},
+	const { flow: segments } = await params;
+	const search = await searchParams;
+	const flowType = segments?.[0];
+	const authError =
+		typeof search.auth_error === "string" ? search.auth_error : undefined;
 
-					error: (error) => {
-						return <ErrorForm error={error} login_url="/auth/login" />;
-					},
-					onboarding: async () => {
-						const session = await protectedRoute("/auth/login");
-						const { token: inviteToken } = await searchParams;
-						const token =
-							typeof inviteToken === "string" ? inviteToken : undefined;
-						return (
-							<TenantCreator
-								config={{
-									createForm: {
-										billingEmail: {
-											defaultValue: session.identity?.traits.email,
-										},
-										organizationName: {
-											defaultValue:
-												session.identity?.traits.name.first +
-												" " +
-												session.identity?.traits.name.last,
-										},
-									},
-									joinForm: {
-										token: {
-											defaultValue: token,
-										},
-									},
-								}}
-								formActions={{
-									createOrganizationAction: async (formData: FormData) => {
-										"use server";
+	// TODO: Move onboarding to /onboarding
+	if (flowType === "onboarding") {
+		const session = await protectedRoute("/auth/login");
+		const token = typeof search.token === "string" ? search.token : undefined;
 
-										const organizationName = formData.get("organizationName") as
-											| string
-											| null;
-										const billingEmail = formData.get("billingEmail") as
-											| string
-											| null;
+		return (
+			<div>
+				<AuthErrorBanner error={authError} />
+				<TenantCreator
+					config={{
+						createForm: {
+							billingEmail: {
+								defaultValue: session.identity?.traits.email,
+							},
+							organizationName: {
+								defaultValue:
+									session.identity?.traits.name.first +
+									" " +
+									session.identity?.traits.name.last,
+							},
+						},
+						joinForm: {
+							token: {
+								defaultValue: token,
+							},
+						},
+					}}
+					formActions={{
+						createOrganizationAction: async (formData: FormData) => {
+							"use server";
 
-										if (!organizationName || !billingEmail) {
-											return;
-										}
+							const organizationName = formData
+								.get("organizationName")
+								?.toString();
+							const billingEmail = formData.get("billingEmail")?.toString();
+							if (!organizationName || !billingEmail) return;
 
-										const config = await getOmnibaseConfiguration();
-										const client = new TenantsApi(config);
-										await client.createTenant({
-											createTenantRequest: {
-												name: organizationName,
-												billingEmail: billingEmail,
-												type: "organization",
-											},
-										});
+							const omnibase = await createClient();
+							await omnibase.tenants.createTenant({
+								name: organizationName,
+								billingEmail: billingEmail,
+								type: "organization",
+							});
 
-										redirect("/");
-									},
-									async joinOrganizationAction(formData) {
-										"use server";
-										const token = formData.get("token") as string | null;
+							redirect("/");
+						},
+						async joinOrganizationAction(formData) {
+							"use server";
+							const token = formData.get("token")?.toString();
+							if (!token) return;
 
-										if (!token) {
-											return;
-										}
+							const omnibase = await createClient();
+							await omnibase.tenants.invites.acceptInvite({ token });
 
-										const config = await getOmnibaseConfiguration();
-										const client = new InvitesApi(config);
-										await client.acceptInvite({
-											acceptRequest: {
-												token,
-											},
-										});
+							redirect("/");
+						},
+					}}
+				/>
+			</div>
+		);
+	}
 
-										redirect("/");
-									},
-								}}
-							/>
-						);
-					},
-				}}
-				params={params}
-				searchParams={searchParams}
-				returnTo="/"
-				url="/auth"
-			/>
-		</div>
-	);
+	redirect("/auth/login");
 }

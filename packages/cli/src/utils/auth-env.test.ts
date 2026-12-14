@@ -61,12 +61,12 @@ describe("authEnvFromConfig", () => {
 			},
 		});
 
-		expect(
-			env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_PASSWORD_HOOKS_0_HOOK,
-		).toBe("session");
-		expect(
-			env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_PASSWORD_HOOKS_1_HOOK,
-		).toBe("show_verification_ui");
+		expect(env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_PASSWORD_HOOKS_0_HOOK).toBe(
+			"session",
+		);
+		expect(env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_PASSWORD_HOOKS_1_HOOK).toBe(
+			"show_verification_ui",
+		);
 		expect(
 			env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_PASSWORD_HOOKS,
 		).toBeUndefined();

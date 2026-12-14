@@ -1,7 +1,7 @@
-import type { VerificationFlow } from "@ory/client-fetch";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { mockVerificationFlow } from "./stories/verification";
 import { mockVerificationFlowError } from "./stories/verification_error";
+import type { AuthFlowForm } from "./types";
 import { VerificationForm } from "./verification";
 
 const meta: Meta<typeof VerificationForm> = {
@@ -24,7 +24,7 @@ export const VerificationWithMessages: StoryObj<typeof meta> = {
 	args: {
 		flow: {
 			ui: mockVerificationFlow,
-		} as unknown as VerificationFlow,
+		} as unknown as AuthFlowForm,
 	},
 };
 
@@ -32,6 +32,6 @@ export const VerificationError: StoryObj<typeof meta> = {
 	args: {
 		flow: {
 			ui: mockVerificationFlowError,
-		} as unknown as VerificationFlow,
+		} as unknown as AuthFlowForm,
 	},
 };

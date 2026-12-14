@@ -1,31 +1,28 @@
 import type {
-	LoginFlow,
-	RecoveryFlow,
-	RegistrationFlow,
-	SettingsFlow,
-	UiNode,
-	UiNodeInputAttributes,
-	VerificationFlow,
-} from "@ory/client-fetch";
+	AuthFlow,
+	AuthFlowNode,
+	AuthFlowNodeAttributes,
+} from "@omnibase/sdk";
 
-export type FlowType =
-	| LoginFlow
-	| RegistrationFlow
-	| RecoveryFlow
-	| VerificationFlow
-	| SettingsFlow;
+export type AuthFlowForm = Pick<AuthFlow, "id" | "ui" | "returnTo">;
+export type FlowType = AuthFlowForm;
 
 export type CustomFormProps = {
-	flow: FlowType;
+	flow: AuthFlowForm;
 	Header?: React.ReactNode;
 };
 
-export type NodesByGroup = Record<string, UiNode[]>;
+export type FlowNode = AuthFlowNode;
+export type NodesByGroup = Record<string, FlowNode[]>;
 
-// Helper function to check if node attributes are input attributes
+export type AuthFlowInputAttributes = AuthFlowNodeAttributes & {
+	name: string;
+	type: string;
+};
+
 export function isUiNodeInputAttributes(
-	attributes: unknown,
-): attributes is UiNodeInputAttributes {
+	attributes: AuthFlowNodeAttributes,
+): attributes is AuthFlowInputAttributes {
 	return (
 		typeof attributes === "object" &&
 		attributes !== null &&

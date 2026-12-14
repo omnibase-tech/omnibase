@@ -1,9 +1,9 @@
-import type { RecoveryFlow } from "@ory/client-fetch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Messages } from "../components/ui/messages";
 import { FormInput } from "./components/FormInput";
 import { HiddenInput } from "./components/HiddenInput";
 import { SubmitButton } from "./components/SubmitButton";
+import type { AuthFlowForm } from "./types";
 import {
 	filterInputNodes,
 	findCsrfToken,
@@ -14,13 +14,17 @@ import {
 } from "./utils";
 
 export type RecoveryFormProps = {
-	flow: RecoveryFlow;
+	flow: AuthFlowForm;
 	Header?: React.ReactNode;
+	onSubmit?: string | ((formData: FormData) => void | Promise<void>);
 };
 
-export function RecoveryForm({ flow, Header }: RecoveryFormProps) {
+export function RecoveryForm({ flow, Header, onSubmit }: RecoveryFormProps) {
 	const nodesByGroup = groupNodesByGroup(flow.ui.nodes);
 	const csrfToken = findCsrfToken(flow.ui.nodes);
+	const formAction = onSubmit ?? flow.ui.action;
+	const formMethod =
+		typeof formAction === "string" ? flow.ui.method : undefined;
 
 	const codeNodes = nodesByGroup.code || [];
 	const linkNodes = nodesByGroup.link || [];
@@ -43,7 +47,7 @@ export function RecoveryForm({ flow, Header }: RecoveryFormProps) {
 				)}
 
 				<CardContent>
-					<form action={flow.ui.action} method={flow.ui.method}>
+					<form action={formAction} method={formMethod}>
 						<div className="space-y-4">
 							{csrfToken && <HiddenInput node={csrfToken} />}
 

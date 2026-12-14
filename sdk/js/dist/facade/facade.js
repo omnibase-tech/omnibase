@@ -18,12 +18,23 @@ const generated_1 = require("../generated");
 function createAuth(configuration) {
     const authApi = new generated_1.AuthApi(configuration);
     return {
+        createAuthFlow: (params, opts) => authApi.createAuthFlow({ type: params.type, createAuthFlowRequest: params.body }, opts),
+        createSettingsFlow: (body, opts) => authApi.createSettingsFlow({ createAuthFlowRequest: body }, opts),
         createUser: (body, opts) => authApi.createUser({ createUserRequest: body }, opts),
         getActiveTenant: (opts) => authApi.getActiveTenant(opts),
+        getAuthError: (params, opts) => authApi.getAuthError(params, opts),
+        getAuthFlow: (params, opts) => authApi.getAuthFlow(params, opts),
         getIdentity: (opts) => authApi.getIdentity(opts),
         getSession: (opts) => authApi.getSession(opts),
+        getSettingsFlow: (params, opts) => authApi.getSettingsFlow(params, opts),
         listTenants: (opts) => authApi.listTenants(opts),
         logout: (params, opts) => authApi.logout(params, opts),
+        submitAuthFlow: (params, opts) => authApi.submitAuthFlow({
+            id: params.id,
+            type: params.type,
+            submitAuthFlowRequest: params.body,
+        }, opts),
+        submitSettingsFlow: (params, opts) => authApi.submitSettingsFlow({ id: params.id, submitAuthFlowRequest: params.body }, opts),
         whoAmI: (opts) => authApi.whoAmI(opts),
     };
 }

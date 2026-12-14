@@ -19,11 +19,12 @@ const (
 )
 
 type Principal struct {
-	Method   AuthMethod
-	UserID   uuid.UUID
-	TenantID uuid.UUID
-	Session  *kratos.Session
-	Identity *kratos.Identity
+	Method       AuthMethod
+	UserID       uuid.UUID
+	TenantID     uuid.UUID
+	Session      *kratos.Session
+	Identity     *kratos.Identity
+	SessionToken string
 }
 
 const principalKey = "omnibase_principal"

@@ -47,6 +47,25 @@ func newAuth(api *omnibase.APIClient) *AuthService {
 	}
 }
 
+type AuthCreateAuthFlowParams struct {
+	Type string
+	Body omnibase.CreateAuthFlowRequest
+}
+
+func (s *AuthService) CreateAuthFlow(ctx context.Context, params AuthCreateAuthFlowParams) (*omnibase.AuthFlow, error) {
+	request := s.API.CreateAuthFlow(ctx, params.Type)
+	request = request.CreateAuthFlowRequest(params.Body)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+func (s *AuthService) CreateSettingsFlow(ctx context.Context, body omnibase.CreateAuthFlowRequest) (*omnibase.AuthFlow, error) {
+	request := s.API.CreateSettingsFlow(ctx)
+	request = request.CreateAuthFlowRequest(body)
+	out, _, err := request.Execute()
+	return out, err
+}
+
 func (s *AuthService) CreateUser(ctx context.Context, body omnibase.CreateUserRequest) (*omnibase.Identity, error) {
 	request := s.API.CreateUser(ctx)
 	request = request.CreateUserRequest(body)
@@ -60,6 +79,27 @@ func (s *AuthService) GetActiveTenant(ctx context.Context) (*omnibase.ActiveTena
 	return out, err
 }
 
+type AuthGetAuthErrorParams struct {
+	ID string
+}
+
+func (s *AuthService) GetAuthError(ctx context.Context, params AuthGetAuthErrorParams) (*omnibase.FlowError, error) {
+	request := s.API.GetAuthError(ctx, params.ID)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type AuthGetAuthFlowParams struct {
+	ID   string
+	Type string
+}
+
+func (s *AuthService) GetAuthFlow(ctx context.Context, params AuthGetAuthFlowParams) (*omnibase.AuthFlow, error) {
+	request := s.API.GetAuthFlow(ctx, params.Type, params.ID)
+	out, _, err := request.Execute()
+	return out, err
+}
+
 func (s *AuthService) GetIdentity(ctx context.Context) (*omnibase.Identity, error) {
 	request := s.API.GetIdentity(ctx)
 	out, _, err := request.Execute()
@@ -68,6 +108,16 @@ func (s *AuthService) GetIdentity(ctx context.Context) (*omnibase.Identity, erro
 
 func (s *AuthService) GetSession(ctx context.Context) (*omnibase.SessionResponse, error) {
 	request := s.API.GetSession(ctx)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type AuthGetSettingsFlowParams struct {
+	ID string
+}
+
+func (s *AuthService) GetSettingsFlow(ctx context.Context, params AuthGetSettingsFlowParams) (*omnibase.AuthFlow, error) {
+	request := s.API.GetSettingsFlow(ctx, params.ID)
 	out, _, err := request.Execute()
 	return out, err
 }
@@ -87,6 +137,31 @@ func (s *AuthService) Logout(ctx context.Context, params AuthLogoutParams) (*omn
 	if params.Cookie != nil {
 		request = request.Cookie(*params.Cookie)
 	}
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type AuthSubmitAuthFlowParams struct {
+	ID   string
+	Type string
+	Body omnibase.SubmitAuthFlowRequest
+}
+
+func (s *AuthService) SubmitAuthFlow(ctx context.Context, params AuthSubmitAuthFlowParams) (*omnibase.AuthFlowResult, error) {
+	request := s.API.SubmitAuthFlow(ctx, params.Type, params.ID)
+	request = request.SubmitAuthFlowRequest(params.Body)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type AuthSubmitSettingsFlowParams struct {
+	ID   string
+	Body omnibase.SubmitAuthFlowRequest
+}
+
+func (s *AuthService) SubmitSettingsFlow(ctx context.Context, params AuthSubmitSettingsFlowParams) (*omnibase.AuthFlowResult, error) {
+	request := s.API.SubmitSettingsFlow(ctx, params.ID)
+	request = request.SubmitAuthFlowRequest(params.Body)
 	out, _, err := request.Execute()
 	return out, err
 }

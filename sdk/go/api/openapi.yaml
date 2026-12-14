@@ -129,6 +129,392 @@ paths:
       summary: Get the active tenant for the authenticated user
       tags:
       - Auth
+  /api/v1/auth/errors/{id}:
+    get:
+      operationId: getAuthError
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowError"
+          description: OK
+        "404":
+          content:
+            application/problem+json:
+              example:
+                title: Not Found
+                status: 404
+                detail: The requested resource was not found.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              example:
+                title: Unprocessable Entity
+                status: 422
+                detail: Validation failed.
+                errors:
+                - message: expected required property path to be present
+                  location: body.path
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              example:
+                title: Internal Server Error
+                status: 500
+                detail: Internal server error.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Gateway
+                status: 502
+                detail: Bad Gateway
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
+      summary: Get a native authentication error flow
+      tags:
+      - Auth
+  /api/v1/auth/flows/{type}:
+    post:
+      operationId: createAuthFlow
+      parameters:
+      - explode: false
+        in: path
+        name: type
+        required: true
+        schema:
+          enum:
+          - login
+          - registration
+          - recovery
+          - verification
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAuthFlowRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthFlow"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Request
+                status: 400
+                detail: The request could not be processed.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              example:
+                title: Unauthorized
+                status: 401
+                detail: Authentication required.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "404":
+          content:
+            application/problem+json:
+              example:
+                title: Not Found
+                status: 404
+                detail: The requested resource was not found.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "410":
+          content:
+            application/problem+json:
+              example:
+                title: Gone
+                status: 410
+                detail: Gone
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Gone
+        "422":
+          content:
+            application/problem+json:
+              example:
+                title: Unprocessable Entity
+                status: 422
+                detail: Validation failed.
+                errors:
+                - message: expected required property path to be present
+                  location: body.path
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              example:
+                title: Internal Server Error
+                status: 500
+                detail: Internal server error.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Gateway
+                status: 502
+                detail: Bad Gateway
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
+      summary: Create a native authentication flow
+      tags:
+      - Auth
+  /api/v1/auth/flows/{type}/{id}:
+    get:
+      operationId: getAuthFlow
+      parameters:
+      - explode: false
+        in: path
+        name: type
+        required: true
+        schema:
+          enum:
+          - login
+          - registration
+          - recovery
+          - verification
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthFlow"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Request
+                status: 400
+                detail: The request could not be processed.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              example:
+                title: Unauthorized
+                status: 401
+                detail: Authentication required.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "404":
+          content:
+            application/problem+json:
+              example:
+                title: Not Found
+                status: 404
+                detail: The requested resource was not found.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "410":
+          content:
+            application/problem+json:
+              example:
+                title: Gone
+                status: 410
+                detail: Gone
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Gone
+        "422":
+          content:
+            application/problem+json:
+              example:
+                title: Unprocessable Entity
+                status: 422
+                detail: Validation failed.
+                errors:
+                - message: expected required property path to be present
+                  location: body.path
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              example:
+                title: Internal Server Error
+                status: 500
+                detail: Internal server error.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Gateway
+                status: 502
+                detail: Bad Gateway
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
+      summary: Get a native authentication flow
+      tags:
+      - Auth
+    post:
+      operationId: submitAuthFlow
+      parameters:
+      - explode: false
+        in: path
+        name: type
+        required: true
+        schema:
+          enum:
+          - login
+          - registration
+          - recovery
+          - verification
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitAuthFlowRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthFlowResult"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Request
+                status: 400
+                detail: The request could not be processed.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              example:
+                title: Unauthorized
+                status: 401
+                detail: Authentication required.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "404":
+          content:
+            application/problem+json:
+              example:
+                title: Not Found
+                status: 404
+                detail: The requested resource was not found.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "410":
+          content:
+            application/problem+json:
+              example:
+                title: Gone
+                status: 410
+                detail: Gone
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Gone
+        "422":
+          content:
+            application/problem+json:
+              example:
+                title: Unprocessable Entity
+                status: 422
+                detail: Validation failed.
+                errors:
+                - message: expected required property path to be present
+                  location: body.path
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              example:
+                title: Internal Server Error
+                status: 500
+                detail: Internal server error.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Gateway
+                status: 502
+                detail: Bad Gateway
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
+      summary: Submit a native authentication flow
+      tags:
+      - Auth
   /api/v1/auth/identity:
     get:
       operationId: getIdentity
@@ -266,6 +652,300 @@ paths:
       - SessionTokenAuth: []
       - CookieAuth: []
       summary: Get current session
+      tags:
+      - Auth
+  /api/v1/auth/settings/flows:
+    post:
+      operationId: createSettingsFlow
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAuthFlowRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthFlow"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Request
+                status: 400
+                detail: The request could not be processed.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              example:
+                title: Unauthorized
+                status: 401
+                detail: Authentication required.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              example:
+                title: Forbidden
+                status: 403
+                detail: Insufficient permissions.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "410":
+          content:
+            application/problem+json:
+              example:
+                title: Gone
+                status: 410
+                detail: Gone
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Gone
+        "422":
+          content:
+            application/problem+json:
+              example:
+                title: Unprocessable Entity
+                status: 422
+                detail: Validation failed.
+                errors:
+                - message: expected required property path to be present
+                  location: body.path
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              example:
+                title: Internal Server Error
+                status: 500
+                detail: Internal server error.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Gateway
+                status: 502
+                detail: Bad Gateway
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
+      security:
+      - SessionTokenAuth: []
+      - CookieAuth: []
+      summary: Create a native settings flow
+      tags:
+      - Auth
+  /api/v1/auth/settings/flows/{id}:
+    get:
+      operationId: getSettingsFlow
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthFlow"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Request
+                status: 400
+                detail: The request could not be processed.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              example:
+                title: Unauthorized
+                status: 401
+                detail: Authentication required.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              example:
+                title: Forbidden
+                status: 403
+                detail: Insufficient permissions.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "410":
+          content:
+            application/problem+json:
+              example:
+                title: Gone
+                status: 410
+                detail: Gone
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Gone
+        "422":
+          content:
+            application/problem+json:
+              example:
+                title: Unprocessable Entity
+                status: 422
+                detail: Validation failed.
+                errors:
+                - message: expected required property path to be present
+                  location: body.path
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              example:
+                title: Internal Server Error
+                status: 500
+                detail: Internal server error.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Gateway
+                status: 502
+                detail: Bad Gateway
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
+      security:
+      - SessionTokenAuth: []
+      - CookieAuth: []
+      summary: Get a native settings flow
+      tags:
+      - Auth
+    post:
+      operationId: submitSettingsFlow
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitAuthFlowRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthFlowResult"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Request
+                status: 400
+                detail: The request could not be processed.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              example:
+                title: Unauthorized
+                status: 401
+                detail: Authentication required.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              example:
+                title: Forbidden
+                status: 403
+                detail: Insufficient permissions.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "410":
+          content:
+            application/problem+json:
+              example:
+                title: Gone
+                status: 410
+                detail: Gone
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Gone
+        "422":
+          content:
+            application/problem+json:
+              example:
+                title: Unprocessable Entity
+                status: 422
+                detail: Validation failed.
+                errors:
+                - message: expected required property path to be present
+                  location: body.path
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              example:
+                title: Internal Server Error
+                status: 500
+                detail: Internal server error.
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              example:
+                title: Bad Gateway
+                status: 502
+                detail: Bad Gateway
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
+      security:
+      - SessionTokenAuth: []
+      - CookieAuth: []
+      summary: Submit a native settings flow
       tags:
       - Auth
   /api/v1/auth/tenants:
@@ -4252,6 +4932,957 @@ components:
       - message
       - total_archived
       - total_errors
+    AuthFlow:
+      additionalProperties: false
+      example:
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        ui:
+          nodes:
+          - meta:
+              label:
+                context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              AdditionalProperties: "{}"
+            messages:
+            - context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            - context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            attributes:
+              pattern: pattern
+              onclickTrigger: onclickTrigger
+              title:
+                context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              type: type
+              required: true
+              integrity: integrity
+              node_type: input
+              onloadTrigger: onloadTrigger
+              disabled: true
+              href: href
+              id: id
+              text:
+                context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              value: ""
+              height: 1
+              crossorigin: crossorigin
+              referrerpolicy: referrerpolicy
+              autocomplete: autocomplete
+              maxlength: 5
+              src: src
+              onclick: onclick
+              label:
+                context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              nonce: nonce
+              onload: onload
+              async: true
+              name: name
+              width: 5
+            type: type
+            group: group
+          - meta:
+              label:
+                context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              AdditionalProperties: "{}"
+            messages:
+            - context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            - context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            attributes:
+              pattern: pattern
+              onclickTrigger: onclickTrigger
+              title:
+                context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              type: type
+              required: true
+              integrity: integrity
+              node_type: input
+              onloadTrigger: onloadTrigger
+              disabled: true
+              href: href
+              id: id
+              text:
+                context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              value: ""
+              height: 1
+              crossorigin: crossorigin
+              referrerpolicy: referrerpolicy
+              autocomplete: autocomplete
+              maxlength: 5
+              src: src
+              onclick: onclick
+              label:
+                context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              nonce: nonce
+              onload: onload
+              async: true
+              name: name
+              width: 5
+            type: type
+            group: group
+          method: method
+          action: action
+          messages:
+          - context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          - context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+        identity:
+          traits: ""
+          credentials:
+            key:
+              updated_at: 2000-01-23T04:56:07.000+00:00
+              identifiers:
+              - identifiers
+              - identifiers
+              created_at: 2000-01-23T04:56:07.000+00:00
+              AdditionalProperties: "{}"
+              type: type
+              config: "{}"
+              version: 0
+          state_changed_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          recovery_addresses:
+          - updated_at: 2000-01-23T04:56:07.000+00:00
+            created_at: 2000-01-23T04:56:07.000+00:00
+            id: id
+            AdditionalProperties: "{}"
+            value: value
+            via: via
+          - updated_at: 2000-01-23T04:56:07.000+00:00
+            created_at: 2000-01-23T04:56:07.000+00:00
+            id: id
+            AdditionalProperties: "{}"
+            value: value
+            via: via
+          metadata_admin: ""
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          verifiable_addresses:
+          - updated_at: 2000-01-23T04:56:07.000+00:00
+            verified_at: 2000-01-23T04:56:07.000+00:00
+            verified: true
+            created_at: 2000-01-23T04:56:07.000+00:00
+            id: id
+            AdditionalProperties: "{}"
+            value: value
+            status: status
+            via: via
+          - updated_at: 2000-01-23T04:56:07.000+00:00
+            verified_at: 2000-01-23T04:56:07.000+00:00
+            verified: true
+            created_at: 2000-01-23T04:56:07.000+00:00
+            id: id
+            AdditionalProperties: "{}"
+            value: value
+            status: status
+            via: via
+          organization_id: "{}"
+          schema_id: schema_id
+          schema_url: schema_url
+          id: id
+          state: state
+          AdditionalProperties: "{}"
+          metadata_public: ""
+        return_to: return_to
+        session_token_exchange_code: session_token_exchange_code
+        id: id
+        state: state
+        type: login
+        issued_at: 2000-01-23T04:56:07.000+00:00
+        request_url: request_url
+      properties:
+        expires_at:
+          format: date-time
+          type: string
+        id:
+          type: string
+        identity:
+          $ref: "#/components/schemas/Identity"
+        issued_at:
+          format: date-time
+          type: string
+        request_url:
+          type: string
+        return_to:
+          type: string
+        session_token_exchange_code:
+          type: string
+        state:
+          type: string
+        type:
+          enum:
+          - login
+          - registration
+          - recovery
+          - verification
+          - settings
+          type: string
+        ui:
+          $ref: "#/components/schemas/AuthFlowUI"
+      required:
+      - expires_at
+      - id
+      - issued_at
+      - request_url
+      - state
+      - type
+      - ui
+    AuthFlowContinue:
+      additionalProperties: false
+      example:
+        session_token: session_token
+        flow_url: flow_url
+        flow_id: flow_id
+        action: action
+        redirect_to: redirect_to
+      properties:
+        action:
+          type: string
+        flow_id:
+          type: string
+        flow_url:
+          type: string
+        redirect_to:
+          type: string
+        session_token:
+          type: string
+    AuthFlowNode:
+      additionalProperties: false
+      example:
+        meta:
+          label:
+            context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          AdditionalProperties: "{}"
+        messages:
+        - context: "{}"
+          id: 6
+          text: text
+          AdditionalProperties: "{}"
+          type: type
+        - context: "{}"
+          id: 6
+          text: text
+          AdditionalProperties: "{}"
+          type: type
+        attributes:
+          pattern: pattern
+          onclickTrigger: onclickTrigger
+          title:
+            context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          type: type
+          required: true
+          integrity: integrity
+          node_type: input
+          onloadTrigger: onloadTrigger
+          disabled: true
+          href: href
+          id: id
+          text:
+            context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          value: ""
+          height: 1
+          crossorigin: crossorigin
+          referrerpolicy: referrerpolicy
+          autocomplete: autocomplete
+          maxlength: 5
+          src: src
+          onclick: onclick
+          label:
+            context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          nonce: nonce
+          onload: onload
+          async: true
+          name: name
+          width: 5
+        type: type
+        group: group
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AuthFlowNodeAttributes"
+        group:
+          type: string
+        messages:
+          items:
+            $ref: "#/components/schemas/UiText"
+          type: array
+        meta:
+          $ref: "#/components/schemas/UiNodeMeta"
+        type:
+          type: string
+      required:
+      - attributes
+      - group
+      - meta
+      - type
+    AuthFlowNodeAttributes:
+      additionalProperties: false
+      example:
+        pattern: pattern
+        onclickTrigger: onclickTrigger
+        title:
+          context: "{}"
+          id: 6
+          text: text
+          AdditionalProperties: "{}"
+          type: type
+        type: type
+        required: true
+        integrity: integrity
+        node_type: input
+        onloadTrigger: onloadTrigger
+        disabled: true
+        href: href
+        id: id
+        text:
+          context: "{}"
+          id: 6
+          text: text
+          AdditionalProperties: "{}"
+          type: type
+        value: ""
+        height: 1
+        crossorigin: crossorigin
+        referrerpolicy: referrerpolicy
+        autocomplete: autocomplete
+        maxlength: 5
+        src: src
+        onclick: onclick
+        label:
+          context: "{}"
+          id: 6
+          text: text
+          AdditionalProperties: "{}"
+          type: type
+        nonce: nonce
+        onload: onload
+        async: true
+        name: name
+        width: 5
+      properties:
+        async:
+          type: boolean
+        autocomplete:
+          type: string
+        crossorigin:
+          type: string
+        disabled:
+          type: boolean
+        height:
+          format: int64
+          type: integer
+        href:
+          type: string
+        id:
+          type: string
+        integrity:
+          type: string
+        label:
+          $ref: "#/components/schemas/UiText"
+        maxlength:
+          format: int64
+          type: integer
+        name:
+          type: string
+        node_type:
+          enum:
+          - input
+          - a
+          - img
+          - script
+          - text
+          type: string
+        nonce:
+          type: string
+        onclick:
+          type: string
+        onclickTrigger:
+          type: string
+        onload:
+          type: string
+        onloadTrigger:
+          type: string
+        pattern:
+          type: string
+        referrerpolicy:
+          type: string
+        required:
+          type: boolean
+        src:
+          type: string
+        text:
+          $ref: "#/components/schemas/UiText"
+        title:
+          $ref: "#/components/schemas/UiText"
+        type:
+          type: string
+        value: {}
+        width:
+          format: int64
+          type: integer
+      required:
+      - node_type
+    AuthFlowResult:
+      additionalProperties: false
+      example:
+        init_code: init_code
+        session_token: session_token
+        continue:
+        - session_token: session_token
+          flow_url: flow_url
+          flow_id: flow_id
+          action: action
+          redirect_to: redirect_to
+        - session_token: session_token
+          flow_url: flow_url
+          flow_id: flow_id
+          action: action
+          redirect_to: redirect_to
+        session:
+          tokenized: tokenized
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          devices:
+          - location: location
+            id: id
+            ip_address: ip_address
+            AdditionalProperties: "{}"
+            user_agent: user_agent
+          - location: location
+            id: id
+            ip_address: ip_address
+            AdditionalProperties: "{}"
+            user_agent: user_agent
+          authentication_methods:
+          - completed_at: 2000-01-23T04:56:07.000+00:00
+            method: method
+            provider: provider
+            organization: organization
+            AdditionalProperties: "{}"
+            aal: aal
+          - completed_at: 2000-01-23T04:56:07.000+00:00
+            method: method
+            provider: provider
+            organization: organization
+            AdditionalProperties: "{}"
+            aal: aal
+          authenticator_assurance_level: authenticator_assurance_level
+          identity:
+            traits: ""
+            credentials:
+              key:
+                updated_at: 2000-01-23T04:56:07.000+00:00
+                identifiers:
+                - identifiers
+                - identifiers
+                created_at: 2000-01-23T04:56:07.000+00:00
+                AdditionalProperties: "{}"
+                type: type
+                config: "{}"
+                version: 0
+            state_changed_at: 2000-01-23T04:56:07.000+00:00
+            created_at: 2000-01-23T04:56:07.000+00:00
+            recovery_addresses:
+            - updated_at: 2000-01-23T04:56:07.000+00:00
+              created_at: 2000-01-23T04:56:07.000+00:00
+              id: id
+              AdditionalProperties: "{}"
+              value: value
+              via: via
+            - updated_at: 2000-01-23T04:56:07.000+00:00
+              created_at: 2000-01-23T04:56:07.000+00:00
+              id: id
+              AdditionalProperties: "{}"
+              value: value
+              via: via
+            metadata_admin: ""
+            updated_at: 2000-01-23T04:56:07.000+00:00
+            verifiable_addresses:
+            - updated_at: 2000-01-23T04:56:07.000+00:00
+              verified_at: 2000-01-23T04:56:07.000+00:00
+              verified: true
+              created_at: 2000-01-23T04:56:07.000+00:00
+              id: id
+              AdditionalProperties: "{}"
+              value: value
+              status: status
+              via: via
+            - updated_at: 2000-01-23T04:56:07.000+00:00
+              verified_at: 2000-01-23T04:56:07.000+00:00
+              verified: true
+              created_at: 2000-01-23T04:56:07.000+00:00
+              id: id
+              AdditionalProperties: "{}"
+              value: value
+              status: status
+              via: via
+            organization_id: "{}"
+            schema_id: schema_id
+            schema_url: schema_url
+            id: id
+            state: state
+            AdditionalProperties: "{}"
+            metadata_public: ""
+          authenticated_at: 2000-01-23T04:56:07.000+00:00
+          active: true
+          id: id
+          AdditionalProperties: "{}"
+          issued_at: 2000-01-23T04:56:07.000+00:00
+        state: flow
+        flow:
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          ui:
+            nodes:
+            - meta:
+                label:
+                  context: "{}"
+                  id: 6
+                  text: text
+                  AdditionalProperties: "{}"
+                  type: type
+                AdditionalProperties: "{}"
+              messages:
+              - context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              - context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              attributes:
+                pattern: pattern
+                onclickTrigger: onclickTrigger
+                title:
+                  context: "{}"
+                  id: 6
+                  text: text
+                  AdditionalProperties: "{}"
+                  type: type
+                type: type
+                required: true
+                integrity: integrity
+                node_type: input
+                onloadTrigger: onloadTrigger
+                disabled: true
+                href: href
+                id: id
+                text:
+                  context: "{}"
+                  id: 6
+                  text: text
+                  AdditionalProperties: "{}"
+                  type: type
+                value: ""
+                height: 1
+                crossorigin: crossorigin
+                referrerpolicy: referrerpolicy
+                autocomplete: autocomplete
+                maxlength: 5
+                src: src
+                onclick: onclick
+                label:
+                  context: "{}"
+                  id: 6
+                  text: text
+                  AdditionalProperties: "{}"
+                  type: type
+                nonce: nonce
+                onload: onload
+                async: true
+                name: name
+                width: 5
+              type: type
+              group: group
+            - meta:
+                label:
+                  context: "{}"
+                  id: 6
+                  text: text
+                  AdditionalProperties: "{}"
+                  type: type
+                AdditionalProperties: "{}"
+              messages:
+              - context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              - context: "{}"
+                id: 6
+                text: text
+                AdditionalProperties: "{}"
+                type: type
+              attributes:
+                pattern: pattern
+                onclickTrigger: onclickTrigger
+                title:
+                  context: "{}"
+                  id: 6
+                  text: text
+                  AdditionalProperties: "{}"
+                  type: type
+                type: type
+                required: true
+                integrity: integrity
+                node_type: input
+                onloadTrigger: onloadTrigger
+                disabled: true
+                href: href
+                id: id
+                text:
+                  context: "{}"
+                  id: 6
+                  text: text
+                  AdditionalProperties: "{}"
+                  type: type
+                value: ""
+                height: 1
+                crossorigin: crossorigin
+                referrerpolicy: referrerpolicy
+                autocomplete: autocomplete
+                maxlength: 5
+                src: src
+                onclick: onclick
+                label:
+                  context: "{}"
+                  id: 6
+                  text: text
+                  AdditionalProperties: "{}"
+                  type: type
+                nonce: nonce
+                onload: onload
+                async: true
+                name: name
+                width: 5
+              type: type
+              group: group
+            method: method
+            action: action
+            messages:
+            - context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            - context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+          identity:
+            traits: ""
+            credentials:
+              key:
+                updated_at: 2000-01-23T04:56:07.000+00:00
+                identifiers:
+                - identifiers
+                - identifiers
+                created_at: 2000-01-23T04:56:07.000+00:00
+                AdditionalProperties: "{}"
+                type: type
+                config: "{}"
+                version: 0
+            state_changed_at: 2000-01-23T04:56:07.000+00:00
+            created_at: 2000-01-23T04:56:07.000+00:00
+            recovery_addresses:
+            - updated_at: 2000-01-23T04:56:07.000+00:00
+              created_at: 2000-01-23T04:56:07.000+00:00
+              id: id
+              AdditionalProperties: "{}"
+              value: value
+              via: via
+            - updated_at: 2000-01-23T04:56:07.000+00:00
+              created_at: 2000-01-23T04:56:07.000+00:00
+              id: id
+              AdditionalProperties: "{}"
+              value: value
+              via: via
+            metadata_admin: ""
+            updated_at: 2000-01-23T04:56:07.000+00:00
+            verifiable_addresses:
+            - updated_at: 2000-01-23T04:56:07.000+00:00
+              verified_at: 2000-01-23T04:56:07.000+00:00
+              verified: true
+              created_at: 2000-01-23T04:56:07.000+00:00
+              id: id
+              AdditionalProperties: "{}"
+              value: value
+              status: status
+              via: via
+            - updated_at: 2000-01-23T04:56:07.000+00:00
+              verified_at: 2000-01-23T04:56:07.000+00:00
+              verified: true
+              created_at: 2000-01-23T04:56:07.000+00:00
+              id: id
+              AdditionalProperties: "{}"
+              value: value
+              status: status
+              via: via
+            organization_id: "{}"
+            schema_id: schema_id
+            schema_url: schema_url
+            id: id
+            state: state
+            AdditionalProperties: "{}"
+            metadata_public: ""
+          return_to: return_to
+          session_token_exchange_code: session_token_exchange_code
+          id: id
+          state: state
+          type: login
+          issued_at: 2000-01-23T04:56:07.000+00:00
+          request_url: request_url
+        redirect_to: redirect_to
+      properties:
+        continue:
+          items:
+            $ref: "#/components/schemas/AuthFlowContinue"
+          nullable: true
+          type: array
+        flow:
+          $ref: "#/components/schemas/AuthFlow"
+        init_code:
+          type: string
+        redirect_to:
+          type: string
+        session:
+          $ref: "#/components/schemas/Session"
+        session_token:
+          type: string
+        state:
+          enum:
+          - flow
+          - session
+          - redirect
+          - continue
+          type: string
+      required:
+      - state
+    AuthFlowUI:
+      additionalProperties: false
+      example:
+        nodes:
+        - meta:
+            label:
+              context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            AdditionalProperties: "{}"
+          messages:
+          - context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          - context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          attributes:
+            pattern: pattern
+            onclickTrigger: onclickTrigger
+            title:
+              context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            type: type
+            required: true
+            integrity: integrity
+            node_type: input
+            onloadTrigger: onloadTrigger
+            disabled: true
+            href: href
+            id: id
+            text:
+              context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            value: ""
+            height: 1
+            crossorigin: crossorigin
+            referrerpolicy: referrerpolicy
+            autocomplete: autocomplete
+            maxlength: 5
+            src: src
+            onclick: onclick
+            label:
+              context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            nonce: nonce
+            onload: onload
+            async: true
+            name: name
+            width: 5
+          type: type
+          group: group
+        - meta:
+            label:
+              context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            AdditionalProperties: "{}"
+          messages:
+          - context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          - context: "{}"
+            id: 6
+            text: text
+            AdditionalProperties: "{}"
+            type: type
+          attributes:
+            pattern: pattern
+            onclickTrigger: onclickTrigger
+            title:
+              context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            type: type
+            required: true
+            integrity: integrity
+            node_type: input
+            onloadTrigger: onloadTrigger
+            disabled: true
+            href: href
+            id: id
+            text:
+              context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            value: ""
+            height: 1
+            crossorigin: crossorigin
+            referrerpolicy: referrerpolicy
+            autocomplete: autocomplete
+            maxlength: 5
+            src: src
+            onclick: onclick
+            label:
+              context: "{}"
+              id: 6
+              text: text
+              AdditionalProperties: "{}"
+              type: type
+            nonce: nonce
+            onload: onload
+            async: true
+            name: name
+            width: 5
+          type: type
+          group: group
+        method: method
+        action: action
+        messages:
+        - context: "{}"
+          id: 6
+          text: text
+          AdditionalProperties: "{}"
+          type: type
+        - context: "{}"
+          id: 6
+          text: text
+          AdditionalProperties: "{}"
+          type: type
+      properties:
+        action:
+          type: string
+        messages:
+          items:
+            $ref: "#/components/schemas/UiText"
+          type: array
+        method:
+          type: string
+        nodes:
+          items:
+            $ref: "#/components/schemas/AuthFlowNode"
+          type: array
+      required:
+      - nodes
     AuthTenant:
       additionalProperties: false
       example:
@@ -6331,6 +7962,13 @@ components:
       required:
       - duration
       - id
+    CreateAuthFlowRequest:
+      additionalProperties: false
+      example:
+        return_to: return_to
+      properties:
+        return_to:
+          type: string
     CreateRelationshipRequest:
       additionalProperties: false
       example:
@@ -6797,6 +8435,31 @@ components:
       required:
       - contents
       - name
+    FlowError:
+      additionalProperties: {}
+      example:
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        AdditionalProperties: "{}"
+        error: "{}"
+      properties:
+        AdditionalProperties:
+          additionalProperties: false
+          type: object
+        created_at:
+          format: date-time
+          type: string
+        error:
+          additionalProperties: false
+          type: object
+        id:
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+      - id
     FormFile:
       additionalProperties: {}
       properties:
@@ -10792,6 +12455,55 @@ components:
       required:
       - namespace
       - object
+    SubmitAuthFlowRequest:
+      additionalProperties: {}
+      example:
+        init_code: init_code
+        identifier: identifier
+        password: password
+        code: code
+        traits: "{}"
+        method: password
+        provider: provider
+        totp_code: totp_code
+        lookup_secret: lookup_secret
+        email: email
+        token: token
+      properties:
+        code:
+          type: string
+        email:
+          format: email
+          type: string
+        identifier:
+          type: string
+        init_code:
+          type: string
+        lookup_secret:
+          type: string
+        method:
+          enum:
+          - password
+          - oidc
+          - profile
+          - code
+          - link
+          - totp
+          - lookup_secret
+          type: string
+        password:
+          type: string
+        provider:
+          type: string
+        token:
+          type: string
+        totp_code:
+          type: string
+        traits:
+          additionalProperties: false
+          type: object
+      required:
+      - method
     SwitchActiveRequest:
       additionalProperties: false
       example:
@@ -10857,6 +12569,48 @@ components:
         up_to: {}
       required:
       - up_to
+    UiNodeMeta:
+      additionalProperties: {}
+      example:
+        label:
+          context: "{}"
+          id: 6
+          text: text
+          AdditionalProperties: "{}"
+          type: type
+        AdditionalProperties: "{}"
+      properties:
+        AdditionalProperties:
+          additionalProperties: false
+          type: object
+        label:
+          $ref: "#/components/schemas/UiText"
+    UiText:
+      additionalProperties: {}
+      example:
+        context: "{}"
+        id: 6
+        text: text
+        AdditionalProperties: "{}"
+        type: type
+      properties:
+        AdditionalProperties:
+          additionalProperties: false
+          type: object
+        context:
+          additionalProperties: false
+          type: object
+        id:
+          format: int64
+          type: integer
+        text:
+          type: string
+        type:
+          type: string
+      required:
+      - id
+      - text
+      - type
     UpdateRolePermissionsRow:
       additionalProperties: false
       example:
