@@ -20,6 +20,7 @@ import type {
 	CreateAuthFlowRequest,
 	CreateUserRequest,
 	ErrorModel,
+	ExchangeSessionTokenResponse,
 	FlowError,
 	Identity,
 	ListTenantsResponse,
@@ -41,6 +42,8 @@ import {
 	CreateUserRequestToJSON,
 	ErrorModelFromJSON,
 	ErrorModelToJSON,
+	ExchangeSessionTokenResponseFromJSON,
+	ExchangeSessionTokenResponseToJSON,
 	FlowErrorFromJSON,
 	FlowErrorToJSON,
 	IdentityFromJSON,
@@ -68,6 +71,11 @@ export interface CreateSettingsFlowRequest {
 
 export interface CreateUserOperationRequest {
 	createUserRequest: CreateUserRequest;
+}
+
+export interface ExchangeSessionTokenRequest {
+	initCode: string;
+	returnToCode: string;
 }
 
 export interface GetAuthErrorRequest {
@@ -277,6 +285,70 @@ export class AuthApi extends runtime.BaseAPI {
 		initOverrides?: RequestInit | runtime.InitOverrideFunction,
 	): Promise<Identity> {
 		const response = await this.createUserRaw(requestParameters, initOverrides);
+		return await response.value();
+	}
+
+	/**
+	 * Exchange session token exchange codes for a session token
+	 */
+	async exchangeSessionTokenRaw(
+		requestParameters: ExchangeSessionTokenRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<ExchangeSessionTokenResponse>> {
+		if (requestParameters["initCode"] == null) {
+			throw new runtime.RequiredError(
+				"initCode",
+				'Required parameter "initCode" was null or undefined when calling exchangeSessionToken().',
+			);
+		}
+
+		if (requestParameters["returnToCode"] == null) {
+			throw new runtime.RequiredError(
+				"returnToCode",
+				'Required parameter "returnToCode" was null or undefined when calling exchangeSessionToken().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		if (requestParameters["initCode"] != null) {
+			queryParameters["init_code"] = requestParameters["initCode"];
+		}
+
+		if (requestParameters["returnToCode"] != null) {
+			queryParameters["return_to_code"] = requestParameters["returnToCode"];
+		}
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		let urlPath = `/api/v1/auth/sessions/token-exchange`;
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "GET",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			ExchangeSessionTokenResponseFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Exchange session token exchange codes for a session token
+	 */
+	async exchangeSessionToken(
+		requestParameters: ExchangeSessionTokenRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<ExchangeSessionTokenResponse> {
+		const response = await this.exchangeSessionTokenRaw(
+			requestParameters,
+			initOverrides,
+		);
 		return await response.value();
 	}
 

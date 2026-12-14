@@ -54,6 +54,7 @@ export * from "./EmailSystemTemplate";
 export * from "./EmailTemplate";
 export * from "./ErrorDetail";
 export * from "./ErrorModel";
+export * from "./ExchangeSessionTokenResponse";
 export * from "./FlowError";
 export * from "./FormFile";
 export * from "./GetMeterResponse";

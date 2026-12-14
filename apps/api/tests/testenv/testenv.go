@@ -162,6 +162,10 @@ func Start(t *testing.T) *Env {
 	env.PostgRESTURL = httpURL(t, ctx, stack, "postgrest", "3000/tcp")
 	phase("endpoint postgrest", t0)
 
+	t0 = time.Now()
+	waitForHTTP(t, env.KratosPublic+"/health/ready", 30*time.Second)
+	phase("wait kratos public", t0)
+
 	if stressMode() {
 		t0 = time.Now()
 		env.APIURL = httpURL(t, ctx, stack, "api", "8080/tcp")

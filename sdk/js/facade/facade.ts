@@ -26,6 +26,11 @@ export type AuthCreateAuthFlowParams = Pick<
 	>["createAuthFlowRequest"];
 };
 
+export type AuthExchangeSessionTokenParams = Pick<
+	NonNullable<Parameters<AuthApi["exchangeSessionToken"]>[0]>,
+	"initCode" | "returnToCode"
+>;
+
 export type AuthGetAuthErrorParams = Pick<
 	NonNullable<Parameters<AuthApi["getAuthError"]>[0]>,
 	"id"
@@ -162,6 +167,10 @@ export interface AuthNamespace {
 		>["createUserRequest"],
 		opts?: RequestOptions,
 	): ReturnType<AuthApi["createUser"]>;
+	exchangeSessionToken(
+		params: AuthExchangeSessionTokenParams,
+		opts?: RequestOptions,
+	): ReturnType<AuthApi["exchangeSessionToken"]>;
 	getActiveTenant(
 		opts?: RequestOptions,
 	): ReturnType<AuthApi["getActiveTenant"]>;
@@ -207,6 +216,8 @@ export function createAuth(configuration: Configuration): AuthNamespace {
 			authApi.createSettingsFlow({ createAuthFlowRequest: body }, opts),
 		createUser: (body, opts) =>
 			authApi.createUser({ createUserRequest: body }, opts),
+		exchangeSessionToken: (params, opts) =>
+			authApi.exchangeSessionToken(params, opts),
 		getActiveTenant: (opts) => authApi.getActiveTenant(opts),
 		getAuthError: (params, opts) => authApi.getAuthError(params, opts),
 		getAuthFlow: (params, opts) => authApi.getAuthFlow(params, opts),

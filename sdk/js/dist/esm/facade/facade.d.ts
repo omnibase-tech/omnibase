@@ -4,6 +4,7 @@ export type RequestOptions = RequestInit;
 export type AuthCreateAuthFlowParams = Pick<NonNullable<Parameters<AuthApi["createAuthFlow"]>[0]>, "type"> & {
     body: NonNullable<Parameters<AuthApi["createAuthFlow"]>[0]>["createAuthFlowRequest"];
 };
+export type AuthExchangeSessionTokenParams = Pick<NonNullable<Parameters<AuthApi["exchangeSessionToken"]>[0]>, "initCode" | "returnToCode">;
 export type AuthGetAuthErrorParams = Pick<NonNullable<Parameters<AuthApi["getAuthError"]>[0]>, "id">;
 export type AuthGetAuthFlowParams = Pick<NonNullable<Parameters<AuthApi["getAuthFlow"]>[0]>, "id" | "type">;
 export type AuthGetSettingsFlowParams = Pick<NonNullable<Parameters<AuthApi["getSettingsFlow"]>[0]>, "id">;
@@ -37,6 +38,7 @@ export interface AuthNamespace {
     createAuthFlow(params: AuthCreateAuthFlowParams, opts?: RequestOptions): ReturnType<AuthApi["createAuthFlow"]>;
     createSettingsFlow(body: NonNullable<Parameters<AuthApi["createSettingsFlow"]>[0]>["createAuthFlowRequest"], opts?: RequestOptions): ReturnType<AuthApi["createSettingsFlow"]>;
     createUser(body: NonNullable<Parameters<AuthApi["createUser"]>[0]>["createUserRequest"], opts?: RequestOptions): ReturnType<AuthApi["createUser"]>;
+    exchangeSessionToken(params: AuthExchangeSessionTokenParams, opts?: RequestOptions): ReturnType<AuthApi["exchangeSessionToken"]>;
     getActiveTenant(opts?: RequestOptions): ReturnType<AuthApi["getActiveTenant"]>;
     getAuthError(params: AuthGetAuthErrorParams, opts?: RequestOptions): ReturnType<AuthApi["getAuthError"]>;
     getAuthFlow(params: AuthGetAuthFlowParams, opts?: RequestOptions): ReturnType<AuthApi["getAuthFlow"]>;

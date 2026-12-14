@@ -10,7 +10,7 @@
  * Do not edit the class manually.
  */
 import * as runtime from "../runtime";
-import type { ActiveTenantResponse, AuthFlow, AuthFlowResult, CreateAuthFlowRequest, CreateUserRequest, FlowError, Identity, ListTenantsResponse, LogoutResponse, SessionResponse, SubmitAuthFlowRequest, WhoAmIBody } from "../models/index";
+import type { ActiveTenantResponse, AuthFlow, AuthFlowResult, CreateAuthFlowRequest, CreateUserRequest, ExchangeSessionTokenResponse, FlowError, Identity, ListTenantsResponse, LogoutResponse, SessionResponse, SubmitAuthFlowRequest, WhoAmIBody } from "../models/index";
 export interface CreateAuthFlowOperationRequest {
     type: CreateAuthFlowOperationTypeEnum;
     createAuthFlowRequest: CreateAuthFlowRequest;
@@ -20,6 +20,10 @@ export interface CreateSettingsFlowRequest {
 }
 export interface CreateUserOperationRequest {
     createUserRequest: CreateUserRequest;
+}
+export interface ExchangeSessionTokenRequest {
+    initCode: string;
+    returnToCode: string;
 }
 export interface GetAuthErrorRequest {
     id: string;
@@ -71,6 +75,14 @@ export declare class AuthApi extends runtime.BaseAPI {
      * Create a new user identity
      */
     createUser(requestParameters: CreateUserOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Identity>;
+    /**
+     * Exchange session token exchange codes for a session token
+     */
+    exchangeSessionTokenRaw(requestParameters: ExchangeSessionTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ExchangeSessionTokenResponse>>;
+    /**
+     * Exchange session token exchange codes for a session token
+     */
+    exchangeSessionToken(requestParameters: ExchangeSessionTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExchangeSessionTokenResponse>;
     /**
      * Get the active tenant for the authenticated user
      */
