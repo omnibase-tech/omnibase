@@ -14,12 +14,12 @@ func TestEmitFacade(t *testing.T) {
 	if err != nil {
 		t.Fatalf("build: %v", err)
 	}
-	files, err := New().Emit(api, emit.Options{TSTypesImport: "@acme/types"})
+	result, err := New().Emit(api, emit.Options{TSTypesImport: "@acme/types"})
 	if err != nil {
 		t.Fatalf("emit: %v", err)
 	}
 
-	facade := content(t, files, "facade.ts")
+	facade := content(t, result.Files, "facade.ts")
 	for _, want := range []string{
 		"import { StripeConfigApi, TenantsApi } from \"@acme/types\";",
 		"import { Configuration } from \"@acme/types\";",

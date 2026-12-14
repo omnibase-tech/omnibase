@@ -34,10 +34,18 @@ type Param struct {
 	Type     *Type  `json:"type,omitempty"`
 }
 
+type BodyField struct {
+	Name     string `json:"name"`
+	Required bool   `json:"required"`
+	Binary   bool   `json:"binary,omitempty"`
+	Type     *Type  `json:"type,omitempty"`
+}
+
 type Body struct {
-	Required    bool   `json:"required"`
-	ContentType string `json:"contentType,omitempty"`
-	Type        *Type  `json:"type,omitempty"`
+	Required    bool        `json:"required"`
+	ContentType string      `json:"contentType,omitempty"`
+	Type        *Type       `json:"type,omitempty"`
+	Fields      []BodyField `json:"fields,omitempty"`
 }
 
 type Response struct {
@@ -267,11 +275,45 @@ func parseBody(resolver *spec.Resolver, raw any) *Body {
 		return &Body{Required: spec.Bool(body["required"])}
 	}
 	schema := spec.Map(content[contentType])["schema"]
-	return &Body{
+	parsed := &Body{
 		Required:    spec.Bool(body["required"]),
 		ContentType: contentType,
 		Type:        typeOf(resolver, schema),
 	}
+	if isFormContentType(contentType) {
+		parsed.Fields = parseBodyFields(resolver, schema)
+	}
+	return parsed
+}
+
+func isFormContentType(contentType string) bool {
+	contentType = strings.ToLower(contentType)
+	return strings.Contains(contentType, "multipart/form-data") ||
+		strings.Contains(contentType, "application/x-www-form-urlencoded")
+}
+
+func parseBodyFields(resolver *spec.Resolver, raw any) []BodyField {
+	resolved := spec.Map(resolver.Resolve(raw))
+	properties := spec.Map(resolved["properties"])
+	required := map[string]bool{}
+	for _, item := range spec.Slice(resolved["required"]) {
+		required[spec.String(item)] = true
+	}
+
+	fields := make([]BodyField, 0, len(properties))
+	for _, name := range sortedKeys(properties) {
+		property := spec.Map(resolver.Resolve(properties[name]))
+		format := strings.ToLower(spec.String(property["format"]))
+		encoding := strings.ToLower(spec.String(property["contentEncoding"]))
+		typ := typeOf(resolver, property)
+		fields = append(fields, BodyField{
+			Name:     name,
+			Required: required[name],
+			Binary:   (format == "binary" || encoding == "binary") && typ != nil && typ.Kind == KindString,
+			Type:     typ,
+		})
+	}
+	return fields
 }
 
 func parseResponses(resolver *spec.Resolver, raw any) *Response {
@@ -512,7 +554,7 @@ func sortedKeys(values map[string]any) []string {
 }
 
 func (op Operation) OnlyBody() bool {
-	return op.Body != nil && len(op.Params) == 0
+	return op.Body != nil && len(op.Body.Fields) == 0 && len(op.Params) == 0
 }
 
 func (op Operation) Validate() error {

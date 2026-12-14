@@ -16,7 +16,12 @@ type Options struct {
 	ClientName    string
 }
 
+type Result struct {
+	Files      []File
+	Operations []string
+}
+
 type Emitter interface {
 	Name() string
-	Emit(api *ir.API, opts Options) ([]File, error)
+	Emit(api *ir.API, opts Options) (*Result, error)
 }

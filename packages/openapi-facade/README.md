@@ -136,12 +136,18 @@ client := facade.NewClient(configuration)
 tenants, err := client.Auth.ListTenants(ctx)
 ```
 
-The Go facade delegates to the generated `*APIService`s; each service exposes the raw generated service as `API` for multipart or advanced calls:
+The Go facade delegates to the generated `*APIService`s. Multipart/form bodies are wrapped with typed params; each service still exposes the raw generated service as `API` for advanced calls:
 
 ```go
-_, _, err := client.Database.API.UploadDatabaseMigrations(ctx).
-	Migrations(file).
-	Execute()
+migrations, err := os.Open("migrations.zip")
+if err != nil {
+	return err
+}
+defer migrations.Close()
+
+out, err := client.Database.UploadDatabaseMigrations(ctx, facade.DatabaseUploadDatabaseMigrationsParams{
+	Migrations: migrations,
+})
 ```
 
 ## Contributing

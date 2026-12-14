@@ -21,7 +21,7 @@ func (e *Emitter) Name() string {
 	return "go"
 }
 
-func (e *Emitter) Emit(api *ir.API, opts emit.Options) ([]emit.File, error) {
+func (e *Emitter) Emit(api *ir.API, opts emit.Options) (*emit.Result, error) {
 	pkg := opts.GoPackage
 	if pkg == "" {
 		pkg = "facade"
@@ -31,6 +31,12 @@ func (e *Emitter) Emit(api *ir.API, opts emit.Options) ([]emit.File, error) {
 	}
 	if opts.GoTypesImport == "" {
 		return nil, fmt.Errorf("go facade requires types_import (the generated base SDK)")
+	}
+
+	for _, op := range api.Operations {
+		if err := validateOperation(op); err != nil {
+			return nil, err
+		}
 	}
 
 	r := &renderer{api: api, opts: opts}
@@ -43,14 +49,19 @@ func (e *Emitter) Emit(api *ir.API, opts emit.Options) ([]emit.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []emit.File{{Path: "facade.go", Content: formatted}}, nil
+	return &emit.Result{
+		Files:      []emit.File{{Path: "facade.go", Content: formatted}},
+		Operations: r.emitted,
+	}, nil
 }
 
 type renderer struct {
 	api     *ir.API
 	opts    emit.Options
 	body    strings.Builder
+	emitted []string
 	usesCtx bool
+	usesOS  bool
 }
 
 func (r *renderer) render(pkg string) (string, error) {
@@ -126,6 +137,9 @@ func (r *renderer) imports() []string {
 	if r.usesCtx {
 		imports = append(imports, quote("context"))
 	}
+	if r.usesOS {
+		imports = append(imports, quote("os"))
+	}
 	sort.Strings(imports)
 	return imports
 }
@@ -135,9 +149,6 @@ func (r *renderer) renderNode(node *ir.Node) error {
 
 	methods := map[string]bool{}
 	for _, op := range node.Operations {
-		if needsEscape(op) {
-			continue
-		}
 		methods[emit.Pascal(op.ID)] = true
 	}
 	for _, child := range node.Children {
@@ -201,14 +212,9 @@ func (r *renderer) renderNode(node *ir.Node) error {
 	}
 
 	for _, op := range node.Operations {
-		if needsEscape(op) {
-			continue
-		}
-		if _, ok := pathArgFields(op); !ok {
-			continue
-		}
 		r.renderParams(op)
 		r.renderMethod(node, tags, op)
+		r.emitted = append(r.emitted, op.ID)
 	}
 
 	return nil
@@ -235,6 +241,21 @@ func (r *renderer) renderParams(op ir.Operation) {
 	if bodyType, _, ok := bodyInfo(op); ok {
 		r.body.WriteString("\tBody ")
 		r.body.WriteString(bodyType)
+		r.body.WriteString("\n")
+	}
+	for _, field := range formFields(op) {
+		r.body.WriteString("\t")
+		r.body.WriteString(emit.Pascal(field.Name))
+		r.body.WriteString(" ")
+		switch {
+		case field.Binary:
+			r.body.WriteString("*os.File")
+			r.usesOS = true
+		case field.Required:
+			r.body.WriteString(r.goType(field.Type))
+		default:
+			r.body.WriteString(r.goOptionalType(field.Type))
+		}
 		r.body.WriteString("\n")
 	}
 	r.body.WriteString("}\n\n")
@@ -290,9 +311,46 @@ func (r *renderer) renderMethod(node *ir.Node, tags []string, op ir.Operation) {
 		}
 	}
 
+	for _, field := range formFields(op) {
+		fieldName := emit.Pascal(field.Name)
+		setter := openAPIPascal(field.Name)
+		switch {
+		case field.Binary:
+			r.body.WriteString("\tif params.")
+			r.body.WriteString(fieldName)
+			r.body.WriteString(" != nil {\n\t\trequest = request.")
+			r.body.WriteString(setter)
+			r.body.WriteString("(params.")
+			r.body.WriteString(fieldName)
+			r.body.WriteString(")\n\t}\n")
+		case field.Required:
+			r.body.WriteString("\trequest = request.")
+			r.body.WriteString(setter)
+			r.body.WriteString("(params.")
+			r.body.WriteString(fieldName)
+			r.body.WriteString(")\n")
+		default:
+			r.body.WriteString("\tif params.")
+			r.body.WriteString(fieldName)
+			r.body.WriteString(" != nil {\n\t\trequest = request.")
+			r.body.WriteString(setter)
+			r.body.WriteString("(*params.")
+			r.body.WriteString(fieldName)
+			r.body.WriteString(")\n\t}\n")
+		}
+	}
+
 	for _, param := range nonPathParams(op) {
 		field := emit.Pascal(param.Name)
 		setter := openAPIPascal(param.Name)
+		if param.Required {
+			r.body.WriteString("\trequest = request.")
+			r.body.WriteString(setter)
+			r.body.WriteString("(params.")
+			r.body.WriteString(field)
+			r.body.WriteString(")\n")
+			continue
+		}
 		if nilable(param.Type) {
 			r.body.WriteString("\tif params.")
 			r.body.WriteString(field)
@@ -319,22 +377,20 @@ func (r *renderer) renderMethod(node *ir.Node, tags []string, op ir.Operation) {
 	r.body.WriteString("\tout, _, err := request.Execute()\n\treturn out, err\n}\n\n")
 }
 
-func needsEscape(op ir.Operation) bool {
-	for _, param := range op.Params {
-		if param.In != "path" && param.Required {
-			return true
-		}
+func validateOperation(op ir.Operation) error {
+	if op.Tag == "" {
+		return fmt.Errorf("operation %s has no tag; cannot map to a generated service", op.ID)
 	}
-	if op.Body == nil {
-		return false
+	if _, ok := pathArgFields(op); !ok {
+		return fmt.Errorf("operation %s: path parameters are not all declared in parameters", op.ID)
 	}
-	if isJSONBody(op.Body) {
-		if op.Body.Type != nil && op.Body.Type.Ref != "" {
-			return false
-		}
-		return op.Body.Type == nil || op.Body.Type.Kind != ir.KindObject
+	if op.Body == nil || len(op.Body.Fields) > 0 {
+		return nil
 	}
-	return true
+	if isJSONBody(op.Body) && op.Body.Type != nil && op.Body.Type.Ref != "" {
+		return nil
+	}
+	return fmt.Errorf("operation %s: request body must be a JSON $ref schema or a form body with named fields", op.ID)
 }
 
 func isJSONBody(body *ir.Body) bool {
@@ -343,13 +399,13 @@ func isJSONBody(body *ir.Body) bool {
 }
 
 func bodyInfo(op ir.Operation) (string, string, bool) {
-	if op.Body == nil {
+	if op.Body == nil || len(op.Body.Fields) > 0 {
 		return "", "", false
 	}
 	if op.Body.Type != nil && op.Body.Type.Ref != "" {
 		return "omnibase." + op.Body.Type.Ref, op.Body.Type.Ref, true
 	}
-	return "map[string]any", "Body", true
+	return "", "", false
 }
 
 func needsParamsStruct(op ir.Operation) bool {
@@ -418,6 +474,13 @@ func nonPathParams(op ir.Operation) []ir.Param {
 		}
 	}
 	return params
+}
+
+func formFields(op ir.Operation) []ir.BodyField {
+	if op.Body == nil {
+		return nil
+	}
+	return op.Body.Fields
 }
 
 func (r *renderer) goType(typ *ir.Type) string {

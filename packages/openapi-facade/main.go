@@ -9,8 +9,6 @@ import (
 	"strings"
 
 	"github.com/omnibase-tech/openapi-facade/internal/emit"
-	"github.com/omnibase-tech/openapi-facade/internal/emit/golang"
-	"github.com/omnibase-tech/openapi-facade/internal/emit/typescript"
 	"github.com/omnibase-tech/openapi-facade/internal/ir"
 	"github.com/omnibase-tech/openapi-facade/internal/pipeline"
 	"github.com/omnibase-tech/openapi-facade/internal/spec"
@@ -113,12 +111,7 @@ func run(args []string) error {
 		langs = languageList{"go", "typescript"}
 	}
 
-	registry := map[string]emit.Emitter{
-		"go":         golang.New(),
-		"golang":     golang.New(),
-		"ts":         typescript.New(),
-		"typescript": typescript.New(),
-	}
+	registry := pipeline.Emitters()
 	options := emit.Options{
 		GoPackage:     goPackage,
 		GoTypesImport: goTypes,
@@ -137,12 +130,15 @@ func run(args []string) error {
 		}
 		written[emitter.Name()] = true
 
-		files, err := emitter.Emit(api, options)
+		result, err := emitter.Emit(api, options)
 		if err != nil {
 			return err
 		}
+		if err := pipeline.VerifyCoverage(emitter.Name(), api.Operations, result.Operations); err != nil {
+			return err
+		}
 		directory := filepath.Join(output, emitter.Name())
-		for _, file := range files {
+		for _, file := range result.Files {
 			target := filepath.Join(directory, file.Path)
 			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 				return err

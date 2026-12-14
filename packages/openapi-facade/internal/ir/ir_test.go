@@ -90,6 +90,56 @@ func TestNamespaceFallbackSplitsPascalCase(t *testing.T) {
 	}
 }
 
+func TestFormBodyFields(t *testing.T) {
+	document, err := spec.Parse([]byte(`{
+      "openapi": "3.0.0",
+      "info": {"title": "T", "version": "1"},
+      "paths": {
+        "/migrations/down": {
+          "post": {
+            "operationId": "rollbackDatabaseMigrations",
+            "tags": ["Database"],
+            "requestBody": {
+              "required": true,
+              "content": {"multipart/form-data": {"schema": {
+                "type": "object",
+                "required": ["migrations", "steps"],
+                "properties": {
+                  "migrations": {"type": "string", "format": "binary"},
+                  "steps": {"type": "string"}
+                }
+              }}}
+            },
+            "responses": {"200": {"description": "ok"}}
+          }
+        }
+      }
+    }`), "test.json")
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	api, err := Build(document, Options{})
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	body := api.Operations[0].Body
+	if body == nil {
+		t.Fatal("expected body")
+	}
+	if len(body.Fields) != 2 {
+		t.Fatalf("fields = %+v", body.Fields)
+	}
+	if body.Fields[0].Name != "migrations" || !body.Fields[0].Binary || !body.Fields[0].Required {
+		t.Fatalf("migrations = %+v", body.Fields[0])
+	}
+	if body.Fields[1].Name != "steps" || body.Fields[1].Binary || !body.Fields[1].Required {
+		t.Fatalf("steps = %+v", body.Fields[1])
+	}
+	if api.Operations[0].OnlyBody() {
+		t.Fatal("form body should not be treated as body-only")
+	}
+}
+
 func child(node *Node, segment string) *Node {
 	for _, candidate := range node.Children {
 		if candidate.Segment == segment {

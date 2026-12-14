@@ -94,7 +94,8 @@ The TS facade requires `types_import` (the generated base package). The Go facad
 
 - The facade wraps the generated SDK for its language. Do not reimplement HTTP, request/response serialization, multipart, auth, or error types.
 - TS derives types from the generated API signatures (`Parameters`, `ReturnType`). Go cannot, so the Go emitter maps OpenAPI types to Go types and delegates to generated builder chains.
-- Multipart bodies, inline bodies that cannot be typed, and required non-path parameters are not wrapped. Each service exposes the raw generated service as `API` for those cases.
+- Every operation must be wrapped. Each emitter records the operations it emitted in `emit.Result.Operations`; the pipeline fails generation if any operation is missing.
+- Multipart/form bodies are wrapped as typed params (`*os.File` for binary fields, pointers for optional text). JSON request bodies must use a `$ref` schema; untyped bodies are a generation error, not a silent skip.
 - Keep the tool generic. OmniBase-specific names, package paths, or auth logic belong in `openapi-facade.toml`, target commands, and templates, not in the emitters.
 - Deterministic output: sort map-derived keys and avoid timestamps.
 
@@ -103,8 +104,8 @@ The TS facade requires `types_import` (the generated base package). The Go facad
 1. Implement `emit.Emitter` (`Name`, `Emit`) in `internal/emit/<language>`.
 2. Consume `*ir.API`; keep the IR language-neutral.
 3. Wrap the generated SDK for that language instead of owning runtime behavior.
-4. Register the emitter in `main.go` and `internal/pipeline/pipeline.go`.
-5. Add emitter tests using `internal/testutil`.
+4. Register the emitter in `Emitters()` in `internal/pipeline/pipeline.go`.
+5. Add emitter tests using `internal/testutil`, including an assertion that `Result.Operations` covers every operation.
 6. Document the output and config in `README.md`.
 
 ## Adding or changing an operation
@@ -118,7 +119,7 @@ The TS facade requires `types_import` (the generated base package). The Go facad
    bun run build:packages
    cd sdk/go && go build ./...
    ```
-5. If the operation has a multipart body, an inline body that cannot be typed, or required non-path parameters, confirm the `API` escape hatch works; extend the Go emitter only if wrapping is worth the added mapping.
+5. If the operation has a multipart/form body, confirm the generated `Params` struct includes the form fields. If the body is an inline JSON schema, add a named `$ref` schema in the API types; the Go emitter rejects untyped bodies instead of skipping them.
 
 ## PR checklist
 

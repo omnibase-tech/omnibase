@@ -5,6 +5,7 @@ package facade
 import (
 	"context"
 	omnibase "github.com/omnibase-tech/omnibase/sdk/go"
+	"os"
 )
 
 type Client struct {
@@ -69,6 +70,19 @@ func (s *AuthService) CreateSettingsFlow(ctx context.Context, body omnibase.Crea
 func (s *AuthService) CreateUser(ctx context.Context, body omnibase.CreateUserRequest) (*omnibase.Identity, error) {
 	request := s.API.CreateUser(ctx)
 	request = request.CreateUserRequest(body)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type AuthExchangeSessionTokenParams struct {
+	InitCode     string
+	ReturnToCode string
+}
+
+func (s *AuthService) ExchangeSessionToken(ctx context.Context, params AuthExchangeSessionTokenParams) (*omnibase.ExchangeSessionTokenResponse, error) {
+	request := s.API.ExchangeSessionToken(ctx)
+	request = request.InitCode(params.InitCode)
+	request = request.ReturnToCode(params.ReturnToCode)
 	out, _, err := request.Execute()
 	return out, err
 }
@@ -199,8 +213,49 @@ func (s *DatabaseService) GenerateDatabaseTypes(ctx context.Context, params Data
 	return out, err
 }
 
+type DatabaseGetDatabaseMigrationStatusParams struct {
+	Migrations *os.File
+}
+
+func (s *DatabaseService) GetDatabaseMigrationStatus(ctx context.Context, params DatabaseGetDatabaseMigrationStatusParams) (*omnibase.StatusResult, error) {
+	request := s.API.GetDatabaseMigrationStatus(ctx)
+	if params.Migrations != nil {
+		request = request.Migrations(params.Migrations)
+	}
+	out, _, err := request.Execute()
+	return out, err
+}
+
 func (s *DatabaseService) GetPlatformMigrations(ctx context.Context) (*omnibase.PlatformMigrationsResponse, error) {
 	request := s.API.GetPlatformMigrations(ctx)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type DatabaseRollbackDatabaseMigrationsParams struct {
+	Migrations *os.File
+	Steps      string
+}
+
+func (s *DatabaseService) RollbackDatabaseMigrations(ctx context.Context, params DatabaseRollbackDatabaseMigrationsParams) (*omnibase.MigrationsDownResponse, error) {
+	request := s.API.RollbackDatabaseMigrations(ctx)
+	if params.Migrations != nil {
+		request = request.Migrations(params.Migrations)
+	}
+	request = request.Steps(params.Steps)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type DatabaseUploadDatabaseMigrationsParams struct {
+	Migrations *os.File
+}
+
+func (s *DatabaseService) UploadDatabaseMigrations(ctx context.Context, params DatabaseUploadDatabaseMigrationsParams) (*omnibase.ApplyMigrationsResponse, error) {
+	request := s.API.UploadDatabaseMigrations(ctx)
+	if params.Migrations != nil {
+		request = request.Migrations(params.Migrations)
+	}
 	out, _, err := request.Execute()
 	return out, err
 }
@@ -324,6 +379,19 @@ func (s *PermissionsService) CreateRelationship(ctx context.Context, body omniba
 func (s *PermissionsService) DeleteRelationship(ctx context.Context, body omnibase.DeleteRelationshipRequest) (*omnibase.DeleteRelationshipResponse, error) {
 	request := s.API.DeleteRelationship(ctx)
 	request = request.DeleteRelationshipRequest(body)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type PermissionsDeployPermissionNamespacesParams struct {
+	Namespaces *os.File
+}
+
+func (s *PermissionsService) DeployPermissionNamespaces(ctx context.Context, params PermissionsDeployPermissionNamespacesParams) (*omnibase.DeployNamespacesResponse, error) {
+	request := s.API.DeployPermissionNamespaces(ctx)
+	if params.Namespaces != nil {
+		request = request.Namespaces(params.Namespaces)
+	}
 	out, _, err := request.Execute()
 	return out, err
 }

@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/omnibase-tech/openapi-facade/internal/config"
@@ -61,12 +62,7 @@ func Run(configPath string, opts Options) error {
 		return err
 	}
 
-	emitters := map[string]emit.Emitter{
-		"go":         golang.New(),
-		"golang":     golang.New(),
-		"ts":         typescript.New(),
-		"typescript": typescript.New(),
-	}
+	emitters := Emitters()
 
 	var temps []string
 	defer func() {
@@ -134,14 +130,17 @@ func Run(configPath string, opts Options) error {
 		if opts.DryRun {
 			fmt.Printf("[dry-run] emit %s facade -> %s\n", emitter.Name(), facadeOut)
 		} else {
-			if err := os.RemoveAll(facadeOut); err != nil {
-				return err
-			}
-			files, err := emitter.Emit(api, options)
+			result, err := emitter.Emit(api, options)
 			if err != nil {
 				return err
 			}
-			for _, file := range files {
+			if err := VerifyCoverage(emitter.Name(), api.Operations, result.Operations); err != nil {
+				return err
+			}
+			if err := os.RemoveAll(facadeOut); err != nil {
+				return err
+			}
+			for _, file := range result.Files {
 				if err := writeFile(filepath.Join(facadeOut, file.Path), file.Content); err != nil {
 					return err
 				}
@@ -171,6 +170,39 @@ func Run(configPath string, opts Options) error {
 		}
 	}
 
+	return nil
+}
+
+func Emitters() map[string]emit.Emitter {
+	return map[string]emit.Emitter{
+		"go":         golang.New(),
+		"golang":     golang.New(),
+		"ts":         typescript.New(),
+		"typescript": typescript.New(),
+	}
+}
+
+func VerifyCoverage(name string, ops []ir.Operation, emitted []string) error {
+	want := make(map[string]struct{}, len(ops))
+	for _, op := range ops {
+		want[op.ID] = struct{}{}
+	}
+
+	have := make(map[string]struct{}, len(emitted))
+	for _, id := range emitted {
+		have[id] = struct{}{}
+	}
+
+	var missing []string
+	for id := range want {
+		if _, ok := have[id]; !ok {
+			missing = append(missing, id)
+		}
+	}
+	if len(missing) > 0 {
+		sort.Strings(missing)
+		return fmt.Errorf("%s facade is missing %d operation(s): %s", name, len(missing), strings.Join(missing, ", "))
+	}
 	return nil
 }
 
