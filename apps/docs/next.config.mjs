@@ -10,7 +10,7 @@ const versions = JSON.parse(
 	readFileSync(resolve(docsRoot, "content/versions.json"), "utf8"),
 );
 
-const versionedSections = ["api", "cli", "nextjs", "react", "shadcn"];
+const versionedSections = ["api", "cli", "shadcn"];
 const sectionVersion = (section) => versions[section] ?? "dev";
 const unversionedPath =
 	"(?!dev(?:/|$)|latest(?:/|$)|\\d+\\.\\d+(?:\\.\\d+)?(?:/|$)).+";
@@ -19,8 +19,6 @@ const legacyPrefixes = [
 	["/reference/api/v1", "api"],
 	["/reference/api", "api"],
 	["/reference/cli", "cli"],
-	["/reference/sdk/nextjs", "nextjs"],
-	["/reference/sdk/react", "react"],
 	["/reference/sdk/shadcn", "shadcn"],
 	["/components", "shadcn"],
 ];

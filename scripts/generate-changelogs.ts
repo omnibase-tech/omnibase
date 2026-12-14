@@ -29,20 +29,6 @@ export const CHANGELOG_PACKAGES: ChangelogPackage[] = [
 		section: "cli",
 	},
 	{
-		id: "nextjs",
-		title: "Next.js",
-		changelog: "sdk/nextjs/CHANGELOG.md",
-		tagPrefix: "nextjs",
-		section: "nextjs",
-	},
-	{
-		id: "react",
-		title: "React",
-		changelog: "sdk/react/CHANGELOG.md",
-		tagPrefix: "react",
-		section: "react",
-	},
-	{
 		id: "shadcn",
 		title: "Shadcn",
 		changelog: "components/shadcn/CHANGELOG.md",

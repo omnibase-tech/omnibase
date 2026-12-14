@@ -46,30 +46,6 @@ interface TypeDocTarget {
 
 const TYPEDOC_TARGETS: TypeDocTarget[] = [
 	{
-		name: "@omnibase/nextjs",
-		title: "Next.js",
-		description: "Authentication, session, and middleware helpers for Next.js",
-		icon: "Layers",
-		packagePath: "sdk/nextjs",
-		entryPoints: ["src/auth/index.ts", "src/middleware/index.ts"],
-		outputDir: "nextjs",
-		versioned: true,
-		versionEnv: "NEXTJS_VERSION",
-		tagPrefix: "nextjs",
-	},
-	{
-		name: "@omnibase/react",
-		title: "React",
-		description: "Hooks and components for authenticated React interfaces",
-		icon: "Atom",
-		packagePath: "sdk/react",
-		entryPoints: ["src/index.ts"],
-		outputDir: "react",
-		versioned: true,
-		versionEnv: "REACT_VERSION",
-		tagPrefix: "react",
-	},
-	{
 		name: "@omnibase/shadcn",
 		title: "Shadcn",
 		description:
@@ -773,7 +749,7 @@ async function dedupeSectionPages(
 }
 
 async function dedupeExistingSections(): Promise<void> {
-	const sections = ["api", "cli", "nextjs", "react", "shadcn"];
+	const sections = ["api", "cli", "shadcn"];
 	for (const section of sections) {
 		const sectionDir = join(DOCS_CONTENT, section);
 		if (!existsSync(sectionDir)) continue;
@@ -1653,8 +1629,6 @@ async function writeVersionsManifest(): Promise<void> {
 	const resolved = {
 		api: resolveVersion("API_VERSION", "api"),
 		cli: resolveVersion("CLI_VERSION", "cli"),
-		nextjs: resolveVersion("NEXTJS_VERSION", "nextjs"),
-		react: resolveVersion("REACT_VERSION", "react"),
 		shadcn: resolveVersion("SHADCN_VERSION", "shadcn"),
 	};
 	const manifest = await readVersionsManifest();

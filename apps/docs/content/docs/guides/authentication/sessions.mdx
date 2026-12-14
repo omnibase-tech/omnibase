@@ -4,12 +4,11 @@ description: Managing user sessions in Omnibase applications
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
 # Session Management
 
-Sessions in Omnibase track authenticated users across requests. This guide covers how to set up session providers, retrieve session data, and protect routes.
+Sessions in Omnibase track authenticated users across requests. The API returns a session token; your app stores it and sends it as `X-Session-Token` or the `omnibase_session_token` cookie.
 
 ## Session Architecture
 
@@ -31,168 +30,91 @@ Sessions in Omnibase track authenticated users across requests. This guide cover
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-## Session Provider (Next.js)
+## Reading the Session
 
-The `SessionProvider` is an async server component that fetches the session and provides it to the component tree.
+Call `getSession` from a server context. It returns the session, the identity, and the active tenant when one is selected:
 
-### Setup
+```ts title="lib/session.ts"
+import { Configuration, ResponseError, createClient } from '@omnibase/sdk';
+import { cookies } from 'next/headers';
 
-Add the provider to your root layout:
+export async function getSession() {
+  const token = (await cookies()).get('omnibase_session_token')?.value;
+  if (!token) return null;
 
-```tsx title="app/layout.tsx"
-import { SessionProvider } from '@omnibase/nextjs/auth';
-
-export default async function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en">
-      <body>
-        <SessionProvider>
-          {children}
-        </SessionProvider>
-      </body>
-    </html>
+  const omnibase = createClient(
+    new Configuration({
+      basePath: process.env.OMNIBASE_API_URL,
+      headers: { 'X-Session-Token': token },
+    }),
   );
+
+  try {
+    return await omnibase.auth.getSession();
+  } catch (error) {
+    if (error instanceof ResponseError && error.response.status === 401) {
+      return null;
+    }
+    throw error;
+  }
 }
 ```
 
-<Callout type="info">
-`SessionProvider` is a server component. It fetches the session on the server and hydrates the client with the session data.
-</Callout>
+The response is `{ session, identity, tenant? }`:
 
-## Getting Session Data
+- `identity.metadata_public.is_in_tenant` tells you whether the user belongs to a tenant.
+- `tenant` is the active tenant object, or absent when none is selected.
 
-### Server Components (Recommended)
+## Route Protection
 
-Use `getServerSession()` in server components for optimal performance:
+Check the session where the server renders a protected tree:
 
-```tsx title="app/dashboard/page.tsx"
-import { getServerSession } from '@omnibase/nextjs/auth';
+```ts title="lib/session.ts"
 import { redirect } from 'next/navigation';
 
-export default async function DashboardPage() {
-  const session = await getServerSession();
-
-  if (!session || !session.active) {
-    redirect('/auth/login');
-  }
-
-  return (
-    <div>
-      <h1>Welcome, {session.identity.traits.email}!</h1>
-      <p>User ID: {session.identity.id}</p>
-      <p>Session expires: {new Date(session.expires_at).toLocaleString()}</p>
-    </div>
-  );
+export async function protectedRoute(redirectTo = '/auth/login') {
+  const session = await getSession();
+  if (!session?.identity) redirect(redirectTo);
+  if (!session.tenant) redirect('/onboarding');
+  return session;
 }
 ```
 
-### Protected Route Helper
-
-For pages that always require authentication, use `protectedRoute()`:
-
-```tsx title="app/settings/page.tsx"
-import { protectedRoute } from '@omnibase/nextjs/auth';
-
-export default async function SettingsPage() {
-  // Automatically redirects to /auth/login if not authenticated
-  const session = await protectedRoute('/auth/login');
-
-  return (
-    <div>
-      <h1>Settings for {session.identity.traits.name.first}</h1>
-      {/* Settings form */}
-    </div>
-  );
-}
+```tsx title="app/(app)/layout.tsx"
+const session = await protectedRoute();
+return <Shell session={session}>{children}</Shell>;
 ```
 
-### Client Components (React)
+There is no framework middleware to configure. The check runs wherever the server renders the protected layout, and it reads the tenant from the session instead of making a separate tenant lookup.
 
-For client-side session access in React applications:
+## Logout
 
-<Tabs items={['React SDK', 'Next.js (via context)']}>
-<Tab value="React SDK">
-```tsx title="components/UserProfile.tsx"
-'use client';
+Call `logout` with the request cookies, then clear the local token:
 
-import { useSession } from '@omnibase/react';
-
-export function UserProfile() {
-  const { session, loading } = useSession();
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-
-  if (!session || !session.active) {
-    return <div>Please log in to continue</div>;
-  }
-
-  return (
-    <div>
-      <img src={session.identity.traits.picture} alt="Profile" />
-      <h2>{session.identity.traits.email}</h2>
-      <p>Member since: {new Date(session.identity.created_at).toLocaleDateString()}</p>
-    </div>
-  );
-}
-```
-</Tab>
-
-<Tab value="Next.js (via context)">
-When using `SessionProvider`, you can access session data via the Ory Elements session hook:
-
-```tsx title="components/UserMenu.tsx"
-'use client';
-
-import { useSession } from '@ory/elements-react/client';
-
-export function UserMenu() {
-  const session = useSession();
-
-  if (!session) {
-    return <a href="/auth/login">Sign In</a>;
-  }
-
-  return (
-    <div>
-      <span>{session.identity?.traits?.email}</span>
-      <a href="/api/auth/logout">Sign Out</a>
-    </div>
-  );
-}
-```
-</Tab>
-</Tabs>
-
-## Implementing Logout
-
-### SDK Method
-
-Call `logout` with the session token configured on the client, then clear the session cookie:
-
-```typescript title="app/api/auth/logout/route.ts"
+```ts title="app/api/auth/logout/route.ts"
 import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/server';
 
-export async function POST() {
-  const omnibase = await createClient();
-  await omnibase.auth.logout({});
-
+export async function POST(req: Request) {
   const store = await cookies();
-  store.delete('omnibase_session_token');
+  const cookie = store
+    .getAll()
+    .map((item) => `${item.name}=${item.value}`)
+    .join('; ');
 
-  return new Response(null, { status: 303, headers: { Location: '/auth/login' } });
+  const omnibase = await createClient();
+  try {
+    await omnibase.auth.logout({ cookie });
+  } catch {
+    // Token-only sessions are logged out by deleting the cookie below.
+  }
+
+  const res = NextResponse.redirect(new URL('/auth/login', req.url));
+  res.cookies.delete('omnibase_session_token');
+  return res;
 }
 ```
-
-<Callout type="info">
-`getLogoutFlow` from `@omnibase/nextjs` still works but is part of the legacy Next.js helpers. Prefer `omnibase.auth.logout` so the same code works across frameworks.
-</Callout>
 
 Then call it from a form or button:
 
@@ -206,73 +128,40 @@ export function LogoutButton() {
 }
 ```
 
-### Client-Side Method (React)
-
-For React applications without Next.js:
-
-```tsx title="components/LogoutButton.tsx"
-'use client';
-
-import { useAuth } from '@omnibase/react';
-
-export function LogoutButton() {
-  const auth = useAuth();
-
-  const handleLogout = async () => {
-    const { data } = await auth.createBrowserLogoutFlow();
-    window.location.href = data.logout_url;
-  };
-
-  return <button onClick={handleLogout}>Sign Out</button>;
-}
-```
-
 ## Session Cookies
-
-Omnibase uses these cookies for authentication:
 
 | Cookie | Purpose |
 |--------|---------|
 | `omnibase_session_token` | First-party session token; the API accepts it as `X-Session-Token` or this cookie |
-| `ory_kratos_session` | Ory Kratos session cookie; used by the Next.js SDK fallback when no Omnibase token is present |
-| `ory_kratos_continuity` | Flow continuity for multi-step auth flows |
 
 <Callout type="warn">
-All cookies are HTTP-only and secure. Never attempt to read or modify them via JavaScript.
+The session cookie is HTTP-only. Never read or modify it from client JavaScript.
 </Callout>
 
 ## Session with Tenant Context
 
-When a user has an active tenant, the session includes tenant information:
+Use the `tenant` returned by `getSession` for tenant-aware UI:
 
 ```tsx title="app/dashboard/page.tsx"
-import { getServerSession, getSessionConfiguration } from '@omnibase/nextjs/auth';
-import { createClient } from '@omnibase/sdk';
+import { protectedRoute } from '@/lib/session';
 
 export default async function DashboardPage() {
-  const session = await getServerSession();
-
-  if (!session?.active) {
-    redirect('/auth/login');
-  }
-
-  // Get the active tenant for this user
-  const omnibase = createClient(await getSessionConfiguration());
-
-  const { tenant } = await omnibase.auth.getActiveTenant();
+  const session = await protectedRoute();
 
   return (
     <div>
       <h1>Dashboard</h1>
-      {tenant ? (
-        <p>Organization: {tenant.name}</p>
+      {session.tenant ? (
+        <p>Organization: {session.tenant.name}</p>
       ) : (
-        <a href="/auth/onboarding">Create or join an organization</a>
+        <a href="/onboarding">Create or join an organization</a>
       )}
     </div>
   );
 }
 ```
+
+If you need the full list of tenants for a switcher, call `omnibase.auth.listTenants()` where the switcher renders; the session already answers the access check.
 
 ## Session Validation Flow
 
@@ -280,72 +169,57 @@ export default async function DashboardPage() {
 <Step>
 ### Request Arrives
 
-Browser sends request with session cookie to your Next.js app.
+The browser sends the session token as a cookie or `X-Session-Token` header.
 </Step>
 
 <Step>
-### Middleware Validates
+### Server Reads the Session
 
-`createOmniBaseMiddleware` checks the session and tenant membership.
+Your server helper calls `omnibase.auth.getSession()` with the token.
 </Step>
 
 <Step>
-### Session Retrieved
+### API Validates
 
-`getServerSession()` or `protectedRoute()` fetches full session data.
+The API validates the token, loads the identity, and resolves the active tenant.
 </Step>
 
 <Step>
 ### Component Renders
 
-Your page/component receives the authenticated user's session.
+Your page or layout receives `{ session, identity, tenant }` and renders.
 </Step>
 </Steps>
 
 ## Error Handling
 
-Handle session errors gracefully:
+Handle session errors at the helper boundary:
 
 ```tsx
-import { getServerSession } from '@omnibase/nextjs/auth';
+import { protectedRoute } from '@/lib/session';
 
 export default async function ProfilePage() {
   try {
-    const session = await getServerSession();
-
-    if (!session) {
-      // No session - user is not logged in
-      return <LoginPrompt />;
-    }
-
-    if (!session.active) {
-      // Session expired
-      return <SessionExpiredMessage />;
-    }
-
+    const session = await protectedRoute();
     return <ProfileContent session={session} />;
   } catch (error) {
-    // Auth service unavailable
     console.error('Failed to fetch session:', error);
     return <ServiceUnavailableMessage />;
   }
 }
 ```
 
+A `401` from the API means there is no valid session; a network or `5xx` error means the auth service is unavailable and should not be treated as a logout.
+
 ## Best Practices
 
-1. **Prefer server-side session checks** - Use `getServerSession()` in server components for security and performance.
-
-2. **Use `protectedRoute()` for authenticated-only pages** - It handles redirects automatically.
-
-3. **Don't store sensitive data in session traits** - Traits are visible to the client.
-
-4. **Handle loading states** - Always show loading UI while `useSession()` is fetching.
-
-5. **Implement proper logout** - Clear all auth cookies and redirect to login.
+1. **Check sessions on the server** — read the token in a server helper and pass only what the UI needs to the client.
+2. **Gate tenants with `session.tenant`** — it is resolved with the session, so no extra tenant request is needed.
+3. **Keep the token out of client JavaScript** — store it in an HTTP-only cookie.
+4. **Handle `401` and transport errors differently** — `401` is logged out; `5xx`/network is unavailable.
+5. **Clear the token on logout** — deleting `omnibase_session_token` is the logout for token clients.
 
 ## Related
 
 - [Authentication Flows](/guides/authentication/flows) - Implement login, registration, and recovery
-- [Middleware](/guides/authentication/middleware) - Protect routes with middleware
 - [Multi-Tenancy](/guides/multi-tenancy) - How sessions work with tenants

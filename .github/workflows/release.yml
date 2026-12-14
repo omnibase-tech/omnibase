@@ -6,7 +6,7 @@ on:
       packages:
         description: >-
           What to release: "all", or a comma-separated list of
-          api, react, nextjs, shadcn, cli
+          api, shadcn, cli
         type: string
         default: all
 
@@ -46,8 +46,8 @@ jobs:
           [ -z "$SEL" ] && SEL=all
 
           DOCKER='[]'
-          NPM='[{"package":"sdk/react","name":"react"},{"package":"sdk/nextjs","name":"nextjs"},{"package":"components/shadcn","name":"shadcn"},{"package":"packages/cli","name":"cli"}]'
-          KNOWN="api react nextjs shadcn cli"
+          NPM='[{"package":"components/shadcn","name":"shadcn"},{"package":"packages/cli","name":"cli"}]'
+          KNOWN="api shadcn cli"
 
           if [ "$SEL" != "all" ]; then
             for name in ${SEL//,/ }; do

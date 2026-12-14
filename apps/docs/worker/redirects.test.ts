@@ -2,10 +2,7 @@ import { describe, expect, test } from "bun:test";
 import versionData from "../content/versions.json";
 import { resolveRedirect } from "./redirects";
 
-const versions = versionData as Record<
-	"api" | "cli" | "nextjs" | "react" | "shadcn",
-	string
->;
+const versions = versionData as Record<"api" | "cli" | "shadcn", string>;
 
 const resolve = (
 	path: string,
@@ -46,7 +43,6 @@ describe("resolveRedirect", () => {
 	});
 
 	test("resolves the latest alias", () => {
-		expect(resolve("/nextjs/latest")).toBe(`/nextjs/${versions.nextjs}`);
 		expect(resolve("/shadcn/latest/foo")).toBe(
 			`/shadcn/${versions.shadcn}/foo`,
 		);
@@ -59,7 +55,6 @@ describe("resolveRedirect", () => {
 			`/api/${versions.api}/auth/whoAmI`,
 		);
 		expect(resolve("/reference/cli/start")).toBe(`/cli/${versions.cli}/start`);
-		expect(resolve("/reference/sdk/react")).toBe(`/react/${versions.react}`);
 		expect(resolve("/components/button")).toBe(
 			`/shadcn/${versions.shadcn}/button`,
 		);
@@ -81,13 +76,12 @@ describe("resolveRedirect", () => {
 	});
 
 	test("redirects collapsed versions to the version that replaced them", () => {
-		const aliases = { nextjs: { "0.8": "0.10", "0.9": "0.10" } };
-		expect(resolve("/nextjs/0.9/Auth/functions", aliases)).toBe(
-			"/nextjs/0.10/Auth/functions",
-		);
-		expect(resolve("/nextjs/0.8", aliases)).toBe("/nextjs/0.10");
-		expect(resolve("/nextjs/0.10/Auth", aliases)).toBeNull();
-		expect(resolve("/cli/0.9/start", aliases)).toBeNull();
+		const latest = versions.cli;
+		const aliases = { cli: { "0.0": latest, "0.1": latest } };
+		expect(resolve("/cli/0.1/start", aliases)).toBe(`/cli/${latest}/start`);
+		expect(resolve("/cli/0.0", aliases)).toBe(`/cli/${latest}`);
+		expect(resolve(`/cli/${latest}/start`, aliases)).toBeNull();
+		expect(resolve("/api/0.9/start", aliases)).toBeNull();
 	});
 
 	test("redirects per-route fallbacks only for omitted pages", () => {

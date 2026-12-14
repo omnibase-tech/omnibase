@@ -254,8 +254,7 @@ Here's how to handle invitation acceptance in a Next.js app:
 
 ```tsx
 // app/auth/onboarding/page.tsx
-import { createClient } from '@omnibase/sdk';
-import { getSessionConfiguration } from '@omnibase/nextjs/auth';
+import { createClient } from '@/lib/server';
 import { redirect } from 'next/navigation';
 
 export default async function OnboardingPage({
@@ -278,7 +277,7 @@ async function AcceptInviteForm({ token }: { token: string }) {
   async function acceptInvite() {
     'use server';
 
-    const omnibase = createClient(await getSessionConfiguration());
+    const omnibase = await createClient();
 
     await omnibase.tenants.invites.acceptInvite({ token });
 

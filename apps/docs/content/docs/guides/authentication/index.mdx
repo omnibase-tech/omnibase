@@ -8,7 +8,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { File, Folder, Files } from 'fumadocs-ui/components/files';
-import { KeyRound, Users, Shield, Settings } from 'lucide-react';
+import { KeyRound, Users, Settings } from 'lucide-react';
 
 # Authentication
 
@@ -22,9 +22,6 @@ Omnibase Auth provides a complete authentication system with email/password logi
   </Card>
   <Card title="Session Management" icon={<KeyRound />} href="/guides/authentication/sessions">
     Session tokens you store server-side or send as a header
-  </Card>
-  <Card title="Route Protection" icon={<Shield />} href="/guides/authentication/middleware">
-    Next.js middleware for route protection and tenant checks
   </Card>
   <Card title="Account Settings" icon={<Settings />} href="/guides/authentication/flows#per-flow-notes">
     Profile, password, and MFA management
@@ -141,16 +138,25 @@ The `formDataToSubmitBody` and `handleAuthFlowResult` helpers are in the [flows 
 <Step>
 ### Add the tenant check
 
-After login, send users without a tenant to onboarding. The dashboard checks the session and renders the tenant creator:
+After login, send users without an active tenant to onboarding. `getSession` returns the active `tenant` and `identity.metadata_public`:
 
 ```tsx title="app/auth/onboarding/page.tsx"
-import { protectedRoute } from '@omnibase/nextjs/auth';
 import { TenantCreator } from '@omnibase/shadcn';
 import { createClient } from '@/lib/server';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+
+async function getSession() {
+  const token = (await cookies()).get('omnibase_session_token')?.value;
+  if (!token) return null;
+  const omnibase = await createClient();
+  return omnibase.auth.getSession();
+}
 
 export default async function OnboardingPage() {
-  const session = await protectedRoute('/auth/login');
+  const session = await getSession();
+  if (!session) redirect('/auth/login');
+  if (session.tenant) redirect('/');
 
   return (
     <TenantCreator
@@ -180,33 +186,23 @@ export default async function OnboardingPage() {
 The same flow works in Go, Hono, SvelteKit, or a plain server. See the [flows guide](/guides/authentication/flows) for Go and Hono + htmx recipes, and [Auth Flows](/concepts/auth-flows) for the contract.
 </Callout>
 
-## Middleware Setup (Next.js)
+## Route Protection
 
-The Next.js middleware is still available for route protection and tenant checks. New framework-agnostic apps generally check the session at the edge of each request instead.
+There is no framework middleware in the SDK. Check the session at the server boundary where you render protected routes. The [`getSession` helper](/guides/authentication/sessions#reading-the-session) reads the token and returns the session:
 
-```typescript title="middleware.ts"
-import { createOmniBaseMiddleware } from '@omnibase/nextjs/middleware';
+```tsx title="app/(app)/layout.tsx"
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/session';
 
-export const middleware = createOmniBaseMiddleware({
-  tenant_check: true,
-  tenant_check_paths: ['/'],
-  tenant_check_redirect_url: '/auth/onboarding',
-});
-
-export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
-};
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+  if (!session) redirect('/auth/login');
+  if (!session.tenant) redirect('/onboarding');
+  return <Shell session={session}>{children}</Shell>;
+}
 ```
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `tenant_check` | `boolean` | `true` | Enable tenant membership validation |
-| `tenant_check_paths` | `string[]` | `["/"]` | Paths that require tenant membership (supports wildcards like `/api/*`) |
-| `tenant_check_redirect_url` | `string` | `"/auth/onboarding"` | URL to redirect users without a tenant |
-
-<Callout type="info">
-See the [Middleware Guide](/guides/authentication/middleware) for detailed configuration options and patterns.
-</Callout>
+Because `getSession` returns the active tenant, the check does not need a separate tenant lookup. Store the token in an httpOnly cookie or send it as `X-Session-Token`; the API never sets cookies on your domain.
 
 ## Project Structure
 
@@ -234,7 +230,6 @@ A typical Next.js project with Omnibase Auth looks like this:
     <File name="server.ts" />
     <File name="auth.ts" />
   </Folder>
-  <File name="middleware.ts" />
 </Files>
 
 ## Authentication Flow
@@ -279,7 +274,6 @@ const flow = await omnibase.auth.createAuthFlow({ type: 'login', body: {} });
 ```
 - Server components and server actions
 - httpOnly session cookie
-- Optional middleware for route and tenant checks
 </Tab>
 
 <Tab value="Go">

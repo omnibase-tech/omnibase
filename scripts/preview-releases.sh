@@ -3,8 +3,6 @@
 # Preview what versions would be released without actually releasing
 
 PACKAGES=(
-  "sdk/react:react"
-  "sdk/nextjs:nextjs"
   "components/shadcn:shadcn"
   "packages/cli:cli"
   "apps/api:api"

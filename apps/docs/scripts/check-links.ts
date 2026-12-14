@@ -7,8 +7,7 @@ const docsRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const contentRoot = join(docsRoot, "content", "docs");
 const extraFiles = [join(docsRoot, "src", "app", "not-found.tsx")];
 
-const generatedSection =
-	/^(?:api|cli|nextjs|react|shadcn)\/(?:\d+\.\d+|dev)(?:\/|$)/;
+const generatedSection = /^(?:api|cli|shadcn)\/(?:\d+\.\d+|dev)(?:\/|$)/;
 
 type Page = {
 	file: string;

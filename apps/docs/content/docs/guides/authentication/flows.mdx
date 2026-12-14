@@ -16,10 +16,6 @@ Authentication flows are native to the API, so the same flow works in any langua
 This page shows how to implement flows. For the data shapes and the `state` machine see [Auth Flows](/concepts/auth-flows).
 </Callout>
 
-<Callout type="warn" title="Legacy Next.js helpers">
-`FlowRouter` and the `getLoginFlow`/`getRegistrationFlow` helpers in `@omnibase/nextjs` are on the deprecation path. They reach Ory through the proxy and return Ory flow types, which are not the `AuthFlow` shape the current shadcn forms expect. The recipes below use the SDK flow routes instead.
-</Callout>
-
 ## Prerequisites
 
 <Steps>
@@ -511,5 +507,4 @@ Validation failures arrive as `state: "flow"` with messages. For a standalone er
 
 - [Auth Flows concept](/concepts/auth-flows) — data shapes and the result state machine
 - [Session Management](/guides/authentication/sessions) — storing and reading sessions
-- [Middleware](/guides/authentication/middleware) — Next.js route protection
 - [Multi-Tenancy](/guides/multi-tenancy) — tenant onboarding after auth

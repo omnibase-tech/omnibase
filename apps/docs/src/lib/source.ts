@@ -20,7 +20,7 @@ const aliases = aliasData as Partial<Record<string, Record<string, string>>>;
 const fallbacks = fallbackData as Partial<
 	Record<string, Record<string, Record<string, string>>>
 >;
-const versionedSections = new Set(["api", "cli", "nextjs", "react", "shadcn"]);
+const versionedSections = new Set(["api", "cli", "shadcn"]);
 
 function resolveLatestVersion(section: string): string | undefined {
 	const seen = new Set<string>();
