@@ -10,17 +10,59 @@
  * Do not edit the class manually.
  */
 import * as runtime from "../runtime";
-import type { ActiveTenantResponse, CreateUserRequest, Identity, ListTenantsResponse, LogoutResponse, SessionResponse, WhoAmIBody } from "../models/index";
+import type { ActiveTenantResponse, AuthFlow, AuthFlowResult, CreateAuthFlowRequest, CreateUserRequest, FlowError, Identity, ListTenantsResponse, LogoutResponse, SessionResponse, SubmitAuthFlowRequest, WhoAmIBody } from "../models/index";
+export interface CreateAuthFlowOperationRequest {
+    type: CreateAuthFlowOperationTypeEnum;
+    createAuthFlowRequest: CreateAuthFlowRequest;
+}
+export interface CreateSettingsFlowRequest {
+    createAuthFlowRequest: CreateAuthFlowRequest;
+}
 export interface CreateUserOperationRequest {
     createUserRequest: CreateUserRequest;
 }
+export interface GetAuthErrorRequest {
+    id: string;
+}
+export interface GetAuthFlowRequest {
+    type: GetAuthFlowTypeEnum;
+    id: string;
+}
+export interface GetSettingsFlowRequest {
+    id: string;
+}
 export interface LogoutRequest {
     cookie?: string;
+}
+export interface SubmitAuthFlowOperationRequest {
+    type: SubmitAuthFlowOperationTypeEnum;
+    id: string;
+    submitAuthFlowRequest: SubmitAuthFlowRequest;
+}
+export interface SubmitSettingsFlowRequest {
+    id: string;
+    submitAuthFlowRequest: SubmitAuthFlowRequest;
 }
 /**
  *
  */
 export declare class AuthApi extends runtime.BaseAPI {
+    /**
+     * Create a native authentication flow
+     */
+    createAuthFlowRaw(requestParameters: CreateAuthFlowOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthFlow>>;
+    /**
+     * Create a native authentication flow
+     */
+    createAuthFlow(requestParameters: CreateAuthFlowOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthFlow>;
+    /**
+     * Create a native settings flow
+     */
+    createSettingsFlowRaw(requestParameters: CreateSettingsFlowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthFlow>>;
+    /**
+     * Create a native settings flow
+     */
+    createSettingsFlow(requestParameters: CreateSettingsFlowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthFlow>;
     /**
      * Create a new user identity
      */
@@ -38,6 +80,22 @@ export declare class AuthApi extends runtime.BaseAPI {
      */
     getActiveTenant(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ActiveTenantResponse>;
     /**
+     * Get a native authentication error flow
+     */
+    getAuthErrorRaw(requestParameters: GetAuthErrorRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FlowError>>;
+    /**
+     * Get a native authentication error flow
+     */
+    getAuthError(requestParameters: GetAuthErrorRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FlowError>;
+    /**
+     * Get a native authentication flow
+     */
+    getAuthFlowRaw(requestParameters: GetAuthFlowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthFlow>>;
+    /**
+     * Get a native authentication flow
+     */
+    getAuthFlow(requestParameters: GetAuthFlowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthFlow>;
+    /**
      * Get current identity
      */
     getIdentityRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Identity>>;
@@ -53,6 +111,14 @@ export declare class AuthApi extends runtime.BaseAPI {
      * Get current session
      */
     getSession(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionResponse>;
+    /**
+     * Get a native settings flow
+     */
+    getSettingsFlowRaw(requestParameters: GetSettingsFlowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthFlow>>;
+    /**
+     * Get a native settings flow
+     */
+    getSettingsFlow(requestParameters: GetSettingsFlowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthFlow>;
     /**
      * List tenants the authenticated user belongs to
      */
@@ -70,6 +136,22 @@ export declare class AuthApi extends runtime.BaseAPI {
      */
     logout(requestParameters?: LogoutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LogoutResponse>;
     /**
+     * Submit a native authentication flow
+     */
+    submitAuthFlowRaw(requestParameters: SubmitAuthFlowOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthFlowResult>>;
+    /**
+     * Submit a native authentication flow
+     */
+    submitAuthFlow(requestParameters: SubmitAuthFlowOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthFlowResult>;
+    /**
+     * Submit a native settings flow
+     */
+    submitSettingsFlowRaw(requestParameters: SubmitSettingsFlowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthFlowResult>>;
+    /**
+     * Submit a native settings flow
+     */
+    submitSettingsFlow(requestParameters: SubmitSettingsFlowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthFlowResult>;
+    /**
      * Get authenticated user identity
      */
     whoAmIRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WhoAmIBody>>;
@@ -78,3 +160,33 @@ export declare class AuthApi extends runtime.BaseAPI {
      */
     whoAmI(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WhoAmIBody>;
 }
+/**
+ * @export
+ */
+export declare const CreateAuthFlowOperationTypeEnum: {
+    readonly Login: "login";
+    readonly Registration: "registration";
+    readonly Recovery: "recovery";
+    readonly Verification: "verification";
+};
+export type CreateAuthFlowOperationTypeEnum = (typeof CreateAuthFlowOperationTypeEnum)[keyof typeof CreateAuthFlowOperationTypeEnum];
+/**
+ * @export
+ */
+export declare const GetAuthFlowTypeEnum: {
+    readonly Login: "login";
+    readonly Registration: "registration";
+    readonly Recovery: "recovery";
+    readonly Verification: "verification";
+};
+export type GetAuthFlowTypeEnum = (typeof GetAuthFlowTypeEnum)[keyof typeof GetAuthFlowTypeEnum];
+/**
+ * @export
+ */
+export declare const SubmitAuthFlowOperationTypeEnum: {
+    readonly Login: "login";
+    readonly Registration: "registration";
+    readonly Recovery: "recovery";
+    readonly Verification: "verification";
+};
+export type SubmitAuthFlowOperationTypeEnum = (typeof SubmitAuthFlowOperationTypeEnum)[keyof typeof SubmitAuthFlowOperationTypeEnum];

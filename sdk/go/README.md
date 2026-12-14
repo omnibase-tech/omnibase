@@ -79,12 +79,19 @@ All URIs are relative to *https://api.omnibase.tech*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AuthAPI* | [**CreateAuthFlow**](docs/AuthAPI.md#createauthflow) | **Post** /api/v1/auth/flows/{type} | Create a native authentication flow
+*AuthAPI* | [**CreateSettingsFlow**](docs/AuthAPI.md#createsettingsflow) | **Post** /api/v1/auth/settings/flows | Create a native settings flow
 *AuthAPI* | [**CreateUser**](docs/AuthAPI.md#createuser) | **Post** /api/v1/auth/users | Create a new user identity
 *AuthAPI* | [**GetActiveTenant**](docs/AuthAPI.md#getactivetenant) | **Get** /api/v1/auth/active-tenant | Get the active tenant for the authenticated user
+*AuthAPI* | [**GetAuthError**](docs/AuthAPI.md#getautherror) | **Get** /api/v1/auth/errors/{id} | Get a native authentication error flow
+*AuthAPI* | [**GetAuthFlow**](docs/AuthAPI.md#getauthflow) | **Get** /api/v1/auth/flows/{type}/{id} | Get a native authentication flow
 *AuthAPI* | [**GetIdentity**](docs/AuthAPI.md#getidentity) | **Get** /api/v1/auth/identity | Get current identity
 *AuthAPI* | [**GetSession**](docs/AuthAPI.md#getsession) | **Get** /api/v1/auth/session | Get current session
+*AuthAPI* | [**GetSettingsFlow**](docs/AuthAPI.md#getsettingsflow) | **Get** /api/v1/auth/settings/flows/{id} | Get a native settings flow
 *AuthAPI* | [**ListTenants**](docs/AuthAPI.md#listtenants) | **Get** /api/v1/auth/tenants | List tenants the authenticated user belongs to
 *AuthAPI* | [**Logout**](docs/AuthAPI.md#logout) | **Post** /api/v1/auth/logout | Logout user
+*AuthAPI* | [**SubmitAuthFlow**](docs/AuthAPI.md#submitauthflow) | **Post** /api/v1/auth/flows/{type}/{id} | Submit a native authentication flow
+*AuthAPI* | [**SubmitSettingsFlow**](docs/AuthAPI.md#submitsettingsflow) | **Post** /api/v1/auth/settings/flows/{id} | Submit a native settings flow
 *AuthAPI* | [**WhoAmI**](docs/AuthAPI.md#whoami) | **Get** /api/v1/auth/whoami | Get authenticated user identity
 *DatabaseAPI* | [**GenerateDatabaseTypes**](docs/DatabaseAPI.md#generatedatabasetypes) | **Get** /api/v1/database/typegen | Generate type definitions for the database schema
 *DatabaseAPI* | [**GetDatabaseMigrationStatus**](docs/DatabaseAPI.md#getdatabasemigrationstatus) | **Post** /api/v1/database/migrations/status | Get applied and pending migrations
@@ -152,6 +159,12 @@ Class | Method | HTTP request | Description
  - [ApplyMigrationsResponse](docs/ApplyMigrationsResponse.md)
  - [ArchiveAllInputBody](docs/ArchiveAllInputBody.md)
  - [ArchiveAllResponse](docs/ArchiveAllResponse.md)
+ - [AuthFlow](docs/AuthFlow.md)
+ - [AuthFlowContinue](docs/AuthFlowContinue.md)
+ - [AuthFlowNode](docs/AuthFlowNode.md)
+ - [AuthFlowNodeAttributes](docs/AuthFlowNodeAttributes.md)
+ - [AuthFlowResult](docs/AuthFlowResult.md)
+ - [AuthFlowUI](docs/AuthFlowUI.md)
  - [AuthTenant](docs/AuthTenant.md)
  - [AuthTenantInvite](docs/AuthTenantInvite.md)
  - [CalculatePriceCostRequest](docs/CalculatePriceCostRequest.md)
@@ -170,6 +183,7 @@ Class | Method | HTTP request | Description
  - [CouponChange](docs/CouponChange.md)
  - [CouponChanges](docs/CouponChanges.md)
  - [CouponWithStripeID](docs/CouponWithStripeID.md)
+ - [CreateAuthFlowRequest](docs/CreateAuthFlowRequest.md)
  - [CreateRelationshipRequest](docs/CreateRelationshipRequest.md)
  - [CreateRelationshipResponse](docs/CreateRelationshipResponse.md)
  - [CreateRequest](docs/CreateRequest.md)
@@ -195,6 +209,7 @@ Class | Method | HTTP request | Description
  - [ErrorDetail](docs/ErrorDetail.md)
  - [ErrorModel](docs/ErrorModel.md)
  - [File](docs/File.md)
+ - [FlowError](docs/FlowError.md)
  - [FormFile](docs/FormFile.md)
  - [GetMeterResponse](docs/GetMeterResponse.md)
  - [GetPriceResponse](docs/GetPriceResponse.md)
@@ -262,10 +277,13 @@ Class | Method | HTTP request | Description
  - [StripeConfiguration](docs/StripeConfiguration.md)
  - [StripeConfigurationWithIDs](docs/StripeConfigurationWithIDs.md)
  - [SubjectSetRequest](docs/SubjectSetRequest.md)
+ - [SubmitAuthFlowRequest](docs/SubmitAuthFlowRequest.md)
  - [SwitchActiveRequest](docs/SwitchActiveRequest.md)
  - [SwitchActiveResponse](docs/SwitchActiveResponse.md)
  - [TenantPayload](docs/TenantPayload.md)
  - [Tier](docs/Tier.md)
+ - [UiNodeMeta](docs/UiNodeMeta.md)
+ - [UiText](docs/UiText.md)
  - [UpdateRolePermissionsRow](docs/UpdateRolePermissionsRow.md)
  - [UpdateRoleRequest](docs/UpdateRoleRequest.md)
  - [UpdateUserRoleRequest](docs/UpdateUserRoleRequest.md)

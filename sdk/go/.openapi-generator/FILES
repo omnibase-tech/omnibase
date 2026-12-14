@@ -25,6 +25,12 @@ docs/ApplyMigrationsResponse.md
 docs/ArchiveAllInputBody.md
 docs/ArchiveAllResponse.md
 docs/AuthAPI.md
+docs/AuthFlow.md
+docs/AuthFlowContinue.md
+docs/AuthFlowNode.md
+docs/AuthFlowNodeAttributes.md
+docs/AuthFlowResult.md
+docs/AuthFlowUI.md
 docs/AuthTenant.md
 docs/AuthTenantInvite.md
 docs/CalculatePriceCostRequest.md
@@ -43,6 +49,7 @@ docs/Coupon.md
 docs/CouponChange.md
 docs/CouponChanges.md
 docs/CouponWithStripeID.md
+docs/CreateAuthFlowRequest.md
 docs/CreateRelationshipRequest.md
 docs/CreateRelationshipResponse.md
 docs/CreateRequest.md
@@ -70,6 +77,7 @@ docs/EmailTemplate.md
 docs/ErrorDetail.md
 docs/ErrorModel.md
 docs/File.md
+docs/FlowError.md
 docs/FormFile.md
 docs/GetMeterResponse.md
 docs/GetPriceResponse.md
@@ -145,11 +153,14 @@ docs/StripeConfigResponse.md
 docs/StripeConfiguration.md
 docs/StripeConfigurationWithIDs.md
 docs/SubjectSetRequest.md
+docs/SubmitAuthFlowRequest.md
 docs/SwitchActiveRequest.md
 docs/SwitchActiveResponse.md
 docs/TenantPayload.md
 docs/TenantsAPI.md
 docs/Tier.md
+docs/UiNodeMeta.md
+docs/UiText.md
 docs/UpdateRolePermissionsRow.md
 docs/UpdateRoleRequest.md
 docs/UpdateUserRoleRequest.md
@@ -177,6 +188,12 @@ model_applied_migration.go
 model_apply_migrations_response.go
 model_archive_all_input_body.go
 model_archive_all_response.go
+model_auth_flow.go
+model_auth_flow_continue.go
+model_auth_flow_node.go
+model_auth_flow_node_attributes.go
+model_auth_flow_result.go
+model_auth_flow_ui.go
 model_auth_tenant.go
 model_auth_tenant_invite.go
 model_calculate_price_cost_request.go
@@ -195,6 +212,7 @@ model_coupon.go
 model_coupon_change.go
 model_coupon_changes.go
 model_coupon_with_stripe_id.go
+model_create_auth_flow_request.go
 model_create_relationship_request.go
 model_create_relationship_response.go
 model_create_request.go
@@ -220,6 +238,7 @@ model_email_template.go
 model_error_detail.go
 model_error_model.go
 model_file.go
+model_flow_error.go
 model_form_file.go
 model_get_meter_response.go
 model_get_price_response.go
@@ -287,10 +306,13 @@ model_stripe_config_response.go
 model_stripe_configuration.go
 model_stripe_configuration_with_ids.go
 model_subject_set_request.go
+model_submit_auth_flow_request.go
 model_switch_active_request.go
 model_switch_active_response.go
 model_tenant_payload.go
 model_tier.go
+model_ui_node_meta.go
+model_ui_text.go
 model_update_role_permissions_row.go
 model_update_role_request.go
 model_update_user_role_request.go

@@ -4,14 +4,155 @@ All URIs are relative to *https://api.omnibase.tech*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**CreateAuthFlow**](AuthAPI.md#CreateAuthFlow) | **Post** /api/v1/auth/flows/{type} | Create a native authentication flow
+[**CreateSettingsFlow**](AuthAPI.md#CreateSettingsFlow) | **Post** /api/v1/auth/settings/flows | Create a native settings flow
 [**CreateUser**](AuthAPI.md#CreateUser) | **Post** /api/v1/auth/users | Create a new user identity
 [**GetActiveTenant**](AuthAPI.md#GetActiveTenant) | **Get** /api/v1/auth/active-tenant | Get the active tenant for the authenticated user
+[**GetAuthError**](AuthAPI.md#GetAuthError) | **Get** /api/v1/auth/errors/{id} | Get a native authentication error flow
+[**GetAuthFlow**](AuthAPI.md#GetAuthFlow) | **Get** /api/v1/auth/flows/{type}/{id} | Get a native authentication flow
 [**GetIdentity**](AuthAPI.md#GetIdentity) | **Get** /api/v1/auth/identity | Get current identity
 [**GetSession**](AuthAPI.md#GetSession) | **Get** /api/v1/auth/session | Get current session
+[**GetSettingsFlow**](AuthAPI.md#GetSettingsFlow) | **Get** /api/v1/auth/settings/flows/{id} | Get a native settings flow
 [**ListTenants**](AuthAPI.md#ListTenants) | **Get** /api/v1/auth/tenants | List tenants the authenticated user belongs to
 [**Logout**](AuthAPI.md#Logout) | **Post** /api/v1/auth/logout | Logout user
+[**SubmitAuthFlow**](AuthAPI.md#SubmitAuthFlow) | **Post** /api/v1/auth/flows/{type}/{id} | Submit a native authentication flow
+[**SubmitSettingsFlow**](AuthAPI.md#SubmitSettingsFlow) | **Post** /api/v1/auth/settings/flows/{id} | Submit a native settings flow
 [**WhoAmI**](AuthAPI.md#WhoAmI) | **Get** /api/v1/auth/whoami | Get authenticated user identity
 
+
+
+## CreateAuthFlow
+
+> AuthFlow CreateAuthFlow(ctx, type_).CreateAuthFlowRequest(createAuthFlowRequest).Execute()
+
+Create a native authentication flow
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/omnibase-tech/omnibase/sdk/go"
+)
+
+func main() {
+	type_ := "type__example" // string | 
+	createAuthFlowRequest := *openapiclient.NewCreateAuthFlowRequest() // CreateAuthFlowRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.CreateAuthFlow(context.Background(), type_).CreateAuthFlowRequest(createAuthFlowRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.CreateAuthFlow``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateAuthFlow`: AuthFlow
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.CreateAuthFlow`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**type_** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateAuthFlowRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **createAuthFlowRequest** | [**CreateAuthFlowRequest**](CreateAuthFlowRequest.md) |  | 
+
+### Return type
+
+[**AuthFlow**](AuthFlow.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateSettingsFlow
+
+> AuthFlow CreateSettingsFlow(ctx).CreateAuthFlowRequest(createAuthFlowRequest).Execute()
+
+Create a native settings flow
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/omnibase-tech/omnibase/sdk/go"
+)
+
+func main() {
+	createAuthFlowRequest := *openapiclient.NewCreateAuthFlowRequest() // CreateAuthFlowRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.CreateSettingsFlow(context.Background()).CreateAuthFlowRequest(createAuthFlowRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.CreateSettingsFlow``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateSettingsFlow`: AuthFlow
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.CreateSettingsFlow`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateSettingsFlowRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **createAuthFlowRequest** | [**CreateAuthFlowRequest**](CreateAuthFlowRequest.md) |  | 
+
+### Return type
+
+[**AuthFlow**](AuthFlow.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [SessionTokenAuth](../README.md#SessionTokenAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## CreateUser
@@ -137,6 +278,145 @@ Other parameters are passed through a pointer to a apiGetActiveTenantRequest str
 [[Back to README]](../README.md)
 
 
+## GetAuthError
+
+> FlowError GetAuthError(ctx, id).Execute()
+
+Get a native authentication error flow
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/omnibase-tech/omnibase/sdk/go"
+)
+
+func main() {
+	id := "id_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.GetAuthError(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.GetAuthError``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetAuthError`: FlowError
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.GetAuthError`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetAuthErrorRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**FlowError**](FlowError.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetAuthFlow
+
+> AuthFlow GetAuthFlow(ctx, type_, id).Execute()
+
+Get a native authentication flow
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/omnibase-tech/omnibase/sdk/go"
+)
+
+func main() {
+	type_ := "type__example" // string | 
+	id := "id_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.GetAuthFlow(context.Background(), type_, id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.GetAuthFlow``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetAuthFlow`: AuthFlow
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.GetAuthFlow`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**type_** | **string** |  | 
+**id** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetAuthFlowRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**AuthFlow**](AuthFlow.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetIdentity
 
 > Identity GetIdentity(ctx).Execute()
@@ -240,6 +520,74 @@ Other parameters are passed through a pointer to a apiGetSessionRequest struct v
 ### Return type
 
 [**SessionResponse**](SessionResponse.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [SessionTokenAuth](../README.md#SessionTokenAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetSettingsFlow
+
+> AuthFlow GetSettingsFlow(ctx, id).Execute()
+
+Get a native settings flow
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/omnibase-tech/omnibase/sdk/go"
+)
+
+func main() {
+	id := "id_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.GetSettingsFlow(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.GetSettingsFlow``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetSettingsFlow`: AuthFlow
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.GetSettingsFlow`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetSettingsFlowRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**AuthFlow**](AuthFlow.md)
 
 ### Authorization
 
@@ -371,6 +719,149 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## SubmitAuthFlow
+
+> AuthFlowResult SubmitAuthFlow(ctx, type_, id).SubmitAuthFlowRequest(submitAuthFlowRequest).Execute()
+
+Submit a native authentication flow
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/omnibase-tech/omnibase/sdk/go"
+)
+
+func main() {
+	type_ := "type__example" // string | 
+	id := "id_example" // string | 
+	submitAuthFlowRequest := *openapiclient.NewSubmitAuthFlowRequest("Method_example") // SubmitAuthFlowRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.SubmitAuthFlow(context.Background(), type_, id).SubmitAuthFlowRequest(submitAuthFlowRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.SubmitAuthFlow``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SubmitAuthFlow`: AuthFlowResult
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.SubmitAuthFlow`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**type_** | **string** |  | 
+**id** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSubmitAuthFlowRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **submitAuthFlowRequest** | [**SubmitAuthFlowRequest**](SubmitAuthFlowRequest.md) |  | 
+
+### Return type
+
+[**AuthFlowResult**](AuthFlowResult.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## SubmitSettingsFlow
+
+> AuthFlowResult SubmitSettingsFlow(ctx, id).SubmitAuthFlowRequest(submitAuthFlowRequest).Execute()
+
+Submit a native settings flow
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/omnibase-tech/omnibase/sdk/go"
+)
+
+func main() {
+	id := "id_example" // string | 
+	submitAuthFlowRequest := *openapiclient.NewSubmitAuthFlowRequest("Method_example") // SubmitAuthFlowRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.SubmitSettingsFlow(context.Background(), id).SubmitAuthFlowRequest(submitAuthFlowRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.SubmitSettingsFlow``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SubmitSettingsFlow`: AuthFlowResult
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.SubmitSettingsFlow`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSubmitSettingsFlowRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **submitAuthFlowRequest** | [**SubmitAuthFlowRequest**](SubmitAuthFlowRequest.md) |  | 
+
+### Return type
+
+[**AuthFlowResult**](AuthFlowResult.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [SessionTokenAuth](../README.md#SessionTokenAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

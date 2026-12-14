@@ -55,13 +55,83 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AuthApi = void 0;
+exports.SubmitAuthFlowOperationTypeEnum = exports.GetAuthFlowTypeEnum = exports.CreateAuthFlowOperationTypeEnum = exports.AuthApi = void 0;
 const runtime = __importStar(require("../runtime"));
 const index_1 = require("../models/index");
 /**
  *
  */
 class AuthApi extends runtime.BaseAPI {
+    /**
+     * Create a native authentication flow
+     */
+    createAuthFlowRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters["type"] == null) {
+                throw new runtime.RequiredError("type", 'Required parameter "type" was null or undefined when calling createAuthFlow().');
+            }
+            if (requestParameters["createAuthFlowRequest"] == null) {
+                throw new runtime.RequiredError("createAuthFlowRequest", 'Required parameter "createAuthFlowRequest" was null or undefined when calling createAuthFlow().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters["Content-Type"] = "application/json";
+            let urlPath = `/api/v1/auth/flows/{type}`;
+            urlPath = urlPath.replace(`{${"type"}}`, encodeURIComponent(String(requestParameters["type"])));
+            const response = yield this.request({
+                path: urlPath,
+                method: "POST",
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, index_1.CreateAuthFlowRequestToJSON)(requestParameters["createAuthFlowRequest"]),
+            }, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, index_1.AuthFlowFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Create a native authentication flow
+     */
+    createAuthFlow(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.createAuthFlowRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Create a native settings flow
+     */
+    createSettingsFlowRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters["createAuthFlowRequest"] == null) {
+                throw new runtime.RequiredError("createAuthFlowRequest", 'Required parameter "createAuthFlowRequest" was null or undefined when calling createSettingsFlow().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters["Content-Type"] = "application/json";
+            if (this.configuration && this.configuration.apiKey) {
+                headerParameters["X-Session-Token"] =
+                    yield this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+            }
+            let urlPath = `/api/v1/auth/settings/flows`;
+            const response = yield this.request({
+                path: urlPath,
+                method: "POST",
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, index_1.CreateAuthFlowRequestToJSON)(requestParameters["createAuthFlowRequest"]),
+            }, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, index_1.AuthFlowFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Create a native settings flow
+     */
+    createSettingsFlow(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.createSettingsFlowRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
     /**
      * Create a new user identity
      */
@@ -136,6 +206,70 @@ class AuthApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Get a native authentication error flow
+     */
+    getAuthErrorRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters["id"] == null) {
+                throw new runtime.RequiredError("id", 'Required parameter "id" was null or undefined when calling getAuthError().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            let urlPath = `/api/v1/auth/errors/{id}`;
+            urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters["id"])));
+            const response = yield this.request({
+                path: urlPath,
+                method: "GET",
+                headers: headerParameters,
+                query: queryParameters,
+            }, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, index_1.FlowErrorFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Get a native authentication error flow
+     */
+    getAuthError(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.getAuthErrorRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Get a native authentication flow
+     */
+    getAuthFlowRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters["type"] == null) {
+                throw new runtime.RequiredError("type", 'Required parameter "type" was null or undefined when calling getAuthFlow().');
+            }
+            if (requestParameters["id"] == null) {
+                throw new runtime.RequiredError("id", 'Required parameter "id" was null or undefined when calling getAuthFlow().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            let urlPath = `/api/v1/auth/flows/{type}/{id}`;
+            urlPath = urlPath.replace(`{${"type"}}`, encodeURIComponent(String(requestParameters["type"])));
+            urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters["id"])));
+            const response = yield this.request({
+                path: urlPath,
+                method: "GET",
+                headers: headerParameters,
+                query: queryParameters,
+            }, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, index_1.AuthFlowFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Get a native authentication flow
+     */
+    getAuthFlow(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.getAuthFlowRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
      * Get current identity
      */
     getIdentityRaw(initOverrides) {
@@ -192,6 +326,40 @@ class AuthApi extends runtime.BaseAPI {
     getSession(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.getSessionRaw(initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Get a native settings flow
+     */
+    getSettingsFlowRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters["id"] == null) {
+                throw new runtime.RequiredError("id", 'Required parameter "id" was null or undefined when calling getSettingsFlow().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            if (this.configuration && this.configuration.apiKey) {
+                headerParameters["X-Session-Token"] =
+                    yield this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+            }
+            let urlPath = `/api/v1/auth/settings/flows/{id}`;
+            urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters["id"])));
+            const response = yield this.request({
+                path: urlPath,
+                method: "GET",
+                headers: headerParameters,
+                query: queryParameters,
+            }, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, index_1.AuthFlowFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Get a native settings flow
+     */
+    getSettingsFlow(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.getSettingsFlowRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -267,6 +435,84 @@ class AuthApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Submit a native authentication flow
+     */
+    submitAuthFlowRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters["type"] == null) {
+                throw new runtime.RequiredError("type", 'Required parameter "type" was null or undefined when calling submitAuthFlow().');
+            }
+            if (requestParameters["id"] == null) {
+                throw new runtime.RequiredError("id", 'Required parameter "id" was null or undefined when calling submitAuthFlow().');
+            }
+            if (requestParameters["submitAuthFlowRequest"] == null) {
+                throw new runtime.RequiredError("submitAuthFlowRequest", 'Required parameter "submitAuthFlowRequest" was null or undefined when calling submitAuthFlow().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters["Content-Type"] = "application/json";
+            let urlPath = `/api/v1/auth/flows/{type}/{id}`;
+            urlPath = urlPath.replace(`{${"type"}}`, encodeURIComponent(String(requestParameters["type"])));
+            urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters["id"])));
+            const response = yield this.request({
+                path: urlPath,
+                method: "POST",
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, index_1.SubmitAuthFlowRequestToJSON)(requestParameters["submitAuthFlowRequest"]),
+            }, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, index_1.AuthFlowResultFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Submit a native authentication flow
+     */
+    submitAuthFlow(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.submitAuthFlowRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Submit a native settings flow
+     */
+    submitSettingsFlowRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters["id"] == null) {
+                throw new runtime.RequiredError("id", 'Required parameter "id" was null or undefined when calling submitSettingsFlow().');
+            }
+            if (requestParameters["submitAuthFlowRequest"] == null) {
+                throw new runtime.RequiredError("submitAuthFlowRequest", 'Required parameter "submitAuthFlowRequest" was null or undefined when calling submitSettingsFlow().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters["Content-Type"] = "application/json";
+            if (this.configuration && this.configuration.apiKey) {
+                headerParameters["X-Session-Token"] =
+                    yield this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+            }
+            let urlPath = `/api/v1/auth/settings/flows/{id}`;
+            urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters["id"])));
+            const response = yield this.request({
+                path: urlPath,
+                method: "POST",
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, index_1.SubmitAuthFlowRequestToJSON)(requestParameters["submitAuthFlowRequest"]),
+            }, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, index_1.AuthFlowResultFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Submit a native settings flow
+     */
+    submitSettingsFlow(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.submitSettingsFlowRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
      * Get authenticated user identity
      */
     whoAmIRaw(initOverrides) {
@@ -298,3 +544,30 @@ class AuthApi extends runtime.BaseAPI {
     }
 }
 exports.AuthApi = AuthApi;
+/**
+ * @export
+ */
+exports.CreateAuthFlowOperationTypeEnum = {
+    Login: "login",
+    Registration: "registration",
+    Recovery: "recovery",
+    Verification: "verification",
+};
+/**
+ * @export
+ */
+exports.GetAuthFlowTypeEnum = {
+    Login: "login",
+    Registration: "registration",
+    Recovery: "recovery",
+    Verification: "verification",
+};
+/**
+ * @export
+ */
+exports.SubmitAuthFlowOperationTypeEnum = {
+    Login: "login",
+    Registration: "registration",
+    Recovery: "recovery",
+    Verification: "verification",
+};

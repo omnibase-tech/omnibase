@@ -15,21 +15,34 @@
 import * as runtime from "../runtime";
 import type {
 	ActiveTenantResponse,
+	AuthFlow,
+	AuthFlowResult,
+	CreateAuthFlowRequest,
 	CreateUserRequest,
 	ErrorModel,
+	FlowError,
 	Identity,
 	ListTenantsResponse,
 	LogoutResponse,
 	SessionResponse,
+	SubmitAuthFlowRequest,
 	WhoAmIBody,
 } from "../models/index";
 import {
 	ActiveTenantResponseFromJSON,
 	ActiveTenantResponseToJSON,
+	AuthFlowFromJSON,
+	AuthFlowToJSON,
+	AuthFlowResultFromJSON,
+	AuthFlowResultToJSON,
+	CreateAuthFlowRequestFromJSON,
+	CreateAuthFlowRequestToJSON,
 	CreateUserRequestFromJSON,
 	CreateUserRequestToJSON,
 	ErrorModelFromJSON,
 	ErrorModelToJSON,
+	FlowErrorFromJSON,
+	FlowErrorToJSON,
 	IdentityFromJSON,
 	IdentityToJSON,
 	ListTenantsResponseFromJSON,
@@ -38,22 +51,181 @@ import {
 	LogoutResponseToJSON,
 	SessionResponseFromJSON,
 	SessionResponseToJSON,
+	SubmitAuthFlowRequestFromJSON,
+	SubmitAuthFlowRequestToJSON,
 	WhoAmIBodyFromJSON,
 	WhoAmIBodyToJSON,
 } from "../models/index";
 
+export interface CreateAuthFlowOperationRequest {
+	type: CreateAuthFlowOperationTypeEnum;
+	createAuthFlowRequest: CreateAuthFlowRequest;
+}
+
+export interface CreateSettingsFlowRequest {
+	createAuthFlowRequest: CreateAuthFlowRequest;
+}
+
 export interface CreateUserOperationRequest {
 	createUserRequest: CreateUserRequest;
+}
+
+export interface GetAuthErrorRequest {
+	id: string;
+}
+
+export interface GetAuthFlowRequest {
+	type: GetAuthFlowTypeEnum;
+	id: string;
+}
+
+export interface GetSettingsFlowRequest {
+	id: string;
 }
 
 export interface LogoutRequest {
 	cookie?: string;
 }
 
+export interface SubmitAuthFlowOperationRequest {
+	type: SubmitAuthFlowOperationTypeEnum;
+	id: string;
+	submitAuthFlowRequest: SubmitAuthFlowRequest;
+}
+
+export interface SubmitSettingsFlowRequest {
+	id: string;
+	submitAuthFlowRequest: SubmitAuthFlowRequest;
+}
+
 /**
  *
  */
 export class AuthApi extends runtime.BaseAPI {
+	/**
+	 * Create a native authentication flow
+	 */
+	async createAuthFlowRaw(
+		requestParameters: CreateAuthFlowOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<AuthFlow>> {
+		if (requestParameters["type"] == null) {
+			throw new runtime.RequiredError(
+				"type",
+				'Required parameter "type" was null or undefined when calling createAuthFlow().',
+			);
+		}
+
+		if (requestParameters["createAuthFlowRequest"] == null) {
+			throw new runtime.RequiredError(
+				"createAuthFlowRequest",
+				'Required parameter "createAuthFlowRequest" was null or undefined when calling createAuthFlow().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		headerParameters["Content-Type"] = "application/json";
+
+		let urlPath = `/api/v1/auth/flows/{type}`;
+		urlPath = urlPath.replace(
+			`{${"type"}}`,
+			encodeURIComponent(String(requestParameters["type"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "POST",
+				headers: headerParameters,
+				query: queryParameters,
+				body: CreateAuthFlowRequestToJSON(
+					requestParameters["createAuthFlowRequest"],
+				),
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			AuthFlowFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Create a native authentication flow
+	 */
+	async createAuthFlow(
+		requestParameters: CreateAuthFlowOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<AuthFlow> {
+		const response = await this.createAuthFlowRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * Create a native settings flow
+	 */
+	async createSettingsFlowRaw(
+		requestParameters: CreateSettingsFlowRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<AuthFlow>> {
+		if (requestParameters["createAuthFlowRequest"] == null) {
+			throw new runtime.RequiredError(
+				"createAuthFlowRequest",
+				'Required parameter "createAuthFlowRequest" was null or undefined when calling createSettingsFlow().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		headerParameters["Content-Type"] = "application/json";
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/auth/settings/flows`;
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "POST",
+				headers: headerParameters,
+				query: queryParameters,
+				body: CreateAuthFlowRequestToJSON(
+					requestParameters["createAuthFlowRequest"],
+				),
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			AuthFlowFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Create a native settings flow
+	 */
+	async createSettingsFlow(
+		requestParameters: CreateSettingsFlowRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<AuthFlow> {
+		const response = await this.createSettingsFlowRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
 	/**
 	 * Create a new user identity
 	 */
@@ -161,6 +333,123 @@ export class AuthApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Get a native authentication error flow
+	 */
+	async getAuthErrorRaw(
+		requestParameters: GetAuthErrorRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<FlowError>> {
+		if (requestParameters["id"] == null) {
+			throw new runtime.RequiredError(
+				"id",
+				'Required parameter "id" was null or undefined when calling getAuthError().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		let urlPath = `/api/v1/auth/errors/{id}`;
+		urlPath = urlPath.replace(
+			`{${"id"}}`,
+			encodeURIComponent(String(requestParameters["id"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "GET",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			FlowErrorFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Get a native authentication error flow
+	 */
+	async getAuthError(
+		requestParameters: GetAuthErrorRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<FlowError> {
+		const response = await this.getAuthErrorRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * Get a native authentication flow
+	 */
+	async getAuthFlowRaw(
+		requestParameters: GetAuthFlowRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<AuthFlow>> {
+		if (requestParameters["type"] == null) {
+			throw new runtime.RequiredError(
+				"type",
+				'Required parameter "type" was null or undefined when calling getAuthFlow().',
+			);
+		}
+
+		if (requestParameters["id"] == null) {
+			throw new runtime.RequiredError(
+				"id",
+				'Required parameter "id" was null or undefined when calling getAuthFlow().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		let urlPath = `/api/v1/auth/flows/{type}/{id}`;
+		urlPath = urlPath.replace(
+			`{${"type"}}`,
+			encodeURIComponent(String(requestParameters["type"])),
+		);
+		urlPath = urlPath.replace(
+			`{${"id"}}`,
+			encodeURIComponent(String(requestParameters["id"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "GET",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			AuthFlowFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Get a native authentication flow
+	 */
+	async getAuthFlow(
+		requestParameters: GetAuthFlowRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<AuthFlow> {
+		const response = await this.getAuthFlowRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
 	 * Get current identity
 	 */
 	async getIdentityRaw(
@@ -241,6 +530,64 @@ export class AuthApi extends runtime.BaseAPI {
 		initOverrides?: RequestInit | runtime.InitOverrideFunction,
 	): Promise<SessionResponse> {
 		const response = await this.getSessionRaw(initOverrides);
+		return await response.value();
+	}
+
+	/**
+	 * Get a native settings flow
+	 */
+	async getSettingsFlowRaw(
+		requestParameters: GetSettingsFlowRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<AuthFlow>> {
+		if (requestParameters["id"] == null) {
+			throw new runtime.RequiredError(
+				"id",
+				'Required parameter "id" was null or undefined when calling getSettingsFlow().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/auth/settings/flows/{id}`;
+		urlPath = urlPath.replace(
+			`{${"id"}}`,
+			encodeURIComponent(String(requestParameters["id"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "GET",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			AuthFlowFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Get a native settings flow
+	 */
+	async getSettingsFlow(
+		requestParameters: GetSettingsFlowRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<AuthFlow> {
+		const response = await this.getSettingsFlowRaw(
+			requestParameters,
+			initOverrides,
+		);
 		return await response.value();
 	}
 
@@ -345,6 +692,152 @@ export class AuthApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Submit a native authentication flow
+	 */
+	async submitAuthFlowRaw(
+		requestParameters: SubmitAuthFlowOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<AuthFlowResult>> {
+		if (requestParameters["type"] == null) {
+			throw new runtime.RequiredError(
+				"type",
+				'Required parameter "type" was null or undefined when calling submitAuthFlow().',
+			);
+		}
+
+		if (requestParameters["id"] == null) {
+			throw new runtime.RequiredError(
+				"id",
+				'Required parameter "id" was null or undefined when calling submitAuthFlow().',
+			);
+		}
+
+		if (requestParameters["submitAuthFlowRequest"] == null) {
+			throw new runtime.RequiredError(
+				"submitAuthFlowRequest",
+				'Required parameter "submitAuthFlowRequest" was null or undefined when calling submitAuthFlow().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		headerParameters["Content-Type"] = "application/json";
+
+		let urlPath = `/api/v1/auth/flows/{type}/{id}`;
+		urlPath = urlPath.replace(
+			`{${"type"}}`,
+			encodeURIComponent(String(requestParameters["type"])),
+		);
+		urlPath = urlPath.replace(
+			`{${"id"}}`,
+			encodeURIComponent(String(requestParameters["id"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "POST",
+				headers: headerParameters,
+				query: queryParameters,
+				body: SubmitAuthFlowRequestToJSON(
+					requestParameters["submitAuthFlowRequest"],
+				),
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			AuthFlowResultFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Submit a native authentication flow
+	 */
+	async submitAuthFlow(
+		requestParameters: SubmitAuthFlowOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<AuthFlowResult> {
+		const response = await this.submitAuthFlowRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * Submit a native settings flow
+	 */
+	async submitSettingsFlowRaw(
+		requestParameters: SubmitSettingsFlowRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<AuthFlowResult>> {
+		if (requestParameters["id"] == null) {
+			throw new runtime.RequiredError(
+				"id",
+				'Required parameter "id" was null or undefined when calling submitSettingsFlow().',
+			);
+		}
+
+		if (requestParameters["submitAuthFlowRequest"] == null) {
+			throw new runtime.RequiredError(
+				"submitAuthFlowRequest",
+				'Required parameter "submitAuthFlowRequest" was null or undefined when calling submitSettingsFlow().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		headerParameters["Content-Type"] = "application/json";
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/auth/settings/flows/{id}`;
+		urlPath = urlPath.replace(
+			`{${"id"}}`,
+			encodeURIComponent(String(requestParameters["id"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "POST",
+				headers: headerParameters,
+				query: queryParameters,
+				body: SubmitAuthFlowRequestToJSON(
+					requestParameters["submitAuthFlowRequest"],
+				),
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			AuthFlowResultFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Submit a native settings flow
+	 */
+	async submitSettingsFlow(
+		requestParameters: SubmitSettingsFlowRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<AuthFlowResult> {
+		const response = await this.submitSettingsFlowRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
 	 * Get authenticated user identity
 	 */
 	async whoAmIRaw(
@@ -386,3 +879,37 @@ export class AuthApi extends runtime.BaseAPI {
 		return await response.value();
 	}
 }
+
+/**
+ * @export
+ */
+export const CreateAuthFlowOperationTypeEnum = {
+	Login: "login",
+	Registration: "registration",
+	Recovery: "recovery",
+	Verification: "verification",
+} as const;
+export type CreateAuthFlowOperationTypeEnum =
+	(typeof CreateAuthFlowOperationTypeEnum)[keyof typeof CreateAuthFlowOperationTypeEnum];
+/**
+ * @export
+ */
+export const GetAuthFlowTypeEnum = {
+	Login: "login",
+	Registration: "registration",
+	Recovery: "recovery",
+	Verification: "verification",
+} as const;
+export type GetAuthFlowTypeEnum =
+	(typeof GetAuthFlowTypeEnum)[keyof typeof GetAuthFlowTypeEnum];
+/**
+ * @export
+ */
+export const SubmitAuthFlowOperationTypeEnum = {
+	Login: "login",
+	Registration: "registration",
+	Recovery: "recovery",
+	Verification: "verification",
+} as const;
+export type SubmitAuthFlowOperationTypeEnum =
+	(typeof SubmitAuthFlowOperationTypeEnum)[keyof typeof SubmitAuthFlowOperationTypeEnum];
