@@ -153,6 +153,39 @@ function childSchema(
 	return undefined;
 }
 
+function flattenIndexed(
+	value: unknown,
+	parts: string[],
+	out: Record<string, string>,
+): void {
+	if (Array.isArray(value)) {
+		if (value.length === 0) {
+			out[envName(parts)] = "[]";
+			return;
+		}
+		for (const [index, item] of value.entries()) {
+			flattenIndexed(item, [...parts, String(index)], out);
+		}
+		return;
+	}
+
+	if (isRecord(value)) {
+		const entries = Object.entries(value).filter(
+			([, item]) => item !== undefined,
+		);
+		if (entries.length === 0) {
+			out[envName(parts)] = "{}";
+			return;
+		}
+		for (const [key, item] of entries) {
+			flattenIndexed(item, [...parts, key], out);
+		}
+		return;
+	}
+
+	out[envName(parts)] = String(value);
+}
+
 function flattenValue(
 	value: unknown,
 	parts: string[],
@@ -161,6 +194,10 @@ function flattenValue(
 	root: Record<string, unknown>,
 ): void {
 	if (Array.isArray(value)) {
+		if (parts[parts.length - 1] === "hooks") {
+			flattenIndexed(value, parts, out);
+			return;
+		}
 		out[envName(parts)] = JSON.stringify(value);
 		return;
 	}

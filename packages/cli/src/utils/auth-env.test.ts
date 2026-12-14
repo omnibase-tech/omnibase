@@ -43,6 +43,41 @@ describe("authEnvFromConfig", () => {
 		expect(env.COURIER_SMTP_HEADERS).toBe('{"X-Tenant":"t1"}');
 	});
 
+	test("emits hook arrays as indexed env vars", () => {
+		const env = authEnvFromConfig({
+			selfservice: {
+				flows: {
+					registration: {
+						after: {
+							password: {
+								hooks: [{ hook: "session" }, { hook: "show_verification_ui" }],
+							},
+							oidc: {
+								hooks: [{ hook: "session" }, { hook: "show_verification_ui" }],
+							},
+						},
+					},
+				},
+			},
+		});
+
+		expect(
+			env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_PASSWORD_HOOKS_0_HOOK,
+		).toBe("session");
+		expect(
+			env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_PASSWORD_HOOKS_1_HOOK,
+		).toBe("show_verification_ui");
+		expect(
+			env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_PASSWORD_HOOKS,
+		).toBeUndefined();
+		expect(env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_OIDC_HOOKS_0_HOOK).toBe(
+			"session",
+		);
+		expect(env.SELFSERVICE_FLOWS_REGISTRATION_AFTER_OIDC_HOOKS_1_HOOK).toBe(
+			"show_verification_ui",
+		);
+	});
+
 	test("leaves absolute file:// paths for container-local files", () => {
 		const env = authEnvFromConfig({
 			identity: {
