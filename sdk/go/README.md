@@ -82,6 +82,7 @@ Class | Method | HTTP request | Description
 *AuthAPI* | [**CreateAuthFlow**](docs/AuthAPI.md#createauthflow) | **Post** /api/v1/auth/flows/{type} | Create a native authentication flow
 *AuthAPI* | [**CreateSettingsFlow**](docs/AuthAPI.md#createsettingsflow) | **Post** /api/v1/auth/settings/flows | Create a native settings flow
 *AuthAPI* | [**CreateUser**](docs/AuthAPI.md#createuser) | **Post** /api/v1/auth/users | Create a new user identity
+*AuthAPI* | [**ExchangeSessionToken**](docs/AuthAPI.md#exchangesessiontoken) | **Get** /api/v1/auth/sessions/token-exchange | Exchange session token exchange codes for a session token
 *AuthAPI* | [**GetActiveTenant**](docs/AuthAPI.md#getactivetenant) | **Get** /api/v1/auth/active-tenant | Get the active tenant for the authenticated user
 *AuthAPI* | [**GetAuthError**](docs/AuthAPI.md#getautherror) | **Get** /api/v1/auth/errors/{id} | Get a native authentication error flow
 *AuthAPI* | [**GetAuthFlow**](docs/AuthAPI.md#getauthflow) | **Get** /api/v1/auth/flows/{type}/{id} | Get a native authentication flow
@@ -208,6 +209,7 @@ Class | Method | HTTP request | Description
  - [EmailTemplate](docs/EmailTemplate.md)
  - [ErrorDetail](docs/ErrorDetail.md)
  - [ErrorModel](docs/ErrorModel.md)
+ - [ExchangeSessionTokenResponse](docs/ExchangeSessionTokenResponse.md)
  - [File](docs/File.md)
  - [FlowError](docs/FlowError.md)
  - [FormFile](docs/FormFile.md)

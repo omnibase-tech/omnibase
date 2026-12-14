@@ -137,6 +137,15 @@ func SetUpAuthRoutes(router *gin.RouterGroup, api huma.API, d Deps) {
 	}, authn.AuthNone, nil, authHandler.GetAuthError)
 
 	register(api, d.Auth, huma.Operation{
+		OperationID: "exchangeSessionToken",
+		Errors:      []int{400, 401, 404, 410, 422, 500, 502},
+		Method:      http.MethodGet,
+		Path:        "/api/v1/auth/sessions/token-exchange",
+		Summary:     "Exchange session token exchange codes for a session token",
+		Tags:        []string{"Auth"},
+	}, authn.AuthNone, nil, authHandler.ExchangeSessionToken)
+
+	register(api, d.Auth, huma.Operation{
 		OperationID: "createSettingsFlow",
 		Errors:      []int{400, 401, 403, 410, 422, 500, 502},
 		Method:      http.MethodPost,

@@ -21,6 +21,7 @@ function createAuth(configuration) {
         createAuthFlow: (params, opts) => authApi.createAuthFlow({ type: params.type, createAuthFlowRequest: params.body }, opts),
         createSettingsFlow: (body, opts) => authApi.createSettingsFlow({ createAuthFlowRequest: body }, opts),
         createUser: (body, opts) => authApi.createUser({ createUserRequest: body }, opts),
+        exchangeSessionToken: (params, opts) => authApi.exchangeSessionToken(params, opts),
         getActiveTenant: (opts) => authApi.getActiveTenant(opts),
         getAuthError: (params, opts) => authApi.getAuthError(params, opts),
         getAuthFlow: (params, opts) => authApi.getAuthFlow(params, opts),

@@ -1,4 +1,9 @@
-import { AuthApi, Configuration, type SessionResponse } from "@omnibase/sdk";
+import {
+	AuthApi,
+	Configuration,
+	type ExchangeSessionTokenResponse,
+	type SessionResponse,
+} from "@omnibase/sdk";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -78,30 +83,34 @@ export async function getTokenSession(): Promise<
 
 /**
  * Exchanges the two session token exchange codes (one from the flow
- * initialization, one from the `return_to` redirect) for a session token.
+ * initialization, one from the `return_to` redirect) for a session token and
+ * the underlying session.
  */
 export async function exchangeSessionToken(
 	initCode: string,
 	returnToCode: string,
-): Promise<string | null> {
+): Promise<{
+	sessionToken: string;
+	session: SessionResponse["session"];
+	continueWith: ExchangeSessionTokenResponse["_continue"];
+} | null> {
 	if (!initCode.trim() || !returnToCode.trim()) return null;
 	const basePath =
 		process.env.NEXT_PUBLIC_OMNIBASE_API_URL ?? process.env.OMNIBASE_API_URL;
 	if (!basePath) return null;
 
-	const url = new URL(
-		`${basePath.replace(/\/$/, "")}/api/v1/auth/proxy/sessions/token-exchange`,
-	);
-	url.searchParams.set("init_code", initCode);
-	url.searchParams.set("return_to_code", returnToCode);
-
 	try {
-		const res = await fetch(url.toString(), {
-			headers: { Accept: "application/json" },
+		const api = new AuthApi(new Configuration({ basePath }));
+		const response = await api.exchangeSessionToken({
+			initCode,
+			returnToCode,
 		});
-		if (!res.ok) return null;
-		const data = (await res.json()) as { session_token?: string };
-		return data.session_token ?? null;
+		if (!response.sessionToken) return null;
+		return {
+			sessionToken: response.sessionToken,
+			session: response.session,
+			continueWith: response._continue,
+		};
 	} catch {
 		return null;
 	}
@@ -143,12 +152,12 @@ export function createSessionTokenExchangeHandler({
 		if (!returnToCode) return fail("missing_return_to_code");
 		if (!initCode) return fail("missing_init_code");
 
-		const token = await exchangeSessionToken(initCode, returnToCode);
+		const exchanged = await exchangeSessionToken(initCode, returnToCode);
 
-		if (!token) return fail("exchange_failed");
+		if (!exchanged) return fail("exchange_failed");
 
 		const res = NextResponse.redirect(new URL(success_path, url));
-		res.cookies.set(SESSION_TOKEN_COOKIE, token, {
+		res.cookies.set(SESSION_TOKEN_COOKIE, exchanged.sessionToken, {
 			...SESSION_TOKEN_COOKIE_OPTIONS,
 			...(cookie_domain ? { domain: cookie_domain } : {}),
 		});

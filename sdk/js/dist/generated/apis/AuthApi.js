@@ -168,6 +168,44 @@ class AuthApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Exchange session token exchange codes for a session token
+     */
+    exchangeSessionTokenRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters["initCode"] == null) {
+                throw new runtime.RequiredError("initCode", 'Required parameter "initCode" was null or undefined when calling exchangeSessionToken().');
+            }
+            if (requestParameters["returnToCode"] == null) {
+                throw new runtime.RequiredError("returnToCode", 'Required parameter "returnToCode" was null or undefined when calling exchangeSessionToken().');
+            }
+            const queryParameters = {};
+            if (requestParameters["initCode"] != null) {
+                queryParameters["init_code"] = requestParameters["initCode"];
+            }
+            if (requestParameters["returnToCode"] != null) {
+                queryParameters["return_to_code"] = requestParameters["returnToCode"];
+            }
+            const headerParameters = {};
+            let urlPath = `/api/v1/auth/sessions/token-exchange`;
+            const response = yield this.request({
+                path: urlPath,
+                method: "GET",
+                headers: headerParameters,
+                query: queryParameters,
+            }, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, index_1.ExchangeSessionTokenResponseFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Exchange session token exchange codes for a session token
+     */
+    exchangeSessionToken(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.exchangeSessionTokenRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
      * Get the active tenant for the authenticated user
      */
     getActiveTenantRaw(initOverrides) {

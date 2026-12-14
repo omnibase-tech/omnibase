@@ -76,6 +76,7 @@ docs/EmailSystemTemplate.md
 docs/EmailTemplate.md
 docs/ErrorDetail.md
 docs/ErrorModel.md
+docs/ExchangeSessionTokenResponse.md
 docs/File.md
 docs/FlowError.md
 docs/FormFile.md
@@ -237,6 +238,7 @@ model_email_system_template.go
 model_email_template.go
 model_error_detail.go
 model_error_model.go
+model_exchange_session_token_response.go
 model_file.go
 model_flow_error.go
 model_form_file.go

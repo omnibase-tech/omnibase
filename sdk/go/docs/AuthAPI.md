@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**CreateAuthFlow**](AuthAPI.md#CreateAuthFlow) | **Post** /api/v1/auth/flows/{type} | Create a native authentication flow
 [**CreateSettingsFlow**](AuthAPI.md#CreateSettingsFlow) | **Post** /api/v1/auth/settings/flows | Create a native settings flow
 [**CreateUser**](AuthAPI.md#CreateUser) | **Post** /api/v1/auth/users | Create a new user identity
+[**ExchangeSessionToken**](AuthAPI.md#ExchangeSessionToken) | **Get** /api/v1/auth/sessions/token-exchange | Exchange session token exchange codes for a session token
 [**GetActiveTenant**](AuthAPI.md#GetActiveTenant) | **Get** /api/v1/auth/active-tenant | Get the active tenant for the authenticated user
 [**GetAuthError**](AuthAPI.md#GetAuthError) | **Get** /api/v1/auth/errors/{id} | Get a native authentication error flow
 [**GetAuthFlow**](AuthAPI.md#GetAuthFlow) | **Get** /api/v1/auth/flows/{type}/{id} | Get a native authentication flow
@@ -212,6 +213,72 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ExchangeSessionToken
+
+> ExchangeSessionTokenResponse ExchangeSessionToken(ctx).InitCode(initCode).ReturnToCode(returnToCode).Execute()
+
+Exchange session token exchange codes for a session token
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/omnibase-tech/omnibase/sdk/go"
+)
+
+func main() {
+	initCode := "initCode_example" // string | 
+	returnToCode := "returnToCode_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.ExchangeSessionToken(context.Background()).InitCode(initCode).ReturnToCode(returnToCode).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.ExchangeSessionToken``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ExchangeSessionToken`: ExchangeSessionTokenResponse
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.ExchangeSessionToken`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiExchangeSessionTokenRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **initCode** | **string** |  | 
+ **returnToCode** | **string** |  | 
+
+### Return type
+
+[**ExchangeSessionTokenResponse**](ExchangeSessionTokenResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
