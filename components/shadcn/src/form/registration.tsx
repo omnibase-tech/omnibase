@@ -1,4 +1,3 @@
-import type { RegistrationFlow } from "@ory/client-fetch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Messages } from "../components/ui/messages";
@@ -7,7 +6,7 @@ import { FormInput } from "./components/FormInput";
 import { HiddenInput } from "./components/HiddenInput";
 import { OidcGroup } from "./components/OidcGroup";
 import { SubmitButton } from "./components/SubmitButton";
-import { isUiNodeInputAttributes } from "./types";
+import { type AuthFlowForm, isUiNodeInputAttributes } from "./types";
 import {
 	filterInputNodes,
 	findCsrfToken,
@@ -18,11 +17,12 @@ import {
 } from "./utils";
 
 export type RegistrationFormProps = {
-	flow: RegistrationFlow;
+	flow: AuthFlowForm;
 	Header?: React.ReactNode;
 	login_url?: string;
 	variant?: "card" | "plain";
 	className?: string;
+	onSubmit?: string | ((formData: FormData) => void | Promise<void>);
 };
 
 export function RegistrationForm({
@@ -31,9 +31,13 @@ export function RegistrationForm({
 	login_url,
 	variant = "card",
 	className = "",
+	onSubmit,
 }: RegistrationFormProps) {
 	const nodesByGroup = groupNodesByGroup(flow.ui.nodes);
 	const csrfToken = findCsrfToken(flow.ui.nodes);
+	const formAction = onSubmit ?? flow.ui.action;
+	const formMethod =
+		typeof formAction === "string" ? flow.ui.method : undefined;
 
 	const oidcNodes = nodesByGroup.oidc || [];
 	const defaultNodes = nodesByGroup.default || [];
@@ -60,8 +64,8 @@ export function RegistrationForm({
 
 	// Build login URL with return_to parameter
 	const loginHref =
-		login_url && flow.return_to
-			? `${login_url}?return_to=${encodeURIComponent(flow.return_to)}`
+		login_url && flow.returnTo
+			? `${login_url}?return_to=${encodeURIComponent(flow.returnTo)}`
 			: login_url;
 
 	return (
@@ -83,7 +87,7 @@ export function RegistrationForm({
 				<CardContent className="space-y-6">
 					{/* Main registration form with inputs and submit button */}
 					<div>
-						<form action={flow.ui.action} method={flow.ui.method}>
+						<form action={formAction} method={formMethod}>
 							<div className="space-y-4">
 								{csrfToken && <HiddenInput node={csrfToken} />}
 
@@ -111,8 +115,8 @@ export function RegistrationForm({
 						{oidcNodes.length > 0 && (
 							<OidcGroup
 								nodes={sortNodes(oidcNodes)}
-								flowAction={flow.ui.action}
-								flowMethod={flow.ui.method}
+								flowAction={formAction}
+								flowMethod={formMethod}
 								csrfToken={csrfToken}
 								groupIndex={0}
 								groupName="oidc"

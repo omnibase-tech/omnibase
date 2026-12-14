@@ -1,5 +1,8 @@
-import type { UiNode, UiNodeInputAttributes } from "@ory/client-fetch";
-import { isUiNodeInputAttributes } from "./types";
+import {
+	type AuthFlowInputAttributes,
+	type FlowNode,
+	isUiNodeInputAttributes,
+} from "./types";
 
 const TYPE_ORDER: Record<string, number> = {
 	hidden: 0,
@@ -10,13 +13,7 @@ const TYPE_ORDER: Record<string, number> = {
 	submit: 2,
 };
 
-/**
- *
- * Helper function for ui key creation to not use index as key
- * @param node
- * @returns
- */
-export function uiNodeKey(node: UiNode): string {
+export function uiNodeKey(node: FlowNode): string {
 	const attrs = node.attributes as {
 		name?: string;
 		type?: string;
@@ -51,19 +48,17 @@ export function uiNodeKey(node: UiNode): string {
 	return `${node.group}:${node.type}:${label?.text ?? ""}`;
 }
 
-export function sortNodes(nodes: UiNode[]): UiNode[] {
+export function sortNodes(nodes: FlowNode[]): FlowNode[] {
 	return [...nodes].sort((a, b) => {
 		const aIsInput = isUiNodeInputAttributes(a.attributes);
 		const bIsInput = isUiNodeInputAttributes(b.attributes);
 
-		// Non-input nodes at the end
 		if (!aIsInput && !bIsInput) return 0;
 		if (!aIsInput) return 1;
 		if (!bIsInput) return -1;
 
-		// Now we know both are input attributes
-		const aAttrs = a.attributes as UiNodeInputAttributes;
-		const bAttrs = b.attributes as UiNodeInputAttributes;
+		const aAttrs = a.attributes as AuthFlowInputAttributes;
+		const bAttrs = b.attributes as AuthFlowInputAttributes;
 
 		const aOrder = TYPE_ORDER[aAttrs.type] ?? 1;
 		const bOrder = TYPE_ORDER[bAttrs.type] ?? 1;
@@ -72,7 +67,7 @@ export function sortNodes(nodes: UiNode[]): UiNode[] {
 	});
 }
 
-export function findSubmitButton(nodes: UiNode[]): UiNode | undefined {
+export function findSubmitButton(nodes: FlowNode[]): FlowNode | undefined {
 	return nodes.find(
 		(node) =>
 			isUiNodeInputAttributes(node.attributes) &&
@@ -80,11 +75,11 @@ export function findSubmitButton(nodes: UiNode[]): UiNode | undefined {
 	);
 }
 
-export function findAnchorNode(nodes: UiNode[]): UiNode | undefined {
+export function findAnchorNode(nodes: FlowNode[]): FlowNode | undefined {
 	return nodes.find((node) => node.type === "a");
 }
 
-export function filterInputNodes(nodes: UiNode[]): UiNode[] {
+export function filterInputNodes(nodes: FlowNode[]): FlowNode[] {
 	return nodes.filter(
 		(node) =>
 			isUiNodeInputAttributes(node.attributes) &&
@@ -93,7 +88,7 @@ export function filterInputNodes(nodes: UiNode[]): UiNode[] {
 	);
 }
 
-export function findCsrfToken(nodes: UiNode[]): UiNode | undefined {
+export function findCsrfToken(nodes: FlowNode[]): FlowNode | undefined {
 	return nodes.find(
 		(node) =>
 			isUiNodeInputAttributes(node.attributes) &&
@@ -101,7 +96,9 @@ export function findCsrfToken(nodes: UiNode[]): UiNode | undefined {
 	);
 }
 
-export function groupNodesByGroup(nodes: UiNode[]): Record<string, UiNode[]> {
+export function groupNodesByGroup(
+	nodes: FlowNode[],
+): Record<string, FlowNode[]> {
 	return nodes.reduce(
 		(groups, node) => {
 			const group = node.group || "default";
@@ -111,6 +108,6 @@ export function groupNodesByGroup(nodes: UiNode[]): Record<string, UiNode[]> {
 			groups[group].push(node);
 			return groups;
 		},
-		{} as Record<string, UiNode[]>,
+		{} as Record<string, FlowNode[]>,
 	);
 }

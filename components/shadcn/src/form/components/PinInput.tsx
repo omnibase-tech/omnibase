@@ -1,12 +1,11 @@
 "use client";
 
-import type { UiNode } from "@ory/client-fetch";
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { isUiNodeInputAttributes } from "../types";
+import { type FlowNode, isUiNodeInputAttributes } from "../types";
 
 type PinInputProps = {
-	node: UiNode;
+	node: FlowNode;
 	length?: number;
 	initialValue?: string;
 };

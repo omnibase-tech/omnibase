@@ -1,30 +1,10 @@
+import type { AuthFlowUI, UiText } from "@omnibase/sdk";
 import * as React from "react";
 import { cn } from "../../lib/utils";
 import { Alert, AlertDescription } from "./alert";
 
-// Define our own message interface that matches Ory's structure
-interface UiMessage {
-	id: number;
-	text: string;
-	type: string;
-	context?: unknown;
-}
-
-interface FlowNode {
-	messages?: UiMessage[];
-}
-
-interface FlowUI {
-	messages?: UiMessage[];
-	nodes?: FlowNode[];
-}
-
-interface Flow {
-	ui: FlowUI;
-}
-
 interface MessagesProps {
-	flow?: Flow;
+	flow?: { ui?: AuthFlowUI };
 	className?: string;
 }
 
@@ -36,7 +16,7 @@ const getMessageVariant = (type: string) => {
 			return "success";
 		case "info":
 			return "info";
-		case "11184809": // Unknown type - treating as warning
+		case "11184809":
 			return "warning";
 		default:
 			return "default";
@@ -47,22 +27,17 @@ const Messages = React.forwardRef<HTMLDivElement, MessagesProps>(
 	({ flow, className, ...props }, ref) => {
 		if (!flow?.ui) return null;
 
-		// Collect all messages from flow.ui.messages and flow.ui.nodes[].messages
-		const allMessages: UiMessage[] = [];
+		const allMessages: UiText[] = [];
 
-		// Add messages from flow.ui.messages
 		if (flow.ui.messages) {
 			allMessages.push(...flow.ui.messages);
 		}
 
-		// Add messages from all nodes
-		if (flow.ui.nodes) {
-			flow.ui.nodes.forEach((node) => {
-				if (node.messages) {
-					allMessages.push(...node.messages);
-				}
-			});
-		}
+		flow.ui.nodes.forEach((node) => {
+			if (node.messages) {
+				allMessages.push(...node.messages);
+			}
+		});
 
 		if (allMessages.length === 0) return null;
 
@@ -84,4 +59,5 @@ const Messages = React.forwardRef<HTMLDivElement, MessagesProps>(
 
 Messages.displayName = "Messages";
 
-export { type Flow, Messages, type UiMessage };
+export type { AuthFlowUI as Flow, UiText as UiMessage };
+export { Messages };

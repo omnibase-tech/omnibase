@@ -1,8 +1,7 @@
-import type { UiNode } from "@ory/client-fetch";
-import { isUiNodeInputAttributes } from "../types";
+import { type FlowNode, isUiNodeInputAttributes } from "../types";
 
 type HiddenInputProps = {
-	node: UiNode;
+	node: FlowNode;
 };
 
 export function HiddenInput({ node }: HiddenInputProps) {

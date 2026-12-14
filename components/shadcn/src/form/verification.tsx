@@ -1,6 +1,5 @@
 "use client";
 
-import type { VerificationFlow } from "@ory/client-fetch";
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Messages } from "../components/ui/messages";
@@ -9,6 +8,7 @@ import { FormInput } from "./components/FormInput";
 import { HiddenInput } from "./components/HiddenInput";
 import { PinInput } from "./components/PinInput";
 import { SubmitButton } from "./components/SubmitButton";
+import type { AuthFlowForm } from "./types";
 import {
 	filterInputNodes,
 	findAnchorNode,
@@ -20,18 +20,25 @@ import {
 } from "./utils";
 
 export type VerificationFormProps = {
-	flow: VerificationFlow;
+	flow: AuthFlowForm;
 	Header?: React.ReactNode;
 	autoRedirect?: boolean;
+	onNavigate?: (href: string) => void | Promise<void>;
+	onSubmit?: string | ((formData: FormData) => void | Promise<void>);
 };
 
 export function VerificationForm({
 	flow,
 	Header,
 	autoRedirect = true,
+	onNavigate,
+	onSubmit,
 }: VerificationFormProps) {
 	const nodesByGroup = groupNodesByGroup(flow.ui.nodes);
 	const csrfToken = findCsrfToken(flow.ui.nodes);
+	const formAction = onSubmit ?? flow.ui.action;
+	const formMethod =
+		typeof formAction === "string" ? flow.ui.method : undefined;
 
 	const codeNodes = nodesByGroup.code || [];
 
@@ -40,20 +47,21 @@ export function VerificationForm({
 	const submitButton = findSubmitButton(sortNodes(codeNodes));
 	const anchorNode = findAnchorNode(sortNodes(codeNodes));
 
-	// Auto-redirect when anchor node is present
+	// Auto-redirect when an anchor node is present, delegated to the host.
 	React.useEffect(() => {
 		if (
 			autoRedirect &&
+			onNavigate &&
 			anchorNode &&
 			anchorNode.type === "a" &&
 			"href" in anchorNode.attributes
 		) {
-			const href = anchorNode.attributes.href as string;
-			if (href && typeof window !== "undefined") {
-				window.location.href = href;
+			const href = anchorNode.attributes.href;
+			if (href) {
+				void onNavigate(href);
 			}
 		}
-	}, [autoRedirect, anchorNode]);
+	}, [autoRedirect, anchorNode, onNavigate]);
 
 	return (
 		<div>
@@ -66,16 +74,14 @@ export function VerificationForm({
 				</CardHeader>
 
 				<CardContent>
-					<form action={flow.ui.action} method={flow.ui.method}>
+					<form action={formAction} method={formMethod}>
 						<div className="space-y-4">
 							{csrfToken && <HiddenInput node={csrfToken} />}
 
 							{inputNodes.map((node) => {
 								// Use PinInput for verification code, FormInput for others
 								const isCodeInput =
-									node.attributes.node_type === "input" &&
-									"name" in node.attributes &&
-									node.attributes.name === "code";
+									"name" in node.attributes && node.attributes.name === "code";
 
 								// Get the initial value from node attributes if available
 								const initialValue =

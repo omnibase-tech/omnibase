@@ -1,9 +1,8 @@
-import type { UiNode } from "@ory/client-fetch";
 import { Button } from "@/components/ui/button";
-import { isUiNodeInputAttributes } from "../types";
+import { type FlowNode, isUiNodeInputAttributes } from "../types";
 
 type SubmitButtonProps = {
-	node: UiNode;
+	node: FlowNode;
 	variant?: "default" | "outline";
 	className?: string;
 };

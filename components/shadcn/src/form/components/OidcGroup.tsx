@@ -1,15 +1,18 @@
-import type { UiNode, UiNodeInputAttributes } from "@ory/client-fetch";
 import { Button } from "@/components/ui/button";
-import { isUiNodeInputAttributes } from "../types";
+import {
+	type AuthFlowInputAttributes,
+	type FlowNode,
+	isUiNodeInputAttributes,
+} from "../types";
 import { Divider } from "./Divider";
 import { HiddenInput } from "./HiddenInput";
 import { getProviderIcon } from "./provider-icons";
 
 type OidcGroupProps = {
-	nodes: UiNode[];
-	flowAction: string;
-	flowMethod: string;
-	csrfToken: UiNode | undefined;
+	nodes: FlowNode[];
+	flowAction?: string | ((formData: FormData) => void | Promise<void>);
+	flowMethod?: string;
+	csrfToken: FlowNode | undefined;
 	groupIndex: number;
 	groupName: string;
 };
@@ -34,7 +37,7 @@ export function OidcGroup({
 
 			<div className="space-y-3">
 				{submitButtons.map((node) => {
-					const attrs = node.attributes as UiNodeInputAttributes;
+					const attrs = node.attributes as AuthFlowInputAttributes;
 					const Icon = getProviderIcon(attrs.value);
 
 					return (

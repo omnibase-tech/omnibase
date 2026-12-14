@@ -1,4 +1,4 @@
-import type { UiNode } from "@ory/client-fetch";
+import type { FlowNode } from "../types";
 import { uiNodeKey } from "../utils";
 import { Divider } from "./Divider";
 import { FormInput } from "./FormInput";
@@ -6,11 +6,11 @@ import { HiddenInput } from "./HiddenInput";
 import { SubmitButton } from "./SubmitButton";
 
 type RegularGroupProps = {
-	inputNodes: UiNode[];
-	submitButton: UiNode | undefined;
-	flowAction: string;
-	flowMethod: string;
-	csrfToken: UiNode | undefined;
+	inputNodes: FlowNode[];
+	submitButton: FlowNode | undefined;
+	flowAction?: string | ((formData: FormData) => void | Promise<void>);
+	flowMethod?: string;
+	csrfToken: FlowNode | undefined;
 	groupIndex: number;
 };
 

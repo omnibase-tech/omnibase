@@ -1,14 +1,13 @@
-import type { UiNode } from "@ory/client-fetch";
-import { isUiNodeInputAttributes } from "../types";
+import { type FlowNode, isUiNodeInputAttributes } from "../types";
 import { sortNodes, uiNodeKey } from "../utils";
 import { FormInput } from "./FormInput";
 import { HiddenInput } from "./HiddenInput";
 import { SubmitButton } from "./SubmitButton";
 
 type DefaultGroupProps = {
-	nodes: UiNode[];
-	flowAction: string;
-	flowMethod: string;
+	nodes: FlowNode[];
+	flowAction?: string | ((formData: FormData) => void | Promise<void>);
+	flowMethod?: string;
 };
 
 export function DefaultGroup({
