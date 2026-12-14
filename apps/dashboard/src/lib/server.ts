@@ -1,50 +1,49 @@
 import {
-  Configuration,
-  createClient as createOmnibaseClient,
+	Configuration,
+	createClient as createOmnibaseClient,
 } from "@omnibase/sdk";
 import { PostgrestClient } from "@supabase/postgrest-js";
 import { cookies } from "next/headers";
-import type { Project } from "@/app/(dashboard)/(project)/projects/[project_id]/[project_branch]/dashboard/project-provisioning-dashboard";
 import type { Database } from "@/types/omnibase";
 
 const OMNIBASE_API_URL = process.env.OMNIBASE_API_URL?.replace(/\/+$/, "");
 const MANAGED_HOSTING_API_URL = process.env.MANAGED_HOSTING_API_URL;
 if (!MANAGED_HOSTING_API_URL) {
-  throw new Error("MANAGED_HOSTING_API_URL must be set");
+	throw new Error("MANAGED_HOSTING_API_URL must be set");
 }
 
 const OMNIBASE_POSTGREST_URL = `${OMNIBASE_API_URL}/api/v1/rest`;
 
 export const createServerClient = async () => {
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get("omnibase_session_token")?.value;
-  const cookieHeader = cookieStore
-    .getAll()
-    .map((cookie) => `${cookie.name}=${cookie.value}`)
-    .join("; ");
+	const cookieStore = await cookies();
+	const sessionToken = cookieStore.get("omnibase_session_token")?.value;
+	const cookieHeader = cookieStore
+		.getAll()
+		.map((cookie) => `${cookie.name}=${cookie.value}`)
+		.join("; ");
 
-  return new PostgrestClient<Database>(OMNIBASE_POSTGREST_URL, {
-    headers: sessionToken
-      ? { "X-Session-Token": sessionToken }
-      : { Cookie: cookieHeader },
-  });
+	return new PostgrestClient<Database>(OMNIBASE_POSTGREST_URL, {
+		headers: sessionToken
+			? { "X-Session-Token": sessionToken }
+			: { Cookie: cookieHeader },
+	});
 };
 
 export const createClient = async () => {
-  return createOmnibaseClient(await getOmnibaseConfiguration());
+	return createOmnibaseClient(await getOmnibaseConfiguration());
 };
 
 export const getOmnibaseConfiguration = async () => {
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get("omnibase_session_token")?.value;
-  const cookieHeader = cookieStore
-    .getAll()
-    .map((cookie) => `${cookie.name}=${cookie.value}`)
-    .join("; ");
-  return new Configuration({
-    basePath: OMNIBASE_API_URL,
-    headers: sessionToken
-      ? { "X-Session-Token": sessionToken }
-      : { Cookie: cookieHeader },
-  });
+	const cookieStore = await cookies();
+	const sessionToken = cookieStore.get("omnibase_session_token")?.value;
+	const cookieHeader = cookieStore
+		.getAll()
+		.map((cookie) => `${cookie.name}=${cookie.value}`)
+		.join("; ");
+	return new Configuration({
+		basePath: OMNIBASE_API_URL,
+		headers: sessionToken
+			? { "X-Session-Token": sessionToken }
+			: { Cookie: cookieHeader },
+	});
 };
