@@ -338,7 +338,7 @@ With htmx, render the flow form server-side and post it back to your own handler
 
 ```ts
 import { Hono } from 'hono';
-import { getCookie, setCookie } from 'hono/cookie';
+import { setCookie } from 'hono/cookie';
 import { Configuration, createClient } from '@omnibase/sdk';
 
 const app = new Hono();
@@ -376,8 +376,13 @@ app.post('/auth/login/:id', async (c) => {
   if (result.state === 'flow') return c.html(renderFlow(result.flow!));
 
   if (result.state === 'continue') {
-    const next = result._continue?.find((item) => item.flowId);
-    if (next?.flowId) return c.redirect(`/auth/login?flow=${next.flowId}`);
+    const verify = result._continue?.find(
+      (item) => item.action === 'show_verification_ui' && item.flowId,
+    );
+    if (verify?.flowId) return c.redirect(`/auth/verification?flow=${verify.flowId}`);
+
+    const redirectTo = result._continue?.find((item) => item.redirectTo)?.redirectTo;
+    if (redirectTo) return c.redirect(redirectTo);
   }
 
   return c.redirect('/auth/login');
@@ -489,7 +494,7 @@ Store `init_code` before redirecting. The callback receives a `return_to_code`; 
 Send `method: "profile"` with `traits` (for example `{ email, name: { first, last } }`) plus `password`. When verification is enabled, the result is a `continue` action with a verification `flow_id`.
 </Accordion>
 <Accordion title="Recovery">
-First submit `method: "code"` with `email` to send the recovery code. Follow up with `method: "code"` and `code` to reset the password. Recovery links carry a `token`; pass it through on submit.
+The recovery form submits the email first, then the code and new password. Recovery links carry a `token`; pass it through on submit so the flow resumes.
 </Accordion>
 <Accordion title="Verification">
 Submit `method: "code"` with `code`. Verification links carry a `token`; pass it through on submit. Re-render `state: "flow"` results to show an invalid-code message.
