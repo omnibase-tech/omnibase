@@ -7,612 +7,504 @@ import { Callout } from 'fumadocs-ui/components/callout';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
-import { File, Folder, Files } from 'fumadocs-ui/components/files';
 
 # Authentication Flows
 
-Omnibase Auth provides pre-built flows for all common authentication scenarios. This guide covers how to implement each flow using the `FlowRouter` and shadcn components.
+Authentication flows are native to the API, so the same flow works in any language or framework. The API creates a flow, returns the fields to render, accepts one submit payload, and hands back a session token or a follow-up action.
 
-## FlowRouter Overview
+<Callout type="info">
+This page shows how to implement flows. For the data shapes and the `state` machine see [Auth Flows](/concepts/auth-flows).
+</Callout>
 
-The `FlowRouter` is a server component that handles dynamic authentication routing. It fetches flow data and renders the appropriate form based on the URL.
+<Callout type="warn" title="Legacy Next.js helpers">
+`FlowRouter` and the `getLoginFlow`/`getRegistrationFlow` helpers in `@omnibase/nextjs` are on the deprecation path. They reach Ory through the proxy and return Ory flow types, which are not the `AuthFlow` shape the current shadcn forms expect. The recipes below use the SDK flow routes instead.
+</Callout>
 
-### URL Structure
-
-```
-/auth/login          → LoginForm
-/auth/registration   → RegistrationForm
-/auth/recovery       → RecoveryForm
-/auth/verification   → VerificationForm
-/auth/settings       → SettingsForm
-/auth/error          → ErrorForm
-/auth/onboarding     → TenantCreator (custom)
-```
-
-### Basic Setup
-
-Set `NEXT_PUBLIC_OMNIBASE_API_URL` (for local development,
-`http://localhost:8080`) before importing the auth module, which throws when the
-variable is missing.
-
-Create a catch-all route at `app/auth/[...flow]/page.tsx`:
-
-```tsx title="app/auth/[...flow]/page.tsx"
-import { FlowRouter } from '@omnibase/nextjs/auth';
-import {
-  LoginForm,
-  RegistrationForm,
-  RecoveryForm,
-  VerificationForm,
-  SettingsForm,
-  ErrorForm,
-} from '@omnibase/shadcn';
-
-export default function AuthPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ flow: string[] }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  return (
-    <FlowRouter
-      params={params}
-      searchParams={searchParams}
-      url="/auth"
-      returnTo="/"
-      flowMap={{
-        login: (flow) => (
-          <LoginForm flow={flow} register_url="/auth/registration" />
-        ),
-        registration: (flow) => (
-          <RegistrationForm flow={flow} login_url="/auth/login" />
-        ),
-        recovery: (flow) => <RecoveryForm flow={flow} />,
-        verification: (flow) => <VerificationForm flow={flow} />,
-        settings: (flow) => <SettingsForm flow={flow} />,
-        error: (error) => <ErrorForm error={error} login_url="/auth/login" />,
-      }}
-      onNotFound={<div>Page not found</div>}
-    />
-  );
-}
-```
-
----
-
-## Login Flow
-
-The login flow authenticates existing users with email/password or OAuth.
-
-### LoginForm Component
-
-```tsx
-<LoginForm
-  flow={flow}
-  register_url="/auth/registration"
-  Header={<h1>Welcome Back</h1>}
-/>
-```
-
-### Features
-
-- Email/password authentication
-- OAuth social login buttons (Google, GitHub, etc.)
-- "Forgot password?" link to recovery
-- "Don't have an account?" link to registration
-- CSRF protection built-in
-- Automatic verification redirect if email unverified
-
-### Login Flow Diagram
-
-```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│  /auth/login    │────▶│  Submit Form    │────▶│  Session Cookie │
-│  (no flow param)│     │  (email + pass) │     │  Set & Redirect │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-         │                      │
-         ▼                      ▼
-┌─────────────────┐     ┌─────────────────┐
-│  Creates new    │     │  Invalid?       │
-│  login flow     │     │  Show errors    │
-└─────────────────┘     └─────────────────┘
-```
-
----
-
-## Registration Flow
-
-The registration flow creates new user accounts.
-
-### RegistrationForm Component
-
-```tsx
-<RegistrationForm
-  flow={flow}
-  login_url="/auth/login"
-  Header={<h1>Create Account</h1>}
-/>
-```
-
-### Features
-
-- Email, password, and name fields
-- OAuth registration buttons
-- Password strength validation
-- Duplicate email detection
-- Automatic email verification trigger
-
-### Identity Traits
-
-By default, Omnibase collects these user traits:
-
-```json
-{
-  "email": "user@example.com",
-  "name": {
-    "first": "John",
-    "last": "Doe"
-  }
-}
-```
-
----
-
-## Recovery Flow
-
-The recovery flow handles password reset via email.
-
-### RecoveryForm Component
-
-```tsx
-<RecoveryForm
-  flow={flow}
-  Header={<h1>Reset Password</h1>}
-/>
-```
-
-### Recovery Flow Steps
+## Prerequisites
 
 <Steps>
 <Step>
-### Request Recovery
+### Install the SDK
 
-User enters their email address and submits the form.
+The flow routes live in the core SDK. The shadcn forms are optional and only needed for React apps.
+
+```bash
+bun add @omnibase/sdk
+# React / Next.js forms:
+bun add @omnibase/shadcn
+```
 </Step>
 
 <Step>
-### Email Sent
+### Configure the client
 
-Omnibase Auth sends a recovery link to the email address.
+Point the SDK at your API. Local development runs on port `8080`.
+
+```ts
+import { Configuration, createClient } from '@omnibase/sdk';
+
+export const omnibase = createClient(
+  new Configuration({ basePath: process.env.OMNIBASE_API_URL }),
+);
+```
 </Step>
 
 <Step>
-### Click Link
+### Add a flow endpoint
 
-User clicks the link in their email, which includes a recovery code.
+Expose a page or route per flow that creates the flow, renders it, and submits it. See the recipes below.
+</Step>
+</Steps>
+
+## Flow Lifecycle
+
+<Steps>
+<Step>
+### Create the flow
+
+```ts
+const flow = await omnibase.auth.createAuthFlow({
+  type: 'login',
+  body: { returnTo: 'https://app.example.com/auth/callback' },
+});
+```
+
+`returnTo` is optional. For OIDC it must be an allowed return URL.
 </Step>
 
 <Step>
-### Set New Password
+### Render `flow.ui.nodes`
 
-User enters a new password to complete recovery.
+Each node has `type`, `group`, `attributes`, and optional `messages`. Render inputs with `attributes.name`, `attributes.type`, and `attributes.label.text`. Render anchors (`type: "a"`) and text nodes from `attributes.text` / `attributes.href`.
+</Step>
+
+<Step>
+### Submit the form
+
+Build a `SubmitAuthFlowRequest` from the form fields:
+
+```ts
+const result = await omnibase.auth.submitAuthFlow({
+  type: 'login',
+  id: flow.id,
+  body: { method: 'password', identifier, password },
+});
+```
+</Step>
+
+<Step>
+### Branch on `state`
+
+```ts
+switch (result.state) {
+  case 'session':
+    // store result.sessionToken, redirect
+    break;
+  case 'redirect':
+    // send the browser to result.redirectTo
+    break;
+  case 'continue':
+    // follow result._continue (TS) / result.Continue (Go)
+    break;
+  case 'flow':
+    // re-render result.flow.ui with its messages
+    break;
+}
+```
 </Step>
 </Steps>
 
 ---
 
-## Verification Flow
+## Next.js (App Router)
 
-The verification flow confirms email addresses.
+The dashboard uses this pattern: a `createClient()` server helper that reads the session cookie, per-route pages, and server actions for submits.
 
-### VerificationForm Component
+```ts title="lib/server.ts"
+import { Configuration, createClient as createOmnibase } from '@omnibase/sdk';
+import { cookies } from 'next/headers';
 
-```tsx
-<VerificationForm
-  flow={flow}
-  autoRedirect={true}
-  Header={<h1>Verify Email</h1>}
-/>
-```
-
-### Features
-
-- 6-digit PIN input for verification code
-- Auto-submit when code is complete
-- Automatic redirect after verification
-- Resend code functionality
-
-<Callout type="info">
-Verification is triggered automatically after registration if email verification is enabled in your configuration.
-</Callout>
-
----
-
-## Settings Flow
-
-The settings flow allows users to manage their account.
-
-### SettingsForm Component
-
-```tsx
-<SettingsForm flow={flow} />
-```
-
-### Available Settings Sections
-
-| Section | Description |
-|---------|-------------|
-| **Profile** | Update name and other identity traits |
-| **Password** | Change account password |
-| **TOTP** | Set up authenticator app (Google Authenticator) |
-| **WebAuthn** | Register security keys |
-| **Passkeys** | Configure passkey authentication |
-| **Backup Codes** | Generate recovery codes |
-
-### Linking to Settings
-
-```tsx
-// Protected settings page
-import { protectedRoute } from '@omnibase/nextjs/auth';
-
-export default async function SettingsPage() {
-  await protectedRoute('/auth/login');
-
-  return (
-    <div>
-      <h1>Account Settings</h1>
-      <a href="/auth/settings">Manage your account</a>
-    </div>
+export async function createClient() {
+  const token = (await cookies()).get('omnibase_session_token')?.value;
+  return createOmnibase(
+    new Configuration({
+      basePath: process.env.OMNIBASE_API_URL,
+      headers: token ? { 'X-Session-Token': token } : undefined,
+    }),
   );
 }
 ```
 
----
+```tsx title="app/auth/login/page.tsx"
+import { LoginForm } from '@omnibase/shadcn';
+import { createClient } from '@/lib/server';
+import { formDataToSubmitBody, handleAuthFlowResult } from '@/lib/auth';
 
-## Error Flow
-
-The error flow displays authentication errors gracefully.
-
-### ErrorForm Component
-
-```tsx
-<ErrorForm
-  error={error}
-  login_url="/auth/login"
-  Header={<h1>Something went wrong</h1>}
-/>
-```
-
-### Common Error Scenarios
-
-- CSRF token mismatch
-- Expired flow (user took too long)
-- OAuth callback errors
-- Rate limiting
-- Invalid verification code
-
----
-
-## Onboarding Flow (Custom)
-
-After authentication, users often need to create or join an organization. Use the `TenantCreator` component:
-
-```tsx title="FlowRouter onboarding handler"
-import { protectedRoute } from '@omnibase/nextjs/auth';
-import { TenantCreator } from '@omnibase/shadcn';
-import { Configuration, createClient } from '@omnibase/sdk';
-import { redirect } from 'next/navigation';
-
-// Inside FlowRouter flowMap:
-onboarding: async () => {
-  const session = await protectedRoute('/auth/login');
-  const { token } = await searchParams;
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ flow?: string }>;
+}) {
+  const flowId = (await searchParams).flow;
+  const omnibase = await createClient();
+  const flow = flowId
+    ? await omnibase.auth.getAuthFlow({ type: 'login', id: flowId })
+    : await omnibase.auth.createAuthFlow({ type: 'login', body: {} });
 
   return (
-    <TenantCreator
-      config={{
-        createForm: {
-          billingEmail: {
-            defaultValue: session.identity?.traits.email,
-          },
-          organizationName: {
-            defaultValue: `${session.identity?.traits.name.first}'s Organization`,
-          },
-        },
-        joinForm: {
-          token: { defaultValue: token },
-        },
-      }}
-      formActions={{
-        createOrganizationAction: async (formData: FormData) => {
-          'use server';
-          const name = formData.get('organizationName') as string;
-          const billingEmail = formData.get('billingEmail') as string;
-
-          const omnibase = createClient(
-            new Configuration({
-              basePath: process.env.OMNIBASE_API_URL,
-              headers: {
-                'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
-                'X-User-Id': session.identity?.id!,
-              },
-            }),
-          );
-
-          await omnibase.tenants.createTenant({ name, billingEmail, type: 'organization' });
-          redirect('/');
-        },
-        joinOrganizationAction: async (formData) => {
-          'use server';
-          const token = formData.get('token') as string;
-
-          const omnibase = createClient(
-            new Configuration({
-              basePath: process.env.OMNIBASE_API_URL,
-              headers: {
-                'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
-                'X-User-Id': session.identity?.id!,
-              },
-            }),
-          );
-
-          await omnibase.tenants.invites.acceptInvite({ token });
-          redirect('/');
-        },
+    <LoginForm
+      flow={flow}
+      register_url="/auth/registration"
+      onSubmit={async (formData) => {
+        'use server';
+        const body = await formDataToSubmitBody(formData, flow.sessionTokenExchangeCode);
+        const omnibase = await createClient();
+        const result = await omnibase.auth.submitAuthFlow({
+          type: 'login',
+          id: flow.id,
+          body,
+        });
+        await handleAuthFlowResult('login', result, '/');
       }}
     />
   );
 }
 ```
 
-### TenantCreator Features
+```ts title="lib/auth.ts"
+import type {
+  AuthFlowContinue,
+  AuthFlowResult,
+  SubmitAuthFlowRequest,
+} from '@omnibase/sdk';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
-- Toggle between "Create" and "Join" modes
-- Auto-fills user's email as billing email
-- Handles invite token from URL parameters
-- Server actions for form submission
+const ALIASES: Record<string, string> = {
+  init_code: 'initCode',
+  totp_code: 'totpCode',
+  lookup_secret: 'lookupSecret',
+};
+
+export async function formDataToSubmitBody(
+  formData: FormData,
+  initCode?: string,
+): Promise<SubmitAuthFlowRequest> {
+  const body = {} as SubmitAuthFlowRequest;
+  for (const [key, value] of formData.entries()) {
+    if (key === 'csrf_token' || typeof value !== 'string') continue;
+    (body as Record<string, unknown>)[ALIASES[key] ?? key] = value;
+  }
+  if (!body.method) body.method = body.provider ? 'oidc' : 'password';
+  if (initCode) body.initCode = initCode;
+  return body;
+}
+
+async function storeSession(token: string) {
+  (await cookies()).set('omnibase_session_token', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 60 * 60 * 24 * 7,
+  });
+}
+
+function continueTarget(items?: AuthFlowContinue[]): string | undefined {
+  const verification = items?.find(
+    (item) => item.action === 'show_verification_ui' && item.flowId,
+  );
+  if (verification?.flowId) return `/auth/verification?flow=${verification.flowId}`;
+
+  const settings = items?.find(
+    (item) => item.action === 'show_settings_ui' && item.flowId,
+  );
+  if (settings?.flowId) return `/auth/settings?flow=${settings.flowId}`;
+
+  const recovery = items?.find(
+    (item) => item.action === 'show_recovery_ui' && item.flowId,
+  );
+  if (recovery?.flowId) return `/auth/recovery?flow=${recovery.flowId}`;
+
+  return items?.find((item) => item.redirectTo)?.redirectTo;
+}
+
+export async function handleAuthFlowResult(
+  type: string,
+  result: AuthFlowResult,
+  successPath = '/',
+): Promise<never> {
+  switch (result.state) {
+    case 'session':
+      if (result.sessionToken) await storeSession(result.sessionToken);
+      redirect(successPath);
+    case 'redirect':
+      redirect(result.redirectTo ?? `/auth/${type}`);
+    case 'continue': {
+      const session = result._continue?.find((item) => item.sessionToken);
+      if (session?.sessionToken) {
+        await storeSession(session.sessionToken);
+        redirect(successPath);
+      }
+      const target = continueTarget(result._continue);
+      redirect(target ?? `/auth/${type}`);
+    }
+    case 'flow':
+      redirect(`/auth/${type}?flow=${result.flow?.id ?? ''}`);
+    default:
+      redirect(`/auth/${type}`);
+  }
+}
+```
+
+<Callout type="info">
+The forms accept either a `string` action or a server action. Pass a server action when you need to store the session cookie. `LoginForm` requires `onSubmit`; the others fall back to `flow.ui.action` but that route expects JSON, so a server action is the safer default in a server-rendered app.
+</Callout>
 
 ---
 
-## Flow Retrieval Functions
+## Go
 
-For custom implementations, you can fetch flows directly. Pass the `searchParams` from your page props:
+The Go facade mirrors the same calls. Render `flow.Ui.Nodes` with `html/template` and submit the parsed form.
 
-<Tabs items={['getLoginFlow', 'getRegistrationFlow', 'getRecoveryFlow', 'getVerificationFlow', 'getSettingsFlow']}>
-<Tab value="getLoginFlow">
-```tsx title="app/auth/login/page.tsx"
-import { getLoginFlow } from '@omnibase/nextjs/auth';
+```go
+package auth
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const flow = await getLoginFlow({
-    url: '/auth/login',
-    searchParams,
-  });
+import (
+	"net/http"
 
-  if (!flow) {
-    return <div>Unable to load login form</div>;
-  }
+	"github.com/omnibase-tech/omnibase/sdk/go"
+	"github.com/omnibase-tech/omnibase/sdk/go/facade"
+)
 
-  return <CustomLoginForm flow={flow} />;
+func Login(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	client := facade.NewClient(omnibase.NewConfiguration())
+
+	flow, err := client.Auth.CreateAuthFlow(ctx, facade.AuthCreateAuthFlowParams{
+		Type: "login",
+		Body: omnibase.CreateAuthFlowRequest{},
+	})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+
+	if r.Method == http.MethodGet {
+		renderFlow(w, flow) // inputs from flow.Ui.Nodes
+		return
+	}
+
+	body := omnibase.NewSubmitAuthFlowRequest("password")
+	body.SetIdentifier(r.FormValue("identifier"))
+	body.SetPassword(r.FormValue("password"))
+
+	result, err := client.Auth.SubmitAuthFlow(ctx, facade.AuthSubmitAuthFlowParams{
+		Type: "login",
+		ID:   flow.Id,
+		Body: *body,
+	})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+
+	switch result.State {
+	case "session":
+		http.SetCookie(w, &http.Cookie{
+			Name:     "omnibase_session_token",
+			Value:    result.GetSessionToken(),
+			HttpOnly: true,
+			Secure:   true,
+			SameSite: http.SameSiteLaxMode,
+			Path:     "/",
+		})
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+	case "redirect":
+		http.Redirect(w, r, result.GetRedirectTo(), http.StatusSeeOther)
+	case "continue":
+		// result.Continue holds flow ids, redirects, or a session token
+	case "flow":
+		renderFlow(w, result.Flow) // show result.Flow.Ui.Messages
+	}
 }
 ```
-</Tab>
 
-<Tab value="getRegistrationFlow">
-```tsx title="app/auth/registration/page.tsx"
-import { getRegistrationFlow } from '@omnibase/nextjs/auth';
+---
 
-export default async function RegistrationPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const flow = await getRegistrationFlow({
-    url: '/auth/registration',
-    searchParams,
+## Hono + htmx
+
+With htmx, render the flow form server-side and post it back to your own handler, which translates the fields and calls the API.
+
+```ts
+import { Hono } from 'hono';
+import { getCookie, setCookie } from 'hono/cookie';
+import { Configuration, createClient } from '@omnibase/sdk';
+
+const app = new Hono();
+
+function client() {
+  return createClient(new Configuration({ basePath: process.env.OMNIBASE_API_URL }));
+}
+
+app.get('/auth/login', async (c) => {
+  const flow = await client().auth.createAuthFlow({ type: 'login', body: {} });
+  return c.html(renderFlow(flow));
+});
+
+app.post('/auth/login/:id', async (c) => {
+  const form = await c.req.formData();
+  const body = toSubmitBody(form);
+
+  const result = await client().auth.submitAuthFlow({
+    type: 'login',
+    id: c.req.param('id'),
+    body,
   });
 
-  if (!flow) {
-    return <div>Unable to load registration form</div>;
+  if (result.state === 'session') {
+    setCookie(c, 'omnibase_session_token', result.sessionToken!, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'Lax',
+      path: '/',
+    });
+    return c.redirect('/');
   }
 
-  return <CustomRegistrationForm flow={flow} />;
-}
+  if (result.state === 'redirect') return c.redirect(result.redirectTo!);
+  if (result.state === 'flow') return c.html(renderFlow(result.flow!));
+
+  if (result.state === 'continue') {
+    const next = result._continue?.find((item) => item.flowId);
+    if (next?.flowId) return c.redirect(`/auth/login?flow=${next.flowId}`);
+  }
+
+  return c.redirect('/auth/login');
+});
+```
+
+`renderFlow` walks `flow.ui.nodes` and emits inputs (`attributes.name`, `attributes.type`, `attributes.value`, `attributes.required`) and anchors (`attributes.href`, `attributes.text`). Keep hidden inputs other than `csrf_token` — native flows do not use CSRF.
+
+---
+
+## SDK Reference
+
+<Tabs items={['Create', 'Get', 'Submit', 'Settings', 'Error']}>
+<Tab value="Create">
+```ts
+const flow = await omnibase.auth.createAuthFlow({
+  type: 'login', // login | registration | recovery | verification
+  body: { returnTo: '/dashboard' },
+});
 ```
 </Tab>
-
-<Tab value="getRecoveryFlow">
-```tsx title="app/auth/recovery/page.tsx"
-import { getRecoveryFlow } from '@omnibase/nextjs/auth';
-
-export default async function RecoveryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const flow = await getRecoveryFlow({
-    url: '/auth/recovery',
-    searchParams,
-  });
-
-  if (!flow) {
-    return <div>Unable to load recovery form</div>;
-  }
-
-  return <CustomRecoveryForm flow={flow} />;
-}
+<Tab value="Get">
+```ts
+const flow = await omnibase.auth.getAuthFlow({ type: 'login', id: flowId });
 ```
 </Tab>
-
-<Tab value="getVerificationFlow">
-```tsx title="app/auth/verification/page.tsx"
-import { getVerificationFlow } from '@omnibase/nextjs/auth';
-
-export default async function VerificationPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const flow = await getVerificationFlow({
-    url: '/auth/verification',
-    searchParams,
-  });
-
-  if (!flow) {
-    return <div>Unable to load verification form</div>;
-  }
-
-  return <CustomVerificationForm flow={flow} />;
-}
+<Tab value="Submit">
+```ts
+const result = await omnibase.auth.submitAuthFlow({
+  type: 'login',
+  id: flow.id,
+  body: { method: 'password', identifier, password },
+});
 ```
 </Tab>
-
-<Tab value="getSettingsFlow">
-```tsx title="app/auth/settings/page.tsx"
-import { getSettingsFlow, protectedRoute } from '@omnibase/nextjs/auth';
-
-export default async function SettingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  await protectedRoute('/auth/login');
-
-  const flow = await getSettingsFlow({
-    url: '/auth/settings',
-    searchParams,
-  });
-
-  if (!flow) {
-    return <div>Unable to load settings form</div>;
-  }
-
-  return <CustomSettingsForm flow={flow} />;
-}
+<Tab value="Settings">
+```ts
+const flow = await omnibase.auth.createSettingsFlow({}); // session required
+await omnibase.auth.submitSettingsFlow({
+  id: flow.id,
+  body: { method: 'profile', traits: { name: { first: 'Ada', last: 'Lovelace' } } },
+});
+```
+</Tab>
+<Tab value="Error">
+```ts
+const error = await omnibase.auth.getAuthError({ id: errorId });
 ```
 </Tab>
 </Tabs>
 
 ---
 
-## Custom Form Styling
+## shadcn Forms
 
-All shadcn components use Tailwind CSS and can be customized:
+All auth forms take a `flow` and an optional `onSubmit`. `LoginForm` requires `onSubmit`.
 
-### Via CSS Variables
-
-```css title="globals.css"
-:root {
-  --primary: 222.2 47.4% 11.2%;
-  --primary-foreground: 210 40% 98%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 47.4% 11.2%;
-  /* ... other shadcn variables */
-}
-```
-
-### Via Component Props
-
-```tsx
-<LoginForm
-  flow={flow}
-  Header={
-    <div className="text-center">
-      <img src="/logo.svg" alt="Logo" className="mx-auto h-12 w-12" />
-      <h1 className="mt-4 text-2xl font-bold">Welcome to MyApp</h1>
-    </div>
-  }
-/>
-```
-
-### Building Custom Forms
-
-For full control, build your own forms using the flow data:
-
-```tsx
-function CustomLoginForm({ flow }: { flow: LoginFlow }) {
-  return (
-    <form action={flow.ui.action} method={flow.ui.method}>
-      {flow.ui.nodes.map((node, i) => {
-        if (node.attributes.node_type === 'input') {
-          const attrs = node.attributes as UiNodeInputAttributes;
-          return (
-            <input
-              key={i}
-              name={attrs.name}
-              type={attrs.type}
-              defaultValue={attrs.value}
-              required={attrs.required}
-            />
-          );
-        }
-        return null;
-      })}
-      <button type="submit">Sign In</button>
-    </form>
-  );
-}
-```
+| Component | Key props |
+|-----------|-----------|
+| `LoginForm` | `flow`, `onSubmit` (required), `register_url`, `variant`, `className` |
+| `RegistrationForm` | `flow`, `onSubmit`, `login_url`, `variant`, `className` |
+| `RecoveryForm` | `flow`, `onSubmit` |
+| `VerificationForm` | `flow`, `onSubmit`, `autoRedirect`, `onNavigate` |
+| `SettingsForm` | `flow`, `onSubmit`, `className`, `sectionClassName` |
+| `ErrorForm` | `error`, `login_url` |
 
 ---
 
-## Common Patterns
+## OIDC
+
+Create the flow with a `return_to` under your app, submit `method: "oidc"`, and send the browser to `redirect_to`.
+
+```ts
+const flow = await omnibase.auth.createAuthFlow({
+  type: 'login',
+  body: { returnTo: 'https://app.example.com/auth/callback' },
+});
+
+const result = await omnibase.auth.submitAuthFlow({
+  type: 'login',
+  id: flow.id,
+  body: {
+    method: 'oidc',
+    provider: 'github',
+    initCode: flow.sessionTokenExchangeCode,
+  },
+});
+
+if (result.state === 'redirect' && result.redirectTo) {
+  redirect(result.redirectTo);
+}
+```
+
+Store `init_code` before redirecting. The callback receives a `return_to_code`; exchange both for a session token. Until the typed exchange route ships, use the auth proxy (the Next.js `createSessionTokenExchangeHandler` is a reference implementation).
+
+<Callout type="info">
+`return_to` must be present in the project's `allowed_return_urls`. `omnibase cloud` adds the project's domains automatically.
+</Callout>
+
+---
+
+## Per-Flow Notes
 
 <Accordions type="single">
-<Accordion title="Redirect after login">
-Use the `return_to` query parameter:
-
-```tsx
-// Link to login with return URL
-<a href={`/auth/login?return_to=${encodeURIComponent('/dashboard')}`}>
-  Sign In
-</a>
-```
-
-The `FlowRouter` automatically handles the redirect after successful authentication.
+<Accordion title="Login">
+`method: "password"` with `identifier` and `password` is the common path. OAuth buttons submit `method: "oidc"`. An unverified email completes with a `continue` action pointing at a verification flow rather than a session.
 </Accordion>
-
-<Accordion title="Pre-fill email from invite">
-Pass the email as a query parameter:
-
-```tsx
-// Invite link
-const inviteUrl = `/auth/registration?email=${encodeURIComponent(inviteeEmail)}`;
-```
+<Accordion title="Registration">
+Send `method: "profile"` with `traits` (for example `{ email, name: { first, last } }`) plus `password`. When verification is enabled, the result is a `continue` action with a verification `flow_id`.
 </Accordion>
-
-<Accordion title="Require email verification">
-This is configured in your Omnibase Auth settings. When enabled:
-
-1. User registers and receives verification email
-2. Login attempts redirect to verification if email unverified
-3. After verification, user is redirected to their original destination
+<Accordion title="Recovery">
+First submit `method: "code"` with `email` to send the recovery code. Follow up with `method: "code"` and `code` to reset the password. Recovery links carry a `token`; pass it through on submit.
 </Accordion>
-
-<Accordion title="Handle OAuth errors">
-OAuth errors are automatically routed to the `error` flow:
-
-```tsx
-error: (error) => (
-  <ErrorForm
-    error={error}
-    login_url="/auth/login"
-    Header={<h1>Authentication Failed</h1>}
-  />
-)
-```
+<Accordion title="Verification">
+Submit `method: "code"` with `code`. Verification links carry a `token`; pass it through on submit. Re-render `state: "flow"` results to show an invalid-code message.
+</Accordion>
+<Accordion title="Settings">
+Settings flows require a session. Create one with a client configured with `X-Session-Token` or the session cookie. Submit `method: "profile"`, `"password"`, or `"totp"` depending on the section.
+</Accordion>
+<Accordion title="Error">
+Validation failures arrive as `state: "flow"` with messages. For a standalone error page, read `GET /api/v1/auth/errors/{id}` and render `ErrorForm`.
 </Accordion>
 </Accordions>
 
----
-
 ## Related
 
-- [Session Management](/guides/authentication/sessions) - How sessions work
-- [Middleware](/guides/authentication/middleware) - Protecting routes
-- [Multi-Tenancy](/guides/multi-tenancy) - Tenant onboarding after auth
+- [Auth Flows concept](/concepts/auth-flows) — data shapes and the result state machine
+- [Session Management](/guides/authentication/sessions) — storing and reading sessions
+- [Middleware](/guides/authentication/middleware) — Next.js route protection
+- [Multi-Tenancy](/guides/multi-tenancy) — tenant onboarding after auth

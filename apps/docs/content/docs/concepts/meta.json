@@ -3,5 +3,5 @@
 	"description": "Architecture and mental models",
 	"icon": "Lightbulb",
 	"root": true,
-	"pages": ["tenants", "stripe-sync", "permissions"]
+	"pages": ["tenants", "auth-flows", "stripe-sync", "permissions"]
 }

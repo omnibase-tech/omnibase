@@ -171,25 +171,28 @@ export function UserMenu() {
 
 ## Implementing Logout
 
-### API Route Method (Recommended)
+### SDK Method
 
-Create an API route that handles the logout flow:
+Call `logout` with the session token configured on the client, then clear the session cookie:
 
 ```typescript title="app/api/auth/logout/route.ts"
-import { getLogoutFlow } from '@omnibase/nextjs/auth';
+import { cookies } from 'next/headers';
+import { createClient } from '@/lib/server';
 
 export async function POST() {
-  const flow = await getLogoutFlow({
-    returnTo: '/auth/login',
-  });
+  const omnibase = await createClient();
+  await omnibase.auth.logout({});
 
-  if (!flow) {
-    return new Response('Not logged in', { status: 401 });
-  }
+  const store = await cookies();
+  store.delete('omnibase_session_token');
 
-  return await flow.action();
+  return new Response(null, { status: 303, headers: { Location: '/auth/login' } });
 }
 ```
+
+<Callout type="info">
+`getLogoutFlow` from `@omnibase/nextjs` still works but is part of the legacy Next.js helpers. Prefer `omnibase.auth.logout` so the same code works across frameworks.
+</Callout>
 
 Then call it from a form or button:
 

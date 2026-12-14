@@ -1,0 +1,183 @@
+---
+title: Auth Flows
+description: How native authentication flows work across languages and frameworks
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+# Auth Flows
+
+Omnibase runs authentication as **native flows** in the API. A flow is a small, serializable UI state machine: the API creates it, returns the fields your app should render, and accepts a single submit payload back. When the submit finishes authentication it returns a session token. The API never sets a cookie on your domain, so storing the token is the app's job.
+
+This is the framework-agnostic layer. Next.js, Go, Hono + htmx, or a plain server can all use it through the generated SDK.
+
+<Callout type="info">
+This page describes the contract. For end-to-end examples see [Authentication Flows](/guides/authentication/flows).
+</Callout>
+
+## Flow Types
+
+| Type | Purpose |
+|------|---------|
+| `login` | Authenticate an existing identity |
+| `registration` | Create a new identity |
+| `recovery` | Reset a password |
+| `verification` | Confirm an email address |
+| `settings` | Update an authenticated identity (profile, password, MFA) |
+
+`login`, `registration`, `recovery`, and `verification` are public. `settings` requires a session.
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/v1/auth/flows/{type}` | Create a flow. Body: `{ "return_to": "..." }` |
+| `GET` | `/api/v1/auth/flows/{type}/{id}` | Read the current flow state |
+| `POST` | `/api/v1/auth/flows/{type}/{id}` | Submit the flow |
+| `GET` | `/api/v1/auth/errors/{id}` | Read an error flow by id |
+| `POST` | `/api/v1/auth/settings/flows` | Create a settings flow (session required) |
+| `GET` | `/api/v1/auth/settings/flows/{id}` | Read a settings flow (session required) |
+| `POST` | `/api/v1/auth/settings/flows/{id}` | Submit a settings flow (session required) |
+
+The SDK facade wraps these as `omnibase.auth.createAuthFlow`, `getAuthFlow`, `submitAuthFlow`, `getAuthError`, `createSettingsFlow`, `getSettingsFlow`, and `submitSettingsFlow`.
+
+## Lifecycle
+
+```
+┌────────────┐   create    ┌──────────────┐   submit    ┌────────────────┐
+│  Your app  │────────────▶│  Auth flow   │────────────▶│  AuthFlowResult │
+└────────────┘             └──────────────┘             └────────────────┘
+      ▲                            │                             │
+      │                            │ render ui.nodes             │ state
+      │                            ▼                             ▼
+      │                     form fields / anchors        flow | session
+      └──────────── render again on state "flow" ───────  redirect | continue
+```
+
+1. Create a flow of a given type.
+2. Render `flow.ui.nodes` (inputs, anchors, images, text) and submit to `flow.ui.action` — or proxy the fields through your own endpoint.
+3. Branch on `state` in the result and repeat until you reach a session.
+
+## The Flow Object
+
+```json
+{
+  "id": "3f2b...",
+  "type": "login",
+  "state": "choose_method",
+  "expires_at": "2026-01-01T00:10:00Z",
+  "issued_at": "2026-01-01T00:00:00Z",
+  "request_url": "https://auth.example.com/self-service/login/browser",
+  "return_to": "https://app.example.com/",
+  "session_token_exchange_code": "init_...",
+  "ui": {
+    "action": "/api/v1/auth/flows/login/3f2b...",
+    "method": "POST",
+    "nodes": [
+      {
+        "type": "input",
+        "group": "password",
+        "attributes": {
+          "node_type": "input",
+          "name": "identifier",
+          "type": "text",
+          "label": { "text": "Email" },
+          "required": true
+        },
+        "messages": [],
+        "meta": {}
+      }
+    ],
+    "messages": []
+  }
+}
+```
+
+- `ui.action` is rewritten to the matching Omnibase submit route.
+- `ui.nodes[].attributes.label.text` and `ui.nodes[].attributes.value` provide display text and defaults.
+- `ui.messages` and `ui.nodes[].messages` carry validation and status messages.
+- `identity` is present for `settings` flows.
+
+## Submit Payload
+
+`SubmitAuthFlowRequest` is JSON. `method` is required and selects the strategy.
+
+| Field | Used by |
+|-------|---------|
+| `method` | All. One of `password`, `oidc`, `profile`, `code`, `link`, `totp`, `lookup_secret` |
+| `identifier` | `password` |
+| `password` | `password` |
+| `provider` | `oidc` |
+| `traits` | `profile` (registration/settings), arbitrary object |
+| `code` | `code` |
+| `email` | `code`, `link` |
+| `totp_code` | `totp` |
+| `lookup_secret` | `lookup_secret` |
+| `init_code` | `oidc` (session token exchange code) |
+| `token` | `recovery`, `verification` |
+
+<Callout type="warn">
+`flow.ui.action` expects a JSON body. A raw HTML form or htmx request that posts `application/x-www-form-urlencoded` must target **your own** endpoint, which translates the fields into `SubmitAuthFlowRequest` and calls the API.
+</Callout>
+
+## Result States
+
+`submitAuthFlow` always returns an `AuthFlowResult` with a `state`:
+
+| State | Meaning | What to do |
+|-------|---------|------------|
+| `flow` | The flow needs more input, or validation failed | Re-render `result.flow.ui`; surface `result.flow.ui.messages` |
+| `session` | Authentication succeeded | Store `result.session_token`, then redirect |
+| `redirect` | The browser must continue elsewhere (OIDC, account linking) | Send the browser to `result.redirect_to` |
+| `continue` | The flow completed with follow-up actions | Inspect `result.continue` (see below) |
+
+`continue` entries carry an `action`:
+
+| `action` | Fields | What to do |
+|----------|--------|------------|
+| `set_ory_session_token` | `session_token` | Store the session token |
+| `show_verification_ui` | `flow_id` | Load that verification flow and render it |
+| `show_recovery_ui` | `flow_id` | Load that recovery flow |
+| `show_settings_ui` | `flow_id` | Load that settings flow |
+| `redirect_browser_to` | `redirect_to` | Redirect the browser |
+
+<Callout type="info">
+The JSON field is `continue`, but the generated TypeScript SDK exposes it as `_continue` because `continue` is a reserved word. Go exposes `result.Continue`.
+</Callout>
+
+## Session Token Storage
+
+The API returns a session token in `session_token`. It accepts that token two ways:
+
+- `X-Session-Token: <token>` header — good for SPAs and server-to-server.
+- `Cookie: omnibase_session_token=<token>` — good for server-rendered apps.
+
+Server frameworks should store the token in an httpOnly cookie. SPAs that keep it in storage should set a strict CSP and send the header explicitly. Never expose the token to third-party JavaScript.
+
+```ts
+const config = new Configuration({
+  basePath: process.env.OMNIBASE_API_URL,
+  headers: { "X-Session-Token": sessionToken },
+});
+```
+
+## Errors
+
+Flow errors that the user can fix are returned as `state: "flow"` with messages on the nodes — not thrown. Transport and infrastructure failures return HTTP errors (`400`, `401`, `404`, `410`, `422`, `502`). For a dedicated error page, read `GET /api/v1/auth/errors/{id}` (SDK: `getAuthError`).
+
+## OIDC
+
+1. Create the flow with `return_to` set to a URL under your app that the auth service may redirect to. It must be in the project's `allowed_return_urls`.
+2. Keep `flow.session_token_exchange_code`; pass it as `init_code` when submitting.
+3. Submit `{ "method": "oidc", "provider": "github" }`. The result is `state: "redirect"` with `redirect_to` and the echoed `init_code`.
+4. The provider redirects back to your callback with a `return_to_code`. Exchange `init_code` + `return_to_code` for a session token.
+
+<Callout type="info">
+The typed session-token exchange route is tracked separately; until it ships, the exchange goes through the auth proxy. The dashboard's `createSessionTokenExchangeHandler` is a working reference.
+</Callout>
+
+## Related
+
+- [Authentication Flows](/guides/authentication/flows) — implementation recipes
+- [Session Management](/guides/authentication/sessions) — storing and using sessions
+- [Multi-Tenancy](/guides/multi-tenancy) — choosing a tenant after login
