@@ -1,8 +1,8 @@
-import { getSessionToken } from "@omnibase/nextjs/auth";
 import { SettingsForm } from "@omnibase/shadcn";
 import { redirect } from "next/navigation";
 import { formDataToSubmitBody, handleAuthFlowResult } from "@/lib/auth";
 import { createClient } from "@/lib/server";
+import { getSessionToken } from "@/lib/session";
 
 export default async function page({
 	searchParams,

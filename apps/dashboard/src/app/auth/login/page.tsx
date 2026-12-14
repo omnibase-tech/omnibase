@@ -26,7 +26,7 @@ export default async function LoginPage() {
 						id: flow.id,
 						body,
 					});
-					await handleAuthFlowResult("login", result, "/auth/onboarding");
+					await handleAuthFlowResult("login", result, "/onboarding");
 				}}
 				flow={flow}
 				register_url="/auth/registration"
