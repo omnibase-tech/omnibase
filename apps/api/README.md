@@ -61,9 +61,6 @@ The server starts on port 8080 by default (configurable via `PORT` env var).
 Key environment variables:
 
 ```bash
-# Server
-PORT=8080
-
 # Database
 DB_HOST=localhost
 DB_PORT=5432
