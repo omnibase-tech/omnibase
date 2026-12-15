@@ -1,15 +1,32 @@
 ---
 title: API Changelog
-description: "Latest: v0.26. Release notes for every API version, newest first."
+description: "Latest: v0.27. Release notes for every API version, newest first."
 ---
 
-**Latest: v0.26**
+**Latest: v0.27**
 
 <Cards>
-  <Card title="Read the API v0.26 docs" href="/api/0.26" />
+  <Card title="Read the API v0.27 docs" href="/api/0.27" />
 </Cards>
 
 All API releases are listed below, newest first. Each version links to its docs, or to its GitHub release when the docs for that version are no longer published. See the [changelog for every package](/changelog).
+
+## v0.28.0
+
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.28.0) · 2026-12-15 · [Compare changes](https://github.com/omnibase-tech/omnibase/compare/api-v0.27.0...api-v0.28.0)
+
+**Features**
+
+* add auth flow routes in api ([#308](https://github.com/omnibase-tech/omnibase/issues/308)) [8d33aa0](https://github.com/omnibase-tech/omnibase/commit/8d33aa0d59ee5b274c323fe5512dc2f17c066135)
+* session token exchange route ([#309](https://github.com/omnibase-tech/omnibase/issues/309)) [6796c5a](https://github.com/omnibase-tech/omnibase/commit/6796c5a1b5a6118073c3382746c62c2543e4bf92)
+
+## v0.27.0
+
+[Docs](/api/0.27) · 2026-12-10 · [Compare changes](https://github.com/omnibase-tech/omnibase/compare/api-v0.26.0...api-v0.27.0)
+
+**Features**
+
+* rename sdk ([#302](https://github.com/omnibase-tech/omnibase/issues/302)) [21712e8](https://github.com/omnibase-tech/omnibase/commit/21712e8448337c053ae59848341dfdad56bcee1c)
 
 ## v0.26.0
 
@@ -17,17 +34,17 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 **Bug Fixes**
 
-* handle stripe prefixes ([#298](https://github.com/PhoenixSolutionsGroup/omnibase/issues/298)) [8fdd917](https://github.com/PhoenixSolutionsGroup/omnibase/commit/8fdd9176296bc9b0907b12d7ee9e7890b890e4d4)
-* remove the `free` id special case for stripe [df800fa](https://github.com/PhoenixSolutionsGroup/omnibase/commit/df800faea0c04ad326d89905c8af51fbd0e270cb), closes [#299](https://github.com/PhoenixSolutionsGroup/omnibase/issues/299)
-* type stripe config request bodies [197a849](https://github.com/PhoenixSolutionsGroup/omnibase/commit/197a849bbe969056b30ecaa81939af4b823d5840)
+- handle stripe prefixes ([#298](https://github.com/PhoenixSolutionsGroup/omnibase/issues/298)) [8fdd917](https://github.com/PhoenixSolutionsGroup/omnibase/commit/8fdd9176296bc9b0907b12d7ee9e7890b890e4d4)
+- remove the `free` id special case for stripe [df800fa](https://github.com/PhoenixSolutionsGroup/omnibase/commit/df800faea0c04ad326d89905c8af51fbd0e270cb), closes [#299](https://github.com/PhoenixSolutionsGroup/omnibase/issues/299)
+- type stripe config request bodies [197a849](https://github.com/PhoenixSolutionsGroup/omnibase/commit/197a849bbe969056b30ecaa81939af4b823d5840)
 
 **Features**
 
-* add email caps and limiters ([#261](https://github.com/PhoenixSolutionsGroup/omnibase/issues/261)) [0603a6a](https://github.com/PhoenixSolutionsGroup/omnibase/commit/0603a6ac360fa6b0eaf792e7cdcd4f9b26abfd45)
-* implement openapi facade package ([#296](https://github.com/PhoenixSolutionsGroup/omnibase/issues/296)) [93527be](https://github.com/PhoenixSolutionsGroup/omnibase/commit/93527be215744afd479d2f95023d32d1e9c37e0e)
-* move migrations to api ([#294](https://github.com/PhoenixSolutionsGroup/omnibase/issues/294)) [1c3f3db](https://github.com/PhoenixSolutionsGroup/omnibase/commit/1c3f3dbef1267f45577713a303f70bc782bce3bd)
-* rename openapi tags ([#295](https://github.com/PhoenixSolutionsGroup/omnibase/issues/295)) [41d820d](https://github.com/PhoenixSolutionsGroup/omnibase/commit/41d820d98b63d2401de385690973853b1ee1c934)
-* support base stripe sdk ([#297](https://github.com/PhoenixSolutionsGroup/omnibase/issues/297)) [27c6c50](https://github.com/PhoenixSolutionsGroup/omnibase/commit/27c6c50b3fffc1a69bd71b0bde04c5ef31d596ca)
+- add email caps and limiters ([#261](https://github.com/PhoenixSolutionsGroup/omnibase/issues/261)) [0603a6a](https://github.com/PhoenixSolutionsGroup/omnibase/commit/0603a6ac360fa6b0eaf792e7cdcd4f9b26abfd45)
+- implement openapi facade package ([#296](https://github.com/PhoenixSolutionsGroup/omnibase/issues/296)) [93527be](https://github.com/PhoenixSolutionsGroup/omnibase/commit/93527be215744afd479d2f95023d32d1e9c37e0e)
+- move migrations to api ([#294](https://github.com/PhoenixSolutionsGroup/omnibase/issues/294)) [1c3f3db](https://github.com/PhoenixSolutionsGroup/omnibase/commit/1c3f3dbef1267f45577713a303f70bc782bce3bd)
+- rename openapi tags ([#295](https://github.com/PhoenixSolutionsGroup/omnibase/issues/295)) [41d820d](https://github.com/PhoenixSolutionsGroup/omnibase/commit/41d820d98b63d2401de385690973853b1ee1c934)
+- support base stripe sdk ([#297](https://github.com/PhoenixSolutionsGroup/omnibase/issues/297)) [27c6c50](https://github.com/PhoenixSolutionsGroup/omnibase/commit/27c6c50b3fffc1a69bd71b0bde04c5ef31d596ca)
 
 ## v0.25.2
 
@@ -171,7 +188,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.20.5
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.20.5) · 2026-10-11 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.4...api-v0.20.5)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.20.5) · 2026-10-11 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.4...api-v0.20.5)
 
 **Bug Fixes**
 
@@ -180,7 +197,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.20.4
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.20.4) · 2026-09-16 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.3...api-v0.20.4)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.20.4) · 2026-09-16 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.3...api-v0.20.4)
 
 **Bug Fixes**
 
@@ -188,7 +205,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.20.3
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.20.3) · 2026-07-24 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.2...api-v0.20.3)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.20.3) · 2026-07-24 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.2...api-v0.20.3)
 
 **Bug Fixes**
 
@@ -196,7 +213,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.20.2
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.20.2) · 2026-07-24 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.1...api-v0.20.2)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.20.2) · 2026-07-24 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.1...api-v0.20.2)
 
 **Bug Fixes**
 
@@ -204,7 +221,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.20.1
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.20.1) · 2026-07-24 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.0...api-v0.20.1)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.20.1) · 2026-07-24 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.20.0...api-v0.20.1)
 
 **Bug Fixes**
 
@@ -214,7 +231,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.20.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.20.0) · 2026-07-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.19.1...api-v0.20.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.20.0) · 2026-07-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.19.1...api-v0.20.0)
 
 **Bug Fixes**
 
@@ -241,7 +258,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.19.1
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.19.1) · 2026-06-03 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.19.0...api-v0.19.1)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.19.1) · 2026-06-03 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.19.0...api-v0.19.1)
 
 **Bug Fixes**
 
@@ -249,7 +266,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.19.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.19.0) · 2026-05-30 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.18.1...api-v0.19.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.19.0) · 2026-05-30 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.18.1...api-v0.19.0)
 
 **Bug Fixes**
 
@@ -269,7 +286,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.18.1
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.18.1) · 2026-02-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.18.0...api-v0.18.1)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.18.1) · 2026-02-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.18.0...api-v0.18.1)
 
 **Bug Fixes**
 
@@ -277,7 +294,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.18.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.18.0) · 2026-02-06 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.17.0...api-v0.18.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.18.0) · 2026-02-06 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.17.0...api-v0.18.0)
 
 **Bug Fixes**
 
@@ -290,7 +307,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.17.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.17.0) · 2026-01-22 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.16.0...api-v0.17.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.17.0) · 2026-01-22 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.16.0...api-v0.17.0)
 
 **Features**
 
@@ -298,7 +315,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.16.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.16.0) · 2026-01-22 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.15.0...api-v0.16.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.16.0) · 2026-01-22 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.15.0...api-v0.16.0)
 
 **Bug Fixes**
 
@@ -310,7 +327,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.15.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.15.0) · 2026-01-18 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.14.0...api-v0.15.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.15.0) · 2026-01-18 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.14.0...api-v0.15.0)
 
 **Features**
 
@@ -318,7 +335,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.14.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.14.0) · 2026-01-14 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.13.0...api-v0.14.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.14.0) · 2026-01-14 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.13.0...api-v0.14.0)
 
 **Features**
 
@@ -328,7 +345,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.13.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.13.0) · 2026-01-13 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.6...api-v0.13.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.13.0) · 2026-01-13 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.6...api-v0.13.0)
 
 **Bug Fixes**
 
@@ -347,7 +364,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.12.6
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.12.6) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.5...api-v0.12.6)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.12.6) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.5...api-v0.12.6)
 
 **Bug Fixes**
 
@@ -355,7 +372,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.12.5
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.12.5) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.4...api-v0.12.5)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.12.5) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.4...api-v0.12.5)
 
 **Bug Fixes**
 
@@ -363,7 +380,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.12.4
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.12.4) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.3...api-v0.12.4)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.12.4) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.3...api-v0.12.4)
 
 **Bug Fixes**
 
@@ -371,7 +388,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.12.3
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.12.3) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.2...api-v0.12.3)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.12.3) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.2...api-v0.12.3)
 
 **Bug Fixes**
 
@@ -379,7 +396,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.12.2
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.12.2) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.1...api-v0.12.2)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.12.2) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.1...api-v0.12.2)
 
 **Bug Fixes**
 
@@ -387,7 +404,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.12.1
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.12.1) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.0...api-v0.12.1)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.12.1) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.12.0...api-v0.12.1)
 
 **Bug Fixes**
 
@@ -396,7 +413,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.12.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.12.0) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.11.0...api-v0.12.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.12.0) · 2026-01-07 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.11.0...api-v0.12.0)
 
 **Bug Fixes**
 
@@ -411,7 +428,7 @@ All API releases are listed below, newest first. Each version links to its docs,
 
 ## v0.11.0
 
-[GitHub release](https://github.com/PhoenixSolutionsGroup/omnibase/releases/tag/api-v0.11.0) · 2026-01-05 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.10.2...api-v0.11.0)
+[GitHub release](https://github.com/omnibase-tech/omnibase/releases/tag/api-v0.11.0) · 2026-01-05 · [Compare changes](https://github.com/PhoenixSolutionsGroup/omnibase/compare/api-v0.10.2...api-v0.11.0)
 
 **Bug Fixes**
 
