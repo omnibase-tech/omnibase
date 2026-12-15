@@ -1,3 +1,11 @@
+# [0.28.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.27.0...api-v0.28.0) (2026-12-15)
+
+
+### Features
+
+* add auth flow routes in api ([#308](https://github.com/omnibase-tech/omnibase/issues/308)) ([8d33aa0](https://github.com/omnibase-tech/omnibase/commit/8d33aa0d59ee5b274c323fe5512dc2f17c066135))
+* session token exchange route ([#309](https://github.com/omnibase-tech/omnibase/issues/309)) ([6796c5a](https://github.com/omnibase-tech/omnibase/commit/6796c5a1b5a6118073c3382746c62c2543e4bf92))
+
 # [0.27.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.26.0...api-v0.27.0) (2026-12-10)
 
 
