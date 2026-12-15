@@ -1,3 +1,16 @@
+# [0.16.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.15.0...cli-v0.16.0) (2026-12-15)
+
+
+### Bug Fixes
+
+* flatten kratos env vars for hooks ([69af0e1](https://github.com/omnibase-tech/omnibase/commit/69af0e1fd9bcd5dc7a63fa9f3916085152418feb))
+
+
+### Features
+
+* add auth flow routes in api ([#308](https://github.com/omnibase-tech/omnibase/issues/308)) ([8d33aa0](https://github.com/omnibase-tech/omnibase/commit/8d33aa0d59ee5b274c323fe5512dc2f17c066135))
+* rename sdk ([#302](https://github.com/omnibase-tech/omnibase/issues/302)) ([21712e8](https://github.com/omnibase-tech/omnibase/commit/21712e8448337c053ae59848341dfdad56bcee1c))
+
 # [0.15.0](https://github.com/PhoenixSolutionsGroup/omnibase/compare/cli-v0.14.0...cli-v0.15.0) (2026-12-10)
 
 ### Bug Fixes
