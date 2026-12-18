@@ -95,6 +95,13 @@ export function Header() {
 					>
 						Docs
 					</Link>
+
+					<Link
+						href="/roadmap"
+						className="px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+					>
+						Roadmap
+					</Link>
 				</nav>
 
 				<div className="hidden md:flex items-center gap-3">
@@ -202,6 +209,14 @@ export function Header() {
 								className="text-md font-medium text-muted-foreground transition-colors hover:text-foreground"
 							>
 								Docs
+							</Link>
+
+							<Link
+								href="/roadmap"
+								onClick={() => setOpen(false)}
+								className="text-md font-medium text-muted-foreground transition-colors hover:text-foreground"
+							>
+								Roadmap
 							</Link>
 
 							{/* Theme toggle, GitHub and CTA */}
