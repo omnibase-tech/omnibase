@@ -70,7 +70,7 @@ services:
       - app-network
     depends_on:
       db-migrate:
-        condition: service_completed_successfully
+        condition: service_started
   auth:
     depends_on:
       - auth-migrate
@@ -152,7 +152,7 @@ services:
       - "8081:8080"
     depends_on:
       db-migrate:
-        condition: service_completed_successfully
+        condition: service_started
     networks:
       - app-network
     restart: unless-stopped
@@ -171,7 +171,7 @@ services:
       PGRST_OPENAPI_SERVER_PROXY_URI: http://localhost:8001
     depends_on:
       db-migrate:
-        condition: service_completed_successfully
+        condition: service_started
       pgbouncer:
         condition: service_healthy
     networks:
@@ -185,7 +185,7 @@ services:
       - "8080:8080"
     depends_on:
       db-migrate:
-        condition: service_completed_successfully
+        condition: service_started
       pgbouncer:
         condition: service_healthy
     networks:
@@ -262,7 +262,7 @@ services:
       - app-network
     depends_on:
       db-migrate:
-        condition: service_completed_successfully
+        condition: service_started
       rest-api:
         condition: service_started
 
@@ -293,7 +293,7 @@ services:
       - PG_META_DB_PORT=5432
     depends_on:
       db-migrate:
-        condition: service_completed_successfully
+        condition: service_started
     networks:
       - app-network
 
