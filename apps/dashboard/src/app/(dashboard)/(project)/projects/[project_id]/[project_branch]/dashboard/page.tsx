@@ -40,18 +40,16 @@ export default async function ProjectDashboardPage({
 						</p>
 					</div>
 
-					{project.error_message && (
-						<Card>
-							<CardHeader>
-								<CardTitle className="text-base">Error Details</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<p className="text-sm text-left font-mono bg-muted p-3 rounded">
-									{project.error_message}
-								</p>
-							</CardContent>
-						</Card>
-					)}
+					<Card>
+						<CardHeader>
+							<CardTitle className="text-base">Error Details</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<p className="text-sm text-left font-mono bg-muted p-3 rounded">
+								An unexpected error occurred
+							</p>
+						</CardContent>
+					</Card>
 				</div>
 			</div>
 		);
