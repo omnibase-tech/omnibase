@@ -46,7 +46,7 @@ export default async function ProjectDashboardPage({
 						</CardHeader>
 						<CardContent>
 							<p className="text-sm text-left font-mono bg-muted p-3 rounded">
-								An Unexpected error occurred
+								An unexpected error occurred
 							</p>
 						</CardContent>
 					</Card>
