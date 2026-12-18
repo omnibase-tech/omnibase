@@ -559,26 +559,9 @@ export function ProvisioningForm({
 											}
 										>
 											<div className="flex flex-col">
-												{/* <span className="text-xs text-muted-foreground mt-1">
-                      {plan.description}
-                    </span> */}
 												<span className="text-xs text-muted-foreground mt-1">
 													{plan.features_summary}
 												</span>
-
-												{/* <div className="flex flex-col gap-2 text-sm mt-3">
-                      {plan.features.map((feature) => (
-                        <div
-                          key={feature.feature_name}
-                          className="flex justify-between gap-2"
-                        >
-                          <span className="text-muted-foreground">
-                            {feature.feature_name}
-                          </span>
-                          <span className="font-medium">{feature.value}</span>
-                        </div>
-                      ))}
-                    </div> */}
 											</div>
 										</RadioChoiceCard>
 									);
