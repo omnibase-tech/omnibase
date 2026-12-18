@@ -148,24 +148,18 @@ func (s *Service) reconcile(ctx context.Context, config *StripeConfiguration, st
 		return nil, err
 	}
 
-	if s.managed == nil {
-		actualWebhooks, err := s.listManagedWebhooks(ctx, config)
-		if err != nil {
-			return nil, err
-		}
-		if err := s.archiveRemovedWebhooks(ctx, config, actualWebhooks, changes); err != nil {
-			return nil, err
-		}
-		if err := s.reconcileWebhooks(ctx, config, actualWebhooks, changes); err != nil {
-			return nil, err
-		}
-		if err := s.pruneSelfHostedWebhookRows(ctx, changes); err != nil {
-			return nil, err
-		}
-	} else {
-		if err := s.reconcileManagedWebhooks(ctx, config, changes); err != nil {
-			return nil, err
-		}
+	actualWebhooks, err := s.listManagedWebhooks(ctx, config)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.archiveRemovedWebhooks(ctx, config, actualWebhooks, changes); err != nil {
+		return nil, err
+	}
+	if err := s.reconcileWebhooks(ctx, config, actualWebhooks, changes); err != nil {
+		return nil, err
+	}
+	if err := s.pruneSelfHostedWebhookRows(ctx, changes); err != nil {
+		return nil, err
 	}
 	if err := s.applyDefaultPrices(ctx, config, state); err != nil {
 		return nil, err
@@ -593,17 +587,6 @@ func (s *Service) reconcileWebhooks(ctx context.Context, config *StripeConfigura
 			return err
 		}
 		appendWebhookResult(changes, *result)
-	}
-	return nil
-}
-
-func (s *Service) reconcileManagedWebhooks(ctx context.Context, config *StripeConfiguration, changes *ConfigChanges) error {
-	results, err := s.processWebhooksManaged(ctx, config.Webhooks)
-	if err != nil {
-		return err
-	}
-	for _, result := range results {
-		appendWebhookResult(changes, result)
 	}
 	return nil
 }

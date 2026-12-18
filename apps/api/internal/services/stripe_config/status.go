@@ -87,7 +87,7 @@ func (s *Service) Status(ctx context.Context, desired *StripeConfiguration) (*Co
 
 	status := &ConfigStatus{
 		Pending:   pendingStatus(desired, applied),
-		Drift:     driftStatus(applied, live, actualWebhooks, s.managed == nil),
+		Drift:     driftStatus(applied, live, actualWebhooks),
 		Untracked: untrackedStatus(desired, applied, live, actualWebhooks),
 	}
 	sortStatusEntries(status.Pending)
@@ -174,26 +174,7 @@ func (s *Service) listLiveState(ctx context.Context) (*liveState, error) {
 }
 
 func (s *Service) listStatusWebhooks(ctx context.Context, desired *StripeConfiguration) (map[string]StripeWebhookInfo, error) {
-	if s.managed == nil {
-		return s.listManagedWebhooks(ctx, desired)
-	}
-	rows, err := s.repo.ListStripeWebhooks(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := make(map[string]StripeWebhookInfo, len(rows))
-	for _, row := range rows {
-		out[row.Url] = StripeWebhookInfo{
-			ID:      row.StripeID,
-			URL:     row.Url,
-			Events:  row.Events,
-			Connect: row.Connect,
-			Metadata: map[string]string{
-				MetadataKeyManaged: MetadataManagedValue,
-			},
-		}
-	}
-	return out, nil
+	return s.listManagedWebhooks(ctx, desired)
 }
 
 func pendingStatus(desired, applied *StripeConfiguration) []ConfigStatusEntry {
@@ -320,7 +301,7 @@ func pendingStatus(desired, applied *StripeConfiguration) []ConfigStatusEntry {
 	return out
 }
 
-func driftStatus(applied *StripeConfiguration, live *liveState, actualWebhooks map[string]StripeWebhookInfo, checkWebhookHash bool) []ConfigStatusEntry {
+func driftStatus(applied *StripeConfiguration, live *liveState, actualWebhooks map[string]StripeWebhookInfo) []ConfigStatusEntry {
 	out := make([]ConfigStatusEntry, 0)
 	meterConfigIDs := meterConfigIDsByStripeID(live, applied)
 	productConfigIDs := productConfigIDsByStripeID(live)
@@ -435,7 +416,7 @@ func driftStatus(applied *StripeConfiguration, live *liveState, actualWebhooks m
 			out = append(out, statusEntry(statusKindWebhook, key, webhook.URL, statusStateMissing, "", ""))
 			continue
 		}
-		if reasons := webhookDriftReasons(webhook, liveWebhook, checkWebhookHash); reasons != "" {
+		if reasons := webhookDriftReasons(webhook, liveWebhook); reasons != "" {
 			out = append(out, statusEntry(statusKindWebhook, key, webhook.URL, statusStateModified, reasons, liveWebhook.ID))
 		}
 	}
@@ -589,18 +570,16 @@ func webhooksByKey(config *StripeConfiguration) map[string]WebhookEndpointConfig
 	return out
 }
 
-func webhookDriftReasons(webhook WebhookEndpointConfig, live StripeWebhookInfo, checkHash bool) string {
+func webhookDriftReasons(webhook WebhookEndpointConfig, live StripeWebhookInfo) string {
 	reasons := ""
 	if webhook.Connect != live.Connect || !stringSlicesEqual(webhook.Events, live.Events) {
 		reasons = joinReasons(reasons, statusReasonExternalEdit)
 	}
-	if checkHash {
-		if live.Metadata[MetadataKeyHash] != webhookConfigHash(webhook) {
-			reasons = joinReasons(reasons, statusReasonApplyMismatch)
-		}
-		if live.Status != "" && live.Status != "enabled" {
-			reasons = joinReasons(reasons, statusReasonDisabled)
-		}
+	if live.Metadata[MetadataKeyHash] != webhookConfigHash(webhook) {
+		reasons = joinReasons(reasons, statusReasonApplyMismatch)
+	}
+	if live.Status != "" && live.Status != "enabled" {
+		reasons = joinReasons(reasons, statusReasonDisabled)
 	}
 	return reasons
 }

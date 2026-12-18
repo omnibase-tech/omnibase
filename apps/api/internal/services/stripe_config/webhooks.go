@@ -36,68 +36,6 @@ type StripeWebhookInfo struct {
 	Metadata map[string]string
 }
 
-func (s *Service) processWebhooksManaged(ctx context.Context, webhooks []WebhookEndpointConfig) ([]WebhookResult, error) {
-	requests := make([]RegisterWebhookRequest, len(webhooks))
-	desired := make(map[string]WebhookEndpointConfig, len(webhooks))
-	for i, webhook := range webhooks {
-		requests[i] = RegisterWebhookRequest{
-			WebhookID: webhook.ID,
-			URL:       webhook.URL,
-			Events:    webhook.Events,
-			Connect:   webhook.Connect,
-		}
-		desired[webhook.ID] = webhook
-	}
-
-	response, err := s.managed.ReplaceWebhooks(ctx, requests)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ProcessWebhooksError, err)
-	}
-
-	results := make([]WebhookResult, 0, len(response.Webhooks))
-	keep := make([]string, 0, len(response.Webhooks))
-	for _, registered := range response.Webhooks {
-		webhook, ok := desired[registered.WebhookID]
-		if !ok {
-			return nil, fmt.Errorf("%w: managed hosting returned unknown webhook %q", ProcessWebhooksError, registered.WebhookID)
-		}
-		secret := registered.Secret
-		if s.encryption != nil {
-			enc, encErr := s.encryption.Encrypt(registered.Secret)
-			if encErr != nil {
-				return nil, fmt.Errorf("%w: failed to encrypt webhook secret: %w", ProcessWebhooksError, encErr)
-			}
-			secret = enc
-		}
-		row, err := s.repo.UpsertStripeWebhook(ctx, repository.UpsertStripeWebhookParams{
-			StripeID: registered.ID,
-			Url:      webhook.URL,
-			Secret:   secret,
-			Events:   webhook.Events,
-			Connect:  webhook.Connect,
-		})
-		if err != nil {
-			return nil, fmt.Errorf("%w: failed to persist webhook: %w", ProcessWebhooksError, err)
-		}
-		keep = append(keep, registered.ID)
-		results = append(results, WebhookResult{
-			ID:       row.ID.String(),
-			StripeID: registered.ID,
-			URL:      webhook.URL,
-			Events:   webhook.Events,
-			Connect:  webhook.Connect,
-			Secret:   registered.Secret,
-			Action:   registered.Action,
-		})
-	}
-
-	if _, err := s.repo.DeleteStaleStripeWebhooks(ctx, keep); err != nil {
-		return nil, fmt.Errorf("%w: failed to prune stale webhook rows: %w", ProcessWebhooksError, err)
-	}
-
-	return results, nil
-}
-
 func (s *Service) createWebhook(ctx context.Context, webhookConfig WebhookEndpointConfig) (*WebhookResult, error) {
 	enabledEvents := make([]*string, len(webhookConfig.Events))
 	for i, ev := range webhookConfig.Events {
