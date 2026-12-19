@@ -1,0 +1,240 @@
+<script context="module" lang="ts">
+  export interface TenantUser {
+    userId: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: string;
+  }
+
+  export interface UserViewerProps {
+    /** Users to show in the table */
+    users: TenantUser[];
+    /** Roles a user can be changed to */
+    availableRoles: string[];
+    /** Shows the role dropdown and remove button when true */
+    canEditUsers: boolean;
+    /** Called when a role is changed. The role select is only editable when this is set */
+    onRoleUpdate?: (userId: string, newRole: string) => void | Promise<void>;
+    /** Called after the user confirms the removal. The remove button only shows when this is set */
+    onRemoveUser?: (userId: string) => void | Promise<void>;
+    /** Additional CSS classes */
+    className?: string;
+  }
+</script>
+
+<script lang="ts">
+  import Button from "../base/button.svelte";
+  import Card from "../base/card.svelte";
+  import Select from "../base/select.svelte";
+
+  export let canEditUsers: UserViewerProps["canEditUsers"];
+  export let onRoleUpdate: UserViewerProps["onRoleUpdate"] = undefined;
+  export let onRemoveUser: UserViewerProps["onRemoveUser"] = undefined;
+  export let availableRoles: UserViewerProps["availableRoles"];
+  export let users: UserViewerProps["users"];
+  export let className: UserViewerProps["className"] = undefined;
+
+  function getInitials(firstName: string, lastName: string) {
+    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+  }
+  function handleSearchInput(event: any) {
+    searchQuery = event.target.value;
+  }
+  function isRowUpdating(userId: string) {
+    return Boolean((isUpdating as any)[userId]);
+  }
+  function setUpdating(userId: string, value: boolean) {
+    isUpdating = {
+      ...isUpdating,
+      [userId]: value,
+    };
+  }
+  async function handleRoleUpdate(userId: string, newRole: string) {
+    if (!onRoleUpdate) return;
+    setUpdating(userId, true);
+    try {
+      await onRoleUpdate(userId, newRole);
+    } catch (error) {
+      console.error("Failed to update role:", error);
+    } finally {
+      setUpdating(userId, false);
+    }
+  }
+  async function handleRemoveUser(userId: string) {
+    if (!onRemoveUser) return;
+    const confirmed = (globalThis as any).confirm(
+      "Are you sure you want to remove this user from the organization?"
+    );
+    if (!confirmed) return;
+    setUpdating(userId, true);
+    try {
+      await onRemoveUser(userId);
+    } catch (error) {
+      console.error("Failed to remove user:", error);
+    } finally {
+      setUpdating(userId, false);
+    }
+  }
+  $: description = () => {
+    return canEditUsers
+      ? "View and manage users in your organization"
+      : "View users in your organization";
+  };
+  $: canEditRoles = () => {
+    return Boolean(canEditUsers && onRoleUpdate);
+  };
+  $: canRemove = () => {
+    return Boolean(canEditUsers && onRemoveUser);
+  };
+  $: roleOptions = () => {
+    return availableRoles.map((role) => ({
+      value: role,
+      label: role,
+    }));
+  };
+  $: filteredUsers = () => {
+    if (!searchQuery.trim()) return users;
+    const query = searchQuery.toLowerCase();
+    return users.filter(
+      (user) =>
+        user.firstName.toLowerCase().includes(query) ||
+        user.lastName.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query) ||
+        user.role.toLowerCase().includes(query)
+    );
+  };
+
+  let searchQuery = "";
+  let isUpdating = {};
+  let selectClassName = "w-full";
+</script>
+
+<Card
+  title="Team Members"
+  className={`w-full max-w-6xl ${className || ""}`}
+  description={description()}
+  ><div class="mb-6">
+    <label class="label sr-only" for="search"> Search users </label>
+    <div class="relative">
+      <svg
+        class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><title>search icon</title><path d="m21 21-4.34-4.34" /><circle
+          cx="11"
+          cy="11"
+          r="8"
+        /></svg
+      ><input
+        id="search"
+        class="input pl-10"
+        type="text"
+        placeholder="Search by name, email, or role..."
+        value={searchQuery}
+        on:input={(event) => {
+          handleSearchInput(event);
+        }}
+      />
+    </div>
+    <p class="mt-2 text-xs text-muted-foreground">
+      Showing {filteredUsers().length} of {users.length} users
+    </p>
+  </div>
+  {#if filteredUsers().length > 0}
+    <div class="overflow-hidden rounded-lg border">
+      <div class="table-container">
+        <table class="table">
+          <thead
+            ><tr
+              ><th class="w-75">User</th><th>Email</th><th class="w-45">Role</th
+              >
+              {#if canRemove()}
+                <th class="w-25 text-right">Actions</th>
+              {/if}</tr
+            ></thead
+          ><tbody>
+            {#each filteredUsers() as user (user.userId)}
+              <tr
+                ><td class="font-medium"
+                  ><div class="flex items-center gap-3">
+                    <span class="avatar"
+                      ><span>{getInitials(user.firstName, user.lastName)}</span
+                      ></span
+                    >
+                    <div>
+                      <div class="font-medium">
+                        {`${user.firstName} ${user.lastName}`}
+                      </div>
+                      <div class="text-xs text-muted-foreground md:hidden">
+                        {user.email}
+                      </div>
+                    </div>
+                  </div></td
+                ><td class="hidden md:table-cell">{user.email}</td><td>
+                  {#if canEditRoles()}
+                    <Select
+                      className={selectClassName}
+                      options={roleOptions()}
+                      value={user.role}
+                      disabled={isRowUpdating(user.userId)}
+                      onChange={(newRole) =>
+                        handleRoleUpdate(user.userId, newRole)}
+                    />
+                  {:else}
+                    <span class="text-sm font-medium capitalize"
+                      >{user.role}</span
+                    >
+                  {/if}</td
+                >
+                {#if canRemove()}
+                  <td class="text-right"
+                    ><Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={(event) => handleRemoveUser(user.userId)}
+                      disabled={isRowUpdating(user.userId)}
+                      ><svg
+                        class="size-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        ><title>remove user icon</title><path
+                          d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                        /><circle cx="9" cy="7" r="4" /><line
+                          x1="17"
+                          x2="22"
+                          y1="8"
+                          y2="13"
+                        /><line x1="22" x2="17" y1="8" y2="13" /></svg
+                      ><span class="sr-only">Remove user</span></Button
+                    ></td
+                  >
+                {/if}</tr
+              >
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {:else}
+    <div class="rounded-lg border py-12 text-center">
+      <p class="text-muted-foreground">
+        {#if searchQuery}
+          No users found matching your search
+        {:else}
+          No users in this organization yet
+        {/if}
+      </p>
+    </div>
+  {/if}</Card
+>
