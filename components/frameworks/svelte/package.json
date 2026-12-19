@@ -15,9 +15,17 @@
 			"svelte": "./src/select.svelte",
 			"default": "./src/select.svelte"
 		},
+		"./card": {
+			"svelte": "./src/card.svelte",
+			"default": "./src/card.svelte"
+		},
 		"./select-active-tenant": {
 			"svelte": "./src/select-active-tenant.svelte",
 			"default": "./src/select-active-tenant.svelte"
+		},
+		"./user-invite": {
+			"svelte": "./src/user-invite.svelte",
+			"default": "./src/user-invite.svelte"
 		}
 	},
 	"peerDependencies": {

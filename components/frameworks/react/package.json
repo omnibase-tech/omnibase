@@ -8,7 +8,9 @@
 		"./styles.css": "./styles.css",
 		"./button": "./src/button.tsx",
 		"./select": "./src/select.tsx",
-		"./select-active-tenant": "./src/select-active-tenant.tsx"
+		"./card": "./src/card.tsx",
+		"./select-active-tenant": "./src/select-active-tenant.tsx",
+		"./user-invite": "./src/user-invite.tsx"
 	},
 	"peerDependencies": {
 		"react": "^18.0.0 || ^19.0.0"
