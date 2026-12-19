@@ -1,5 +1,5 @@
 import { useStore } from "@builder.io/mitosis";
-import Select from "./select.lite";
+import Select from "../base/select.lite";
 
 const CREATE_TENANT_VALUE = "__create_tenant__";
 

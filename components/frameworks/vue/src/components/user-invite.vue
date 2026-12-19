@@ -64,9 +64,9 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 
-import Button from "./button.vue";
-import Card from "./card.vue";
-import Select from "./select.vue";
+import Button from "../base/button.vue";
+import Card from "../base/card.vue";
+import Select from "../base/select.vue";
 
 export interface UserInviteData {
   email: string;

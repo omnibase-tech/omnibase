@@ -16,9 +16,9 @@ export interface UserInviteProps {
   className?: string;
 }
 
-import Button from "./button";
-import Card from "./card";
-import Select from "./select";
+import Button from "../base/button";
+import Card from "../base/card";
+import Select from "../base/select";
 
 function UserInvite(props: UserInviteProps) {
   const [email, setEmail] = useState(() => "");

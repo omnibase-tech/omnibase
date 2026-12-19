@@ -25,7 +25,7 @@ export interface SelectActiveTenantProps {
   createTenantLabel?: string;
 }
 
-import Select from "./select";
+import Select from "../base/select";
 const CREATE_TENANT_VALUE = "__create_tenant__";
 
 function SelectActiveTenant(props: SelectActiveTenantProps) {

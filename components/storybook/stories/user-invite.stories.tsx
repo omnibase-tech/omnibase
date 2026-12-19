@@ -1,4 +1,4 @@
-import UserInvite from "@components/react/user-invite";
+import UserInvite from "@components/react/components/user-invite";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const roles = ["admin", "editor", "viewer"];

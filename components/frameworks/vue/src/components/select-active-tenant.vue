@@ -14,7 +14,7 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 
-import Select from "./select.vue";
+import Select from "../base/select.vue";
 const CREATE_TENANT_VALUE = "__create_tenant__";
 
 export interface Tenant {

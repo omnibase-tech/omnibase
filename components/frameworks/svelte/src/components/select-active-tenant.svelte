@@ -25,7 +25,7 @@
 </script>
 
 <script lang="ts">
-  import Select from "./select.svelte";
+  import Select from "../base/select.svelte";
   const CREATE_TENANT_VALUE = "__create_tenant__";
 
   export let tenants: SelectActiveTenantProps["tenants"];

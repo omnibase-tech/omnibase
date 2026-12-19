@@ -1,4 +1,4 @@
-import SelectActiveTenant from "@components/react/select-active-tenant";
+import SelectActiveTenant from "@components/react/components/select-active-tenant";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const tenants = [

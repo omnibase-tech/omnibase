@@ -1,7 +1,7 @@
 import { Show, useStore } from "@builder.io/mitosis";
-import Button from "./button.lite";
-import Card from "./card.lite";
-import Select from "./select.lite";
+import Button from "../base/button.lite";
+import Card from "../base/card.lite";
+import Select from "../base/select.lite";
 
 export interface UserInviteData {
 	email: string;

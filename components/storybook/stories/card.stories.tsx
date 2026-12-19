@@ -1,4 +1,4 @@
-import Card from "@components/react/card";
+import Card from "@components/react/base/card";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {

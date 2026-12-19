@@ -1,4 +1,4 @@
-import Select from "@components/react/select";
+import Select from "@components/react/base/select";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const options = [

@@ -16,9 +16,9 @@
 </script>
 
 <script lang="ts">
-  import Button from "./button.svelte";
-  import Card from "./card.svelte";
-  import Select from "./select.svelte";
+  import Button from "../base/button.svelte";
+  import Card from "../base/card.svelte";
+  import Select from "../base/select.svelte";
 
   export let roles: UserInviteProps["roles"];
   export let onInvite: UserInviteProps["onInvite"] = undefined;
