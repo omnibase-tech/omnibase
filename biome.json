@@ -22,7 +22,11 @@
 			"!sdk/**/.gitignore",
 			"!sdk/js/dist",
 			"!sdk/go",
-			"!**/CHANGELOG.md"
+			"!**/CHANGELOG.md",
+			"!components/frameworks/*/src",
+			"!components/frameworks/*/styles.css",
+			"!components/mitosis/dist",
+			"!components/storybook/storybook-static"
 		]
 	},
 	"formatter": {
@@ -89,6 +93,16 @@
 			},
 			"assist": {
 				"enabled": false
+			}
+		},
+		{
+			"includes": ["components/mitosis/src/**"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noExplicitAny": "off"
+					}
+				}
 			}
 		}
 	]
