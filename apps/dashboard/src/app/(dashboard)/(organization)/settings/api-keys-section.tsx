@@ -49,6 +49,8 @@ interface APIKeysSectionProps {
 	hasPermission: boolean;
 	definitions: NamespaceDefinitionResponse[];
 	namespaceMap: Record<string, NamespaceMapEntry[]>;
+	openCreateDialog?: boolean;
+	selectAllPermissions?: boolean;
 }
 
 export function APIKeysSection({
@@ -56,6 +58,8 @@ export function APIKeysSection({
 	hasPermission,
 	definitions,
 	namespaceMap,
+	openCreateDialog = false,
+	selectAllPermissions = false,
 }: APIKeysSectionProps) {
 	const [apiKeys, setApiKeys] = useState<APIKey[]>(initialKeys ?? []);
 	const [canViewKeys, setCanViewKeys] = useState(hasPermission);
@@ -113,6 +117,8 @@ export function APIKeysSection({
 							definitions={definitions}
 							namespaceMap={namespaceMap}
 							onCreated={refreshKeys}
+							defaultOpen={openCreateDialog}
+							defaultAllPermissions={selectAllPermissions}
 						/>
 					)}
 				</div>
