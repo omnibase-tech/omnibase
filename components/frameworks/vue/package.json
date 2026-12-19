@@ -6,6 +6,7 @@
 	"type": "module",
 	"exports": {
 		"./button": "./src/button.vue",
+		"./select": "./src/select.vue",
 		"./styles.css": "./styles.css"
 	},
 	"peerDependencies": {

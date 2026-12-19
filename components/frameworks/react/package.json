@@ -6,6 +6,7 @@
 	"type": "module",
 	"exports": {
 		"./button": "./src/button.tsx",
+		"./select": "./src/select.tsx",
 		"./styles.css": "./styles.css"
 	},
 	"peerDependencies": {

@@ -10,6 +10,10 @@
 			"svelte": "./src/button.svelte",
 			"default": "./src/button.svelte"
 		},
+		"./select": {
+			"svelte": "./src/select.svelte",
+			"default": "./src/select.svelte"
+		},
 		"./styles.css": "./styles.css"
 	},
 	"peerDependencies": {
