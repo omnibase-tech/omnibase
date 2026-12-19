@@ -1,4 +1,4 @@
-import { For, Show } from "@builder.io/mitosis";
+import { For, Show, useStore } from "@builder.io/mitosis";
 
 export interface SelectOption {
 	value: string;
@@ -13,18 +13,27 @@ export interface SelectProps {
 	id?: string;
 	placeholder?: string;
 	disabled?: boolean;
+	className?: string;
 	onChange?: (value: string) => void;
 }
 
 export default function Select(props: SelectProps) {
+	const state = useStore({
+		handleChange(event: any) {
+			const next: string = event.target.value;
+			event.target.value = props.value ?? "";
+			props.onChange?.(next);
+		},
+	});
+
 	return (
 		<select
-			class="select"
+			class={`select ${props.className || ""}`}
 			id={props.id}
 			name={props.name}
 			disabled={props.disabled}
 			value={props.value ?? ""}
-			onChange={(event) => props.onChange?.(event.target.value)}
+			onChange={(event) => state.handleChange(event)}
 		>
 			<Show when={props.placeholder}>
 				<option value="" disabled>

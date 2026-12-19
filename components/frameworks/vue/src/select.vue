@@ -1,11 +1,11 @@
 <template>
   <select
-    class="select"
+    :class="`select ${className || ''}`"
     :id="id"
     :name="name"
     :disabled="disabled"
     :value="value ?? ''"
-    @change="async (event) => onChange?.(event.target.value)"
+    @change="async (event) => handleChange(event)"
   >
     <template v-if="placeholder">
       <option value="" :disabled="true">{{ placeholder }}</option>
@@ -34,6 +34,7 @@ export interface SelectProps {
   id?: string;
   placeholder?: string;
   disabled?: boolean;
+  className?: string;
   onChange?: (value: string) => void;
 }
 
@@ -41,13 +42,22 @@ export default defineComponent({
   name: "select",
 
   props: [
+    "value",
+    "onChange",
+    "className",
     "id",
     "name",
     "disabled",
-    "value",
-    "onChange",
     "placeholder",
     "options",
   ],
+
+  methods: {
+    handleChange(event: any) {
+      const next: string = event.target.value;
+      event.target.value = this.value ?? "";
+      this.onChange?.(next);
+    },
+  },
 });
 </script>

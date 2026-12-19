@@ -6,6 +6,7 @@
 	"type": "module",
 	"svelte": "./src/button.svelte",
 	"exports": {
+		"./styles.css": "./styles.css",
 		"./button": {
 			"svelte": "./src/button.svelte",
 			"default": "./src/button.svelte"
@@ -14,7 +15,10 @@
 			"svelte": "./src/select.svelte",
 			"default": "./src/select.svelte"
 		},
-		"./styles.css": "./styles.css"
+		"./select-active-tenant": {
+			"svelte": "./src/select-active-tenant.svelte",
+			"default": "./src/select-active-tenant.svelte"
+		}
 	},
 	"peerDependencies": {
 		"svelte": "^4.0.0 || ^5.0.0"

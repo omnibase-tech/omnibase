@@ -13,18 +13,25 @@ export interface SelectProps {
   id?: string;
   placeholder?: string;
   disabled?: boolean;
+  className?: string;
   onChange?: (value: string) => void;
 }
 
 function Select(props: SelectProps) {
+  function handleChange(event: any) {
+    const next: string = event.target.value;
+    event.target.value = props.value ?? "";
+    props.onChange?.(next);
+  }
+
   return (
     <select
-      className="select"
+      className={`select ${props.className || ""}`}
       id={props.id}
       name={props.name}
       disabled={props.disabled}
       value={props.value ?? ""}
-      onChange={(event) => props.onChange?.(event.target.value)}
+      onChange={(event) => handleChange(event)}
     >
       {props.placeholder ? (
         <option value="" disabled>

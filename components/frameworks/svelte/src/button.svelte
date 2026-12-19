@@ -28,11 +28,11 @@
 </script>
 
 <script lang="ts">
-  export let type: ButtonProps["type"];
-  export let variant: ButtonProps["variant"];
-  export let size: ButtonProps["size"];
-  export let disabled: ButtonProps["disabled"];
-  export let onClick: ButtonProps["onClick"];
+  export let type: ButtonProps["type"] = undefined;
+  export let variant: ButtonProps["variant"] = undefined;
+  export let size: ButtonProps["size"] = undefined;
+  export let disabled: ButtonProps["disabled"] = undefined;
+  export let onClick: ButtonProps["onClick"] = undefined;
 </script>
 
 <button
