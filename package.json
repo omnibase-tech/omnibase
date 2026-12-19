@@ -11,7 +11,8 @@
 		"generate:changelogs": "bun ./scripts/generate-changelogs.ts",
 		"generate:docs:typedoc": "bun ./scripts/generate-docs.ts --typedoc",
 		"generate:docs:openapi": "bun ./scripts/generate-docs.ts --openapi",
-		"build:packages": "bun run --cwd sdk/js build && bun run --cwd components/shadcn build && bun run --cwd packages/cli build",
+		"build:packages": "bun run --cwd sdk/js build && bun run --cwd components/shadcn build && bun run --cwd packages/cli build && bun run --cwd components/mitosis build",
+		"build:components": "bun run --cwd components/mitosis build",
 		"test": "./scripts/test-all.sh",
 		"test:api": "make -C apps/api test",
 		"prepush": "bash .husky/pre-push",
@@ -42,7 +43,10 @@
 	},
 	"workspaces": [
 		"sdk/js",
-		"components/*",
+		"components/shadcn",
+		"components/mitosis",
+		"components/storybook",
+		"components/frameworks/*",
 		"packages/cli",
 		"apps/*"
 	],
@@ -52,5 +56,8 @@
 	"dependencies": {
 		"@prisma/client": "6.19.3",
 		"yaml": "^2.8.2"
+	},
+	"overrides": {
+		"@jridgewell/sourcemap-codec": "^1.6.0"
 	}
 }

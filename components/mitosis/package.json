@@ -1,0 +1,20 @@
+{
+	"name": "@components/mitosis",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"description": "Mitosis source components (.lite.tsx) styled with Basecoat + Tailwind",
+	"scripts": {
+		"build:mitosis": "mitosis build",
+		"build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
+		"build": "bun run build:mitosis && bun run build:css && bun scripts/copy-styles.mjs",
+		"dev": "bun run build && bun scripts/watch.mjs"
+	},
+	"devDependencies": {
+		"@builder.io/mitosis": "0.14.4",
+		"@builder.io/mitosis-cli": "0.14.4",
+		"@tailwindcss/cli": "^4.3.5",
+		"basecoat-css": "^1.4.8",
+		"tailwindcss": "^4.3.5"
+	}
+}

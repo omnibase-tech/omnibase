@@ -22,7 +22,11 @@
 			"!sdk/**/.gitignore",
 			"!sdk/js/dist",
 			"!sdk/go",
-			"!**/CHANGELOG.md"
+			"!**/CHANGELOG.md",
+			"!components/frameworks/*/src",
+			"!components/frameworks/*/styles.css",
+			"!components/mitosis/dist",
+			"!components/storybook/storybook-static"
 		]
 	},
 	"formatter": {
@@ -62,7 +66,9 @@
 	},
 	"overrides": [
 		{
-			"includes": ["sdk/js/**"],
+			"includes": [
+				"sdk/js/**"
+			],
 			"linter": {
 				"enabled": false
 			},
@@ -71,7 +77,9 @@
 			}
 		},
 		{
-			"includes": ["apps/api/tests/fixtures/keto-namespaces/**"],
+			"includes": [
+				"apps/api/tests/fixtures/keto-namespaces/**"
+			],
 			"linter": {
 				"enabled": false
 			},
@@ -80,7 +88,9 @@
 			}
 		},
 		{
-			"includes": ["packages/cli/src/schemas/**"],
+			"includes": [
+				"packages/cli/src/schemas/**"
+			],
 			"formatter": {
 				"enabled": false
 			},
@@ -89,6 +99,18 @@
 			},
 			"assist": {
 				"enabled": false
+			}
+		},
+		{
+			"includes": [
+				"components/mitosis/src/**"
+			],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noExplicitAny": "off"
+					}
+				}
 			}
 		}
 	]
