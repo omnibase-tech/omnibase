@@ -36,6 +36,15 @@ const meta = {
 	},
 } satisfies Meta<typeof Button>;
 
+const variants = [
+	"primary",
+	"secondary",
+	"outline",
+	"ghost",
+	"link",
+	"destructive",
+] as const;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -46,3 +55,14 @@ export const Ghost: Story = { args: { variant: "ghost" } };
 export const Link: Story = { args: { variant: "link" } };
 export const Destructive: Story = { args: { variant: "destructive" } };
 export const Disabled: Story = { args: { disabled: true } };
+export const AllVariants: Story = {
+	render: (args) => (
+		<div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+			{variants.map((variant) => (
+				<Button key={variant} {...args} variant={variant}>
+					{variant}
+				</Button>
+			))}
+		</div>
+	),
+};
