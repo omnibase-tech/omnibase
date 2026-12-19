@@ -66,9 +66,7 @@
 	},
 	"overrides": [
 		{
-			"includes": [
-				"sdk/js/**"
-			],
+			"includes": ["sdk/js/**"],
 			"linter": {
 				"enabled": false
 			},
@@ -77,9 +75,7 @@
 			}
 		},
 		{
-			"includes": [
-				"apps/api/tests/fixtures/keto-namespaces/**"
-			],
+			"includes": ["apps/api/tests/fixtures/keto-namespaces/**"],
 			"linter": {
 				"enabled": false
 			},
@@ -88,9 +84,7 @@
 			}
 		},
 		{
-			"includes": [
-				"packages/cli/src/schemas/**"
-			],
+			"includes": ["packages/cli/src/schemas/**"],
 			"formatter": {
 				"enabled": false
 			},
@@ -102,9 +96,7 @@
 			}
 		},
 		{
-			"includes": [
-				"components/mitosis/src/**"
-			],
+			"includes": ["components/mitosis/src/**"],
 			"linter": {
 				"rules": {
 					"suspicious": {
