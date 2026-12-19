@@ -6,6 +6,7 @@ import type {
 import _ from "lodash";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { withReturnTo } from "@/lib/return-to";
 import { OIDC_INIT_CODE_COOKIE, setSessionToken } from "@/lib/session";
 
 export type AuthFlowType =
@@ -48,10 +49,11 @@ export async function handleAuthFlowResult(
 	type: AuthFlowType,
 	result: AuthFlowResult,
 	successPath = "/",
+	returnTo?: string,
 ): Promise<never> {
 	const continues = result._continue ?? [];
-	const nextTarget = continueTarget(continues);
-	const flowPath = `/auth/${type}`;
+	const nextTarget = continueTarget(continues, returnTo);
+	const flowPath = withReturnTo(`/auth/${type}`, returnTo);
 
 	switch (result.state) {
 		case "session":
@@ -78,33 +80,42 @@ export async function handleAuthFlowResult(
 			return redirect(flowPath);
 		}
 		case "flow":
-			if (result.flow?.id) redirect(`${flowPath}?flow=${result.flow.id}`);
+			if (result.flow?.id)
+				redirect(
+					withReturnTo(`/auth/${type}?flow=${result.flow.id}`, returnTo),
+				);
 			return redirect(flowPath);
 		default:
 			return redirect(flowPath);
 	}
 }
 
-function continueTarget(continues: AuthFlowContinue[]): string | undefined {
+function continueTarget(
+	continues: AuthFlowContinue[],
+	returnTo?: string,
+): string | undefined {
 	const verification = continues.find(
 		(item) => item.action === "show_verification_ui" && item.flowId,
 	);
 	if (verification?.flowId) {
-		return `/auth/verification?flow=${verification.flowId}`;
+		return withReturnTo(
+			`/auth/verification?flow=${verification.flowId}`,
+			returnTo,
+		);
 	}
 
 	const settings = continues.find(
 		(item) => item.action === "show_settings_ui" && item.flowId,
 	);
 	if (settings?.flowId) {
-		return `/auth/settings?flow=${settings.flowId}`;
+		return withReturnTo(`/auth/settings?flow=${settings.flowId}`, returnTo);
 	}
 
 	const recovery = continues.find(
 		(item) => item.action === "show_recovery_ui" && item.flowId,
 	);
 	if (recovery?.flowId) {
-		return `/auth/recovery?flow=${recovery.flowId}`;
+		return withReturnTo(`/auth/recovery?flow=${recovery.flowId}`, returnTo);
 	}
 
 	const browserRedirect = continues.find((item) => item.redirectTo);

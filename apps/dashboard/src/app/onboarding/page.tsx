@@ -1,5 +1,6 @@
 import { TenantCreator } from "@omnibase/shadcn";
 import { redirect } from "next/navigation";
+import { safeReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 import { hasActiveTenant, protectedRoute } from "@/lib/session";
 
@@ -20,14 +21,16 @@ export default async function OnboardingPage({
 }: {
 	searchParams: SearchParams;
 }) {
-	const session = await protectedRoute("/auth/login");
 	const search = await searchParams;
+	const returnTo = safeReturnTo(search.return_to);
+	const session = await protectedRoute("/auth/login", returnTo);
+	const destination = returnTo ?? "/";
 	const authError =
 		typeof search.auth_error === "string" ? search.auth_error : undefined;
 	const token = typeof search.token === "string" ? search.token : undefined;
 
 	if (hasActiveTenant(session)) {
-		redirect("/");
+		redirect(destination);
 	}
 
 	return (
@@ -69,7 +72,7 @@ export default async function OnboardingPage({
 							type: "organization",
 						});
 
-						redirect("/");
+						redirect(destination);
 					},
 					async joinOrganizationAction(formData) {
 						"use server";
@@ -79,7 +82,7 @@ export default async function OnboardingPage({
 						const omnibase = await createClient();
 						await omnibase.tenants.invites.acceptInvite({ token });
 
-						redirect("/");
+						redirect(destination);
 					},
 				}}
 			/>

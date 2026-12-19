@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { RETURN_TO_PARAM, safeReturnTo, withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 import {
 	OIDC_INIT_CODE_COOKIE,
@@ -10,18 +11,26 @@ import {
 export async function GET(req: Request) {
 	const url = new URL(req.url);
 	const returnToCode = url.searchParams.get("code");
+	const returnTo = safeReturnTo(url.searchParams.get(RETURN_TO_PARAM));
 	const store = await cookies();
 	const initCode = store.get(OIDC_INIT_CODE_COOKIE)?.value;
 
 	const fail = (reason: string): Response => {
 		const res = NextResponse.redirect(
-			new URL(`/auth/login?auth_error=${reason}`, url),
+			new URL(withReturnTo(`/auth/login?auth_error=${reason}`, returnTo), url),
 		);
 		res.cookies.delete(OIDC_INIT_CODE_COOKIE);
 		return res;
 	};
 
-	if (!returnToCode) return fail("missing_return_to_code");
+	if (!returnToCode) {
+		if (store.get(SESSION_TOKEN_COOKIE)) {
+			return NextResponse.redirect(
+				new URL(withReturnTo("/onboarding", returnTo), url),
+			);
+		}
+		return fail("missing_return_to_code");
+	}
 	if (!initCode) return fail("missing_init_code");
 
 	let sessionToken: string | undefined;
@@ -38,7 +47,9 @@ export async function GET(req: Request) {
 
 	if (!sessionToken) return fail("exchange_failed");
 
-	const res = NextResponse.redirect(new URL("/onboarding", url));
+	const res = NextResponse.redirect(
+		new URL(withReturnTo("/onboarding", returnTo), url),
+	);
 	res.cookies.set(
 		SESSION_TOKEN_COOKIE,
 		sessionToken,
