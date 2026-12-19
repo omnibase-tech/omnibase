@@ -1,6 +1,7 @@
 import { ResponseError, type SessionResponse } from "@omnibase/sdk";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { RETURN_TO_HEADER, safeReturnTo, withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 
 export const SESSION_TOKEN_COOKIE = "omnibase_session_token";
@@ -61,12 +62,23 @@ async function loadSession(): Promise<SessionResult> {
 	}
 }
 
+export async function currentReturnTo(): Promise<string | undefined> {
+	const store = await headers();
+	return safeReturnTo(store.get(RETURN_TO_HEADER));
+}
+
 export async function protectedRoute(
 	redirectTo = "/auth/login",
+	returnTo?: string,
 ): Promise<SessionResponse> {
 	const { session, unauthorized } = await loadSession();
 	if (!session?.identity) {
-		redirect(unauthorized ? "/api/auth/logout" : redirectTo);
+		redirect(
+			withReturnTo(
+				unauthorized ? "/api/auth/logout" : redirectTo,
+				returnTo ?? (await currentReturnTo()),
+			),
+		);
 	}
 	return session;
 }

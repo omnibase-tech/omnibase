@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { hasActiveTenant, protectedRoute } from "@/lib/session";
+import { withReturnTo } from "@/lib/return-to";
+import {
+	currentReturnTo,
+	hasActiveTenant,
+	protectedRoute,
+} from "@/lib/session";
 
 export const metadata: Metadata = {
 	title: "OmniBase Dashboard",
@@ -15,7 +20,8 @@ export default async function ProjectGroupLayout({
 	children,
 }: ProjectLayoutProps) {
 	const session = await protectedRoute("/auth/login");
-	if (!hasActiveTenant(session)) redirect("/onboarding");
+	if (!hasActiveTenant(session))
+		redirect(withReturnTo("/onboarding", await currentReturnTo()));
 
 	return <>{children}</>;
 }

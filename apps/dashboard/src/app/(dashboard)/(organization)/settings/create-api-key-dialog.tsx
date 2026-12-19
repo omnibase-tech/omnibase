@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createAPIKey, type Permission } from "./actions";
+import { allTenantPermissionKeys } from "./all-permissions";
 
 interface NamespaceMapEntry {
 	id: string;
@@ -29,6 +30,8 @@ interface CreateAPIKeyDialogProps {
 	definitions: NamespaceDefinitionResponse[];
 	namespaceMap: Record<string, NamespaceMapEntry[]>;
 	onCreated?: () => void | Promise<void>;
+	defaultOpen?: boolean;
+	defaultAllPermissions?: boolean;
 }
 
 function parsePermissionString(perm: string): {
@@ -56,11 +59,15 @@ export function CreateAPIKeyDialog({
 	definitions,
 	namespaceMap,
 	onCreated,
+	defaultOpen = false,
+	defaultAllPermissions = false,
 }: CreateAPIKeyDialogProps) {
-	const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState(defaultOpen);
 	const [keyName, setKeyName] = useState("");
 	const [isCreating, setIsCreating] = useState(false);
-	const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+	const [selectedPermissions, setSelectedPermissions] = useState<string[]>(
+		() => (defaultAllPermissions ? allTenantPermissionKeys(definitions) : []),
+	);
 	const [createdKey, setCreatedKey] = useState<string | null>(null);
 	const [isCopied, setIsCopied] = useState(false);
 
@@ -247,6 +254,7 @@ export function CreateAPIKeyDialog({
 								onChange={setSelectedPermissions}
 								disabled={isCreating}
 								showPreview={false}
+								defaultNamespace={defaultAllPermissions ? "tenant" : undefined}
 							/>
 						</div>
 

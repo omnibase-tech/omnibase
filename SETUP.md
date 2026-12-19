@@ -78,7 +78,7 @@ OMNIBASE_COOKIE_DOMAIN=localhost
 # API_SERVICE_KEY=
 
 # --- Managed hosting control plane (external, not self-hosted by this repo) ---
-# Defaults to the hosted api.omnibase.com if left unset. The dashboard's
+# Defaults to the hosted api.omnibase.tech if left unset. The dashboard's
 # project/branch management pages need real access to this; the core BaaS
 # stack (auth, rest-api, postgrest, etc.) does not.
 # MANAGED_HOSTING_API_URL=

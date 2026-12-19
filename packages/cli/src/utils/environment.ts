@@ -122,7 +122,7 @@ export function loadLocalEnvironment(
 		omnibaseServiceKey: env.OMNIBASE_SERVICE_KEY,
 		branchId: env.OMNIBASE_BRANCH_ID || env.OMNIBASE_PROJECT_ID,
 		managedHostingApiUrl:
-			env.MANAGED_HOSTING_API_URL || "https://api.omnibase.com",
+			env.MANAGED_HOSTING_API_URL || "https://api.omnibase.tech",
 		stripeSecretKey: env.STRIPE_SECRET_KEY,
 		stripePublishableKey: env.STRIPE_PUBLISHABLE_KEY,
 		stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
