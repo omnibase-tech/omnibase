@@ -1,7 +1,8 @@
-import { checkbox, select } from "@inquirer/prompts";
+import { checkbox, password, select } from "@inquirer/prompts";
 import axios from "axios";
 import type { Command } from "commander";
 import { unwrapManagedHostingData } from "../utils/api-client";
+import { openBrowser } from "../utils/browser";
 import {
 	loadCredentials,
 	type Profile,
@@ -10,62 +11,94 @@ import {
 import { handleCommandError } from "../utils/errors";
 import { logger } from "../utils/logger";
 
-async function login(
-	apiKey: string,
-	options: { url?: string; name?: string },
-): Promise<void> {
-	const managedHostingUrl = options.url || "https://api.omnibase.io";
+export const DEFAULT_MANAGED_HOSTING_URL = "https://api.omnibase.tech";
+export const DEFAULT_DASHBOARD_URL = "https://dashboard.omnibase.tech";
+export const CREATE_KEY_URL = `${DEFAULT_DASHBOARD_URL}/settings?create_key=true&permissions=all`;
+
+export interface LoginOptions {
+	url?: string;
+	name?: string;
+}
+
+export interface LoginDeps {
+	openBrowser: (url: string) => void;
+	promptApiKey: () => Promise<string>;
+	log: (message: string) => void;
+}
+
+const defaultLoginDeps: LoginDeps = {
+	openBrowser,
+	promptApiKey: () => password({ message: "Paste your API key:", mask: true }),
+	log: (message) => logger.log(message),
+};
+
+export async function promptForApiKey(
+	deps: LoginDeps = defaultLoginDeps,
+): Promise<string> {
+	deps.log("Create an API key in the dashboard, then paste it below:");
+	deps.log(`   ${CREATE_KEY_URL}`);
+	deps.openBrowser(CREATE_KEY_URL);
+
+	const apiKey = (await deps.promptApiKey()).trim();
+	if (!apiKey) {
+		throw new Error("No API key provided");
+	}
+	return apiKey;
+}
+
+export async function authenticate(
+	apiKey: string | undefined,
+	options: LoginOptions,
+	deps: LoginDeps = defaultLoginDeps,
+): Promise<string> {
+	const key = apiKey?.trim() || (await promptForApiKey(deps));
+	const managedHostingUrl = options.url || DEFAULT_MANAGED_HOSTING_URL;
 
 	logger.start(`Verifying API key with ${managedHostingUrl}...`);
 
-	try {
-		const response = await axios.post(
-			`${managedHostingUrl}/api/v1/api-keys/verify`,
-			{},
-			{
-				headers: {
-					Authorization: `Bearer ${apiKey}`,
-				},
+	const response = await axios.post(
+		`${managedHostingUrl}/api/v1/api-keys/verify`,
+		{},
+		{
+			headers: {
+				Authorization: `Bearer ${key}`,
 			},
-		);
+		},
+	);
 
-		const data = unwrapManagedHostingData<{
-			tenant_id: string;
-			tenant_name: string;
-			key_name: string;
-			key_prefix: string;
-		}>(response.data);
-		if (!data?.tenant_id) {
-			throw new Error("Invalid API key");
-		}
-
-		logger.succeed(`Authenticated as ${data.tenant_name} (${data.key_name})`);
-
-		const credentials = loadCredentials();
-		const tenantSlug = data.tenant_name
-			.toLowerCase()
-			.replace(/[^a-z0-9]/g, "-");
-		const keySlug = data.key_name.toLowerCase().replace(/[^a-z0-9]/g, "-");
-		const profileName = options.name || `${tenantSlug}-${keySlug}`;
-
-		const profile: Profile = {
-			tenant_id: data.tenant_id,
-			tenant_name: data.tenant_name,
-			key_name: data.key_name,
-			key_prefix: data.key_prefix,
-			api_key: apiKey,
-			managed_hosting_url: managedHostingUrl,
-		};
-
-		credentials.profiles[profileName] = profile;
-		credentials.active_profile = profileName;
-
-		saveCredentials(credentials);
-
-		logger.succeed(`Profile '${profileName}' saved and set as active.`);
-	} catch (error) {
-		await handleCommandError(error);
+	const data = unwrapManagedHostingData<{
+		tenant_id: string;
+		tenant_name: string;
+		key_name: string;
+		key_prefix: string;
+	}>(response.data);
+	if (!data?.tenant_id) {
+		throw new Error("Invalid API key");
 	}
+
+	logger.succeed(`Authenticated as ${data.tenant_name} (${data.key_name})`);
+
+	const credentials = loadCredentials();
+	const tenantSlug = data.tenant_name.toLowerCase().replace(/[^a-z0-9]/g, "-");
+	const keySlug = data.key_name.toLowerCase().replace(/[^a-z0-9]/g, "-");
+	const profileName = options.name || `${tenantSlug}-${keySlug}`;
+
+	const profile: Profile = {
+		tenant_id: data.tenant_id,
+		tenant_name: data.tenant_name,
+		key_name: data.key_name,
+		key_prefix: data.key_prefix,
+		api_key: key,
+		managed_hosting_url: managedHostingUrl,
+	};
+
+	credentials.profiles[profileName] = profile;
+	credentials.active_profile = profileName;
+
+	saveCredentials(credentials);
+
+	logger.succeed(`Profile '${profileName}' saved and set as active.`);
+	return profileName;
 }
 
 async function logout(
@@ -219,22 +252,35 @@ export function addAuthCommands(program: Command): void {
 		.description(
 			"Verify an API key against the managed hosting API and save it as a " +
 				"local profile.\n\n" +
+				"Without `[api_key]`, the CLI opens the dashboard's create API key page " +
+				"in the browser, prints the same link, and prompts you to paste the new key.\n\n" +
 				"The profile is named after the tenant and key (or `--name`) and is set " +
 				"as active, so subsequent commands use it automatically. " +
 				"Authentication is stored in the CLI credentials file, not in the project.\n\n" +
-				"Before: obtain an API key from the OmniBase dashboard.\n" +
 				"After: a profile is saved and active. Verify with `omnibase auth profiles`.\n\n" +
 				"```bash\n" +
+				"omnibase auth login\n" +
 				"omnibase auth login sk_live_abc123\n" +
 				"omnibase auth login sk_live_abc123 --name staging\n" +
-				"omnibase auth login sk_live_abc123 --url https://api.omnibase.io\n" +
+				"omnibase auth login sk_live_abc123 --url https://api.omnibase.tech\n" +
 				"```",
 		)
-		.argument("<api_key>", "API Key")
+		.argument("[api_key]", "API key. Omit to create one in the dashboard")
 		.option("--url <url>", "Managed hosting URL")
 		.option("--name <name>", "Profile name")
 		.action(async (apiKey, options) => {
-			await login(apiKey, options);
+			try {
+				await authenticate(apiKey, options);
+			} catch (error) {
+				if (
+					error instanceof Error &&
+					error.message.includes("User force closed")
+				) {
+					logger.warn("Login cancelled");
+					return;
+				}
+				await handleCommandError(error);
+			}
 		});
 
 	auth
