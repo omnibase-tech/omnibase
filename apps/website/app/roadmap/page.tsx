@@ -83,7 +83,6 @@ async function fetchMilestones(): Promise<GithubMilestone[]> {
 		"X-GitHub-Api-Version": "2022-11-28",
 	};
 
-	// Optional but recommended: raises the limit from 60/h to 5000/h
 	if (process.env.GITHUB_TOKEN) {
 		headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 	}
@@ -92,7 +91,6 @@ async function fetchMilestones(): Promise<GithubMilestone[]> {
 		"https://api.github.com/repos/omnibase-tech/omnibase/milestones?state=all&per_page=100",
 		{
 			headers,
-			// Cache for 5 min so you're not hitting GitHub on every request
 			next: { revalidate: 300 },
 		},
 	);
