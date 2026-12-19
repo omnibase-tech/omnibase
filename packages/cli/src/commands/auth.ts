@@ -1,8 +1,8 @@
 import { checkbox, password, select } from "@inquirer/prompts";
 import axios from "axios";
 import type { Command } from "commander";
+import open from "open";
 import { unwrapManagedHostingData } from "../utils/api-client";
-import { openBrowser } from "../utils/browser";
 import {
 	loadCredentials,
 	type Profile,
@@ -21,13 +21,13 @@ export interface LoginOptions {
 }
 
 export interface LoginDeps {
-	openBrowser: (url: string) => void;
+	openBrowser: (url: string) => Promise<unknown>;
 	promptApiKey: () => Promise<string>;
 	log: (message: string) => void;
 }
 
 const defaultLoginDeps: LoginDeps = {
-	openBrowser,
+	openBrowser: (url) => open(url),
 	promptApiKey: () => password({ message: "Paste your API key:", mask: true }),
 	log: (message) => logger.log(message),
 };
@@ -37,7 +37,7 @@ export async function promptForApiKey(
 ): Promise<string> {
 	deps.log("Create an API key in the dashboard, then paste it below:");
 	deps.log(`   ${CREATE_KEY_URL}`);
-	deps.openBrowser(CREATE_KEY_URL);
+	await deps.openBrowser(CREATE_KEY_URL).catch(() => {});
 
 	const apiKey = (await deps.promptApiKey()).trim();
 	if (!apiKey) {

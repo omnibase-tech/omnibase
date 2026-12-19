@@ -51,7 +51,7 @@ function fakeDeps(pasted: string) {
 	const logs: string[] = [];
 	let prompted = 0;
 	const deps: LoginDeps = {
-		openBrowser: (u) => opened.push(u),
+		openBrowser: async (u) => opened.push(u),
 		promptApiKey: async () => {
 			prompted++;
 			return pasted;
@@ -91,6 +91,16 @@ test("authenticate with a key skips the browser and prompt", async () => {
 	expect(fake.opened).toEqual([]);
 	expect(fake.prompted()).toBe(0);
 	expect(loadCredentials().active_profile).toBe("work");
+});
+
+test("promptForApiKey still asks for the key when the browser fails to open", async () => {
+	const fake = fakeDeps(VALID_KEY);
+	fake.deps.openBrowser = async () => {
+		throw new Error("no browser");
+	};
+
+	await expect(promptForApiKey(fake.deps)).resolves.toBe(VALID_KEY);
+	expect(fake.logs.some((l) => l.includes(CREATE_KEY_URL))).toBe(true);
 });
 
 test("promptForApiKey rejects an empty paste", async () => {

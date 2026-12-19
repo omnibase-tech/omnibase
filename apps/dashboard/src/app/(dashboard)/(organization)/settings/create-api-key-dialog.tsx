@@ -254,6 +254,7 @@ export function CreateAPIKeyDialog({
 								onChange={setSelectedPermissions}
 								disabled={isCreating}
 								showPreview={false}
+								defaultNamespace={defaultAllPermissions ? "tenant" : undefined}
 							/>
 						</div>
 
