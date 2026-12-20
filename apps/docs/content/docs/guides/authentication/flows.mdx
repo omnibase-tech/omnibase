@@ -153,7 +153,7 @@ export default async function LoginPage({
       register_url="/auth/registration"
       onSubmit={async (formData) => {
         'use server';
-        const body = await formDataToSubmitBody(formData, flow.sessionTokenExchangeCode, flow);
+        const body = await formDataToSubmitBody(formData, flow);
         const omnibase = await createClient();
         const result = await omnibase.auth.submitAuthFlow({
           type: 'login',
@@ -196,11 +196,11 @@ function booleanFieldNames(flow?: Pick<AuthFlow, 'ui'>): Set<string> {
 
 export async function formDataToSubmitBody(
   formData: FormData,
-  initCode?: string,
-  flow?: Pick<AuthFlow, 'ui'>,
+  flow: Pick<AuthFlow, 'ui' | 'sessionTokenExchangeCode'>,
 ): Promise<SubmitAuthFlowRequest> {
   const body = {} as SubmitAuthFlowRequest;
   const booleanFields = booleanFieldNames(flow);
+  const initCode = flow.sessionTokenExchangeCode;
   for (const [key, value] of formData.entries()) {
     if (key === 'csrf_token' || typeof value !== 'string') continue;
     (body as Record<string, unknown>)[ALIASES[key] ?? key] = booleanFields.has(key)
@@ -517,7 +517,7 @@ Store `init_code` before redirecting. The callback receives a `return_to_code`; 
 <Accordion title="Registration">
 Send `method: "profile"` with `traits` (for example `{ email, name: { first, last } }`) plus `password`. When verification is enabled, the result is a `continue` action with a verification `flow_id`.
 
-Boolean traits must be sent as booleans, not strings. HTML forms submit a ticked checkbox as the string `"true"` and omit an unticked one, so a trait with `const: true` is rejected unless you convert it. Pass the flow to `formDataToSubmitBody` so checkbox fields are converted.
+Boolean traits must be sent as booleans, not strings. HTML forms submit a ticked checkbox as the string `"true"` and omit an unticked one, so a trait with `const: true` is rejected unless you convert it. `formDataToSubmitBody` reads the checkbox fields from the flow and converts them.
 </Accordion>
 <Accordion title="Recovery">
 The recovery form submits the email first, then the code and new password. Recovery links carry a `token`; pass it through on submit so the flow resumes.
