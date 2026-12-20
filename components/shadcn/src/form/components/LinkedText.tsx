@@ -1,17 +1,5 @@
 const LINK_PATTERN = /\[([^\]]+)\]\(([^)\s]+)\)/g;
 
-export function safeHref(href: string): string | undefined {
-	if (href.startsWith("/") && !href.startsWith("//")) return href;
-	try {
-		const url = new URL(href);
-		return url.protocol === "https:" || url.protocol === "http:"
-			? url.toString()
-			: undefined;
-	} catch {
-		return undefined;
-	}
-}
-
 export type TextPart = { offset: number; text: string; href?: string };
 
 export function parseLinkedText(text: string): TextPart[] {
@@ -23,12 +11,7 @@ export function parseLinkedText(text: string): TextPart[] {
 		if (start > last) {
 			parts.push({ offset: last, text: text.slice(last, start) });
 		}
-		const safe = safeHref(href);
-		parts.push(
-			safe
-				? { offset: start, text: label, href: safe }
-				: { offset: start, text: whole },
-		);
+		parts.push({ offset: start, text: label, href });
 		last = start + whole.length;
 	}
 	if (last < text.length) parts.push({ offset: last, text: text.slice(last) });

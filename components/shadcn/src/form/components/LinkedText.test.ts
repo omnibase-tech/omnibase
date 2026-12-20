@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 import { expect, test } from "bun:test";
-import { parseLinkedText, safeHref } from "./LinkedText";
+import { parseLinkedText } from "./LinkedText";
 
 test("splits text and markdown links", () => {
 	expect(
@@ -23,11 +23,8 @@ test("plain text has no links", () => {
 	expect(parseLinkedText("Email")).toEqual([{ offset: 0, text: "Email" }]);
 });
 
-test("unsafe links stay as plain text", () => {
-	expect(parseLinkedText("[click](javascript:alert(1))")).toEqual([
-		{ offset: 0, text: "[click](javascript:alert(1)" },
-		{ offset: 27, text: ")" },
+test("any link target is kept", () => {
+	expect(parseLinkedText("[Mail us](mailto:legal@example.com)")).toEqual([
+		{ offset: 0, text: "Mail us", href: "mailto:legal@example.com" },
 	]);
-	expect(safeHref("//evil.example")).toBeUndefined();
-	expect(safeHref("data:text/html,hi")).toBeUndefined();
 });
