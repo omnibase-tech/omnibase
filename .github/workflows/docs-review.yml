@@ -66,7 +66,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       PR_NUMBER: ${{ needs.resolve.outputs.number }}
-      HEAD_SHA: ${{ needs.resolve.outputs.head_sha }}
       BASE_REF: ${{ needs.resolve.outputs.base_ref }}
       MODEL: opencode-go/deepseek-v4.1-flash
       OPENCODE_VERSION: 1.19.6
@@ -128,7 +127,6 @@ jobs:
                 | "\n<sub>Usage: \(map(.tokens.input // 0) | add // 0) input · \(map(.tokens.output // 0) | add // 0) output · \(map(.tokens.reasoning // 0) | add // 0) reasoning tokens · $\(map(.cost // 0) | add // 0 | . * 10000 | round / 10000) · \(length) steps</sub>"
               ' "$RUNNER_TEMP/events.jsonl" || true
             fi
-            printf "\n<sub>opencode %s · \`%s\` · %s · re-run with \`/docs\`</sub>\n" "$OPENCODE_VERSION" "$MODEL" "${HEAD_SHA:0:7}"
           } > "$RUNNER_TEMP/comment.md"
           COMMENT_ID=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" --paginate \
             --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARKER\"))) | .id" | tail -n 1)
