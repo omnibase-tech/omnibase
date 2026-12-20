@@ -1,0 +1,22 @@
+{
+	"$schema": "https://opencode.ai/config.json",
+	"agent": {
+		"docs-review": {
+			"description": "Reviews a pull request diff against the hand-written docs and reports what to change, add or remove. Read-only.",
+			"mode": "primary",
+			"model": "opencode-go/deepseek-v4.1-flash",
+			"prompt": "{file:./prompts/docs-review.md}",
+			"permission": {
+				"*": "deny",
+				"read": {
+					"*": "allow",
+					"*.env": "deny",
+					"*.env.*": "deny"
+				},
+				"grep": "allow",
+				"glob": "allow",
+				"list": "allow"
+			}
+		}
+	}
+}
