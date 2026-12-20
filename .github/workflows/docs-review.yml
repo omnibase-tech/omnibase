@@ -122,6 +122,12 @@ jobs:
             else
               printf '## Docs review\n\nThe review did not finish. See the [workflow run](%s).\n' "$RUN_URL"
             fi
+            if [ -s "$RUNNER_TEMP/events.jsonl" ]; then
+              jq -rs '
+                [.[] | select(.type == "step_finish") | .part]
+                | "\n<sub>Usage: \(map(.tokens.input // 0) | add // 0) input · \(map(.tokens.output // 0) | add // 0) output · \(map(.tokens.reasoning // 0) | add // 0) reasoning tokens · $\(map(.cost // 0) | add // 0 | . * 10000 | round / 10000) · \(length) steps</sub>"
+              ' "$RUNNER_TEMP/events.jsonl" || true
+            fi
             printf "\n<sub>opencode %s · \`%s\` · %s · re-run with \`/docs\`</sub>\n" "$OPENCODE_VERSION" "$MODEL" "${HEAD_SHA:0:7}"
           } > "$RUNNER_TEMP/comment.md"
           COMMENT_ID=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" --paginate \
