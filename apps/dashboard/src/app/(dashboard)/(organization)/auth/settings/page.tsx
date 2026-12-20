@@ -45,7 +45,7 @@ export default async function page({
 						flow={flow}
 						onSubmit={async (formData) => {
 							"use server";
-							const body = await formDataToSubmitBody(formData);
+							const body = await formDataToSubmitBody(formData, flow);
 							const omnibase = await createClient();
 							const result = await omnibase.auth.submitSettingsFlow({
 								id: flow.id,

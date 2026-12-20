@@ -153,7 +153,7 @@ export default async function LoginPage({
       register_url="/auth/registration"
       onSubmit={async (formData) => {
         'use server';
-        const body = await formDataToSubmitBody(formData, flow.sessionTokenExchangeCode);
+        const body = await formDataToSubmitBody(formData, flow);
         const omnibase = await createClient();
         const result = await omnibase.auth.submitAuthFlow({
           type: 'login',
@@ -169,6 +169,7 @@ export default async function LoginPage({
 
 ```ts title="lib/auth.ts"
 import type {
+  AuthFlow,
   AuthFlowContinue,
   AuthFlowResult,
   SubmitAuthFlowRequest,
@@ -182,14 +183,29 @@ const ALIASES: Record<string, string> = {
   lookup_secret: 'lookupSecret',
 };
 
+function booleanFieldNames(flow?: Pick<AuthFlow, 'ui'>): Set<string> {
+  const names = new Set<string>();
+  for (const node of flow?.ui.nodes ?? []) {
+    const { name, type, value } = node.attributes;
+    if (name && (type === 'checkbox' || typeof value === 'boolean')) {
+      names.add(name);
+    }
+  }
+  return names;
+}
+
 export async function formDataToSubmitBody(
   formData: FormData,
-  initCode?: string,
+  flow: Pick<AuthFlow, 'ui' | 'sessionTokenExchangeCode'>,
 ): Promise<SubmitAuthFlowRequest> {
   const body = {} as SubmitAuthFlowRequest;
+  const booleanFields = booleanFieldNames(flow);
+  const initCode = flow.sessionTokenExchangeCode;
   for (const [key, value] of formData.entries()) {
     if (key === 'csrf_token' || typeof value !== 'string') continue;
-    (body as Record<string, unknown>)[ALIASES[key] ?? key] = value;
+    (body as Record<string, unknown>)[ALIASES[key] ?? key] = booleanFields.has(key)
+      ? value === 'true'
+      : value;
   }
   if (!body.method) body.method = body.provider ? 'oidc' : 'password';
   if (initCode) body.initCode = initCode;
@@ -445,6 +461,18 @@ All auth forms take a `flow` and an optional `onSubmit`. `LoginForm` requires `o
 | `SettingsForm` | `flow`, `onSubmit`, `className`, `sectionClassName` |
 | `ErrorForm` | `error`, `login_url` |
 
+Checkbox nodes (`attributes.type === "checkbox"`), such as a boolean identity trait, render as checkboxes in the auth and settings forms. Labels support inline markdown links (`[text](url)`), which open in a new tab. Use this for consent fields:
+
+```json title="identity.schema.json"
+"tos_2026_12_20": {
+  "type": "boolean",
+  "title": "I agree to the [Terms of Service](https://example.com/terms)",
+  "const": true
+}
+```
+
+Add the trait to the schema's `required` list so registration fails without it.
+
 ---
 
 ## OIDC
@@ -488,6 +516,8 @@ Store `init_code` before redirecting. The callback receives a `return_to_code`; 
 </Accordion>
 <Accordion title="Registration">
 Send `method: "profile"` with `traits` (for example `{ email, name: { first, last } }`) plus `password`. When verification is enabled, the result is a `continue` action with a verification `flow_id`.
+
+Boolean traits must be sent as booleans, not strings. HTML forms submit a ticked checkbox as the string `"true"` and omit an unticked one, so a trait with `const: true` is rejected unless you convert it. `formDataToSubmitBody` reads the checkbox fields from the flow and converts them.
 </Accordion>
 <Accordion title="Recovery">
 The recovery form submits the email first, then the code and new password. Recovery links carry a `token`; pass it through on submit so the flow resumes.

@@ -16,13 +16,17 @@ const footerLinks = {
 			label: "GitHub",
 		},
 	],
+	Legal: [
+		{ href: "/terms", label: "Terms of Service" },
+		{ href: "/privacy", label: "Privacy Policy" },
+	],
 };
 
 export function Footer() {
 	return (
 		<footer className="border-t border-border/40 bg-muted/30">
 			<div className="container mx-auto max-w-6xl px-4 py-12">
-				<div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+				<div className="grid grid-cols-2 gap-8 md:grid-cols-5">
 					<div className="col-span-2 md:col-span-1">
 						<Link href="/" className="flex items-center gap-2">
 							<Image
@@ -66,8 +70,8 @@ export function Footer() {
 
 				<div className="flex flex-col items-center justify-between gap-4 md:flex-row">
 					<p className="text-sm text-muted-foreground">
-						&copy; {new Date().getFullYear()} Omnibase. Open source under Apache
-						2.0.
+						&copy; {new Date().getFullYear()} Phoenix Solutions Group Pty Ltd
+						trading as Omnibase. Open source under Apache 2.0.
 					</p>
 				</div>
 			</div>

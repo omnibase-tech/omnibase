@@ -46,10 +46,7 @@ export default async function RegisterPage({
 				}
 				onSubmit={async (formData) => {
 					"use server";
-					const body = await formDataToSubmitBody(
-						formData,
-						flow.sessionTokenExchangeCode,
-					);
+					const body = await formDataToSubmitBody(formData, flow);
 					const omnibase = await createClient();
 					const result = await omnibase.auth.submitAuthFlow({
 						type: "registration",

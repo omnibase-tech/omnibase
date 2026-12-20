@@ -24,7 +24,7 @@ Bundled primitives:
 | `avatar`      | `UserViewer`                                              |
 | `button`      | all components                                            |
 | `card`        | all components                                            |
-| `checkbox`    | `PermissionsSelectorTree`                                 |
+| `checkbox`    | `PermissionsSelectorTree`, auth and settings forms        |
 | `collapsible` | `PermissionsSelectorTree` (groups/subgroups)              |
 | `command`     | `PermissionsSelector` (combobox)                          |
 | `dialog`      | `command`                                                 |
