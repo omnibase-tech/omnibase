@@ -63,7 +63,6 @@ jobs:
     timeout-minutes: 20
     continue-on-error: true
     env:
-      GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       PR_NUMBER: ${{ needs.resolve.outputs.number }}
       BASE_REF: ${{ needs.resolve.outputs.base_ref }}
@@ -84,11 +83,20 @@ jobs:
       - name: Install opencode
         run: npm install -g "opencode-ai@$OPENCODE_VERSION"
 
+      - name: Use the review agent from the base branch
+        run: |
+          git fetch --no-tags origin "$BASE_REF"
+          rm -rf .opencode opencode.json opencode.jsonc
+          git checkout "origin/$BASE_REF" -- .opencode
+          opencode debug agent docs-review > "$RUNNER_TEMP/agent.json"
+          jq -e '.tools | .bash == false and .edit == false and .write == false and .webfetch == false and .task == false' "$RUNNER_TEMP/agent.json"
+
       - name: Prepare review input
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p .docs-review
           gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '"# \(.title)\n\n\(.body // "")"' > .docs-review/pr.md
-          git fetch --no-tags origin "$BASE_REF"
           git diff --name-status "origin/$BASE_REF...HEAD" > .docs-review/files.txt
           git diff "origin/$BASE_REF...HEAD" > .docs-review/pr.diff
           wc -l .docs-review/*
@@ -112,6 +120,7 @@ jobs:
       - name: Post review comment
         if: ${{ !cancelled() }}
         env:
+          GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
