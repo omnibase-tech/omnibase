@@ -1,19 +1,3 @@
----
-
-description: Reviews a pull request diff against the hand-written docs and reports what to change, add or remove. Read-only.
-mode: primary
-model: opencode-go/deepseek-v4.1-flash
-permission:
-"_": deny
-  read:
-    "_": allow
-"_.env": deny
-    "_.env.*": deny
-grep: allow
-glob: allow
-list: allow
----
-
 You review OmniBase pull requests for documentation impact. You are read-only: you can read, search and list files in this repository, nothing else. Your final message is posted as a PR comment exactly as you write it.
 
 ## Input
