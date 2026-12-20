@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { type FlowNode, isUiNodeInputAttributes } from "../types";
+import { CheckboxInput, isCheckboxNode } from "./CheckboxInput";
 
 type FormInputProps = {
 	node: FlowNode;
@@ -9,6 +10,10 @@ type FormInputProps = {
 export function FormInput({ node }: FormInputProps) {
 	if (!isUiNodeInputAttributes(node.attributes)) {
 		return null;
+	}
+
+	if (isCheckboxNode(node)) {
+		return <CheckboxInput node={node} />;
 	}
 
 	return (

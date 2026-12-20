@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Messages } from "../components/ui/messages";
+import { CheckboxInput, isCheckboxNode } from "./components/CheckboxInput";
 import {
 	type AuthFlowForm,
 	type FlowNode,
@@ -140,6 +141,11 @@ export function SettingsForm({
 									})}
 
 									{inputNodes.map((node) => {
+										if (isCheckboxNode(node)) {
+											return (
+												<CheckboxInput key={uiNodeKey(node)} node={node} />
+											);
+										}
 										if (isUiNodeInputAttributes(node.attributes)) {
 											return (
 												<div key={node.attributes.name} className="space-y-2">
