@@ -6,6 +6,7 @@ import {
 	handleAuthFlowResult,
 	redirectSameOrigin,
 } from "@/lib/auth";
+import { safeReturnTo, withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -17,7 +18,8 @@ export default async function VerificationPage({
 }) {
 	const params = await searchParams;
 	const flowId = typeof params.flow === "string" ? params.flow : undefined;
-	if (!flowId) redirect("/auth/login");
+	const returnTo = safeReturnTo(params.return_to);
+	if (!flowId) redirect(withReturnTo("/auth/login", returnTo));
 
 	const omnibase = await createClient();
 
@@ -28,7 +30,7 @@ export default async function VerificationPage({
 			id: flowId,
 		});
 	} catch {
-		redirect("/auth/login");
+		redirect(withReturnTo("/auth/login", returnTo));
 	}
 
 	return (
@@ -51,7 +53,12 @@ export default async function VerificationPage({
 						id: flow.id,
 						body,
 					});
-					await handleAuthFlowResult("verification", result, "/");
+					await handleAuthFlowResult(
+						"verification",
+						result,
+						returnTo ? withReturnTo("/onboarding", returnTo) : "/",
+						returnTo,
+					);
 				}}
 			/>
 		</div>

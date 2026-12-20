@@ -12,6 +12,7 @@
 		"preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
 		"deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
 		"typecheck": "bunx -p @typescript/native-preview tsgo --noEmit",
+		"test": "bun test",
 		"start": "next start"
 	},
 	"dependencies": {

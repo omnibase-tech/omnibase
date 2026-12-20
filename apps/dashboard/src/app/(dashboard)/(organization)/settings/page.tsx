@@ -41,7 +41,14 @@ async function deleteTenantAction() {
 	await client.deleteTenant();
 }
 
-export default async function page() {
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default async function page({
+	searchParams,
+}: {
+	searchParams: SearchParams;
+}) {
+	const params = await searchParams;
 	const config = await getOmnibaseConfiguration();
 	const usersClient = new MembersApi(config);
 	const rolesClient = new RolesApi(config);
@@ -86,6 +93,8 @@ export default async function page() {
 						hasPermission={apiKeysResponse.hasPermission}
 						definitions={definitions}
 						namespaceMap={{}}
+						openCreateDialog={params.create_key === "true"}
+						selectAllPermissions={params.permissions === "all"}
 					/>
 				</div>
 				<div className="w-full">

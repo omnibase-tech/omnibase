@@ -77,8 +77,22 @@ function EmptyColumnCard() {
 }
 
 async function fetchMilestones(): Promise<GithubMilestone[]> {
+	const headers: Record<string, string> = {
+		Accept: "application/vnd.github+json",
+		"User-Agent": "omnibase-website",
+		"X-GitHub-Api-Version": "2022-11-28",
+	};
+
+	if (process.env.ROADMAP_GITHUB_TOKEN) {
+		headers.Authorization = `Bearer ${process.env.ROADMAP_GITHUB_TOKEN}`;
+	}
+
 	const response = await fetch(
 		"https://api.github.com/repos/omnibase-tech/omnibase/milestones?state=all&per_page=100",
+		{
+			headers,
+			next: { revalidate: 300 },
+		},
 	);
 
 	if (!response.ok) {
@@ -97,7 +111,12 @@ function truncate(text: string, maxLength: number): string {
 }
 
 export default async function Roadmap() {
-	const milestones = await fetchMilestones();
+	let milestones: GithubMilestone[] = [];
+	try {
+		milestones = await fetchMilestones();
+	} catch (error) {
+		console.error(error);
+	}
 
 	const columns: Record<RoadmapColumn, GithubMilestone[]> = {
 		now: [],

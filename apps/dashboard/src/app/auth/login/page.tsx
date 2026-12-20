@@ -1,12 +1,22 @@
 import { LoginForm } from "@omnibase/shadcn";
 import { formDataToSubmitBody, handleAuthFlowResult } from "@/lib/auth";
+import { safeReturnTo, withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 
-export default async function LoginPage() {
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default async function LoginPage({
+	searchParams,
+}: {
+	searchParams: SearchParams;
+}) {
+	const returnTo = safeReturnTo((await searchParams).return_to);
 	const omnibase = await createClient();
 	const flow = await omnibase.auth.createAuthFlow({
 		type: "login",
-		body: { returnTo: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/auth/callback` },
+		body: {
+			returnTo: `${process.env.NEXT_PUBLIC_WEBSITE_URL}${withReturnTo("/auth/callback", returnTo)}`,
+		},
 	});
 
 	return (
@@ -26,10 +36,15 @@ export default async function LoginPage() {
 						id: flow.id,
 						body,
 					});
-					await handleAuthFlowResult("login", result, "/onboarding");
+					await handleAuthFlowResult(
+						"login",
+						result,
+						withReturnTo("/onboarding", returnTo),
+						returnTo,
+					);
 				}}
 				flow={flow}
-				register_url="/auth/registration"
+				register_url={withReturnTo("/auth/registration", returnTo)}
 				Header={
 					<div className="flex flex-col gap-1">
 						<span className="text-2xl">Get started</span>

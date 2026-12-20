@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { RETURN_TO_PARAM, safeReturnTo, withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 import { OIDC_INIT_CODE_COOKIE, SESSION_TOKEN_COOKIE } from "@/lib/session";
 
@@ -19,7 +20,12 @@ async function logout(req: Request): Promise<Response> {
 		}
 	}
 
-	const res = NextResponse.redirect(new URL("/auth/login", req.url));
+	const returnTo = safeReturnTo(
+		new URL(req.url).searchParams.get(RETURN_TO_PARAM),
+	);
+	const res = NextResponse.redirect(
+		new URL(withReturnTo("/auth/login", returnTo), req.url),
+	);
 	res.cookies.delete(SESSION_TOKEN_COOKIE);
 	res.cookies.delete(OIDC_INIT_CODE_COOKIE);
 	return res;
