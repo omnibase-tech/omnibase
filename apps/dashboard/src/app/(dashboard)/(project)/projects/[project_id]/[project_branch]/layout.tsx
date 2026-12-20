@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { UnifiedLayoutClient } from "@/components/layout-client";
+import { withReturnTo } from "@/lib/return-to";
 import { getOmnibaseConfiguration } from "@/lib/server";
-import { isUnauthorized } from "@/lib/session";
+import { currentReturnTo, isUnauthorized } from "@/lib/session";
 import { SIDEBAR_COOKIE } from "@/lib/sidebar-constant";
 import {
 	getAllProjects,
@@ -44,13 +45,14 @@ export default async function ProjectLayout({
 	try {
 		response = await authApi.listTenants();
 	} catch (error) {
-		if (isUnauthorized(error)) redirect("/api/auth/logout");
+		if (isUnauthorized(error))
+			redirect(withReturnTo("/api/auth/logout", await currentReturnTo()));
 		throw error;
 	}
 	const tenantItems = response.tenants ?? [];
 	const activeTenantItem = tenantItems.find((t) => t.isActive);
 	if (!activeTenantItem) {
-		redirect("/onboarding");
+		redirect(withReturnTo("/onboarding", await currentReturnTo()));
 	}
 
 	const tenants = tenantItems.map((t) => t.tenant);

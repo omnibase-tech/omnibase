@@ -1,0 +1,47 @@
+<script context="module" lang="ts">
+  export type ButtonVariant =
+    | "primary"
+    | "secondary"
+    | "outline"
+    | "ghost"
+    | "link"
+    | "destructive";
+
+  export type ButtonSize =
+    | "xs"
+    | "sm"
+    | "default"
+    | "lg"
+    | "icon"
+    | "icon-xs"
+    | "icon-sm"
+    | "icon-lg";
+
+  export interface ButtonProps {
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    type?: "button" | "submit" | "reset";
+    disabled?: boolean;
+    onClick?: (event: any) => void;
+    children?: any;
+  }
+</script>
+
+<script lang="ts">
+  export let type: ButtonProps["type"];
+  export let variant: ButtonProps["variant"];
+  export let size: ButtonProps["size"];
+  export let disabled: ButtonProps["disabled"];
+  export let onClick: ButtonProps["onClick"];
+</script>
+
+<button
+  class="btn"
+  type={type || "button"}
+  data-variant={variant || "primary"}
+  data-size={size || "default"}
+  {disabled}
+  on:click={(event) => {
+    onClick?.(event);
+  }}><slot /></button
+>

@@ -64,8 +64,8 @@ export function RegistrationForm({
 
 	// Build login URL with return_to parameter
 	const loginHref =
-		login_url && flow.returnTo
-			? `${login_url}?return_to=${encodeURIComponent(flow.returnTo)}`
+		login_url && flow.returnTo && !/[?&]return_to=/.test(login_url)
+			? `${login_url}${login_url.includes("?") ? "&" : "?"}return_to=${encodeURIComponent(flow.returnTo)}`
 			: login_url;
 
 	return (

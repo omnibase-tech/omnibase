@@ -12,7 +12,6 @@ type Service struct {
 	repo       repository.Querier
 	stripe     *stripe_client.Client
 	encryption *services.EncryptionService
-	managed    *ManagedHostingClient
 	validator  *Validator
 
 	identityMu    sync.Mutex
@@ -23,7 +22,6 @@ type Deps struct {
 	Repo       repository.Querier
 	Stripe     *stripe_client.Client
 	Encryption *services.EncryptionService
-	Managed    *ManagedHostingClient
 }
 
 func New(deps Deps) *Service {
@@ -31,7 +29,6 @@ func New(deps Deps) *Service {
 		repo:       deps.Repo,
 		stripe:     deps.Stripe,
 		encryption: deps.Encryption,
-		managed:    deps.Managed,
 		validator:  NewValidator(),
 	}
 }

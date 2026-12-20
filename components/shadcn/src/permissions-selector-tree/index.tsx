@@ -27,6 +27,7 @@ export interface PermissionsSelectorTreeProps {
 	disabled?: boolean;
 	showPreview?: boolean;
 	className?: string;
+	defaultNamespace?: string;
 }
 
 interface PermissionOption {
@@ -239,8 +240,14 @@ export function PermissionsSelectorTree({
 	disabled = false,
 	showPreview = true,
 	className,
+	defaultNamespace,
 }: PermissionsSelectorTreeProps) {
-	const [selectedNamespace, setSelectedNamespace] = useState<string>("");
+	const [selectedNamespace, setSelectedNamespace] = useState<string>(
+		() =>
+			definitions.find(
+				(d) => d.namespace.toLowerCase() === defaultNamespace?.toLowerCase(),
+			)?.namespace ?? "",
+	);
 	const [selectedObjectId, setSelectedObjectId] = useState<string>("");
 	const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
 	const namespaceSelectId = useId();
