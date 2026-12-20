@@ -108,7 +108,7 @@ The SDK facade wraps these as `omnibase.auth.createAuthFlow`, `getAuthFlow`, `su
 | `identifier` | `password` |
 | `password` | `password` |
 | `provider` | `oidc` |
-| `traits` | `profile` (registration/settings), arbitrary object |
+| `traits` | `profile` (registration/settings), object whose values follow the identity schema types (checkbox traits are booleans, not strings) |
 | `code` | `code` |
 | `email` | `code`, `link` |
 | `totp_code` | `totp` |
