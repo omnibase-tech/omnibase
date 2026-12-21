@@ -335,6 +335,30 @@ export function spawnDockerComposeCommand(
 	});
 }
 
+export function isComposeServiceRunning(service: string): boolean {
+	try {
+		const projectName = getProjectName();
+		const result = spawnSync(
+			"docker",
+			[
+				"ps",
+				"--filter",
+				`label=com.docker.compose.project=${projectName}`,
+				"--filter",
+				`label=com.docker.compose.service=${service}`,
+				"--filter",
+				"status=running",
+				"--format",
+				"{{.ID}}",
+			],
+			{ stdio: "pipe", env: process.env },
+		);
+		return result.status === 0 && result.stdout.toString().trim().length > 0;
+	} catch {
+		return false;
+	}
+}
+
 /**
  * Run a command inside a running docker compose service
  */

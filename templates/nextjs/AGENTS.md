@@ -1,0 +1,29 @@
+# Next.js template
+
+This project is a Next.js App Router SaaS starter on OmniBase.
+
+## Project layout
+
+- `src/app/` — App Router pages. Marketing pages are public; `(app)` requires a session and active workspace.
+- `src/app/auth/` — auth flow pages that call the OmniBase auth API routes.
+- `src/lib/` — server/client SDK helpers, session helpers, and return-to handling.
+- `src/components/ui/` — local UI primitives for app-specific screens not covered by `@omnibase/shadcn`.
+- `omnibase/` — OmniBase project config (`omnibase.toml`), Prisma schema, RLS policies, permissions, Stripe config, and env examples.
+
+## Commands
+
+```bash
+bun install
+bun run typecheck
+bun run build
+omnibase start
+```
+
+## Conventions
+
+- Use `@omnibase/sdk` and the API auth flow routes directly.
+- Use `@omnibase/shadcn` components wherever possible (`LoginForm`, `RegistrationForm`, `TenantCreator`, `SwitchActiveTenant`, `UserInvite`, `UserViewer`, `RoleCreator`, `PricingTable`, `SettingsForm`, etc.).
+- Query tenant data through PostgREST with the user session; never use the service key in browser code.
+- Generate types and policies with `omnibase typegen` and `omnibase policy` after changing `omnibase/db/`.
+- Prefix storage object paths with the workspace (tenant) ID.
+- Query OmniBase docs with `omnibase docs search "<query>"` instead of guessing API shapes.

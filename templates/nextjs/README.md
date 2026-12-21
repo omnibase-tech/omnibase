@@ -1,0 +1,31 @@
+# Next.js template
+
+This is a Next.js App Router SaaS starter built on `@omnibase/sdk` and the OmniBase API. It includes authentication, workspace onboarding, projects, member management, billing, uploads, and account settings.
+
+## Development
+
+`omnibase init` writes the project scaffold in `omnibase/` and copies this template over it. Configure secrets in `omnibase/.env.local`, then run:
+
+```bash
+bun install
+omnibase start
+```
+
+`omnibase start` starts the local OmniBase control plane and spawns the Next.js dev server on `http://localhost:3000`.
+
+## Key files
+
+- `src/lib/server.ts` — session-scoped OmniBase and PostgREST clients for server components and actions
+- `src/lib/client.ts` — browser SDK configuration
+- `src/app/auth/` — auth flow pages using `@omnibase/shadcn` forms and the OmniBase API auth routes
+- `src/app/(app)/` — authenticated workspace UI using `@omnibase/shadcn` components
+- `omnibase/` — Prisma schema, RLS policies, permission namespaces, Stripe config, and project config
+- `scripts/seed.ts` — seed a demo project for a workspace
+
+## Data access
+
+Projects are stored in Postgres and queried through PostgREST with the signed-in user's session. The Prisma schema, initial migration, and `definePolicy` rules live in `omnibase/db/`; run `omnibase migrate push` after starting the local stack, and `omnibase migrate generate` / `omnibase typegen` after changing them.
+
+## Billing
+
+Plans are defined in `omnibase/stripe/subscriptions.config.json`. The pricing page starts checkout through the OmniBase Stripe proxy; the customer portal link is also proxied.

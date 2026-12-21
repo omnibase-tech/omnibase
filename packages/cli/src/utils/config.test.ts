@@ -219,6 +219,38 @@ describe("loadSecretsMap", () => {
 		const secrets = loadSecretsMap(root, "local");
 		expect(secrets.COOKIE_SECRET).toBe("local-secret");
 	});
+
+	test("local secrets fall back to defaults when .env.local is missing", () => {
+		const secrets = loadSecretsMap(root, "local");
+		expect(secrets.COOKIE_SECRET).toBe("PLEASE-CHANGE-ME-I-AM-VERY-INSECURE");
+		expect(secrets.CIPHER_SECRET).toBe("32-LONG-SECRET-NOT-SECURE-AT-ALL");
+	});
+
+	test("local secrets prefer provided values over defaults", () => {
+		writeFileSync(
+			join(root, "omnibase", ".env.local"),
+			"COOKIE_SECRET=local-cookie-secret-value\nCIPHER_SECRET=local-cipher-secret-value-32-bytes\n",
+		);
+		const secrets = loadSecretsMap(root, "local");
+		expect(secrets.COOKIE_SECRET).toBe("local-cookie-secret-value");
+		expect(secrets.CIPHER_SECRET).toBe("local-cipher-secret-value-32-bytes");
+	});
+
+	test("local secret defaults do not override process.env", () => {
+		process.env.COOKIE_SECRET = "from-process-env";
+		try {
+			const secrets = loadSecretsMap(root, "local");
+			expect(secrets.COOKIE_SECRET).toBe("from-process-env");
+		} finally {
+			delete process.env.COOKIE_SECRET;
+		}
+	});
+
+	test("branch env does not get local secret defaults", () => {
+		const secrets = loadSecretsMap(root, "dev");
+		expect(secrets.COOKIE_SECRET).toBeUndefined();
+		expect(secrets.CIPHER_SECRET).toBeUndefined();
+	});
 });
 
 describe("loadWranglerConfigFile", () => {

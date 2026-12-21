@@ -1,0 +1,40 @@
+{
+	"version": "1.0.0",
+	"products": [
+		{
+			"id": "free",
+			"name": "Free",
+			"description": "Get started with the basics",
+			"type": "service",
+			"prices": [
+				{
+					"id": "free_monthly",
+					"amount": 0,
+					"currency": "usd",
+					"interval": "month",
+					"interval_count": 1,
+					"public": true,
+					"ui": { "display_name": "Free" }
+				}
+			]
+		},
+		{
+			"id": "pro",
+			"name": "Pro",
+			"description": "For growing teams",
+			"type": "service",
+			"prices": [
+				{
+					"id": "pro_monthly",
+					"amount": 2900,
+					"currency": "usd",
+					"interval": "month",
+					"interval_count": 1,
+					"public": true,
+					"default": true,
+					"ui": { "display_name": "Pro monthly" }
+				}
+			]
+		}
+	]
+}

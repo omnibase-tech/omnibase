@@ -46,6 +46,11 @@ export const VERSION_SERVICES = [
 	"postgres",
 ] as const;
 
+export const LOCAL_DEV_SECRET_DEFAULTS: Record<string, string> = {
+	COOKIE_SECRET: "PLEASE-CHANGE-ME-I-AM-VERY-INSECURE",
+	CIPHER_SECRET: "32-LONG-SECRET-NOT-SECURE-AT-ALL",
+};
+
 export function assertValidVersions(versions: Record<string, string>): void {
 	for (const [svc, ver] of Object.entries(versions)) {
 		if (!VERSION_SERVICES.includes(svc as (typeof VERSION_SERVICES)[number])) {
@@ -139,6 +144,9 @@ export function loadSecretsMap(
 		);
 		for (const [k, v] of Object.entries(defaultLocal)) {
 			if (!(k in secrets)) secrets[k] = v;
+		}
+		for (const [key, value] of Object.entries(LOCAL_DEV_SECRET_DEFAULTS)) {
+			if (!secrets[key]) secrets[key] = value;
 		}
 	}
 
