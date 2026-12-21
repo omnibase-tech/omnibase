@@ -1,8 +1,11 @@
+import { randomBytes } from "node:crypto";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import { input, select } from "@inquirer/prompts";
 import axios from "axios";
+import { parse as dotenvParse } from "dotenv";
 import { unwrapManagedHostingData } from "./api-client";
-import { loadConfig, setProjectId } from "./config";
+import { loadConfig, type OmnibaseConfig, setProjectId } from "./config";
 import {
 	getActiveProfile,
 	loadCredentials,
@@ -10,6 +13,7 @@ import {
 	saveCredentials,
 } from "./credentials";
 import { formatHttpError } from "./errors";
+import { localEnvFilePath, upsertLocalEnvFile } from "./local-env";
 import {
 	managedLocalStateKey,
 	setLocalStripeBranchState,
@@ -21,6 +25,8 @@ export const MANAGED_LOCAL_ENV_KEYS = [
 	"MANAGED_HOSTING_API_URL",
 	"MANAGED_BRANCH_ID",
 	"INTERNAL_SERVICE_TOKEN",
+	"WEBHOOK_RELAY_FORWARD_URL",
+	"WEBHOOK_RELAY_SIGNING_SECRET",
 ] as const;
 
 export const CREATE_LOCAL_PROJECT_CHOICE = "__create_local_project__";
@@ -53,6 +59,7 @@ export interface ManagedLocalStripeResult {
 	projectCreated: boolean;
 	branch: ManagedLocalBranch;
 	apiKeyId: string;
+	webhookSecretCreated: boolean;
 }
 
 export interface ManagedProjectPrompts {
@@ -90,6 +97,42 @@ export interface PrepareManagedLocalStripeOptions {
 	pollIntervalMs?: number;
 	now?: () => number;
 	sleep?: (ms: number) => Promise<void>;
+	env?: NodeJS.ProcessEnv;
+}
+
+export function ensureLocalWebhookSecret(
+	projectRoot: string,
+	env: NodeJS.ProcessEnv = process.env,
+): { secret: string; created: boolean } {
+	const fromEnv = env.STRIPE_WEBHOOK_SECRET?.trim();
+	if (fromEnv) return { secret: fromEnv, created: false };
+	const envPath = localEnvFilePath(projectRoot);
+	const fileEnv = fs.existsSync(envPath)
+		? dotenvParse(fs.readFileSync(envPath, "utf-8"))
+		: {};
+	const existing = fileEnv.STRIPE_WEBHOOK_SECRET?.trim();
+	if (existing) return { secret: existing, created: false };
+	const secret = `whsec_local_${randomBytes(24).toString("hex")}`;
+	upsertLocalEnvFile(
+		projectRoot,
+		{ STRIPE_WEBHOOK_SECRET: secret },
+		{ env: { ...env, STRIPE_WEBHOOK_SECRET: undefined } },
+	);
+	return { secret, created: true };
+}
+
+function webhookRelayForwardUrl(config: OmnibaseConfig): string {
+	const deployment =
+		config.deployments.find((item) => item.name === "web") ??
+		config.deployments[0];
+	const port = deployment?.port ?? 3000;
+	let webhookPath =
+		typeof config.local?.stripe?.webhook_path === "string"
+			? config.local.stripe.webhook_path.trim()
+			: "";
+	if (!webhookPath) webhookPath = "/api/webhooks/stripe";
+	if (!webhookPath.startsWith("/")) webhookPath = `/${webhookPath}`;
+	return `http://host.docker.internal:${port}${webhookPath}`;
 }
 
 function defaultSleep(ms: number): Promise<void> {
@@ -347,6 +390,11 @@ export async function prepareManagedLocalStripe(
 	);
 	const branch = await ensureManagedLocalBranch(client, project.id, options);
 	const secret = await fetchManagedLocalSecret(client, project.id);
+	const webhookSecret = ensureLocalWebhookSecret(
+		projectRoot,
+		options.env ?? process.env,
+	);
+	const forwardUrl = webhookRelayForwardUrl(loadConfig(projectRoot));
 	const stateKey = managedLocalStateKey({
 		managedHostingUrl: profile.managed_hosting_url,
 		projectId: project.id,
@@ -366,10 +414,13 @@ export async function prepareManagedLocalStripe(
 			),
 			MANAGED_BRANCH_ID: branch.branchId,
 			INTERNAL_SERVICE_TOKEN: secret,
+			WEBHOOK_RELAY_FORWARD_URL: forwardUrl,
+			WEBHOOK_RELAY_SIGNING_SECRET: webhookSecret.secret,
 		},
 		project,
 		projectCreated,
 		branch,
 		apiKeyId,
+		webhookSecretCreated: webhookSecret.created,
 	};
 }

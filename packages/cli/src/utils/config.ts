@@ -19,6 +19,7 @@ export type LocalStripeMode = (typeof LOCAL_STRIPE_MODES)[number];
 
 export interface LocalStripeConfig {
 	mode?: LocalStripeMode;
+	webhook_path?: string;
 	[key: string]: unknown;
 }
 

@@ -1,5 +1,19 @@
 {
 	"version": "1.0.0",
+	"webhooks": [
+		{
+			"id": "app",
+			"url": "${NEXT_PUBLIC_WEBSITE_URL}/api/webhooks/stripe",
+			"events": [
+				"checkout.session.completed",
+				"customer.subscription.created",
+				"customer.subscription.updated",
+				"customer.subscription.deleted",
+				"invoice.paid",
+				"invoice.payment_failed"
+			]
+		}
+	],
 	"products": [
 		{
 			"id": "free",

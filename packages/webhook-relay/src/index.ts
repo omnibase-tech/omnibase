@@ -1,0 +1,276 @@
+import { createHmac } from "node:crypto";
+import { createServer, type Server } from "node:http";
+
+export interface RelayConfig {
+	managedHostingUrl: string;
+	branchId: string;
+	branchApiKey: string;
+	forwardUrl: string;
+	signingSecret: string;
+	port: number;
+	maxAttempts: number;
+	attemptDelayMs: number;
+	reconnectMinMs: number;
+	reconnectMaxMs: number;
+}
+
+interface RelayState {
+	connected: boolean;
+	lastEventAt: string | null;
+	forwarded: number;
+	failed: number;
+}
+
+export function readConfig(env: NodeJS.ProcessEnv = process.env): RelayConfig {
+	const managedHostingUrl = (env.MANAGED_HOSTING_API_URL ?? "").replace(
+		/\/+$/,
+		"",
+	);
+	const branchId = env.MANAGED_BRANCH_ID ?? "";
+	const branchApiKey = env.INTERNAL_SERVICE_TOKEN ?? "";
+	const forwardUrl =
+		env.WEBHOOK_FORWARD_URL ??
+		"http://host.docker.internal:3000/api/webhooks/stripe";
+	const signingSecret = env.STRIPE_WEBHOOK_SECRET ?? "";
+	if (!managedHostingUrl)
+		throw new Error("MANAGED_HOSTING_API_URL is required");
+	if (!branchId) throw new Error("MANAGED_BRANCH_ID is required");
+	if (!branchApiKey) throw new Error("INTERNAL_SERVICE_TOKEN is required");
+	if (!forwardUrl) throw new Error("WEBHOOK_FORWARD_URL is required");
+	if (!signingSecret) throw new Error("STRIPE_WEBHOOK_SECRET is required");
+	const port = Number.parseInt(env.PORT ?? "8090", 10);
+	return {
+		managedHostingUrl,
+		branchId,
+		branchApiKey,
+		forwardUrl,
+		signingSecret,
+		port: Number.isFinite(port) && port > 0 ? port : 8090,
+		maxAttempts: Number.parseInt(env.WEBHOOK_RELAY_ATTEMPTS ?? "3", 10) || 3,
+		attemptDelayMs:
+			Number.parseInt(env.WEBHOOK_RELAY_RETRY_MS ?? "200", 10) || 200,
+		reconnectMinMs:
+			Number.parseInt(env.WEBHOOK_RELAY_RECONNECT_MIN_MS ?? "250", 10) || 250,
+		reconnectMaxMs:
+			Number.parseInt(env.WEBHOOK_RELAY_RECONNECT_MAX_MS ?? "5000", 10) || 5000,
+	};
+}
+
+export function signStripePayload(
+	payload: string,
+	secret: string,
+	timestamp = Math.floor(Date.now() / 1000),
+): string {
+	const digest = createHmac("sha256", secret)
+		.update(`${timestamp}.${payload}`)
+		.digest("hex");
+	return `t=${timestamp},v1=${digest}`;
+}
+
+export async function* parseSSE(
+	stream: AsyncIterable<Uint8Array>,
+): AsyncGenerator<string> {
+	const decoder = new TextDecoder();
+	let buffer = "";
+	let dataLines: string[] = [];
+
+	const dispatch = (): string | null => {
+		if (dataLines.length === 0) return null;
+		const value = dataLines.join("\n");
+		dataLines = [];
+		return value;
+	};
+
+	const processLine = (rawLine: string): string | null => {
+		const line = rawLine.endsWith("\r") ? rawLine.slice(0, -1) : rawLine;
+		if (line === "") return dispatch();
+		if (line.startsWith(":")) return null;
+		const colon = line.indexOf(":");
+		const field = colon === -1 ? line : line.slice(0, colon);
+		let value = colon === -1 ? "" : line.slice(colon + 1);
+		if (value.startsWith(" ")) value = value.slice(1);
+		if (field === "data") dataLines.push(value);
+		return null;
+	};
+
+	for await (const chunk of stream) {
+		buffer += decoder.decode(chunk, { stream: true });
+		let newline = buffer.indexOf("\n");
+		while (newline !== -1) {
+			const line = buffer.slice(0, newline);
+			buffer = buffer.slice(newline + 1);
+			const emitted = processLine(line);
+			if (emitted !== null) yield emitted;
+			newline = buffer.indexOf("\n");
+		}
+	}
+	buffer += decoder.decode();
+	if (buffer.length > 0) {
+		const emitted = processLine(buffer);
+		if (emitted !== null) yield emitted;
+	}
+	const finalEvent = dispatch();
+	if (finalEvent !== null) yield finalEvent;
+}
+
+export async function forwardEvent(
+	config: RelayConfig,
+	payload: string,
+	fetchImpl: typeof fetch = fetch,
+	sleep: (ms: number) => Promise<void> = defaultSleep,
+): Promise<boolean> {
+	const signature = signStripePayload(payload, config.signingSecret);
+	for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
+		try {
+			const response = await fetchImpl(config.forwardUrl, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"Stripe-Signature": signature,
+				},
+				body: payload,
+				signal: AbortSignal.timeout(10_000),
+			});
+			if (response.ok) {
+				await response.body?.cancel();
+				return true;
+			}
+			await response.body?.cancel();
+			if (
+				response.status >= 400 &&
+				response.status < 500 &&
+				response.status !== 429
+			) {
+				log("warn", "webhook_relay.forward_rejected", {
+					status: response.status,
+					attempt,
+				});
+				return false;
+			}
+			log("warn", "webhook_relay.forward_retry", {
+				status: response.status,
+				attempt,
+			});
+		} catch (error) {
+			log("warn", "webhook_relay.forward_failed", {
+				attempt,
+				error: error instanceof Error ? error.message : String(error),
+			});
+		}
+		if (attempt < config.maxAttempts)
+			await sleep(config.attemptDelayMs * attempt);
+	}
+	log("error", "webhook_relay.forward_dropped", {
+		attempts: config.maxAttempts,
+	});
+	return false;
+}
+
+export async function runStream(
+	config: RelayConfig,
+	signal: AbortSignal,
+	state: RelayState,
+	fetchImpl: typeof fetch = fetch,
+	sleep: (ms: number) => Promise<void> = defaultSleep,
+): Promise<void> {
+	let backoff = config.reconnectMinMs;
+	const streamUrl = `${config.managedHostingUrl}/api/v1/webhooks/stripe/stream`;
+	while (!signal.aborted) {
+		try {
+			const response = await fetchImpl(streamUrl, {
+				headers: {
+					Accept: "text/event-stream",
+					"X-API-Key": config.branchApiKey,
+					"X-Branch-Id": config.branchId,
+				},
+				signal,
+			});
+			if (!response.ok || !response.body) {
+				throw new Error(`stream HTTP ${response.status}`);
+			}
+			state.connected = true;
+			backoff = config.reconnectMinMs;
+			log("info", "webhook_relay.stream_connected", {
+				branch_id: config.branchId,
+			});
+			for await (const payload of parseSSE(
+				response.body as AsyncIterable<Uint8Array>,
+			)) {
+				if (signal.aborted) break;
+				state.lastEventAt = new Date().toISOString();
+				const delivered = await forwardEvent(config, payload, fetchImpl, sleep);
+				if (delivered) state.forwarded++;
+				else state.failed++;
+			}
+		} catch (error) {
+			if (signal.aborted) break;
+			log("warn", "webhook_relay.stream_disconnected", {
+				error: error instanceof Error ? error.message : String(error),
+				retry_in_ms: backoff,
+			});
+		} finally {
+			state.connected = false;
+		}
+		if (signal.aborted) break;
+		await sleep(backoff);
+		backoff = Math.min(backoff * 2, config.reconnectMaxMs);
+	}
+}
+
+export function startHealthServer(port: number, state: RelayState): Server {
+	const server = createServer((request, response) => {
+		if (request.url === "/health") {
+			response.writeHead(200, { "Content-Type": "application/json" });
+			response.end(JSON.stringify({ status: "ok", ...state }));
+			return;
+		}
+		response.writeHead(404);
+		response.end();
+	});
+	server.listen(port, "0.0.0.0");
+	return server;
+}
+
+function defaultSleep(ms: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function log(
+	level: string,
+	message: string,
+	fields: Record<string, unknown> = {},
+): void {
+	process.stderr.write(
+		`${JSON.stringify({ level, message, ...fields, timestamp: new Date().toISOString() })}\n`,
+	);
+}
+
+async function main(): Promise<void> {
+	const config = readConfig();
+	const state: RelayState = {
+		connected: false,
+		lastEventAt: null,
+		forwarded: 0,
+		failed: 0,
+	};
+	startHealthServer(config.port, state);
+	const abort = new AbortController();
+	const stop = (): void => abort.abort();
+	process.once("SIGTERM", stop);
+	process.once("SIGINT", stop);
+	log("info", "webhook_relay.starting", {
+		branch_id: config.branchId,
+		forward_url: config.forwardUrl,
+		port: config.port,
+	});
+	await runStream(config, abort.signal, state);
+}
+
+if (import.meta.main) {
+	main().catch((error) => {
+		log("error", "webhook_relay.fatal", {
+			error: error instanceof Error ? error.message : String(error),
+		});
+		process.exit(1);
+	});
+}

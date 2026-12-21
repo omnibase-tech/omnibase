@@ -185,13 +185,24 @@ describe("prepareManagedLocalStripe", () => {
 			status: "active",
 			created: true,
 		});
-		expect(result.envOverrides).toEqual({
+		expect(result.envOverrides).toMatchObject({
 			STRIPE_MANAGED: "true",
 			OMNIBASE_MANAGED: "false",
 			MANAGED_HOSTING_API_URL: "http://host.docker.internal:8003",
 			MANAGED_BRANCH_ID: "branch-1",
 			INTERNAL_SERVICE_TOKEN: "sk_local_test_secret",
+			WEBHOOK_RELAY_FORWARD_URL:
+				"http://host.docker.internal:3000/api/webhooks/stripe",
 		});
+		expect(result.envOverrides.WEBHOOK_RELAY_SIGNING_SECRET).toMatch(
+			/^whsec_local_/,
+		);
+		expect(result.webhookSecretCreated).toBe(true);
+		expect(
+			readFileSync(join(projectRoot, "omnibase", ".env.local"), "utf-8"),
+		).toContain(
+			`STRIPE_WEBHOOK_SECRET=${result.envOverrides.WEBHOOK_RELAY_SIGNING_SECRET}`,
+		);
 		expect(client.calls.map((call) => `${call.method} ${call.url}`)).toEqual([
 			"post /api/v1/projects/project-configured/local-branch",
 			"get /api/v1/projects/project-configured/local-secret",

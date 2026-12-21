@@ -21,6 +21,7 @@ import { addWorkersCommands } from "./commands/workers";
 import { writeAgentPointers } from "./utils/agent-files";
 import {
 	loadConfig,
+	localStripeModeOf,
 	type OmnibaseConfig,
 	setLocalStripeMode,
 } from "./utils/config";
@@ -151,7 +152,10 @@ async function runDockerCompose(
 	services: string[] = [],
 	stdio: "inherit" | "pipe" | "ignore" = "inherit",
 	versions?: Record<string, string>,
-	envOptions?: Pick<DockerComposeOptions, "envOverrides" | "unsetEnv">,
+	envOptions?: Pick<
+		DockerComposeOptions,
+		"envOverrides" | "unsetEnv" | "profiles"
+	>,
 ): Promise<void> {
 	try {
 		const envConfig = loadLocalEnvironment();
@@ -352,11 +356,13 @@ program
 			const config = loadConfig(root);
 			const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
 			const stripeMode = await ensureStartStripeMode(root, { interactive });
-			let composeEnv: Pick<DockerComposeOptions, "envOverrides" | "unsetEnv"> =
-				{
-					envOverrides: { STRIPE_MANAGED: "false" },
-					unsetEnv: [...MANAGED_LOCAL_ENV_KEYS],
-				};
+			let composeEnv: Pick<
+				DockerComposeOptions,
+				"envOverrides" | "unsetEnv" | "profiles"
+			> = {
+				envOverrides: { STRIPE_MANAGED: "false" },
+				unsetEnv: [...MANAGED_LOCAL_ENV_KEYS],
+			};
 			if (stripeMode === "self-managed") {
 				const stripe = await configureSelfManagedStripe(root, {
 					interactive,
@@ -377,10 +383,16 @@ program
 				composeEnv = {
 					envOverrides: managed.envOverrides,
 					unsetEnv: [...MANAGED_LOCAL_ENV_KEYS],
+					profiles: ["managed-stripe"],
 				};
 				logger.log(
 					`Local Stripe: cloud (project ${managed.project.name}, branch ${managed.branch.branchName ?? managed.branch.branchId})`,
 				);
+				if (managed.webhookSecretCreated) {
+					logger.log(
+						"Generated STRIPE_WEBHOOK_SECRET in omnibase/.env.local; restart your app dev server if it is already running",
+					);
+				}
 			} else {
 				logger.warn(
 					"No [local.stripe].mode configured; skipping local Stripe setup",
@@ -454,8 +466,21 @@ program
 	.action(async () => {
 		try {
 			const options = program.opts();
+			const root = findOmnibaseRoot();
+			const profiles =
+				localStripeModeOf(loadConfig(root)) === "cloud"
+					? ["managed-stripe"]
+					: [];
 			logger.start("Stopping services...");
-			await runDockerCompose("local", options.mode, "down", [], "inherit", {});
+			await runDockerCompose(
+				"local",
+				options.mode,
+				"down",
+				[],
+				"inherit",
+				{},
+				{ profiles },
+			);
 			logger.succeed("Services stopped");
 		} catch (error) {
 			logger.fail(error instanceof Error ? error.message : String(error));

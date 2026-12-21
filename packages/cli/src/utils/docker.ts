@@ -166,6 +166,7 @@ export interface DockerComposeOptions {
 	versions?: Record<string, string>;
 	envOverrides?: Record<string, string>;
 	unsetEnv?: string[];
+	profiles?: string[];
 }
 
 /**
@@ -289,6 +290,7 @@ function buildDockerComposeInvocation(
 			...composeArgs,
 			"--env-file",
 			envPath,
+			...(options.profiles ?? []).flatMap((profile) => ["--profile", profile]),
 			...commandParts,
 			...serviceArgs,
 		],
@@ -408,6 +410,7 @@ export function composeExec(
 		...composeArgs,
 		"--env-file",
 		envPath,
+		...(options.profiles ?? []).flatMap((profile) => ["--profile", profile]),
 		"exec",
 		"-T",
 		service,
