@@ -32,11 +32,17 @@ func SetUpStripeRoutes(group *gin.RouterGroup, root *gin.RouterGroup, api huma.A
 		}
 		encryptionSvc = svc
 	}
+	var managedClient *stripe_config.ManagedHostingClient
+	if cfg.StripeConfig.IsManaged {
+		managedClient = stripe_config.NewManagedHostingClient(&cfg.ManagedHostingConfig)
+	}
+
 	stripeClient := stripe_client.New(cfg.StripeConfig)
 	stripeConfigSvc := stripe_config.New(stripe_config.Deps{
 		Repo:       repo,
 		Stripe:     stripeClient,
 		Encryption: encryptionSvc,
+		Managed:    managedClient,
 	})
 	billingSvc := billing.New(billing.Deps{
 		Repo:   repo,

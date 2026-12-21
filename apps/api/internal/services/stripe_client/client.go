@@ -13,6 +13,11 @@ const managedProxyKey = "managed-hosting-proxy"
 type Client struct {
 	Stripe    *stripe.Client
 	AccountID string
+	managed   bool
+}
+
+func (c *Client) IsManaged() bool {
+	return c.managed
 }
 
 func New(cfg config.StripeConfig) *Client {

@@ -60,5 +60,6 @@ func newManaged(cfg config.StripeConfig) *Client {
 	return &Client{
 		Stripe:    stripe.NewClient(managedProxyKey, stripe.WithBackends(stripeBackends("", httpClient))),
 		AccountID: cfg.StripeAccountID,
+		managed:   true,
 	}
 }

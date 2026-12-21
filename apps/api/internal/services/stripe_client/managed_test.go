@@ -33,6 +33,8 @@ func TestManagedClient_ProxiesThroughManagedHosting(t *testing.T) {
 		StripeAccountID: "acct_1",
 	})
 
+	assert.True(t, client.IsManaged())
+
 	params := &stripe.ProductRetrieveParams{}
 	client.ApplyAccount(params)
 
@@ -60,6 +62,8 @@ func TestNew_UsesSelfHostedWithoutManagedConfig(t *testing.T) {
 		SecretKey:  "sk_test",
 		APIBaseURL: server.URL,
 	})
+
+	assert.False(t, client.IsManaged())
 
 	_, err := client.Stripe.V1Products.Retrieve(context.Background(), "prod_1", &stripe.ProductRetrieveParams{})
 	require.NoError(t, err)

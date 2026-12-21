@@ -47,26 +47,28 @@ func (s *Service) Pull(ctx context.Context) (*StripeConfiguration, error) {
 		stripePrices = append(stripePrices, p)
 	}
 
-	webhookParams := &stripe.WebhookEndpointListParams{}
-	webhookParams.Limit = stripe.Int64(100)
-	s.stripe.ApplyAccount(webhookParams)
 	var configWebhooks []WebhookEndpointConfig
-	for ep, err := range s.stripe.Stripe.V1WebhookEndpoints.List(ctx, webhookParams) {
-		if err != nil {
-			return nil, fmt.Errorf("%w: webhooks: %w", PullConfigError, err)
+	if !s.stripe.IsManaged() {
+		webhookParams := &stripe.WebhookEndpointListParams{}
+		webhookParams.Limit = stripe.Int64(100)
+		s.stripe.ApplyAccount(webhookParams)
+		for ep, err := range s.stripe.Stripe.V1WebhookEndpoints.List(ctx, webhookParams) {
+			if err != nil {
+				return nil, fmt.Errorf("%w: webhooks: %w", PullConfigError, err)
+			}
+			events := make([]string, len(ep.EnabledEvents))
+			copy(events, ep.EnabledEvents)
+			webhookID := configIDFromMetadata(ep.Metadata)
+			if webhookID == "" && !isManagedMetadata(ep.Metadata) {
+				webhookID = ep.ID
+			}
+			configWebhooks = append(configWebhooks, WebhookEndpointConfig{
+				ID:      webhookID,
+				URL:     ep.URL,
+				Events:  events,
+				Connect: ep.Application != "",
+			})
 		}
-		events := make([]string, len(ep.EnabledEvents))
-		copy(events, ep.EnabledEvents)
-		webhookID := configIDFromMetadata(ep.Metadata)
-		if webhookID == "" && !isManagedMetadata(ep.Metadata) {
-			webhookID = ep.ID
-		}
-		configWebhooks = append(configWebhooks, WebhookEndpointConfig{
-			ID:      webhookID,
-			URL:     ep.URL,
-			Events:  events,
-			Connect: ep.Application != "",
-		})
 	}
 
 	couponListParams := &stripe.CouponListParams{}
