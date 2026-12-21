@@ -363,6 +363,46 @@ export function setLocalStripeMode(
 	writeFileAtomic(configPath, setTomlLocalStripeMode(content, mode));
 }
 
+function setTomlProjectId(content: string, projectId: string): string {
+	const lines = content.split("\n");
+	const assignment = /^(\s*)project_id\s*=/;
+	let firstTable = -1;
+	let existing = -1;
+	for (let i = 0; i < lines.length; i++) {
+		if (firstTable === -1 && /^\s*\[/.test(lines[i])) {
+			firstTable = i;
+		}
+		if (firstTable === -1 && assignment.test(lines[i])) {
+			existing = i;
+		}
+	}
+	const quoted = JSON.stringify(projectId);
+	if (existing !== -1) {
+		const indent = lines[existing].match(assignment)?.[1] ?? "";
+		lines[existing] = `${indent}project_id = ${quoted}`;
+	} else {
+		const insertAt = firstTable === -1 ? lines.length : firstTable;
+		lines.splice(insertAt, 0, `project_id = ${quoted}`);
+	}
+	return lines.join("\n");
+}
+
+export function setProjectId(projectRoot: string, projectId: string): void {
+	const value = projectId.trim();
+	if (!value) throw new Error("project_id cannot be empty");
+	const configPath = findConfigFile(projectRoot);
+	if (!configPath) {
+		throw new Error("Could not find omnibase/omnibase.toml to save project_id");
+	}
+	if (path.extname(configPath) !== ".toml") {
+		throw new Error(
+			`Automatic project_id updates only support omnibase.toml; set project_id = "${value}" manually in ${path.basename(configPath)}`,
+		);
+	}
+	const content = fs.readFileSync(configPath, "utf-8");
+	writeFileAtomic(configPath, setTomlProjectId(content, value));
+}
+
 export function getResolvedConfig(
 	projectRoot: string,
 	envName?: string,

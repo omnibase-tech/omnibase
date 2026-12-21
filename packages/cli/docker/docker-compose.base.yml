@@ -190,6 +190,8 @@ services:
         condition: service_healthy
     networks:
       - app-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
     environment:
       # Application
@@ -242,6 +244,11 @@ services:
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
       - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
       - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - STRIPE_MANAGED=${STRIPE_MANAGED:-false}
+      - OMNIBASE_MANAGED=${OMNIBASE_MANAGED:-false}
+      - MANAGED_HOSTING_API_URL=${MANAGED_HOSTING_API_URL:-}
+      - MANAGED_BRANCH_ID=${MANAGED_BRANCH_ID:-}
+      - INTERNAL_SERVICE_TOKEN=${INTERNAL_SERVICE_TOKEN:-}
 
       - ENV=${ENV:-development}
       - LOG_LEVEL=${LOG_LEVEL:-TRACE}

@@ -1,0 +1,375 @@
+import * as path from "node:path";
+import { input, select } from "@inquirer/prompts";
+import axios from "axios";
+import { unwrapManagedHostingData } from "./api-client";
+import { loadConfig, setProjectId } from "./config";
+import {
+	getActiveProfile,
+	loadCredentials,
+	type Profile,
+	saveCredentials,
+} from "./credentials";
+import { formatHttpError } from "./errors";
+import {
+	managedLocalStateKey,
+	setLocalStripeBranchState,
+} from "./local-stripe-state";
+
+export const MANAGED_LOCAL_ENV_KEYS = [
+	"STRIPE_MANAGED",
+	"OMNIBASE_MANAGED",
+	"MANAGED_HOSTING_API_URL",
+	"MANAGED_BRANCH_ID",
+	"INTERNAL_SERVICE_TOKEN",
+] as const;
+
+export const CREATE_LOCAL_PROJECT_CHOICE = "__create_local_project__";
+
+export interface ManagedHostingClient {
+	get(url: string): Promise<{ data: unknown }>;
+	post(
+		url: string,
+		data?: unknown,
+		config?: { headers?: Record<string, string> },
+	): Promise<{ data: unknown }>;
+}
+
+export interface ManagedProject {
+	id: string;
+	name: string;
+	slug?: string;
+}
+
+export interface ManagedLocalBranch {
+	branchId: string;
+	branchName?: string;
+	status: string;
+	created: boolean;
+}
+
+export interface ManagedLocalStripeResult {
+	envOverrides: Record<string, string>;
+	project: ManagedProject;
+	projectCreated: boolean;
+	branch: ManagedLocalBranch;
+	apiKeyId: string;
+}
+
+export interface ManagedProjectPrompts {
+	chooseProject(projects: ManagedProject[]): Promise<string>;
+	inputProjectName(defaultName: string): Promise<string>;
+}
+
+export const defaultManagedProjectPrompts: ManagedProjectPrompts = {
+	chooseProject: async (projects) =>
+		(await select({
+			message: "Select project for local Stripe:",
+			choices: [
+				...projects.map((project) => ({
+					name: project.slug
+						? `${project.name} (${project.slug})`
+						: project.name,
+					value: project.id,
+				})),
+				{
+					name: "Create new local project",
+					value: CREATE_LOCAL_PROJECT_CHOICE,
+				},
+			],
+		})) as string,
+	inputProjectName: (defaultName) =>
+		input({ message: "Project name:", default: defaultName }),
+};
+
+export interface PrepareManagedLocalStripeOptions {
+	interactive: boolean;
+	profile?: Profile | null;
+	client?: ManagedHostingClient;
+	prompts?: Partial<ManagedProjectPrompts>;
+	timeoutMs?: number;
+	pollIntervalMs?: number;
+	now?: () => number;
+	sleep?: (ms: number) => Promise<void>;
+}
+
+function defaultSleep(ms: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function createManagedHostingClientForProfile(
+	profile: Profile,
+): ManagedHostingClient {
+	const headers: Record<string, string> = {
+		"Content-Type": "application/json",
+	};
+	if (profile.tenant_id) headers["X-Tenant-ID"] = profile.tenant_id;
+	if (profile.api_key) headers["X-Api-Key"] = profile.api_key;
+	return axios.create({
+		baseURL: profile.managed_hosting_url.replace(/\/+$/, ""),
+		headers,
+	}) as unknown as ManagedHostingClient;
+}
+
+export function managedHostingUrlForDocker(raw: string): string {
+	let url: URL;
+	try {
+		url = new URL(raw);
+	} catch {
+		throw new Error(`Invalid managed hosting URL: ${raw}`);
+	}
+	if (url.protocol !== "http:" && url.protocol !== "https:") {
+		throw new Error(`Managed hosting URL must use http or https: ${raw}`);
+	}
+	const host = url.hostname.replace(/^\[|\]$/g, "");
+	if (["localhost", "127.0.0.1", "0.0.0.0", "::1"].includes(host)) {
+		url.hostname = "host.docker.internal";
+	}
+	return url.toString().replace(/\/+$/, "");
+}
+
+function managedError(action: string, error: unknown): Error {
+	if (axios.isAxiosError(error) && error.response?.status === 401) {
+		return new Error(
+			`${action} failed: 401 - Unauthorized. Run 'omnibase auth login' to refresh your profile.`,
+		);
+	}
+	return new Error(`${action} failed: ${formatHttpError(error)}`);
+}
+
+async function resolveProfileApiKeyId(
+	profile: Profile,
+	client: ManagedHostingClient,
+): Promise<string> {
+	if (profile.api_key_id) return profile.api_key_id;
+	let response: { data: unknown };
+	try {
+		response = await client.post("/api/v1/api-keys/verify", undefined, {
+			headers: { Authorization: `Bearer ${profile.api_key}` },
+		});
+	} catch (error) {
+		throw managedError("Verifying API key", error);
+	}
+	const data = unwrapManagedHostingData<{ api_key_id?: string }>(response.data);
+	if (!data?.api_key_id) {
+		throw new Error(
+			"Managed hosting returned no api_key_id; run 'omnibase auth login' again.",
+		);
+	}
+	const credentials = loadCredentials();
+	const active = credentials.profiles[credentials.active_profile];
+	if (active && active.api_key === profile.api_key) {
+		active.api_key_id = data.api_key_id;
+		saveCredentials(credentials);
+	}
+	profile.api_key_id = data.api_key_id;
+	return data.api_key_id;
+}
+
+export async function listManagedProjects(
+	client: ManagedHostingClient,
+): Promise<ManagedProject[]> {
+	let response: { data: unknown };
+	try {
+		response = await client.get("/api/v1/projects");
+	} catch (error) {
+		throw managedError("Listing projects", error);
+	}
+	const raw = unwrapManagedHostingData<unknown>(response.data);
+	if (!Array.isArray(raw)) {
+		throw new Error("Managed hosting returned an invalid projects list");
+	}
+	const projects: ManagedProject[] = [];
+	for (const item of raw) {
+		const record = item as Record<string, unknown>;
+		if (typeof record?.id !== "string" || typeof record?.name !== "string") {
+			continue;
+		}
+		projects.push({
+			id: record.id,
+			name: record.name,
+			slug: typeof record.slug === "string" ? record.slug : undefined,
+		});
+	}
+	return projects;
+}
+
+function defaultProjectName(projectRoot: string): string {
+	const name = path.basename(path.resolve(projectRoot));
+	return name && name !== "." && name !== path.sep ? name : "local-project";
+}
+
+async function resolveManagedProject(
+	projectRoot: string,
+	client: ManagedHostingClient,
+	options: PrepareManagedLocalStripeOptions,
+): Promise<{ project: ManagedProject; created: boolean }> {
+	const config = loadConfig(projectRoot);
+	if (config.project_id) {
+		return {
+			project: { id: config.project_id, name: config.project_id },
+			created: false,
+		};
+	}
+
+	const projects = await listManagedProjects(client);
+	const fallbackName = defaultProjectName(projectRoot);
+	const prompts: ManagedProjectPrompts = {
+		...defaultManagedProjectPrompts,
+		...options.prompts,
+	};
+
+	if (options.interactive && projects.length > 0) {
+		const selected = await prompts.chooseProject(projects);
+		if (selected !== CREATE_LOCAL_PROJECT_CHOICE) {
+			const found = projects.find((project) => project.id === selected);
+			if (!found) throw new Error("Selected project was not found");
+			setProjectId(projectRoot, found.id);
+			return { project: found, created: false };
+		}
+	}
+
+	let name = fallbackName;
+	if (options.interactive) {
+		const entered = (await prompts.inputProjectName(fallbackName)).trim();
+		if (entered) name = entered;
+	}
+
+	let response: { data: unknown };
+	try {
+		response = await client.post("/api/v1/projects/local", { name });
+	} catch (error) {
+		throw managedError("Creating local project", error);
+	}
+	const created = unwrapManagedHostingData<{ project_id?: string }>(
+		response.data,
+	);
+	if (!created?.project_id) {
+		throw new Error("Managed hosting returned no project_id");
+	}
+	setProjectId(projectRoot, created.project_id);
+	return {
+		project: { id: created.project_id, name },
+		created: true,
+	};
+}
+
+async function ensureManagedLocalBranch(
+	client: ManagedHostingClient,
+	projectId: string,
+	options: PrepareManagedLocalStripeOptions,
+): Promise<ManagedLocalBranch> {
+	const now = options.now ?? Date.now;
+	const sleep = options.sleep ?? defaultSleep;
+	const timeoutMs = options.timeoutMs ?? 120_000;
+	const pollIntervalMs = options.pollIntervalMs ?? 1_000;
+	const deadline = now() + timeoutMs;
+
+	while (true) {
+		let response: { data: unknown };
+		try {
+			response = await client.post(
+				`/api/v1/projects/${encodeURIComponent(projectId)}/local-branch`,
+			);
+		} catch (error) {
+			throw managedError("Ensuring local branch", error);
+		}
+		const data = unwrapManagedHostingData<{
+			branch_id?: string;
+			name?: string;
+			status?: string;
+			created?: boolean;
+		}>(response.data);
+		if (!data?.branch_id) {
+			throw new Error("Managed hosting returned no branch_id");
+		}
+		const status = data.status ?? "active";
+		if (status === "active") {
+			return {
+				branchId: data.branch_id,
+				branchName: data.name,
+				status,
+				created: Boolean(data.created),
+			};
+		}
+		if (status === "pending" || status === "provisioning") {
+			if (now() >= deadline) {
+				throw new Error(
+					`Local branch ${data.branch_id} was not ready within ${Math.round(timeoutMs / 1000)}s (status: ${status})`,
+				);
+			}
+			await sleep(pollIntervalMs);
+			continue;
+		}
+		throw new Error(
+			`Local branch ${data.branch_id} is not usable (status: ${status})`,
+		);
+	}
+}
+
+async function fetchManagedLocalSecret(
+	client: ManagedHostingClient,
+	projectId: string,
+): Promise<string> {
+	let response: { data: unknown };
+	try {
+		response = await client.get(
+			`/api/v1/projects/${encodeURIComponent(projectId)}/local-secret`,
+		);
+	} catch (error) {
+		throw managedError("Fetching project local secret", error);
+	}
+	const data = unwrapManagedHostingData<{ local_secret?: string }>(
+		response.data,
+	);
+	const secret = data?.local_secret?.trim();
+	if (!secret) {
+		throw new Error("Managed hosting returned no project local secret");
+	}
+	return secret;
+}
+
+export async function prepareManagedLocalStripe(
+	projectRoot: string,
+	options: PrepareManagedLocalStripeOptions,
+): Promise<ManagedLocalStripeResult> {
+	const profile =
+		options.profile === undefined ? getActiveProfile() : options.profile;
+	if (!profile?.api_key || !profile.managed_hosting_url) {
+		throw new Error("Not logged in. Run 'omnibase auth login' first.");
+	}
+	const client =
+		options.client ?? createManagedHostingClientForProfile(profile);
+	const apiKeyId = await resolveProfileApiKeyId(profile, client);
+	const { project, created: projectCreated } = await resolveManagedProject(
+		projectRoot,
+		client,
+		options,
+	);
+	const branch = await ensureManagedLocalBranch(client, project.id, options);
+	const secret = await fetchManagedLocalSecret(client, project.id);
+	const stateKey = managedLocalStateKey({
+		managedHostingUrl: profile.managed_hosting_url,
+		projectId: project.id,
+		apiKeyId,
+	});
+	setLocalStripeBranchState(stateKey, {
+		branch_id: branch.branchId,
+		branch_name: branch.branchName,
+	});
+
+	return {
+		envOverrides: {
+			STRIPE_MANAGED: "true",
+			OMNIBASE_MANAGED: "false",
+			MANAGED_HOSTING_API_URL: managedHostingUrlForDocker(
+				profile.managed_hosting_url,
+			),
+			MANAGED_BRANCH_ID: branch.branchId,
+			INTERNAL_SERVICE_TOKEN: secret,
+		},
+		project,
+		projectCreated,
+		branch,
+		apiKeyId,
+	};
+}

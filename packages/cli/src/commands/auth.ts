@@ -71,6 +71,7 @@ export async function authenticate(
 		tenant_name: string;
 		key_name: string;
 		key_prefix: string;
+		api_key_id?: string;
 	}>(response.data);
 	if (!data?.tenant_id) {
 		throw new Error("Invalid API key");
@@ -89,6 +90,7 @@ export async function authenticate(
 		key_name: data.key_name,
 		key_prefix: data.key_prefix,
 		api_key: key,
+		api_key_id: data.api_key_id,
 		managed_hosting_url: managedHostingUrl,
 	};
 

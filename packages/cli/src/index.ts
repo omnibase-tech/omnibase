@@ -25,6 +25,7 @@ import {
 	setLocalStripeMode,
 } from "./utils/config";
 import {
+	type DockerComposeOptions,
 	getComposeFiles,
 	isComposeServiceRunning,
 	runDockerComposeCommand,
@@ -44,6 +45,10 @@ import {
 	resolveInitStripeMode,
 } from "./utils/local-stripe";
 import { logger } from "./utils/logger";
+import {
+	MANAGED_LOCAL_ENV_KEYS,
+	prepareManagedLocalStripe,
+} from "./utils/managed-local-stripe";
 import {
 	fetchBaseNamespaceFiles,
 	writeNamespaceFiles,
@@ -155,6 +160,7 @@ async function runDockerCompose(
 	services: string[] = [],
 	stdio: "inherit" | "pipe" | "ignore" = "inherit",
 	versions?: Record<string, string>,
+	envOptions?: Pick<DockerComposeOptions, "envOverrides" | "unsetEnv">,
 ): Promise<void> {
 	try {
 		const envConfig = loadLocalEnvironment();
@@ -167,6 +173,7 @@ async function runDockerCompose(
 			envConfig,
 			stdio,
 			versions,
+			...envOptions,
 		});
 	} catch (error) {
 		if (error instanceof Error) {
@@ -354,6 +361,11 @@ program
 			const config = loadConfig(root);
 			const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
 			const stripeMode = await ensureStartStripeMode(root, { interactive });
+			let composeEnv: Pick<DockerComposeOptions, "envOverrides" | "unsetEnv"> =
+				{
+					envOverrides: { STRIPE_MANAGED: "false" },
+					unsetEnv: [...MANAGED_LOCAL_ENV_KEYS],
+				};
 			if (stripeMode === "self-managed") {
 				const stripe = await configureSelfManagedStripe(root, {
 					interactive,
@@ -368,8 +380,15 @@ program
 					);
 				}
 			} else if (stripeMode === "cloud") {
-				logger.warn(
-					"Cloud-managed local Stripe is not available yet; continuing without Stripe setup",
+				const managed = await prepareManagedLocalStripe(root, {
+					interactive,
+				});
+				composeEnv = {
+					envOverrides: managed.envOverrides,
+					unsetEnv: [...MANAGED_LOCAL_ENV_KEYS],
+				};
+				logger.log(
+					`Local Stripe: cloud (project ${managed.project.name}, branch ${managed.branch.branchName ?? managed.branch.branchId})`,
 				);
 			} else {
 				logger.warn(
@@ -398,6 +417,7 @@ program
 				[],
 				"inherit",
 				versions,
+				composeEnv,
 			);
 			logger.start("Starting services...");
 			await runDockerCompose(
@@ -407,6 +427,7 @@ program
 				[],
 				cmdOptions.verbose ? "inherit" : "pipe",
 				versions,
+				composeEnv,
 			);
 
 			logger.update("Waiting for services to be ready...");

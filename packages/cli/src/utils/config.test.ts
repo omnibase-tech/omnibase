@@ -21,6 +21,7 @@ import {
 	type OmnibaseConfig,
 	resolveStartEnv,
 	setLocalStripeMode,
+	setProjectId,
 } from "./config";
 
 // Tests deliberately pass partial configs; this fills in the required fields.
@@ -586,6 +587,58 @@ describe("local Stripe mode", () => {
 	test("rejects non-TOML config files", () => {
 		writeFileSync(join(root, "omnibase", "omnibase.json"), "{}");
 		expect(() => setLocalStripeMode(root, "cloud")).toThrow(
+			"only support omnibase.toml",
+		);
+	});
+});
+
+describe("setProjectId", () => {
+	let root: string;
+	beforeEach(() => {
+		root = mkdtempSync(join(tmpdir(), "omni-project-id-"));
+		mkdirSync(join(root, "omnibase"), { recursive: true });
+	});
+	afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+	test("inserts project_id before the first table", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'# keep\n# project_id = ""\n\n[[deployments]]\nname = "web"\n',
+		);
+		setProjectId(root, "project-123");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain(
+			'# keep\n# project_id = ""\n\nproject_id = "project-123"',
+		);
+		expect(toml).toContain('[[deployments]]\nname = "web"');
+		expect(loadConfig(root).project_id).toBe("project-123");
+	});
+
+	test("updates an existing top-level project_id preserving the rest", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'project_id = "old"\n\n[versions]\napi = "0.28.0"\n',
+		);
+		setProjectId(root, "new-id");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain('project_id = "new-id"');
+		expect(toml).not.toContain('project_id = "old"');
+		expect(toml).toContain('[versions]\napi = "0.28.0"');
+	});
+
+	test("writes project_id when there are no tables yet", () => {
+		writeFileSync(join(root, "omnibase", "omnibase.toml"), "# empty\n");
+		setProjectId(root, "only-top-level");
+		expect(loadConfig(root).project_id).toBe("only-top-level");
+	});
+
+	test("rejects empty IDs and non-TOML configs", () => {
+		writeFileSync(join(root, "omnibase", "omnibase.toml"), "");
+		expect(() => setProjectId(root, "   ")).toThrow("cannot be empty");
+
+		rmSync(join(root, "omnibase", "omnibase.toml"));
+		writeFileSync(join(root, "omnibase", "omnibase.json"), "{}");
+		expect(() => setProjectId(root, "id")).toThrow(
 			"only support omnibase.toml",
 		);
 	});

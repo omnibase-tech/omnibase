@@ -114,6 +114,39 @@ func TestValidateRequiresDirectDatabase(t *testing.T) {
 	require.ErrorContains(t, err, "DB_DIRECT_HOST")
 }
 
+func TestStripeManagedFlagIsIndependentFromGlobalManaged(t *testing.T) {
+	t.Run("global managed does not enable stripe proxy", func(t *testing.T) {
+		t.Setenv("OMNIBASE_MANAGED", "true")
+		t.Setenv("STRIPE_MANAGED", "false")
+		t.Setenv("INTERNAL_SERVICE_TOKEN", "branch-secret")
+		t.Setenv("MANAGED_HOSTING_API_URL", "http://managed-hosting")
+		t.Setenv("MANAGED_BRANCH_ID", "branch-id")
+		t.Setenv("STRIPE_SECRET_KEY", "sk_test_direct")
+
+		cfg := New()
+
+		require.True(t, cfg.ManagedHostingConfig.IsManaged)
+		require.False(t, cfg.StripeConfig.IsManaged)
+		require.Equal(t, "sk_test_direct", cfg.StripeConfig.SecretKey)
+	})
+
+	t.Run("stripe managed does not enable global managed", func(t *testing.T) {
+		t.Setenv("OMNIBASE_MANAGED", "false")
+		t.Setenv("STRIPE_MANAGED", "true")
+		t.Setenv("INTERNAL_SERVICE_TOKEN", "branch-secret")
+		t.Setenv("MANAGED_HOSTING_API_URL", "http://managed-hosting")
+		t.Setenv("MANAGED_BRANCH_ID", "branch-id")
+
+		cfg := New()
+
+		require.False(t, cfg.ManagedHostingConfig.IsManaged)
+		require.True(t, cfg.StripeConfig.IsManaged)
+		require.Equal(t, "http://managed-hosting", cfg.StripeConfig.ProxyURL)
+		require.Equal(t, "branch-secret", cfg.StripeConfig.ProxyToken)
+		require.Equal(t, "branch-id", cfg.StripeConfig.BranchID)
+	})
+}
+
 func TestInviteAllowedOrigins(t *testing.T) {
 	t.Run("explicit origins take precedence", func(t *testing.T) {
 		t.Setenv("INVITE_ALLOWED_ORIGINS", "https://invites.example.com, https://other.example.com")

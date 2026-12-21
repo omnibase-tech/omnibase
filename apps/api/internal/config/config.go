@@ -164,7 +164,7 @@ func New() *Config {
 			SecretKey:       os.Getenv("STRIPE_SECRET_KEY"),
 			StripeAccountID: os.Getenv("STRIPE_ACCOUNT_ID"),
 			APIBaseURL:      os.Getenv("STRIPE_API_URL"),
-			IsManaged:       os.Getenv("OMNIBASE_MANAGED") == "true",
+			IsManaged:       os.Getenv("STRIPE_MANAGED") == "true",
 			ProxyURL:        os.Getenv("MANAGED_HOSTING_API_URL"),
 			ProxyToken:      os.Getenv("INTERNAL_SERVICE_TOKEN"),
 			BranchID:        os.Getenv("MANAGED_BRANCH_ID"),
