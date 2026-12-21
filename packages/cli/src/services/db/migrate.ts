@@ -5,6 +5,7 @@ import { createConfig } from "../../lib/omnibase";
 import {
 	type EnvironmentConfig,
 	findOmnibaseRoot,
+	waitForLocalApiReady,
 } from "../../utils/environment";
 import { logger } from "../../utils/logger";
 import { userInput } from "../../utils/user-input";
@@ -195,11 +196,20 @@ export class DatabaseMigrationService {
 
 		logger.start("Applying permissions migrations...");
 		runDockerComposeCommand("restart", ["permissions-migrate"], dockerOpts);
+		runDockerComposeCommand("restart", ["permissions"], dockerOpts);
 		logger.succeed("Permissions migrations applied");
 
 		logger.start("Applying auth migrations...");
 		runDockerComposeCommand("restart", ["auth-migrate"], dockerOpts);
+		runDockerComposeCommand("restart", ["auth"], dockerOpts);
 		logger.succeed("Auth migrations applied");
+
+		runDockerComposeCommand("restart", ["postgrest"], dockerOpts);
+		if (!(await waitForLocalApiReady(env.omnibaseApiUrl, 30_000))) {
+			throw new Error(
+				"Local API did not become ready after reset; run `omnibase start` and try again",
+			);
+		}
 
 		logger.start("Applying user migrations...");
 		await this.push(migrationsDir, env);

@@ -192,6 +192,22 @@ export async function localApiIsReady(
 	}
 }
 
+export async function waitForLocalApiReady(
+	apiUrl: string,
+	timeoutMs = 30_000,
+	intervalMs = 250,
+): Promise<boolean> {
+	const deadline = Date.now() + timeoutMs;
+	while (true) {
+		if (await localApiIsReady(apiUrl)) return true;
+		const remaining = deadline - Date.now();
+		if (remaining <= 0) return false;
+		await new Promise((resolve) =>
+			setTimeout(resolve, Math.min(intervalMs, remaining)),
+		);
+	}
+}
+
 export async function selectEnvironment(
 	envFlag?: string,
 ): Promise<EnvironmentConfig> {

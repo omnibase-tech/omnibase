@@ -6,6 +6,7 @@ import {
 	loadLocalEnvironment,
 	localApiIsReady,
 	localNotRunningError,
+	waitForLocalApiReady,
 } from "./environment";
 
 describe("localApiIsReady", () => {
@@ -53,6 +54,52 @@ describe("localApiIsReady", () => {
 describe("localNotRunningError", () => {
 	it("tells the user to run omnibase start", () => {
 		expect(localNotRunningError().message).toContain("omnibase start");
+	});
+});
+
+describe("waitForLocalApiReady", () => {
+	it("retries until the readiness endpoint responds ok", async () => {
+		let calls = 0;
+		const server = Bun.serve({
+			port: 0,
+			fetch() {
+				calls++;
+				return new Response(null, { status: calls < 3 ? 503 : 200 });
+			},
+		});
+		try {
+			const ready = await waitForLocalApiReady(
+				`http://127.0.0.1:${server.port}`,
+				2_000,
+				10,
+			);
+			expect(ready).toBe(true);
+			expect(calls).toBeGreaterThanOrEqual(3);
+		} finally {
+			server.stop(true);
+		}
+	});
+
+	it("returns false after the timeout", async () => {
+		let calls = 0;
+		const server = Bun.serve({
+			port: 0,
+			fetch() {
+				calls++;
+				return new Response(null, { status: 503 });
+			},
+		});
+		try {
+			const ready = await waitForLocalApiReady(
+				`http://127.0.0.1:${server.port}`,
+				100,
+				20,
+			);
+			expect(ready).toBe(false);
+			expect(calls).toBeGreaterThanOrEqual(1);
+		} finally {
+			server.stop(true);
+		}
 	});
 });
 
