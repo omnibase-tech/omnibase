@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ProvisioningForm } from "@/components/provisioning-form";
 
 export const metadata: Metadata = {
-	title: "New Project | OmniBase",
+	title: "New Project | Omnibase",
 	description: "Create a new project",
 };
 
@@ -13,7 +13,7 @@ export default function NewProjectPage() {
 			<div className="mb-8">
 				<h1 className="text-xl font-bold tracking-tight">Create New Project</h1>
 				<p className="text-muted-foreground">
-					Deploy a new project to OmniBase managed infrastructure.
+					Deploy a new project to Omnibase managed infrastructure.
 				</p>
 			</div>
 			<Suspense fallback={null}>

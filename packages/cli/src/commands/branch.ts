@@ -344,7 +344,7 @@ async function branchList(projectIdFlag?: string): Promise<void> {
 	if (!getActiveProfile()) {
 		if (localEnvs.length === 0) logger.warn("No environments found.");
 		logger.log(
-			"Connect to OmniBase Cloud with 'omnibase auth login' to list branches.",
+			"Connect to Omnibase Cloud with 'omnibase auth login' to list branches.",
 		);
 		return;
 	}

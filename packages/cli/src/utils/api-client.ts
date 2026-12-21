@@ -9,7 +9,7 @@ export function unwrapManagedHostingData<T>(body: unknown): T {
 }
 
 /**
- * Create SDK Configuration for core OmniBase operations.
+ * Create SDK Configuration for core Omnibase operations.
  * Used for: database, permissions, stripe, email operations.
  * Uses: OMNIBASE_API_URL
  */

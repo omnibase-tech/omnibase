@@ -84,7 +84,7 @@ services:
       - SERVE_PUBLIC_BASE_URL=${SERVE_PUBLIC_BASE_URL:-http://127.0.0.1:4433}
       - COURIER_SMTP_CONNECTION_URI=${COURIER_SMTP_CONNECTION_URI:-smtp://mailpit:1025?disable_starttls=true}
       - COURIER_SMTP_FROM_ADDRESS=${COURIER_SMTP_FROM_ADDRESS:-no-reply@omnibase.tech}
-      - COURIER_SMTP_FROM_NAME=${COURIER_SMTP_FROM_NAME:-OmniBase Auth}
+      - COURIER_SMTP_FROM_NAME=${COURIER_SMTP_FROM_NAME:-Omnibase Auth}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |

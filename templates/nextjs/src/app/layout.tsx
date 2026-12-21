@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
 	title: "SaaS Starter",
-	description: "B2B SaaS starter built on OmniBase",
+	description: "B2B SaaS starter built on Omnibase",
 };
 
 export default function RootLayout({

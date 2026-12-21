@@ -242,7 +242,7 @@ export function addAuthCommands(program: Command): void {
 		.command("auth")
 		.summary("Manage authentication profiles")
 		.description(
-			"Authenticate with OmniBase Cloud and manage the local profiles that " +
+			"Authenticate with Omnibase Cloud and manage the local profiles that " +
 				"cloud commands use.\n\n" +
 				"Start with `login` to verify an API key and save a profile, then use " +
 				"`switch`, `profiles`, and `logout` to manage saved credentials.",

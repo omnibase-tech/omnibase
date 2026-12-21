@@ -1,13 +1,13 @@
 ---
 title: Stripe Proxy
-description: Call the Stripe API through OmniBase with tenant and config ID resolution
+description: Call the Stripe API through Omnibase with tenant and config ID resolution
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
 # Stripe Proxy
 
-OmniBase exposes a Stripe-compatible proxy:
+Omnibase exposes a Stripe-compatible proxy:
 
 ```
 {OMNIBASE_API_URL}/stripe/v1/*
@@ -23,7 +23,7 @@ curl -X POST "$OMNIBASE_API_URL/stripe/v1/customers" \
 
 ## Authentication
 
-Use the OmniBase service key for server-to-server calls:
+Use the Omnibase service key for server-to-server calls:
 
 | Header | Value |
 |--------|-------|
@@ -67,7 +67,7 @@ Customer injection requires `application/x-www-form-urlencoded`. JSON bodies are
 
 ## Config ID resolution
 
-Use OmniBase config IDs anywhere Stripe expects an ID:
+Use Omnibase config IDs anywhere Stripe expects an ID:
 
 | Stripe field | Config value | Example |
 |--------------|--------------|---------|
@@ -197,7 +197,7 @@ const session = await response.json();
 | `401` | Missing or invalid service key/session |
 | `403` | Write to a config-managed Stripe resource |
 | `404` | Tenant not found |
-| `422` | Unknown OmniBase config ID |
+| `422` | Unknown Omnibase config ID |
 | `5xx` | Upstream Stripe or managed-host error |
 
 Stripe errors keep Stripe's status and response body.

@@ -39,7 +39,7 @@ export default async function RegisterPage({
 				<div className="flex flex-col gap-1">
 					<span className="text-2xl">Create your account</span>
 					<span className="text-xs font-light text-muted-foreground">
-						Start building with OmniBase in minutes.
+						Start building with Omnibase in minutes.
 					</span>
 				</div>
 			}

@@ -1,7 +1,7 @@
 {
 	"name": "@omnibase/shadcn",
 	"version": "0.11.0",
-	"description": "OmniBase ShadCN UI Package",
+	"description": "Omnibase ShadCN UI Package",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/omnibase-tech/omnibase"

@@ -1,6 +1,6 @@
 ---
 title: Stripe Integration Overview
-description: Configure Stripe as code and call Stripe through the OmniBase proxy
+description: Configure Stripe as code and call Stripe through the Omnibase proxy
 ---
 
 import { Card, Cards } from 'fumadocs-ui/components/card';
@@ -10,12 +10,12 @@ import { CreditCard, Package, Tag, Webhook, Gauge, Palette, ArrowLeftRight } fro
 
 # Stripe Integration
 
-OmniBase has two Stripe surfaces:
+Omnibase has two Stripe surfaces:
 
-1. **Billing configuration as code** — products, prices, meters, coupons, promotion codes, and webhooks live in `omnibase/stripe/*.config.json`, are validated and synced to Stripe, and are exposed through the OmniBase API.
-2. **Stripe proxy** — `POST {API}/stripe/v1/*` forwards any Stripe API call, injects the tenant's Stripe customer, and resolves OmniBase config IDs to Stripe IDs.
+1. **Billing configuration as code** — products, prices, meters, coupons, promotion codes, and webhooks live in `omnibase/stripe/*.config.json`, are validated and synced to Stripe, and are exposed through the Omnibase API.
+2. **Stripe proxy** — `POST {API}/stripe/v1/*` forwards any Stripe API call, injects the tenant's Stripe customer, and resolves Omnibase config IDs to Stripe IDs.
 
-Use the OmniBase client for configuration. Use the Stripe proxy (or an official Stripe SDK pointed at it) for checkout, subscriptions, invoices, payment methods, and meter events.
+Use the Omnibase client for configuration. Use the Stripe proxy (or an official Stripe SDK pointed at it) for checkout, subscriptions, invoices, payment methods, and meter events.
 
 ## Key Features
 
@@ -55,7 +55,7 @@ Use the OmniBase client for configuration. Use the Stripe proxy (or an official 
 
 ## Two clients
 
-### OmniBase client
+### Omnibase client
 
 Use the generated facade for configuration and public billing data. It returns typed models directly, without a `{ data }` wrapper.
 
@@ -92,7 +92,7 @@ const history = await omnibase.stripe.config.getStripeConfigHistory({
 
 ### Stripe client through the proxy
 
-Point an official Stripe SDK at `{API}/stripe` and use your OmniBase service key as the Stripe API key. The tenant UUID is passed as the Stripe `customer` value.
+Point an official Stripe SDK at `{API}/stripe` and use your Omnibase service key as the Stripe API key. The tenant UUID is passed as the Stripe `customer` value.
 
 ```go title="server/billing.go"
 backends := stripe.NewBackendsWithConfig(&stripe.BackendConfig{
@@ -120,13 +120,13 @@ For Node, use `fetch` against the proxy or a Stripe client with a custom HTTP cl
 
 <Steps>
 <Step>
-### Start OmniBase locally
+### Start Omnibase locally
 
 ```bash
 omnibase start
 ```
 
-This starts the OmniBase API on `http://localhost:8080` and loads the service key from `omnibase/.env.local`.
+This starts the Omnibase API on `http://localhost:8080` and loads the service key from `omnibase/.env.local`.
 
 Set the service key for your application:
 

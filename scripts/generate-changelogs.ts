@@ -260,7 +260,7 @@ export function renderCombinedPage(
 	return [
 		"---",
 		"title: Changelog",
-		"description: Release notes for every OmniBase package and service, newest first.",
+		"description: Release notes for every Omnibase package and service, newest first.",
 		"---",
 		"",
 		"Every release of the API, CLI, and SDKs, newest first. Pin service versions with `[versions]` in `omnibase.toml`.",

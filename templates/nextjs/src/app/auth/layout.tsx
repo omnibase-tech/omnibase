@@ -9,7 +9,7 @@ export default function AuthLayout({
 		<div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
 			<div className="hidden flex-col justify-between bg-primary p-10 text-primary-foreground lg:flex">
 				<Link href="/" className="text-lg font-semibold">
-					OmniBase Starter
+					Omnibase Starter
 				</Link>
 				<div className="space-y-3">
 					<p className="text-3xl font-semibold leading-tight">
@@ -21,7 +21,7 @@ export default function AuthLayout({
 					</p>
 				</div>
 				<p className="text-xs text-primary-foreground/60">
-					Powered by OmniBase
+					Powered by Omnibase
 				</p>
 			</div>
 			<div className="flex items-center justify-center p-6">{children}</div>

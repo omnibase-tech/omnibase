@@ -5,7 +5,7 @@ const features = [
 	{
 		title: "Authentication",
 		description:
-			"Password, email code, and OIDC sign-in backed by the OmniBase auth flows.",
+			"Password, email code, and OIDC sign-in backed by the Omnibase auth flows.",
 	},
 	{
 		title: "Workspaces",
@@ -90,7 +90,7 @@ export default function HomePage() {
 			</main>
 
 			<footer className="border-t py-8 text-center text-sm text-muted-foreground">
-				Built on OmniBase
+				Built on Omnibase
 			</footer>
 		</div>
 	);

@@ -34,7 +34,7 @@ export default async function SettingsPage() {
 				<CardHeader>
 					<CardTitle>API keys</CardTitle>
 					<CardDescription>
-						Server-side callers use the OmniBase service key. Keep it on the
+						Server-side callers use the Omnibase service key. Keep it on the
 						server only.
 					</CardDescription>
 				</CardHeader>

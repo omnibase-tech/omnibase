@@ -2,10 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/omnibase-logo-dark.svg">
-  <img src=".github/assets/omnibase-logo-light.svg" alt="OmniBase" width="96" height="96">
+  <img src=".github/assets/omnibase-logo-light.svg" alt="Omnibase" width="96" height="96">
 </picture>
 
-# OmniBase
+# Omnibase
 
 **The open-source backend for multi-tenant SaaS.**
 
@@ -24,13 +24,13 @@ Run it on your own machine with a single command, or use our cloud platform.
 
 ---
 
-## Why OmniBase?
+## Why Omnibase?
 
-Most backends hand you a database and auth, then leave tenancy, roles, and billing to you. OmniBase starts from the shape of a B2B SaaS app: every user belongs to one or more **tenants**, every request carries an **active tenant**, and every layer (permissions, row-level security, storage, Stripe customers) is scoped to it.
+Most backends hand you a database and auth, then leave tenancy, roles, and billing to you. Omnibase starts from the shape of a B2B SaaS app: every user belongs to one or more **tenants**, every request carries an **active tenant**, and every layer (permissions, row-level security, storage, Stripe customers) is scoped to it.
 
 - **Tenancy is the default.** Tenants, invitations, members, and per-tenant custom roles are built in. Switching tenants is one call, and RLS policies read the active tenant from the request.
 - **Your backend lives in Git.** Schema, RLS policies, permission namespaces, email templates, Stripe products, and auth settings are files under `omnibase/`. `omnibase sync` pushes them to any environment.
-- **Stripe without the plumbing.** Declare products, prices, meters, coupons, and webhooks in JSON. OmniBase reconciles them against live Stripe, reports drift, and proxies Stripe API calls with the tenant's customer filled in.
+- **Stripe without the plumbing.** Declare products, prices, meters, coupons, and webhooks in JSON. Omnibase reconciles them against live Stripe, reports drift, and proxies Stripe API calls with the tenant's customer filled in.
 - **Built on proven open source.** Postgres, Ory Kratos, Ory Keto, PostgREST, and any S3-compatible store. No proprietary runtime to get locked into.
 - **Self-host or managed.** The same stack runs locally under Docker Compose and on [omnibase.tech](https://omnibase.tech), where each Git branch can get its own isolated environment.
 
@@ -56,8 +56,8 @@ flowchart TB
     app["Your app<br/>web · server · worker"]
     cli["omnibase CLI"]
 
-    subgraph stack["OmniBase stack"]
-        api["OmniBase API (Go)"]
+    subgraph stack["Omnibase stack"]
+        api["Omnibase API (Go)"]
         kratos["Ory Kratos<br/>auth"]
         keto["Ory Keto<br/>permissions"]
         rest["PostgREST<br/>data API"]
@@ -197,7 +197,7 @@ omnibase domains add app.example.com
 
 `omnibase branch ensure <branch>` creates a branch if it doesn't exist and waits until it's ready, which makes per-PR preview environments a single step in CI. Projects, branches, deployments, logs, usage, and data are also managed from the [dashboard](https://dashboard.omnibase.tech).
 
-OmniBase's own dashboard, docs, and website are deployed this way: they are `[[deployments]]` in [`omnibase/omnibase.toml`](omnibase/omnibase.toml), shipped by [`deploy-apps.yml`](.github/workflows/deploy-apps.yml).
+Omnibase's own dashboard, docs, and website are deployed this way: they are `[[deployments]]` in [`omnibase/omnibase.toml`](omnibase/omnibase.toml), shipped by [`deploy-apps.yml`](.github/workflows/deploy-apps.yml).
 
 ## Working with AI agents
 
@@ -229,7 +229,7 @@ The docs are also available as [`llms.txt`](https://docs.omnibase.tech/llms.txt)
 
 ## Roadmap
 
-OmniBase is in **alpha** and working toward its first beta. APIs may still change between minor versions; pin `[versions] api` in `omnibase.toml` (the default after `omnibase init`).
+Omnibase is in **alpha** and working toward its first beta. APIs may still change between minor versions; pin `[versions] api` in `omnibase.toml` (the default after `omnibase init`).
 
 **Shipped**
 
@@ -278,4 +278,4 @@ bun run generate:sdk
 
 ## License
 
-OmniBase is licensed under [Apache 2.0](LICENSE). It bundles or runs third-party software under their own licenses; see [NOTICE](NOTICE) and [`licenses/`](licenses).
+Omnibase is licensed under [Apache 2.0](LICENSE). It bundles or runs third-party software under their own licenses; see [NOTICE](NOTICE) and [`licenses/`](licenses).

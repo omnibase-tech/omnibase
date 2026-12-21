@@ -14,7 +14,7 @@ jobs:
         with:
           bun-version: latest
 
-      - name: Install OmniBase CLI
+      - name: Install Omnibase CLI
         run: bun add -g @omnibase/cli
 
       - name: Ensure preview branch

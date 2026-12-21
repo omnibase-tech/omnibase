@@ -138,7 +138,7 @@ describe("prepareManagedLocalStripe", () => {
 		mkdirSync(join(projectRoot, "omnibase"), { recursive: true });
 		writeFileSync(
 			join(projectRoot, "omnibase", "omnibase.toml"),
-			'# OmniBase\n[[deployments]]\nname = "web"\npath = ".."\nport = 3000\n',
+			'# Omnibase\n[[deployments]]\nname = "web"\npath = ".."\nport = 3000\n',
 		);
 		homedirSpy = spyOn(os, "homedir").mockReturnValue(home);
 	});

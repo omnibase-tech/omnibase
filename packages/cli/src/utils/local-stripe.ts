@@ -41,7 +41,7 @@ export async function promptLocalStripeMode(
 	return selectFn({
 		message: "Local Stripe:",
 		choices: [
-			{ name: "OmniBase Cloud (managed sandbox)", value: "cloud" },
+			{ name: "Omnibase Cloud (managed sandbox)", value: "cloud" },
 			{
 				name: "Self-managed (use your own Stripe keys)",
 				value: "self-managed",

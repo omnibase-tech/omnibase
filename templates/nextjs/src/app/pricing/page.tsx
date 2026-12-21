@@ -27,7 +27,7 @@ export default function PricingPage() {
 					<h1 className="text-4xl font-semibold tracking-tight">Simple pricing</h1>
 					<p className="mt-3 text-muted-foreground">
 						Start free, then upgrade when your team grows. Billing runs through
-						the OmniBase Stripe proxy.
+						the Omnibase Stripe proxy.
 					</p>
 				</div>
 

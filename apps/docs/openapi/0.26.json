@@ -2148,7 +2148,7 @@
 				"type": "apiKey"
 			},
 			"CookieAuth": {
-				"description": "OmniBase session token cookie set after login.",
+				"description": "Omnibase session token cookie set after login.",
 				"in": "cookie",
 				"name": "omnibase_session_token",
 				"type": "apiKey"
@@ -2160,7 +2160,7 @@
 				"type": "apiKey"
 			},
 			"SessionTokenAuth": {
-				"description": "OmniBase session token. Also accepted via the omnibase_session_token cookie.",
+				"description": "Omnibase session token. Also accepted via the omnibase_session_token cookie.",
 				"in": "header",
 				"name": "X-Session-Token",
 				"type": "apiKey"

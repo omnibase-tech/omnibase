@@ -44,7 +44,7 @@ export function findOmnibaseRoot(): string {
 	}
 
 	throw new Error(
-		"OmniBase project not found. Run 'omnibase init' to initialize a project.",
+		"Omnibase project not found. Run 'omnibase init' to initialize a project.",
 	);
 }
 
@@ -174,7 +174,7 @@ async function loadBranchEnvironment(
 
 export function localNotRunningError(): Error {
 	return new Error(
-		"The local OmniBase project isn't running.\n  Run `omnibase start` to interact with the local project.",
+		"The local Omnibase project isn't running.\n  Run `omnibase start` to interact with the local project.",
 	);
 }
 
@@ -262,7 +262,7 @@ export async function resolveEnvironment(
 
 	if (remote.length === 0 && !hasLocal) {
 		throw new Error(
-			"No environments available. Either set up omnibase/.env.local or connect to OmniBase Cloud with 'omnibase auth login'.",
+			"No environments available. Either set up omnibase/.env.local or connect to Omnibase Cloud with 'omnibase auth login'.",
 		);
 	}
 

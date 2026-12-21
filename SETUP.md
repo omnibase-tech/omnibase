@@ -1,9 +1,9 @@
 # Local Setup
 
-This is for running the full OmniBase stack **from this repo's own source** — the
+This is for running the full Omnibase stack **from this repo's own source** — the
 local `apps/api/Dockerfile.dev` instead of the published image, stock `oryd/kratos`
 for auth and `oryd/keto` for permissions, and the CLI straight from
-`packages/cli/src` instead of a published npm install. If you just want to use OmniBase in your own project, see the
+`packages/cli/src` instead of a published npm install. If you just want to use Omnibase in your own project, see the
 [self-host quickstart](https://docs.omnibase.tech/docs/guides/quickstart) instead.
 
 ## 1. Prerequisites
@@ -43,7 +43,7 @@ omnibase-l --version
 
 ## 3. Create `omnibase/.env.local`
 
-The repo root already has `omnibase/omnibase.toml` — this repo is itself an OmniBase
+The repo root already has `omnibase/omnibase.toml` — this repo is itself an Omnibase
 project (`omnibase start` finds it by walking up for a directory literally named
 `omnibase/`). `omnibase-l start` builds one effective env file from
 `omnibase/.env.local` and uses it both as Docker Compose's `--env-file` **and** as the

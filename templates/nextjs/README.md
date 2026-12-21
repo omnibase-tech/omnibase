@@ -1,6 +1,6 @@
 # Next.js template
 
-This is a Next.js App Router SaaS starter built on `@omnibase/sdk` and the OmniBase API. It includes authentication, workspace onboarding, projects, member management, billing, uploads, and account settings.
+This is a Next.js App Router SaaS starter built on `@omnibase/sdk` and the Omnibase API. It includes authentication, workspace onboarding, projects, member management, billing, uploads, and account settings.
 
 ## Development
 
@@ -11,13 +11,13 @@ bun install
 omnibase start
 ```
 
-`omnibase start` starts the local OmniBase control plane and spawns the Next.js dev server on `http://localhost:3000`.
+`omnibase start` starts the local Omnibase control plane and spawns the Next.js dev server on `http://localhost:3000`.
 
 ## Key files
 
-- `src/lib/server.ts` — session-scoped OmniBase and PostgREST clients for server components and actions
+- `src/lib/server.ts` — session-scoped Omnibase and PostgREST clients for server components and actions
 - `src/lib/client.ts` — browser SDK configuration
-- `src/app/auth/` — auth flow pages using `@omnibase/shadcn` forms and the OmniBase API auth routes
+- `src/app/auth/` — auth flow pages using `@omnibase/shadcn` forms and the Omnibase API auth routes
 - `src/app/(app)/` — authenticated workspace UI using `@omnibase/shadcn` components
 - `omnibase/` — Prisma schema, RLS policies, permission namespaces, Stripe config, and project config
 - `scripts/seed.ts` — seed a demo project for a workspace
@@ -28,4 +28,4 @@ Projects are stored in Postgres and queried through PostgREST with the signed-in
 
 ## Billing
 
-Plans are defined in `omnibase/stripe/subscriptions.config.json`. The pricing page starts checkout through the OmniBase Stripe proxy; the customer portal link is also proxied.
+Plans are defined in `omnibase/stripe/subscriptions.config.json`. The pricing page starts checkout through the Omnibase Stripe proxy; the customer portal link is also proxied.

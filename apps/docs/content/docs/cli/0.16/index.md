@@ -2,9 +2,9 @@
 title: "CLI Reference"
 ---
 
-# OmniBase CLI
+# Omnibase CLI
 
-OmniBase CLI - Manage Docker Compose services and environment configuration
+Omnibase CLI - Manage Docker Compose services and environment configuration
 
 ## Usage
 

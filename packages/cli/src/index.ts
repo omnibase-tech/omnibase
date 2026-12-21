@@ -71,7 +71,7 @@ export const program = new Command();
 program
 	.name("omnibase")
 	.description(
-		"OmniBase CLI - Manage Docker Compose services and environment configuration",
+		"Omnibase CLI - Manage Docker Compose services and environment configuration",
 	)
 	.version(packageJson.version)
 	.option("--env <environment>", "Override environment for this command")
@@ -405,7 +405,7 @@ program
 				!isComposeServiceRunning("rest-api")
 			) {
 				throw new Error(
-					`Another OmniBase instance is already running at ${LOCAL_API_URL}. Stop it before starting this project.`,
+					`Another Omnibase instance is already running at ${LOCAL_API_URL}. Stop it before starting this project.`,
 				);
 			}
 

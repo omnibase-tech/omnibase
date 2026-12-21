@@ -1,4 +1,4 @@
-# OmniBase project configuration
+# Omnibase project configuration
 # project_id = ""
 
 [[deployments]]
@@ -66,7 +66,7 @@ body = { plaintext = "file://email/auth/recovery/valid/email.body.plaintext.gotm
 subject = "file://email/auth/recovery/invalid/email.subject.gotmpl"
 body = { plaintext = "file://email/auth/recovery/invalid/email.body.plaintext.gotmpl", html = "file://email/auth/recovery/invalid/email.body.gotmpl" }
 
-# Local Stripe mode: "cloud" uses an OmniBase Cloud sandbox, "self-managed"
+# Local Stripe mode: "cloud" uses an Omnibase Cloud sandbox, "self-managed"
 # uses your own Stripe keys.
 [local.stripe]
 # mode = "self-managed"
