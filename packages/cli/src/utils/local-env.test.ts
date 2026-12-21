@@ -12,6 +12,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+	ensureLocalEnvDefaults,
+	ensureLocalEnvFile,
 	localEnvFilePath,
 	upsertEnvFile,
 	upsertLocalEnvFile,
@@ -144,6 +146,75 @@ describe("upsertLocalEnvFile", () => {
 		expect(localEnvFilePath(root)).toBe(join(root, "omnibase", ".env.local"));
 		expect(readFileSync(localEnvFilePath(root), "utf-8")).toBe(
 			"STRIPE_SECRET_KEY=sk_test_secret\n",
+		);
+	});
+});
+
+describe("ensureLocalEnvFile", () => {
+	let root: string;
+	beforeEach(() => {
+		root = mkdtempSync(join(tmpdir(), "omni-ensure-env-"));
+		mkdirSync(join(root, "omnibase"), { recursive: true });
+	});
+	afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+	test("copies the example env file and preserves its values", () => {
+		writeFileSync(
+			join(root, "omnibase", ".env.example"),
+			"# example\nOMNIBASE_API_URL=http://localhost:9999\nOMNIBASE_SERVICE_KEY=custom-key\n",
+		);
+
+		const result = ensureLocalEnvFile(root);
+
+		expect(result).toEqual({ written: [], skipped: [] });
+		expect(readFileSync(localEnvFilePath(root), "utf-8")).toBe(
+			"# example\nOMNIBASE_API_URL=http://localhost:9999\nOMNIBASE_SERVICE_KEY=custom-key\n",
+		);
+	});
+
+	test("fills missing local API defaults when the env file is blank or partial", () => {
+		writeFileSync(localEnvFilePath(root), "# keep\nOMNIBASE_API_URL=\n");
+
+		const result = ensureLocalEnvFile(root);
+
+		expect(result.written).toEqual([
+			"OMNIBASE_API_URL",
+			"OMNIBASE_SERVICE_KEY",
+		]);
+		expect(readFileSync(localEnvFilePath(root), "utf-8")).toBe(
+			"# keep\nOMNIBASE_API_URL=http://localhost:8080\nOMNIBASE_SERVICE_KEY=VERY_SECRET_KEY\n",
+		);
+	});
+
+	test("creates .env.local with defaults when no example exists", () => {
+		ensureLocalEnvFile(root);
+
+		expect(readFileSync(localEnvFilePath(root), "utf-8")).toBe(
+			"OMNIBASE_API_URL=http://localhost:8080\nOMNIBASE_SERVICE_KEY=VERY_SECRET_KEY\n",
+		);
+	});
+
+	test("preserves custom values and does not overwrite process env keys", () => {
+		writeFileSync(
+			localEnvFilePath(root),
+			"OMNIBASE_API_URL=https://custom.example.com\nOMNIBASE_SERVICE_KEY=\n",
+		);
+
+		const result = ensureLocalEnvDefaults(
+			root,
+			{
+				OMNIBASE_API_URL: "http://localhost:8080",
+				OMNIBASE_SERVICE_KEY: "VERY_SECRET_KEY",
+			},
+			{ env: { OMNIBASE_SERVICE_KEY: "from-process" } },
+		);
+
+		expect(result).toEqual({
+			written: [],
+			skipped: ["OMNIBASE_SERVICE_KEY"],
+		});
+		expect(readFileSync(localEnvFilePath(root), "utf-8")).toBe(
+			"OMNIBASE_API_URL=https://custom.example.com\nOMNIBASE_SERVICE_KEY=\n",
 		);
 	});
 });

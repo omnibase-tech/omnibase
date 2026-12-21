@@ -37,7 +37,7 @@ import {
 	localApiIsReady,
 } from "./utils/environment";
 import { installTemplate, selectTemplate } from "./utils/init-templates";
-import { upsertLocalEnvFile } from "./utils/local-env";
+import { ensureLocalEnvFile, upsertLocalEnvFile } from "./utils/local-env";
 import {
 	configureSelfManagedStripe,
 	ensureStartStripeMode,
@@ -90,15 +90,6 @@ function createTemplateFiles(targetDir: string): void {
 	fs.cpSync(templateDir, omnibaseDir, { recursive: true });
 
 	writeAgentPointers(targetDir);
-}
-
-function ensureLocalEnvFile(targetDir: string): void {
-	const omnibaseDir = path.join(targetDir, "omnibase");
-	const envExample = path.join(omnibaseDir, ".env.example");
-	const envLocal = path.join(omnibaseDir, ".env.local");
-	if (fs.existsSync(envExample) && !fs.existsSync(envLocal)) {
-		fs.copyFileSync(envExample, envLocal);
-	}
 }
 
 async function pinTemplateVersions(targetDir: string): Promise<string> {

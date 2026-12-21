@@ -60,6 +60,9 @@ export const LOCAL_DEV_SECRET_DEFAULTS: Record<string, string> = {
 	CIPHER_SECRET: "32-LONG-SECRET-NOT-SECURE-AT-ALL",
 };
 
+export const LOCAL_DEV_API_URL = "http://localhost:8080";
+export const LOCAL_DEV_SERVICE_KEY = "VERY_SECRET_KEY";
+
 export function assertValidVersions(versions: Record<string, string>): void {
 	for (const [svc, ver] of Object.entries(versions)) {
 		if (!VERSION_SERVICES.includes(svc as (typeof VERSION_SERVICES)[number])) {

@@ -1,6 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { parse as dotenvParse } from "dotenv";
 import { writeFileAtomic } from "./atomic-file";
+import { LOCAL_DEV_API_URL, LOCAL_DEV_SERVICE_KEY } from "./config";
 
 export interface UpsertEnvOptions {
 	env?: NodeJS.ProcessEnv;
@@ -97,4 +99,40 @@ export function upsertLocalEnvFile(
 	options: UpsertEnvOptions = {},
 ): UpsertEnvResult {
 	return upsertEnvFile(localEnvFilePath(projectRoot), entries, options);
+}
+
+export function ensureLocalEnvDefaults(
+	projectRoot: string,
+	defaults: Record<string, string>,
+	options: UpsertEnvOptions = {},
+): UpsertEnvResult {
+	const envPath = localEnvFilePath(projectRoot);
+	if (!fs.existsSync(envPath)) {
+		writeFileAtomic(envPath, "", { mode: options.mode ?? 0o600 });
+	}
+	const current = dotenvParse(fs.readFileSync(envPath, "utf-8"));
+	const missing: Record<string, string> = {};
+	for (const [key, value] of Object.entries(defaults)) {
+		if (!current[key]?.trim()) missing[key] = value;
+	}
+	if (Object.keys(missing).length === 0) {
+		return { written: [], skipped: [] };
+	}
+	return upsertLocalEnvFile(projectRoot, missing, options);
+}
+
+export function ensureLocalEnvFile(projectRoot: string): UpsertEnvResult {
+	const envExample = path.join(projectRoot, "omnibase", ".env.example");
+	const envLocal = localEnvFilePath(projectRoot);
+	if (!fs.existsSync(envLocal)) {
+		if (fs.existsSync(envExample)) {
+			fs.copyFileSync(envExample, envLocal);
+		} else {
+			writeFileAtomic(envLocal, "", { mode: 0o600 });
+		}
+	}
+	return ensureLocalEnvDefaults(projectRoot, {
+		OMNIBASE_API_URL: LOCAL_DEV_API_URL,
+		OMNIBASE_SERVICE_KEY: LOCAL_DEV_SERVICE_KEY,
+	});
 }

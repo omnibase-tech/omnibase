@@ -2,8 +2,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { select } from "@inquirer/prompts";
 import axios from "axios";
-import { config as dotenvConfig } from "dotenv";
-import { loadConfig, type OmnibaseConfig } from "./config";
+import { parse as dotenvParse } from "dotenv";
+import {
+	LOCAL_DEV_API_URL,
+	LOCAL_DEV_SERVICE_KEY,
+	loadConfig,
+	type OmnibaseConfig,
+} from "./config";
 import { getActiveProfile } from "./credentials";
 
 export interface EnvironmentConfig {
@@ -112,14 +117,18 @@ export function loadLocalEnvironment(
 	const root = projectRoot ?? findOmnibaseRoot();
 
 	const envPath = path.join(root, "omnibase", ".env.local");
-
-	const envConfig = dotenvConfig({ path: envPath });
-	const env = envConfig.parsed || {};
+	const env = fs.existsSync(envPath)
+		? dotenvParse(fs.readFileSync(envPath, "utf-8"))
+		: {};
 
 	return {
 		name: "local",
-		omnibaseApiUrl: env.OMNIBASE_API_URL || "http://localhost:8080",
-		omnibaseServiceKey: env.OMNIBASE_SERVICE_KEY,
+		omnibaseApiUrl:
+			process.env.OMNIBASE_API_URL || env.OMNIBASE_API_URL || LOCAL_DEV_API_URL,
+		omnibaseServiceKey:
+			process.env.OMNIBASE_SERVICE_KEY ||
+			env.OMNIBASE_SERVICE_KEY ||
+			LOCAL_DEV_SERVICE_KEY,
 		branchId: env.OMNIBASE_BRANCH_ID || env.OMNIBASE_PROJECT_ID,
 		managedHostingApiUrl:
 			env.MANAGED_HOSTING_API_URL || "https://api.omnibase.tech",
