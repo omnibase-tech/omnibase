@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { parse as dotenvParse } from "dotenv";
 import * as TOML from "smol-toml";
+import { writeFileAtomic } from "./atomic-file";
 import { authEnvFromConfig } from "./auth-env";
 import { logger } from "./logger";
 
@@ -13,13 +14,21 @@ export interface DeploymentConfig {
 
 export type AuthConfig = Record<string, unknown>;
 
+export const LOCAL_STRIPE_MODES = ["cloud", "self-managed"] as const;
+export type LocalStripeMode = (typeof LOCAL_STRIPE_MODES)[number];
+
+export interface LocalStripeConfig {
+	mode?: LocalStripeMode;
+	[key: string]: unknown;
+}
+
 /**
  * Local-development-only config. Never sent to the cloud — Stripe lives here,
  * since managed hosting owns Stripe env via the Connect account it provisions
  * per branch.
  */
 export interface LocalConfig {
-	stripe?: Record<string, string>;
+	stripe?: LocalStripeConfig;
 	[key: string]: unknown;
 }
 
@@ -269,6 +278,89 @@ export function loadConfig(projectRoot: string): OmnibaseConfig {
 		console.warn(`Warning: Could not parse config file at ${configPath}`);
 		return { deployments: [] };
 	}
+}
+
+export function localStripeModeOf(
+	config: OmnibaseConfig,
+): LocalStripeMode | undefined {
+	const stripe = config.local?.stripe;
+	if (stripe === undefined) return undefined;
+	if (typeof stripe !== "object" || stripe === null || Array.isArray(stripe)) {
+		throw new Error(
+			`[local.stripe] must be a table with mode = "cloud" or "self-managed"`,
+		);
+	}
+	const mode = (stripe as Record<string, unknown>).mode;
+	if (mode === undefined) return undefined;
+	if (mode === "cloud" || mode === "self-managed") return mode;
+	throw new Error(
+		`[local.stripe].mode must be "cloud" or "self-managed" (got ${JSON.stringify(mode)})`,
+	);
+}
+
+function setTomlLocalStripeMode(
+	content: string,
+	mode: LocalStripeMode,
+): string {
+	const lines = content.split("\n");
+	const headerPattern = /^\s*\[\s*local\.stripe\s*\]\s*(?:#.*)?$/;
+	const anyTablePattern = /^\s*\[/;
+	const headerIndex = lines.findIndex((line) => headerPattern.test(line));
+
+	if (headerIndex === -1) {
+		const trimmed = content.replace(/\s*$/, "");
+		const prefix = trimmed.length > 0 ? `${trimmed}\n\n` : "";
+		return `${prefix}[local.stripe]\nmode = "${mode}"\n`;
+	}
+
+	let sectionEnd = lines.length;
+	for (let i = headerIndex + 1; i < lines.length; i++) {
+		if (anyTablePattern.test(lines[i])) {
+			sectionEnd = i;
+			break;
+		}
+	}
+
+	const modePattern = /^(\s*)mode\s*=/;
+	let modeIndex = -1;
+	for (let i = headerIndex + 1; i < sectionEnd; i++) {
+		if (modePattern.test(lines[i])) {
+			modeIndex = i;
+			break;
+		}
+	}
+
+	if (modeIndex !== -1) {
+		const indent = lines[modeIndex].match(modePattern)?.[1] ?? "";
+		lines[modeIndex] = `${indent}mode = "${mode}"`;
+	} else {
+		lines.splice(headerIndex + 1, 0, `mode = "${mode}"`);
+	}
+	return lines.join("\n");
+}
+
+export function setLocalStripeMode(
+	projectRoot: string,
+	mode: LocalStripeMode,
+): void {
+	if (mode !== "cloud" && mode !== "self-managed") {
+		throw new Error(
+			`[local.stripe].mode must be "cloud" or "self-managed" (got ${JSON.stringify(mode)})`,
+		);
+	}
+	const configPath = findConfigFile(projectRoot);
+	if (!configPath) {
+		throw new Error(
+			"Could not find omnibase/omnibase.toml to save [local.stripe].mode",
+		);
+	}
+	if (path.extname(configPath) !== ".toml") {
+		throw new Error(
+			`Automatic local Stripe mode updates only support omnibase.toml; set [local.stripe].mode = "${mode}" manually in ${path.basename(configPath)}`,
+		);
+	}
+	const content = fs.readFileSync(configPath, "utf-8");
+	writeFileAtomic(configPath, setTomlLocalStripeMode(content, mode));
 }
 
 export function getResolvedConfig(

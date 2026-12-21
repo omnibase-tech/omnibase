@@ -19,7 +19,11 @@ import { addSyncCommands } from "./commands/sync";
 import { addTypegenCommands } from "./commands/typegen";
 import { addWorkersCommands } from "./commands/workers";
 import { writeAgentPointers } from "./utils/agent-files";
-import { loadConfig, type OmnibaseConfig } from "./utils/config";
+import {
+	loadConfig,
+	type OmnibaseConfig,
+	setLocalStripeMode,
+} from "./utils/config";
 import {
 	getComposeFiles,
 	isComposeServiceRunning,
@@ -32,6 +36,13 @@ import {
 	localApiIsReady,
 } from "./utils/environment";
 import { installTemplate, selectTemplate } from "./utils/init-templates";
+import { upsertLocalEnvFile } from "./utils/local-env";
+import {
+	configureSelfManagedStripe,
+	ensureStartStripeMode,
+	promptMissingSelfManagedStripeKeys,
+	resolveInitStripeMode,
+} from "./utils/local-stripe";
 import { logger } from "./utils/logger";
 import {
 	fetchBaseNamespaceFiles,
@@ -182,6 +193,11 @@ program
 			"`--yes` for non-interactive runs; without a TTY and without `--template`, " +
 			"`init` falls back to an empty project. Use `--ref <ref>` to test an " +
 			"unreleased template from a branch or commit.\n\n" +
+			'Local Stripe mode is stored as `[local.stripe].mode = "cloud"` or ' +
+			'`"self-managed"`. Interactive runs ask which mode to use; ' +
+			"`--stripe-self-managed` skips that prompt. Self-managed mode can prompt " +
+			"for Stripe test keys and saves them to `omnibase/.env.local` (leave blank " +
+			"to skip).\n\n" +
 			"The generated `omnibase.toml` pins `api` to the latest published " +
 			"version. Auth, permissions, PostgREST, and Postgres resolve from that " +
 			"API release's platform requirements, so new projects don't pick up " +
@@ -202,10 +218,19 @@ program
 		"--ref <ref>",
 		"Git ref of the template for testing unreleased changes",
 	)
+	.option(
+		"--stripe-self-managed",
+		'Use your own Stripe keys for local development ([local.stripe].mode = "self-managed")',
+	)
 	.action(
 		async (
 			dir: string | undefined,
-			cmdOptions: { template?: string; yes?: boolean; ref?: string },
+			cmdOptions: {
+				template?: string;
+				yes?: boolean;
+				ref?: string;
+				stripeSelfManaged?: boolean;
+			},
 		) => {
 			const currentDir = dir ? path.resolve(process.cwd(), dir) : process.cwd();
 			const omnibaseDir = path.join(currentDir, "omnibase");
@@ -218,13 +243,25 @@ program
 				return;
 			}
 
+			const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
 			const selection = await selectTemplate({
 				template: cmdOptions.template,
 				ref: cmdOptions.ref,
 				yes: cmdOptions.yes,
-				interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY),
+				interactive,
 				selectFn: (options) => select(options),
 			});
+			const stripeMode = await resolveInitStripeMode({
+				selfManaged: cmdOptions.stripeSelfManaged,
+				yes: cmdOptions.yes,
+				interactive,
+			});
+			const stripeKeyPlan =
+				stripeMode === "self-managed" && interactive && !cmdOptions.yes
+					? await promptMissingSelfManagedStripeKeys(currentDir, {
+							env: process.env,
+						})
+					: undefined;
 
 			if (dir && !fs.existsSync(currentDir)) {
 				fs.mkdirSync(currentDir, { recursive: true });
@@ -241,6 +278,16 @@ program
 				});
 			}
 			ensureLocalEnvFile(currentDir);
+			let stripeKeysSaved = false;
+			if (stripeMode) {
+				setLocalStripeMode(currentDir, stripeMode);
+				if (stripeKeyPlan && Object.keys(stripeKeyPlan.entries).length > 0) {
+					stripeKeysSaved =
+						upsertLocalEnvFile(currentDir, stripeKeyPlan.entries, {
+							env: process.env,
+						}).written.length > 0;
+				}
+			}
 			const apiVersion = await pinTemplateVersions(currentDir);
 			await scaffoldPermissions(currentDir, apiVersion);
 			logger.succeed(
@@ -248,6 +295,17 @@ program
 					? `Project initialized with the ${selection.name} template`
 					: "Project initialized successfully",
 			);
+			if (stripeMode) {
+				logger.log(`Local Stripe mode: ${stripeMode}`);
+			}
+			if (stripeKeysSaved) {
+				logger.log("Saved Stripe keys to omnibase/.env.local");
+			}
+			if (stripeKeyPlan && stripeKeyPlan.missing.length > 0) {
+				logger.warn(
+					`Stripe keys not configured (${stripeKeyPlan.missing.join(", ")}); add them to omnibase/.env.local or when running 'omnibase start'`,
+				);
+			}
 			logger.newline();
 			logger.log("Next steps:");
 			logger.log(
@@ -294,6 +352,30 @@ program
 
 			const root = findOmnibaseRoot();
 			const config = loadConfig(root);
+			const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+			const stripeMode = await ensureStartStripeMode(root, { interactive });
+			if (stripeMode === "self-managed") {
+				const stripe = await configureSelfManagedStripe(root, {
+					interactive,
+					env: process.env,
+				});
+				if (stripe.saved.length > 0) {
+					logger.info("Saved Stripe keys to omnibase/.env.local");
+				}
+				if (stripe.missing.length > 0) {
+					logger.warn(
+						`Stripe keys not configured (${stripe.missing.join(", ")}); Stripe features will be unavailable`,
+					);
+				}
+			} else if (stripeMode === "cloud") {
+				logger.warn(
+					"Cloud-managed local Stripe is not available yet; continuing without Stripe setup",
+				);
+			} else {
+				logger.warn(
+					"No [local.stripe].mode configured; skipping local Stripe setup",
+				);
+			}
 			const versions = await resolvePlatformVersions(config);
 
 			if (

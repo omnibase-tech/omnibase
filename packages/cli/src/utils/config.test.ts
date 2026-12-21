@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -11,8 +17,10 @@ import {
 	loadSecretsMap,
 	loadWranglerConfigFile,
 	localEnvFromConfig,
+	localStripeModeOf,
 	type OmnibaseConfig,
 	resolveStartEnv,
+	setLocalStripeMode,
 } from "./config";
 
 // Tests deliberately pass partial configs; this fills in the required fields.
@@ -498,5 +506,87 @@ describe("assertValidVersions", () => {
 				"must be a tag, not an image reference",
 			);
 		}
+	});
+});
+
+describe("local Stripe mode", () => {
+	let root: string;
+	beforeEach(() => {
+		root = mkdtempSync(join(tmpdir(), "omni-stripe-mode-"));
+		mkdirSync(join(root, "omnibase"), { recursive: true });
+	});
+	afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+	test("reads mode from [local.stripe]", () => {
+		expect(
+			localStripeModeOf(cfgOf({ local: { stripe: { mode: "cloud" } } })),
+		).toBe("cloud");
+		expect(
+			localStripeModeOf(cfgOf({ local: { stripe: { mode: "self-managed" } } })),
+		).toBe("self-managed");
+	});
+
+	test("returns undefined when the local stripe table or mode is absent", () => {
+		expect(localStripeModeOf(cfgOf({}))).toBeUndefined();
+		expect(localStripeModeOf(cfgOf({ local: {} }))).toBeUndefined();
+		expect(localStripeModeOf(cfgOf({ local: { stripe: {} } }))).toBeUndefined();
+	});
+
+	test("rejects an unknown mode", () => {
+		expect(() =>
+			localStripeModeOf(
+				cfgOf({
+					local: {
+						stripe: { mode: "managed" as never },
+					},
+				}),
+			),
+		).toThrow('[local.stripe].mode must be "cloud" or "self-managed"');
+	});
+
+	test("appends [local.stripe] mode while preserving existing TOML", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'# keep me\nproject_id = "p1"\n\n[versions]\napi = "0.28.0"\n',
+		);
+		setLocalStripeMode(root, "cloud");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain("# keep me");
+		expect(toml).toContain('api = "0.28.0"');
+		expect(toml).toContain('[local.stripe]\nmode = "cloud"\n');
+		expect(loadConfig(root).local?.stripe?.mode).toBe("cloud");
+	});
+
+	test("updates an existing mode in place without duplicating it", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'[local.stripe]\n# keep comment\nmode = "cloud"\n\n[versions]\napi = "0.28.0"\n',
+		);
+		setLocalStripeMode(root, "self-managed");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain('# keep comment\nmode = "self-managed"');
+		expect(toml).not.toContain('mode = "cloud"');
+		expect(toml.match(/\[local\.stripe\]/g)).toHaveLength(1);
+		expect(toml).toContain('[versions]\napi = "0.28.0"');
+	});
+
+	test("inserts mode into an existing empty [local.stripe] table", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'[local.stripe]\n# mode = "cloud"\n\n[versions]\napi = "0.28.0"\n',
+		);
+		setLocalStripeMode(root, "self-managed");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain(
+			'[local.stripe]\nmode = "self-managed"\n# mode = "cloud"',
+		);
+		expect(loadConfig(root).local?.stripe?.mode).toBe("self-managed");
+	});
+
+	test("rejects non-TOML config files", () => {
+		writeFileSync(join(root, "omnibase", "omnibase.json"), "{}");
+		expect(() => setLocalStripeMode(root, "cloud")).toThrow(
+			"only support omnibase.toml",
+		);
 	});
 });

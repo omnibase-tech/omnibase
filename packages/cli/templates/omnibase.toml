@@ -92,6 +92,11 @@ body = { plaintext = "file://email/auth/recovery/invalid/email.body.plaintext.go
 # [postgrest]
 # schemas = ["public", "auth", "storage"]
 
+# Local Stripe mode: "cloud" uses an OmniBase Cloud sandbox, "self-managed"
+# uses your own Stripe keys.
+[local.stripe]
+# mode = "self-managed"
+
 # Stripe keys are required for local dev (omnibase start / self-hosted).
 # Set them via process env or in the omnibase/.env.local file.
 # Managed hosting will auto-inject these on cloud deploy.
