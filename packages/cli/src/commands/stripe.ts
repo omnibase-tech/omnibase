@@ -18,9 +18,14 @@ import {
 } from "@omnibase/sdk";
 import type { Command } from "commander";
 import { createOmnibaseSDKConfig } from "../utils/api-client";
-import { loadSecretsMap } from "../utils/config";
+import {
+	loadConfig,
+	loadSecretsMap,
+	localStripeModeOf,
+} from "../utils/config";
 import { findOmnibaseRoot, selectEnvironment } from "../utils/environment";
 import { logger } from "../utils/logger";
+import { ensureLocalWebhookSecret } from "../utils/managed-local-stripe";
 
 async function extractErrorMessage(error: unknown): Promise<string> {
 	if (error instanceof ResponseError) {
@@ -36,6 +41,15 @@ async function extractErrorMessage(error: unknown): Promise<string> {
 		}
 	}
 	return error instanceof Error ? error.message : "Unknown error occurred";
+}
+
+function localManagedWebhookSecret(
+	envName: string,
+): { secret: string; created: boolean } | undefined {
+	if (envName !== "local") return undefined;
+	const projectRoot = findOmnibaseRoot();
+	if (localStripeModeOf(loadConfig(projectRoot)) !== "cloud") return undefined;
+	return ensureLocalWebhookSecret(projectRoot, process.env);
 }
 
 function getStripeConfigPath(): string {
@@ -95,6 +109,7 @@ function expandEnvVars(
 async function logConfigChanges(
 	changes: ConfigChanges | undefined,
 	sdkConfig: Configuration,
+	envName: string,
 ): Promise<void> {
 	if (!changes) return;
 
@@ -218,12 +233,20 @@ async function logConfigChanges(
 			const stripeApi = new StripeApi(sdkConfig);
 			const secretResponse = await stripeApi.listWebhooks();
 			const webhooks = secretResponse.webhooks || [];
+			const localSecret = localManagedWebhookSecret(envName);
 			logger.succeed("Webhook secrets retrieved");
 			logger.newline();
+			if (localSecret?.created) {
+				logger.warn(
+					"Updated STRIPE_WEBHOOK_SECRET in omnibase/.env.local; restart `omnibase start` and your app dev server",
+				);
+			}
 			logger.warn("IMPORTANT: Save these webhook secrets!");
 			for (const webhook of webhooks) {
 				logger.log(`  ${webhook.url}:`);
-				logger.log(`    STRIPE_WEBHOOK_SECRET=${webhook.secret}`);
+				logger.log(
+					`    STRIPE_WEBHOOK_SECRET=${localSecret?.secret ?? webhook.secret}`,
+				);
 			}
 		} catch {
 			logger.warn(
@@ -403,7 +426,7 @@ export async function pushStripeConfig(envOverride?: string): Promise<void> {
 
 		logger.succeed("Stripe configuration uploaded successfully");
 		logger.newline();
-		await logConfigChanges(response.changes, sdkConfig);
+		await logConfigChanges(response.changes, sdkConfig, envConfig.name);
 	} catch (error) {
 		throw new Error(
 			`Stripe upload failed: ${await extractErrorMessage(error)}`,
@@ -613,7 +636,7 @@ export function addStripeCommands(program: Command): void {
 
 					logger.succeed("Configuration uploaded successfully!");
 					logger.newline();
-					await logConfigChanges(response.changes, sdkConfig);
+					await logConfigChanges(response.changes, sdkConfig, envConfig.name);
 				} catch (error) {
 					const errorMsg = await extractErrorMessage(error);
 					logger.fail(`Upload failed: ${errorMsg}`);
@@ -860,9 +883,16 @@ export function addStripeCommands(program: Command): void {
 					logger.newline();
 					logger.warn("No webhooks configured.");
 					logger.log(
-						"Configure webhooks in your stripe.config.json and run `omni stripe push`",
+						"Configure webhooks in an `omnibase/stripe/*.config.json` file and run `omnibase stripe push`",
 					);
 					return;
+				}
+
+				const localSecret = localManagedWebhookSecret(envConfig.name);
+				if (localSecret?.created) {
+					logger.warn(
+						"Updated STRIPE_WEBHOOK_SECRET in omnibase/.env.local; restart `omnibase start` and your app dev server",
+					);
 				}
 
 				let selectedWebhooks: ListStripeWebhooksRow[];
@@ -892,16 +922,17 @@ export function addStripeCommands(program: Command): void {
 
 				// Display selected webhooks
 				for (const webhook of selectedWebhooks) {
+					const secret = localSecret?.secret ?? webhook.secret;
 					logger.newline();
 					logger.log("─".repeat(60));
 					logger.log(`URL: ${webhook.url}`);
 					logger.log(`Stripe ID: ${webhook.stripeId}`);
 					logger.log(`Connect: ${webhook.connect ? "Yes" : "No"}`);
 					logger.log(`Events: ${webhook.events?.join(", ") || "none"}`);
-					logger.log(`Secret: ${webhook.secret}`);
+					logger.log(`Secret: ${secret}`);
 					logger.newline();
 					logger.log("Environment variable:");
-					logger.log(`  STRIPE_WEBHOOK_SECRET=${webhook.secret}`);
+					logger.log(`  STRIPE_WEBHOOK_SECRET=${secret}`);
 				}
 			} catch (error) {
 				if (

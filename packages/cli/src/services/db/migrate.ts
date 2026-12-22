@@ -6,6 +6,7 @@ import {
 	type EnvironmentConfig,
 	findOmnibaseRoot,
 	waitForLocalApiReady,
+	waitForLocalPostgrestReady,
 } from "../../utils/environment";
 import { logger } from "../../utils/logger";
 import { userInput } from "../../utils/user-input";
@@ -123,6 +124,7 @@ export class DatabaseMigrationService {
 				migrations: migrationsFile,
 			})) as { message?: string };
 			logger.succeed(response.message || "Migrations applied successfully");
+			await this.restartLocalPostgrest(env);
 		} catch (error: unknown) {
 			logger.fail("Failed to apply migrations");
 			const response = (
@@ -138,6 +140,26 @@ export class DatabaseMigrationService {
 				});
 			}
 			throw error;
+		}
+	}
+
+	private async restartLocalPostgrest(env: EnvironmentConfig): Promise<void> {
+		if (env.name !== "local") return;
+		const dockerOpts: DockerComposeOptions = { envConfig: env, stdio: "pipe" };
+		try {
+			logger.start("Restarting PostgREST...");
+			runDockerComposeCommand("restart", ["postgrest"], dockerOpts);
+			if (!(await waitForLocalPostgrestReady())) {
+				logger.warn(
+					"PostgREST did not become ready after restart; REST requests may fail until it recovers",
+				);
+				return;
+			}
+			logger.succeed("PostgREST restarted");
+		} catch (error) {
+			logger.warn(
+				`PostgREST restart failed: ${error instanceof Error ? error.message : String(error)}`,
+			);
 		}
 	}
 
@@ -299,6 +321,7 @@ export class DatabaseMigrationService {
 			});
 			if (!res) throw new Error();
 			logger.succeed(res.message || `Rolled back ${steps} migration(s)`);
+			await this.restartLocalPostgrest(env);
 		} catch (_error) {
 			logger.fail("Failed to rollback migrations");
 		}

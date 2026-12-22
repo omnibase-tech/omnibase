@@ -27,6 +27,10 @@ export async function logout(): Promise<never> {
 	redirect("/auth/login");
 }
 
+export async function newWorkspace(): Promise<never> {
+	redirect("/onboarding?new=1");
+}
+
 export async function switchWorkspace(formData: FormData): Promise<void> {
 	const tenantId =
 		formData.get("tenant_id")?.toString() ??

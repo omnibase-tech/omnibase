@@ -76,6 +76,7 @@ export async function handleAuthFlowResult(
 	const continues = result._continue ?? [];
 	const nextTarget = continueTarget(continues, returnTo);
 	const flowPath = withReturnTo(`/auth/${type}`, returnTo);
+	const successRedirect = withReturnTo(successPath, returnTo);
 
 	switch (result.state) {
 		case "session":
@@ -85,20 +86,21 @@ export async function handleAuthFlowResult(
 					process.env.OMNIBASE_COOKIE_DOMAIN,
 				);
 			}
-			return redirect(nextTarget ?? successPath);
+			return redirect(nextTarget ?? successRedirect);
 		case "redirect":
 			if (result.redirectTo) redirect(result.redirectTo);
 			return redirect(flowPath);
 		case "continue": {
-			const session = continues.find((item) => item.sessionToken);
-			if (session?.sessionToken) {
+			const session =
+				result.sessionToken ?? continues.find((item) => item.sessionToken)?.sessionToken;
+			if (session) {
 				await setSessionToken(
-					session.sessionToken,
+					session,
 					process.env.OMNIBASE_COOKIE_DOMAIN,
 				);
 			}
 			if (nextTarget) redirect(nextTarget);
-			if (session?.sessionToken) redirect(successPath);
+			if (session) redirect(successRedirect);
 			return redirect(flowPath);
 		}
 		case "flow":

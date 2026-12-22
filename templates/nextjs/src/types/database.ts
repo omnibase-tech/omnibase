@@ -48,4 +48,48 @@ export type Database = {
 		Enums: Record<string, never>;
 		CompositeTypes: Record<string, never>;
 	};
+	storage: {
+		Tables: {
+			objects: {
+				Row: {
+					id: string;
+					bucket_name: string;
+					path: string;
+					tenant_id: string | null;
+					user_id: string;
+					metadata: Json;
+					is_public: boolean;
+					created_at: string;
+					updated_at: string;
+				};
+				Insert: {
+					id?: string;
+					bucket_name: string;
+					path: string;
+					tenant_id?: string | null;
+					user_id: string;
+					metadata?: Json;
+					is_public?: boolean;
+					created_at?: string;
+					updated_at?: string;
+				};
+				Update: {
+					id?: string;
+					bucket_name?: string;
+					path?: string;
+					tenant_id?: string | null;
+					user_id?: string;
+					metadata?: Json;
+					is_public?: boolean;
+					created_at?: string;
+					updated_at?: string;
+				};
+				Relationships: [];
+			};
+		};
+		Views: Record<string, never>;
+		Functions: Record<string, never>;
+		Enums: Record<string, never>;
+		CompositeTypes: Record<string, never>;
+	};
 };

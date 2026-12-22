@@ -19,6 +19,12 @@ ui_url = "http://127.0.0.1:3000/auth/login"
 [auth.selfservice.flows.registration]
 ui_url = "http://127.0.0.1:3000/auth/registration"
 
+[auth.selfservice.flows.registration.after.password]
+hooks = [{ hook = "session" }]
+
+[auth.selfservice.flows.registration.after.code]
+hooks = [{ hook = "session" }]
+
 [auth.selfservice.flows.settings]
 ui_url = "http://127.0.0.1:3000/auth/settings"
 

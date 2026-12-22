@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 import { currentReturnTo, isUnauthorized, protectedRoute } from "@/lib/session";
-import { logout, switchWorkspace } from "./actions";
+import { logout, newWorkspace, switchWorkspace } from "./actions";
 
 const navItems = [
 	{ href: "/projects", label: "Projects" },
@@ -46,6 +46,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 						tenants={activeTenants}
 						currentTenantId={active.tenant.id}
 						formAction={switchWorkspace}
+						onCreateTenant={newWorkspace}
+						createTenantLabel="Create workspace"
 						placeholder="Switch workspace"
 						className="w-fit border-none bg-transparent shadow-none hover:bg-accent gap-2"
 					/>

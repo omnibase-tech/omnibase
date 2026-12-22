@@ -20,6 +20,7 @@ import {
 	CREATE_LOCAL_PROJECT_CHOICE,
 	type ManagedHostingClient,
 	type ManagedProject,
+	ensureLocalWebhookSecret,
 	managedHostingUrlForDocker,
 	prepareManagedLocalStripe,
 } from "./managed-local-stripe";
@@ -487,5 +488,41 @@ describe("prepareManagedLocalStripe", () => {
 				client,
 			}),
 		).rejects.toThrow("403 - Missing permission");
+	});
+});
+
+describe("ensureLocalWebhookSecret", () => {
+	let projectRoot: string;
+	beforeEach(() => {
+		projectRoot = mkdtempSync(join(tmpdir(), "omni-local-secret-"));
+		mkdirSync(join(projectRoot, "omnibase"), { recursive: true });
+	});
+	afterEach(() => {
+		rmSync(projectRoot, { recursive: true, force: true });
+	});
+
+	test("replaces a managed webhook signing secret with a local relay secret", () => {
+		writeFileSync(
+			join(projectRoot, "omnibase", ".env.local"),
+			"STRIPE_WEBHOOK_SECRET=whsec_managed_wrong\n",
+		);
+		const result = ensureLocalWebhookSecret(projectRoot, {});
+		expect(result.created).toBe(true);
+		expect(result.secret).toMatch(/^whsec_local_/);
+		expect(
+			readFileSync(join(projectRoot, "omnibase", ".env.local"), "utf-8"),
+		).toContain(`STRIPE_WEBHOOK_SECRET=${result.secret}`);
+	});
+
+	test("reuses an existing local relay secret", () => {
+		writeFileSync(
+			join(projectRoot, "omnibase", ".env.local"),
+			"STRIPE_WEBHOOK_SECRET=whsec_local_existing\n",
+		);
+		const result = ensureLocalWebhookSecret(projectRoot, {});
+		expect(result).toEqual({
+			secret: "whsec_local_existing",
+			created: false,
+		});
 	});
 });

@@ -6,6 +6,7 @@ import {
 	findPlanById,
 	findPostgresById,
 	isGoneBranchStatus,
+	isListedCloudBranch,
 	pickLiveBranch,
 } from "./branch";
 
@@ -40,6 +41,22 @@ describe("branch selection", () => {
 		expect(pickLiveBranch(branches, "pr-1")?.id).toBe("2");
 		expect(pickLiveBranch(branches, "def")?.id).toBe("2");
 		expect(pickLiveBranch(branches, "3")?.id).toBe("3");
+	});
+});
+
+describe("listed cloud branches", () => {
+	test("only active non-local branches are listed", () => {
+		expect(
+			[
+				{ id: "1", name: "main", status: "active", type: "deployed" },
+				{ id: "2", name: "local-key", status: "active", type: "local" },
+				{ id: "3", name: "pr-1", status: "provisioning", type: "deployed" },
+				{ id: "4", name: "failed-branch", status: "failed", type: "deployed" },
+				{ id: "5", name: "deleted-branch", status: "deleted", type: "deployed" },
+				{ id: "6", name: "failed-deletion", status: "failed_deletion", type: "deployed" },
+				{ id: "7", name: "suspended-branch", status: "suspended", type: "deployed" },
+			].filter(isListedCloudBranch).map((branch) => branch.id),
+		).toEqual(["1"]);
 	});
 });
 

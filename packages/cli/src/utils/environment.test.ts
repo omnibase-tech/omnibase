@@ -6,7 +6,9 @@ import {
 	loadLocalEnvironment,
 	localApiIsReady,
 	localNotRunningError,
+	localPostgrestIsReady,
 	waitForLocalApiReady,
+	waitForLocalPostgrestReady,
 } from "./environment";
 
 describe("localApiIsReady", () => {
@@ -97,6 +99,59 @@ describe("waitForLocalApiReady", () => {
 			);
 			expect(ready).toBe(false);
 			expect(calls).toBeGreaterThanOrEqual(1);
+		} finally {
+			server.stop(true);
+		}
+	});
+});
+
+describe("localPostgrestIsReady", () => {
+	const servers: Array<ReturnType<typeof Bun.serve>> = [];
+
+	afterEach(() => {
+		for (const server of servers) server.stop(true);
+		servers.length = 0;
+	});
+
+	it("returns true when the PostgREST root responds ok", async () => {
+		const server = Bun.serve({
+			port: 0,
+			fetch: () => new Response("ok"),
+		});
+		servers.push(server);
+
+		expect(await localPostgrestIsReady(`http://127.0.0.1:${server.port}`)).toBe(true);
+	});
+
+	it("returns false while PostgREST is still loading", async () => {
+		const server = Bun.serve({
+			port: 0,
+			fetch: () => new Response("starting", { status: 503 }),
+		});
+		servers.push(server);
+
+		expect(await localPostgrestIsReady(`http://127.0.0.1:${server.port}`)).toBe(false);
+	});
+});
+
+describe("waitForLocalPostgrestReady", () => {
+	it("retries until PostgREST responds ok", async () => {
+		let calls = 0;
+		const server = Bun.serve({
+			port: 0,
+			fetch() {
+				calls++;
+				return new Response(null, { status: calls < 3 ? 503 : 200 });
+			},
+		});
+		try {
+			const ready = await waitForLocalPostgrestReady(
+				`http://127.0.0.1:${server.port}`,
+				2_000,
+				10,
+			);
+			expect(ready).toBe(true);
+			expect(calls).toBeGreaterThanOrEqual(3);
 		} finally {
 			server.stop(true);
 		}

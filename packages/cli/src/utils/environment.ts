@@ -29,6 +29,7 @@ interface BranchSummary {
 	name: string;
 	slug: string;
 	status: string;
+	type?: string;
 	api_url?: string;
 }
 
@@ -107,7 +108,10 @@ async function fetchBranches(projectId: string): Promise<BranchSummary[]> {
 		{ headers },
 	);
 	const data = response.data;
-	return Array.isArray(data) ? data : [];
+	if (!Array.isArray(data)) return [];
+	return (data as BranchSummary[]).filter(
+		(branch) => branch.status === "active" && branch.type !== "local",
+	);
 }
 
 export function loadLocalEnvironment(
@@ -192,14 +196,50 @@ export async function localApiIsReady(
 	}
 }
 
+export const LOCAL_DEV_POSTGREST_URL = "http://localhost:8001";
+
+export async function localPostgrestIsReady(
+	postgrestUrl = LOCAL_DEV_POSTGREST_URL,
+	timeoutMs = 1_500,
+): Promise<boolean> {
+	try {
+		const res = await fetch(postgrestUrl, {
+			signal: AbortSignal.timeout(timeoutMs),
+		});
+		return res.ok;
+	} catch {
+		return false;
+	}
+}
+
 export async function waitForLocalApiReady(
 	apiUrl: string,
 	timeoutMs = 30_000,
 	intervalMs = 250,
 ): Promise<boolean> {
+	return waitUntil(() => localApiIsReady(apiUrl), timeoutMs, intervalMs);
+}
+
+export async function waitForLocalPostgrestReady(
+	postgrestUrl = LOCAL_DEV_POSTGREST_URL,
+	timeoutMs = 30_000,
+	intervalMs = 250,
+): Promise<boolean> {
+	return waitUntil(
+		() => localPostgrestIsReady(postgrestUrl),
+		timeoutMs,
+		intervalMs,
+	);
+}
+
+async function waitUntil(
+	check: () => Promise<boolean>,
+	timeoutMs: number,
+	intervalMs: number,
+): Promise<boolean> {
 	const deadline = Date.now() + timeoutMs;
 	while (true) {
-		if (await localApiIsReady(apiUrl)) return true;
+		if (await check()) return true;
 		const remaining = deadline - Date.now();
 		if (remaining <= 0) return false;
 		await new Promise((resolve) =>

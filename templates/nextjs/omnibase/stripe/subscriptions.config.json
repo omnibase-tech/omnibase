@@ -1,19 +1,5 @@
 {
 	"version": "1.0.0",
-	"webhooks": [
-		{
-			"id": "app",
-			"url": "${NEXT_PUBLIC_WEBSITE_URL}/api/webhooks/stripe",
-			"events": [
-				"checkout.session.completed",
-				"customer.subscription.created",
-				"customer.subscription.updated",
-				"customer.subscription.deleted",
-				"invoice.paid",
-				"invoice.payment_failed"
-			]
-		}
-	],
 	"products": [
 		{
 			"id": "free",
@@ -28,7 +14,9 @@
 					"interval": "month",
 					"interval_count": 1,
 					"public": true,
-					"ui": { "display_name": "Free" }
+					"ui": {
+						"display_name": "Free"
+					}
 				}
 			]
 		},
@@ -46,7 +34,9 @@
 					"interval_count": 1,
 					"public": true,
 					"default": true,
-					"ui": { "display_name": "Pro monthly" }
+					"ui": {
+						"display_name": "Pro monthly"
+					}
 				}
 			]
 		}

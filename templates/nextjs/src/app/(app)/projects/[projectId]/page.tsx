@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createClient, createServerClient } from "@/lib/server";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { createServerClient } from "@/lib/server";
 import { getActiveWorkspace } from "@/lib/workspace";
+import { deleteProjectFile, downloadProjectFile, uploadProjectFile } from "./actions";
 
 export default async function ProjectPage({
 	params,
@@ -17,6 +20,9 @@ export default async function ProjectPage({
 }) {
 	const { projectId } = await params;
 	const search = await searchParams;
+	const workspace = await getActiveWorkspace();
+	if (!workspace) redirect("/onboarding");
+
 	const db = await createServerClient();
 	const { data: project, error } = await db
 		.from("projects")
@@ -26,10 +32,18 @@ export default async function ProjectPage({
 
 	if (error || !project) notFound();
 
-	const workspace = await getActiveWorkspace();
-	if (!workspace) redirect("/onboarding");
+	const prefix = `${workspace.id}/projects/${projectId}/`;
+	const { data: files, error: filesError } = await db
+		.schema("storage")
+		.from("objects")
+		.select("id, path, created_at")
+		.like("path", `${prefix}%`)
+		.order("created_at", { ascending: false });
 
+	const projectFiles = files ?? [];
 	const uploaded = search.uploaded === "1";
+	const deleted = search.deleted === "1";
+	const uploadFailed = typeof search.upload_error === "string";
 
 	return (
 		<div className="space-y-6">
@@ -77,47 +91,29 @@ export default async function ProjectPage({
 						<CardTitle>Upload a file</CardTitle>
 						<CardDescription>
 							Files upload under the tenant prefix:{" "}
-							<code className="text-xs">
-								{workspace.id}/projects/{projectId}/
-							</code>
+							<code className="text-xs">{prefix}</code>
 						</CardDescription>
 					</CardHeader>
-					<CardContent>
-						<form
-							action={async (formData) => {
-								"use server";
-								const file = formData.get("file");
-								if (!(file instanceof File) || file.size === 0) return;
-
-								const workspace = await getActiveWorkspace();
-								if (!workspace) redirect("/onboarding");
-
-								const omnibase = await createClient();
-								const path = `${workspace.id}/projects/${projectId}/${file.name}`;
-								const upload = await omnibase.storage.uploadFile({
-									path,
-									metadata: { project_id: projectId },
-								});
-
-								const response = await fetch(upload.uploadUrl, {
-									method: "PUT",
-									body: file,
-									headers: {
-										"Content-Type": file.type || "application/octet-stream",
-									},
-								});
-								if (!response.ok) {
-									throw new Error(`Upload failed (${response.status})`);
-								}
-								redirect(`/projects/${projectId}?uploaded=1`);
-							}}
-							className="space-y-4"
-						>
-							{uploaded && (
-								<div className="rounded-md bg-success/10 px-3 py-2 text-sm text-success">
-									File uploaded.
-								</div>
-							)}
+					<CardContent className="space-y-4">
+						{uploaded && (
+							<Alert variant="success">
+								<AlertDescription>File uploaded.</AlertDescription>
+							</Alert>
+						)}
+						{deleted && (
+							<Alert variant="success">
+								<AlertDescription>File deleted.</AlertDescription>
+							</Alert>
+						)}
+						{uploadFailed && (
+							<Alert variant="destructive">
+								<AlertDescription>
+									Upload failed. A file with this name may already exist.
+								</AlertDescription>
+							</Alert>
+						)}
+						<form action={uploadProjectFile} className="space-y-4">
+							<input type="hidden" name="projectId" value={projectId} />
 							<div className="space-y-2">
 								<Label htmlFor="file">File</Label>
 								<Input id="file" name="file" type="file" required />
@@ -129,6 +125,65 @@ export default async function ProjectPage({
 					</CardContent>
 				</Card>
 			</div>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Files</CardTitle>
+					<CardDescription>
+						Uploaded files are stored per workspace and protected by per-object
+						permissions.
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					{filesError ? (
+						<p className="text-sm text-destructive">Could not load files.</p>
+					) : projectFiles.length === 0 ? (
+						<p className="text-sm text-muted-foreground">No files uploaded yet.</p>
+					) : (
+						<div className="rounded-lg border">
+							<Table>
+								<TableHeader>
+									<TableRow>
+										<TableHead>Name</TableHead>
+										<TableHead>Uploaded</TableHead>
+										<TableHead className="text-right">Actions</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>
+									{projectFiles.map((file) => (
+										<TableRow key={file.id}>
+											<TableCell className="font-medium">
+												{file.path.slice(prefix.length)}
+											</TableCell>
+											<TableCell className="text-muted-foreground">
+												{new Date(file.created_at).toLocaleString()}
+											</TableCell>
+											<TableCell>
+												<div className="flex justify-end gap-2">
+													<form action={downloadProjectFile}>
+														<input type="hidden" name="projectId" value={projectId} />
+														<input type="hidden" name="path" value={file.path} />
+														<Button type="submit" variant="outline" size="sm">
+															Download
+														</Button>
+													</form>
+													<form action={deleteProjectFile}>
+														<input type="hidden" name="projectId" value={projectId} />
+														<input type="hidden" name="path" value={file.path} />
+														<Button type="submit" variant="destructive" size="sm">
+															Delete
+														</Button>
+													</form>
+												</div>
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</div>
+					)}
+				</CardContent>
+			</Card>
 		</div>
 	);
 }

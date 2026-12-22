@@ -18,6 +18,7 @@ interface BranchSummary {
 	name: string;
 	slug?: string;
 	status: string;
+	type?: string;
 	api_url?: string;
 }
 
@@ -40,6 +41,10 @@ const FAILED_BRANCH_STATUSES = new Set([
 
 export function isGoneBranchStatus(status: string): boolean {
 	return GONE_BRANCH_STATUSES.has(status);
+}
+
+export function isListedCloudBranch(branch: BranchSummary): boolean {
+	return branch.status === "active" && branch.type !== "local";
 }
 
 export function findLiveBranchByName(
@@ -353,7 +358,9 @@ async function branchList(projectIdFlag?: string): Promise<void> {
 
 	try {
 		const api = createProfileClient();
-		const branches = await listProjectBranches(api, projectId);
+		const branches = (await listProjectBranches(api, projectId)).filter(
+			isListedCloudBranch,
+		);
 
 		logger.succeed(`Found ${branches.length} branch(es)`);
 

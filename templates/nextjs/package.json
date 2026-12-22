@@ -25,7 +25,7 @@
 		"tailwind-merge": "^3.4.0"
 	},
 	"overrides": {
-		"@omnibase/sdk": "0.28.0"
+		"@omnibase/sdk": "$@omnibase/sdk"
 	},
 	"devDependencies": {
 		"@tailwindcss/postcss": "^4.1.18",

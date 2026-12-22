@@ -51,8 +51,9 @@ import {
 	prepareManagedLocalStripe,
 } from "./utils/managed-local-stripe";
 import {
+	applyNamespaceFix,
 	fetchBaseNamespaceFiles,
-	writeNamespaceFiles,
+	requirementsFromNamespaceFiles,
 } from "./utils/permission-namespaces";
 import {
 	type EffectiveVersions,
@@ -116,9 +117,19 @@ async function scaffoldPermissions(
 
 	try {
 		const files = await fetchBaseNamespaceFiles(apiVersion);
-		const written = writeNamespaceFiles(targetDir, files);
-		if (written.length > 0) {
-			logger.succeed(`Added ${written.length} permission namespace file(s)`);
+		const result = applyNamespaceFix(
+			targetDir,
+			requirementsFromNamespaceFiles(files),
+		);
+		if (result.written.length > 0) {
+			logger.succeed(
+				`Added ${result.written.length} permission namespace file(s)`,
+			);
+		}
+		if (result.fixed.length > 0) {
+			logger.succeed(
+				`Updated ${result.fixed.length} permission namespace(s) to match the API`,
+			);
 		}
 	} catch {
 		logger.warn(

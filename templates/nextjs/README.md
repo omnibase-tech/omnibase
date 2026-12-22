@@ -28,4 +28,4 @@ Projects are stored in Postgres and queried through PostgREST with the signed-in
 
 ## Billing
 
-Plans are defined in `omnibase/stripe/subscriptions.config.json`. The pricing page starts checkout through the Omnibase Stripe proxy; the customer portal link is also proxied.
+Plans are defined in `omnibase/stripe/subscriptions.config.json` and the webhook endpoint in `omnibase/stripe/webhooks.config.json`; all `omnibase/stripe/*.config.json` files are merged when syncing. The pricing page starts checkout through the Omnibase Stripe proxy; the customer portal link is also proxied.

@@ -100,18 +100,26 @@ export interface PrepareManagedLocalStripeOptions {
 	env?: NodeJS.ProcessEnv;
 }
 
+function isLocalRelaySecret(secret: string): boolean {
+	return secret.startsWith("whsec_local_");
+}
+
 export function ensureLocalWebhookSecret(
 	projectRoot: string,
 	env: NodeJS.ProcessEnv = process.env,
 ): { secret: string; created: boolean } {
 	const fromEnv = env.STRIPE_WEBHOOK_SECRET?.trim();
-	if (fromEnv) return { secret: fromEnv, created: false };
+	if (fromEnv && isLocalRelaySecret(fromEnv)) {
+		return { secret: fromEnv, created: false };
+	}
 	const envPath = localEnvFilePath(projectRoot);
 	const fileEnv = fs.existsSync(envPath)
 		? dotenvParse(fs.readFileSync(envPath, "utf-8"))
 		: {};
 	const existing = fileEnv.STRIPE_WEBHOOK_SECRET?.trim();
-	if (existing) return { secret: existing, created: false };
+	if (existing && isLocalRelaySecret(existing)) {
+		return { secret: existing, created: false };
+	}
 	const secret = `whsec_local_${randomBytes(24).toString("hex")}`;
 	upsertLocalEnvFile(
 		projectRoot,

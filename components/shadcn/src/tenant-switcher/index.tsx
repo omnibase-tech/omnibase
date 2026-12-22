@@ -26,7 +26,7 @@ export interface SwitchActiveTenantProps {
 	/** Callback fired when tenant selection changes */
 	onTenantChange?: (tenantId: string) => void;
 	/** Callback fired when "Create Tenant" is clicked */
-	onCreateTenant?: () => void;
+	onCreateTenant?: () => void | Promise<void>;
 	/** Label for the create tenant option */
 	createTenantLabel?: string;
 }
@@ -60,7 +60,7 @@ export function SwitchActiveTenant({
 
 	const handleTenantChange = async (value: string) => {
 		if (value === CREATE_TENANT_VALUE) {
-			onCreateTenant?.();
+			await onCreateTenant?.();
 			return;
 		}
 

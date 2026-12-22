@@ -1,6 +1,6 @@
 -- CreateTable
 CREATE TABLE "projects" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "tenant_id" UUID NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT,
