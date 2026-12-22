@@ -120,7 +120,9 @@ describe("localPostgrestIsReady", () => {
 		});
 		servers.push(server);
 
-		expect(await localPostgrestIsReady(`http://127.0.0.1:${server.port}`)).toBe(true);
+		expect(await localPostgrestIsReady(`http://127.0.0.1:${server.port}`)).toBe(
+			true,
+		);
 	});
 
 	it("returns false while PostgREST is still loading", async () => {
@@ -130,7 +132,9 @@ describe("localPostgrestIsReady", () => {
 		});
 		servers.push(server);
 
-		expect(await localPostgrestIsReady(`http://127.0.0.1:${server.port}`)).toBe(false);
+		expect(await localPostgrestIsReady(`http://127.0.0.1:${server.port}`)).toBe(
+			false,
+		);
 	});
 });
 

@@ -59,7 +59,7 @@ test("pinVersionsInToml uncomments the template [versions] block with the given 
 		perm: "v25.4.0",
 	});
 
-	expect(out).toContain('[versions]');
+	expect(out).toContain("[versions]");
 	expect(out).toContain('auth = "v25.4.0"');
 	expect(out).toContain('api = "0.21.0"');
 	expect(out).toContain('perm = "v25.4.0"');

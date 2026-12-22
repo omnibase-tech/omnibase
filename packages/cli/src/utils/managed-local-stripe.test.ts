@@ -18,9 +18,9 @@ import {
 import { getLocalStripeBranchState } from "./local-stripe-state";
 import {
 	CREATE_LOCAL_PROJECT_CHOICE,
+	ensureLocalWebhookSecret,
 	type ManagedHostingClient,
 	type ManagedProject,
-	ensureLocalWebhookSecret,
 	managedHostingUrlForDocker,
 	prepareManagedLocalStripe,
 } from "./managed-local-stripe";

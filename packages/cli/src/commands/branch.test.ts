@@ -52,10 +52,27 @@ describe("listed cloud branches", () => {
 				{ id: "2", name: "local-key", status: "active", type: "local" },
 				{ id: "3", name: "pr-1", status: "provisioning", type: "deployed" },
 				{ id: "4", name: "failed-branch", status: "failed", type: "deployed" },
-				{ id: "5", name: "deleted-branch", status: "deleted", type: "deployed" },
-				{ id: "6", name: "failed-deletion", status: "failed_deletion", type: "deployed" },
-				{ id: "7", name: "suspended-branch", status: "suspended", type: "deployed" },
-			].filter(isListedCloudBranch).map((branch) => branch.id),
+				{
+					id: "5",
+					name: "deleted-branch",
+					status: "deleted",
+					type: "deployed",
+				},
+				{
+					id: "6",
+					name: "failed-deletion",
+					status: "failed_deletion",
+					type: "deployed",
+				},
+				{
+					id: "7",
+					name: "suspended-branch",
+					status: "suspended",
+					type: "deployed",
+				},
+			]
+				.filter(isListedCloudBranch)
+				.map((branch) => branch.id),
 		).toEqual(["1"]);
 	});
 });

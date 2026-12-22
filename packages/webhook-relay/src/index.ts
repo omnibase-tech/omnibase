@@ -56,8 +56,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): RelayConfig {
 			Number.parseInt(env.WEBHOOK_RELAY_RECONNECT_MIN_MS ?? "250", 10) || 250,
 		reconnectMaxMs:
 			Number.parseInt(env.WEBHOOK_RELAY_RECONNECT_MAX_MS ?? "5000", 10) || 5000,
-		concurrency:
-			Number.parseInt(env.WEBHOOK_RELAY_CONCURRENCY ?? "8", 10) || 8,
+		concurrency: Number.parseInt(env.WEBHOOK_RELAY_CONCURRENCY ?? "8", 10) || 8,
 		queueSize:
 			Number.parseInt(env.WEBHOOK_RELAY_QUEUE_SIZE ?? "1024", 10) || 1024,
 	};
@@ -170,7 +169,8 @@ export async function forwardEvent(
 				error: error instanceof Error ? error.message : String(error),
 			});
 		}
-		if (attempt < config.maxAttempts) await sleep(config.attemptDelayMs * attempt);
+		if (attempt < config.maxAttempts)
+			await sleep(config.attemptDelayMs * attempt);
 	}
 	log("error", "webhook_relay.forward_dropped", {
 		attempts: config.maxAttempts,
@@ -302,7 +302,10 @@ export async function runStream(
 	dispatcher.close();
 }
 
-function waitWithAbort(promise: Promise<void>, signal: AbortSignal): Promise<void> {
+function waitWithAbort(
+	promise: Promise<void>,
+	signal: AbortSignal,
+): Promise<void> {
 	if (signal.aborted) return Promise.resolve();
 	return new Promise((resolve) => {
 		const done = () => {

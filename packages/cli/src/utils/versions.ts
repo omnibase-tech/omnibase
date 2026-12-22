@@ -118,7 +118,15 @@ export function pinVersionsInToml(
 		const key = line.split("=")[0]?.trim();
 		if (!key) continue;
 		seen.add(key);
-		merged.push(`${key} = "${versions[key] ?? line.slice(line.indexOf("=") + 1).trim().replace(/^"|"$/g, "")}"`);
+		merged.push(
+			`${key} = "${
+				versions[key] ??
+				line
+					.slice(line.indexOf("=") + 1)
+					.trim()
+					.replace(/^"|"$/g, "")
+			}"`,
+		);
 	}
 	for (const key of keys) {
 		if (!seen.has(key)) merged.push(`${key} = "${versions[key]}"`);
