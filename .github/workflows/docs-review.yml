@@ -69,7 +69,6 @@ jobs:
       BASE_REF: ${{ needs.resolve.outputs.base_ref }}
       MODEL: opencode-go/deepseek-v4.1-flash
       OPENCODE_VERSION: 1.19.6
-      MARKER: "<!-- docs-review -->"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,7 +114,6 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            echo "$MARKER"
             if grep -qs '[^[:space:]]' "$RUNNER_TEMP/review.md"; then
               cat "$RUNNER_TEMP/review.md"
             else
@@ -128,10 +126,4 @@ jobs:
               ' "$RUNNER_TEMP/events.jsonl" || true
             fi
           } > "$RUNNER_TEMP/comment.md"
-          COMMENT_ID=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" --paginate \
-            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARKER\"))) | .id" | tail -n 1)
-          if [ -n "$COMMENT_ID" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$COMMENT_ID" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
-          else
-            gh api "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
-          fi
+          gh api "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
