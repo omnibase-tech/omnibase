@@ -22,8 +22,11 @@ export async function logout(): Promise<never> {
 		}
 	}
 
-	store.delete(SESSION_TOKEN_COOKIE);
-	store.delete(OIDC_INIT_CODE_COOKIE);
+	const domain = process.env.OMNIBASE_COOKIE_DOMAIN;
+	for (const name of [SESSION_TOKEN_COOKIE, OIDC_INIT_CODE_COOKIE]) {
+		store.delete(name);
+		if (domain) store.delete({ name, domain, path: "/" });
+	}
 	redirect("/auth/login");
 }
 

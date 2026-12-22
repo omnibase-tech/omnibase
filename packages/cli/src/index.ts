@@ -281,7 +281,6 @@ program
 			}
 
 			logger.start("Initializing omnibase project...");
-			createTemplateFiles(currentDir);
 			if (selection) {
 				logger.update(`Downloading ${selection.name} template...`);
 				await installTemplate({
@@ -289,6 +288,8 @@ program
 					targetDir: currentDir,
 					ref: selection.ref,
 				});
+			} else {
+				createTemplateFiles(currentDir);
 			}
 			ensureLocalEnvFile(currentDir);
 			let stripeKeysSaved = false;
@@ -365,6 +366,16 @@ program
 
 			const root = findOmnibaseRoot();
 			const config = loadConfig(root);
+			const localEnv = loadLocalEnvironment(root);
+			const localApiUrl = localEnv.omnibaseApiUrl || LOCAL_API_URL;
+			if (
+				(await localApiIsReady(localApiUrl)) &&
+				!isComposeServiceRunning("rest-api")
+			) {
+				throw new Error(
+					`Another Omnibase instance is already running at ${localApiUrl}. Stop it before starting this project.`,
+				);
+			}
 			const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
 			const stripeMode = await ensureStartStripeMode(root, { interactive });
 			let composeEnv: Pick<
@@ -410,15 +421,6 @@ program
 				);
 			}
 			const versions = await resolvePlatformVersions(config);
-
-			if (
-				(await localApiIsReady(LOCAL_API_URL)) &&
-				!isComposeServiceRunning("rest-api")
-			) {
-				throw new Error(
-					`Another Omnibase instance is already running at ${LOCAL_API_URL}. Stop it before starting this project.`,
-				);
-			}
 
 			logger.log(
 				`Versions: api ${versions.api}, auth ${versions.auth}, perm ${versions.perm}, postgrest ${versions.postgrest}, postgres ${versions.postgres}`,

@@ -48,7 +48,7 @@ func (s *Service) Pull(ctx context.Context) (*StripeConfiguration, error) {
 	}
 
 	var configWebhooks []WebhookEndpointConfig
-	if !s.stripe.IsManaged() {
+	if !s.isManaged() {
 		webhookParams := &stripe.WebhookEndpointListParams{}
 		webhookParams.Limit = stripe.Int64(100)
 		s.stripe.ApplyAccount(webhookParams)
@@ -67,6 +67,30 @@ func (s *Service) Pull(ctx context.Context) (*StripeConfiguration, error) {
 				URL:     ep.URL,
 				Events:  events,
 				Connect: ep.Application != "",
+			})
+		}
+	} else if s.repo != nil {
+		rows, err := s.repo.ListStripeWebhooks(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("%w: webhooks: %w", PullConfigError, err)
+		}
+		applied, _ := s.loadAppliedConfig(ctx)
+		appliedIDsByURL := make(map[string]string)
+		if applied != nil {
+			for _, webhook := range applied.Webhooks {
+				appliedIDsByURL[webhook.URL] = webhook.ID
+			}
+		}
+		for _, row := range rows {
+			id := appliedIDsByURL[row.Url]
+			if id == "" {
+				id = row.StripeID
+			}
+			configWebhooks = append(configWebhooks, WebhookEndpointConfig{
+				ID:      id,
+				URL:     row.Url,
+				Events:  row.Events,
+				Connect: row.Connect,
 			})
 		}
 	}

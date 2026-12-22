@@ -795,3 +795,36 @@ func TestStatusReportsWebhookMetadataDrift(t *testing.T) {
 	require.Equal(t, 1, status.Summary.Drift)
 	require.Contains(t, status.Drift, ConfigStatusEntry{Kind: statusKindWebhook, ID: "webhook_a", Name: "https://example.com/hook", State: statusStateModified, Reason: "apply_mismatch,disabled", StripeID: "we_a"})
 }
+
+func TestListStatusWebhooksManagedKeysRowsByConfigID(t *testing.T) {
+	repo := repomock.NewMockQuerier(t)
+	repo.EXPECT().ListStripeWebhooks(mock.Anything).Return([]repository.ListStripeWebhooksRow{{
+		StripeID: "we_managed",
+		Url:      "https://example.com/hook",
+		Events:   []string{"invoice.paid"},
+		Connect:  false,
+	}}, nil).Once()
+
+	service := &Service{
+		repo: repo,
+		stripe: stripe_client.New(config.StripeConfig{
+			IsManaged:  true,
+			ProxyURL:   "http://proxy",
+			ProxyToken: "token",
+			BranchID:   "branch",
+			SecretKey:  "sk_test",
+		}),
+		managed: &ManagedHostingClient{},
+	}
+	desired := &StripeConfiguration{Webhooks: []WebhookEndpointConfig{{
+		ID:     "invoice_paid",
+		URL:    "https://example.com/hook",
+		Events: []string{"invoice.paid"},
+	}}}
+
+	actual, err := service.listStatusWebhooks(context.Background(), desired, desired)
+	require.NoError(t, err)
+	require.Contains(t, actual, "invoice_paid")
+	require.NotContains(t, actual, "https://example.com/hook")
+	require.Equal(t, "we_managed", actual["invoice_paid"].ID)
+}

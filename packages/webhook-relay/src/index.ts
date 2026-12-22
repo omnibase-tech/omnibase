@@ -12,6 +12,8 @@ export interface RelayConfig {
 	attemptDelayMs: number;
 	reconnectMinMs: number;
 	reconnectMaxMs: number;
+	concurrency: number;
+	queueSize: number;
 }
 
 interface RelayState {
@@ -19,6 +21,7 @@ interface RelayState {
 	lastEventAt: string | null;
 	forwarded: number;
 	failed: number;
+	dropped: number;
 }
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): RelayConfig {
@@ -53,6 +56,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): RelayConfig {
 			Number.parseInt(env.WEBHOOK_RELAY_RECONNECT_MIN_MS ?? "250", 10) || 250,
 		reconnectMaxMs:
 			Number.parseInt(env.WEBHOOK_RELAY_RECONNECT_MAX_MS ?? "5000", 10) || 5000,
+		concurrency:
+			Number.parseInt(env.WEBHOOK_RELAY_CONCURRENCY ?? "8", 10) || 8,
+		queueSize:
+			Number.parseInt(env.WEBHOOK_RELAY_QUEUE_SIZE ?? "1024", 10) || 1024,
 	};
 }
 
@@ -118,10 +125,16 @@ export async function forwardEvent(
 	payload: string,
 	fetchImpl: typeof fetch = fetch,
 	sleep: (ms: number) => Promise<void> = defaultSleep,
+	parentSignal?: AbortSignal,
 ): Promise<boolean> {
 	const signature = signStripePayload(payload, config.signingSecret);
 	for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
+		if (parentSignal?.aborted) return false;
 		try {
+			const timeout = AbortSignal.timeout(10_000);
+			const occupied = parentSignal
+				? AbortSignal.any([parentSignal, timeout])
+				: timeout;
 			const response = await fetchImpl(config.forwardUrl, {
 				method: "POST",
 				headers: {
@@ -129,7 +142,7 @@ export async function forwardEvent(
 					"Stripe-Signature": signature,
 				},
 				body: payload,
-				signal: AbortSignal.timeout(10_000),
+				signal: occupied,
 			});
 			if (response.ok) {
 				await response.body?.cancel();
@@ -157,13 +170,79 @@ export async function forwardEvent(
 				error: error instanceof Error ? error.message : String(error),
 			});
 		}
-		if (attempt < config.maxAttempts)
-			await sleep(config.attemptDelayMs * attempt);
+		if (attempt < config.maxAttempts) await sleep(config.attemptDelayMs * attempt);
 	}
 	log("error", "webhook_relay.forward_dropped", {
 		attempts: config.maxAttempts,
 	});
 	return false;
+}
+
+export class ForwardDispatcher {
+	private readonly queue: string[] = [];
+	private active = 0;
+	private closed = false;
+
+	constructor(
+		private readonly config: RelayConfig,
+		private readonly state: RelayState,
+		private readonly fetchImpl: typeof fetch,
+		private readonly sleep: (ms: number) => Promise<void>,
+		private readonly signal: AbortSignal,
+	) {}
+
+	enqueue(payload: string): boolean {
+		if (this.closed || this.signal.aborted) return false;
+		if (this.queue.length >= this.config.queueSize) {
+			this.state.dropped++;
+			log("warn", "webhook_relay.queue_full", {
+				queue_size: this.config.queueSize,
+				dropped: this.state.dropped,
+			});
+			return false;
+		}
+		this.queue.push(payload);
+		this.pump();
+		return true;
+	}
+
+	close(): void {
+		this.closed = true;
+		this.queue.length = 0;
+	}
+
+	private pump(): void {
+		while (
+			!this.closed &&
+			this.active < this.config.concurrency &&
+			this.queue.length > 0
+		) {
+			const payload = this.queue.shift();
+			if (payload === undefined) break;
+			this.active++;
+			void forwardEvent(
+				this.config,
+				payload,
+				this.fetchImpl,
+				this.sleep,
+				this.signal,
+			)
+				.then((delivered) => {
+					if (delivered) this.state.forwarded++;
+					else if (!this.signal.aborted) this.state.failed++;
+				})
+				.catch((error) => {
+					this.state.failed++;
+					log("error", "webhook_relay.forward_error", {
+						error: error instanceof Error ? error.message : String(error),
+					});
+				})
+				.finally(() => {
+					this.active--;
+					this.pump();
+				});
+		}
+	}
 }
 
 export async function runStream(
@@ -174,6 +253,13 @@ export async function runStream(
 	sleep: (ms: number) => Promise<void> = defaultSleep,
 ): Promise<void> {
 	let backoff = config.reconnectMinMs;
+	const dispatcher = new ForwardDispatcher(
+		config,
+		state,
+		fetchImpl,
+		sleep,
+		signal,
+	);
 	const streamUrl = `${config.managedHostingUrl}/api/v1/webhooks/stripe/stream`;
 	while (!signal.aborted) {
 		try {
@@ -198,9 +284,7 @@ export async function runStream(
 			)) {
 				if (signal.aborted) break;
 				state.lastEventAt = new Date().toISOString();
-				const delivered = await forwardEvent(config, payload, fetchImpl, sleep);
-				if (delivered) state.forwarded++;
-				else state.failed++;
+				dispatcher.enqueue(payload);
 			}
 		} catch (error) {
 			if (signal.aborted) break;
@@ -212,9 +296,22 @@ export async function runStream(
 			state.connected = false;
 		}
 		if (signal.aborted) break;
-		await sleep(backoff);
+		await waitWithAbort(sleep(backoff), signal);
 		backoff = Math.min(backoff * 2, config.reconnectMaxMs);
 	}
+	dispatcher.close();
+}
+
+function waitWithAbort(promise: Promise<void>, signal: AbortSignal): Promise<void> {
+	if (signal.aborted) return Promise.resolve();
+	return new Promise((resolve) => {
+		const done = () => {
+			signal.removeEventListener("abort", done);
+			resolve();
+		};
+		signal.addEventListener("abort", done, { once: true });
+		void promise.finally(done);
+	});
 }
 
 export function startHealthServer(port: number, state: RelayState): Server {
@@ -222,6 +319,19 @@ export function startHealthServer(port: number, state: RelayState): Server {
 		if (request.url === "/health") {
 			response.writeHead(200, { "Content-Type": "application/json" });
 			response.end(JSON.stringify({ status: "ok", ...state }));
+			return;
+		}
+		if (request.url === "/ready") {
+			const ready = state.connected;
+			response.writeHead(ready ? 200 : 503, {
+				"Content-Type": "application/json",
+			});
+			response.end(
+				JSON.stringify({
+					status: ready ? "ready" : "disconnected",
+					...state,
+				}),
+			);
 			return;
 		}
 		response.writeHead(404);
@@ -252,10 +362,14 @@ async function main(): Promise<void> {
 		lastEventAt: null,
 		forwarded: 0,
 		failed: 0,
+		dropped: 0,
 	};
-	startHealthServer(config.port, state);
+	const server = startHealthServer(config.port, state);
 	const abort = new AbortController();
-	const stop = (): void => abort.abort();
+	const stop = (): void => {
+		abort.abort();
+		server.close();
+	};
 	process.once("SIGTERM", stop);
 	process.once("SIGINT", stop);
 	log("info", "webhook_relay.starting", {
@@ -264,6 +378,7 @@ async function main(): Promise<void> {
 		port: config.port,
 	});
 	await runStream(config, abort.signal, state);
+	server.close();
 }
 
 if (import.meta.main) {

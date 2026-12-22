@@ -80,14 +80,14 @@ func (s *Service) Status(ctx context.Context, desired *StripeConfiguration) (*Co
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ConfigStatusError, err)
 	}
-	actualWebhooks, err := s.listStatusWebhooks(ctx, desired)
+	actualWebhooks, err := s.listStatusWebhooks(ctx, desired, applied)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ConfigStatusError, err)
 	}
 
 	status := &ConfigStatus{
 		Pending:   pendingStatus(desired, applied),
-		Drift:     driftStatus(applied, live, actualWebhooks, s.managed == nil),
+		Drift:     driftStatus(applied, live, actualWebhooks, !s.isManaged()),
 		Untracked: untrackedStatus(desired, applied, live, actualWebhooks),
 	}
 	sortStatusEntries(status.Pending)
@@ -173,17 +173,30 @@ func (s *Service) listLiveState(ctx context.Context) (*liveState, error) {
 	return state, nil
 }
 
-func (s *Service) listStatusWebhooks(ctx context.Context, desired *StripeConfiguration) (map[string]StripeWebhookInfo, error) {
-	if s.managed == nil {
+func (s *Service) listStatusWebhooks(ctx context.Context, desired, applied *StripeConfiguration) (map[string]StripeWebhookInfo, error) {
+	if !s.isManaged() {
 		return s.listManagedWebhooks(ctx, desired)
 	}
 	rows, err := s.repo.ListStripeWebhooks(ctx)
 	if err != nil {
 		return nil, err
 	}
+	webhookKeysByURL := make(map[string]string, len(desired.Webhooks)+len(applied.Webhooks))
+	for _, webhook := range desired.Webhooks {
+		webhookKeysByURL[webhook.URL] = desiredWebhookKey(webhook)
+	}
+	for _, webhook := range applied.Webhooks {
+		if _, ok := webhookKeysByURL[webhook.URL]; !ok {
+			webhookKeysByURL[webhook.URL] = desiredWebhookKey(webhook)
+		}
+	}
 	out := make(map[string]StripeWebhookInfo, len(rows))
 	for _, row := range rows {
-		out[row.Url] = StripeWebhookInfo{
+		key := webhookKeysByURL[row.Url]
+		if key == "" {
+			key = row.Url
+		}
+		out[key] = StripeWebhookInfo{
 			ID:      row.StripeID,
 			URL:     row.Url,
 			Events:  row.Events,

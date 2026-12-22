@@ -219,10 +219,8 @@ export function buildEffectiveEnvFile(
 		appended +
 		"\n";
 
-	const effectivePath = path.join(
-		os.tmpdir(),
-		`omnibase-${getProjectName()}-${envName}.env`,
-	);
+	const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omnibase-env-"));
+	const effectivePath = path.join(tempDir, `${envName}.env`);
 	fs.writeFileSync(effectivePath, body, { mode: 0o600 });
 
 	return effectivePath;

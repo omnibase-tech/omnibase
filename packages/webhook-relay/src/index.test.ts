@@ -20,6 +20,8 @@ function configOf(overrides: Partial<RelayConfig> = {}): RelayConfig {
 		attemptDelayMs: 1,
 		reconnectMinMs: 1,
 		reconnectMaxMs: 5,
+		concurrency: 8,
+		queueSize: 1024,
 		...overrides,
 	};
 }
@@ -159,6 +161,7 @@ test("runStream subscribes with branch auth and forwards events", async () => {
 		lastEventAt: null,
 		forwarded: 0,
 		failed: 0,
+		dropped: 0,
 	};
 	let streamHeaders = new Headers();
 	let forwardBody = "";
@@ -201,5 +204,8 @@ test("runStream subscribes with branch auth and forwards events", async () => {
 	expect(forwardUrl).toBe("http://app/hook");
 	expect(forwardBody).toBe('{"id":"evt_stream"}');
 	expect(forwardSignature).toContain("v1=");
+	for (let i = 0; i < 50 && state.forwarded < 1; i++) {
+		await new Promise((resolve) => setTimeout(resolve, 10));
+	}
 	expect(state.forwarded).toBe(1);
 });

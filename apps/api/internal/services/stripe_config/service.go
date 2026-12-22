@@ -26,6 +26,10 @@ type Deps struct {
 	Managed    *ManagedHostingClient
 }
 
+func (s *Service) isManaged() bool {
+	return s.stripe != nil && s.stripe.IsManaged()
+}
+
 func New(deps Deps) *Service {
 	return &Service{
 		repo:       deps.Repo,

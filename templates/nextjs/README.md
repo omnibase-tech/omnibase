@@ -9,9 +9,10 @@ This is a Next.js App Router SaaS starter built on `@omnibase/sdk` and the Omnib
 ```bash
 bun install
 omnibase start
+bun run dev
 ```
 
-`omnibase start` starts the local Omnibase control plane and spawns the Next.js dev server on `http://localhost:3000`.
+`omnibase start` preflights and starts the local Omnibase control plane, then exits. Run `bun run dev` separately to start the Next.js dev server on `http://localhost:3000`.
 
 ## Key files
 

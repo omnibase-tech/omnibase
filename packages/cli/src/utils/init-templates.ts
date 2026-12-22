@@ -116,18 +116,23 @@ async function fetchTemplateMetadata(
 export async function fetchTemplates(
 	fetchFn: FetchFn = fetch,
 ): Promise<TemplateInfo[]> {
-	const res = await fetchFn(
-		`https://api.github.com/repos/${TEMPLATE_REPOSITORY}/git/matching-refs/tags/template-`,
-		{
-			headers: { Accept: "application/vnd.github+json" },
-			signal: AbortSignal.timeout(10_000),
-		},
-	);
-	if (!res.ok) {
-		throw new Error(`Failed to list templates (${res.status})`);
+	const refs: Array<{ ref?: string }> = [];
+	for (let page = 1; page <= 20; page++) {
+		const res = await fetchFn(
+			`https://api.github.com/repos/${TEMPLATE_REPOSITORY}/git/matching-refs/tags/template-?per_page=100&page=${page}`,
+			{
+				headers: { Accept: "application/vnd.github+json" },
+				signal: AbortSignal.timeout(10_000),
+			},
+		);
+		if (!res.ok) {
+			throw new Error(`Failed to list templates (${res.status})`);
+		}
+		const pageRefs = (await res.json()) as Array<{ ref?: string }>;
+		refs.push(...pageRefs);
+		if (pageRefs.length < 100) break;
 	}
 
-	const refs = (await res.json()) as Array<{ ref?: string }>;
 	const tags = refs
 		.map((entry) => entry.ref?.replace(/^refs\/tags\//, ""))
 		.filter((tag): tag is string => Boolean(tag));

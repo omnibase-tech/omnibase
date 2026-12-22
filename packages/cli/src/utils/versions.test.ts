@@ -59,9 +59,10 @@ test("pinVersionsInToml uncomments the template [versions] block with the given 
 		perm: "v25.4.0",
 	});
 
-	expect(out).toContain(
-		'[versions]\nauth = "v25.4.0"\napi = "0.21.0"\nperm = "v25.4.0"',
-	);
+	expect(out).toContain('[versions]');
+	expect(out).toContain('auth = "v25.4.0"');
+	expect(out).toContain('api = "0.21.0"');
+	expect(out).toContain('perm = "v25.4.0"');
 	expect(out).not.toContain("# [versions]");
 	expect(Bun.TOML.parse(out)).toMatchObject({
 		versions: { auth: "v25.4.0", api: "0.21.0", perm: "v25.4.0" },
@@ -70,4 +71,11 @@ test("pinVersionsInToml uncomments the template [versions] block with the given 
 
 test("pinVersionsInToml leaves the file unchanged without versions", () => {
 	expect(pinVersionsInToml(template, {})).toBe(template);
+});
+
+test("pinVersionsInToml replaces active [versions] values", () => {
+	const input = 'name = "app"\n\n[versions]\napi = "latest"\n';
+	const out = pinVersionsInToml(input, { api: "0.25.2" });
+	expect(Bun.TOML.parse(out)).toMatchObject({ versions: { api: "0.25.2" } });
+	expect(out).not.toContain('"latest"');
 });

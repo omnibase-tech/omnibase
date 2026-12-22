@@ -14,10 +14,13 @@ This project is a Next.js App Router SaaS starter on Omnibase.
 
 ```bash
 bun install
+bun run dev
 bun run typecheck
 bun run build
 omnibase start
 ```
+
+Run `omnibase start` for the local control plane, then `bun run dev` for the Next.js app.
 
 ## Conventions
 

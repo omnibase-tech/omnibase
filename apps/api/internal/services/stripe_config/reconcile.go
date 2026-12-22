@@ -148,7 +148,7 @@ func (s *Service) reconcile(ctx context.Context, config *StripeConfiguration, st
 		return nil, err
 	}
 
-	if s.managed == nil {
+	if !s.isManaged() {
 		actualWebhooks, err := s.listManagedWebhooks(ctx, config)
 		if err != nil {
 			return nil, err

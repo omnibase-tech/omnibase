@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"time"
 
 	"api/internal/config"
@@ -89,7 +90,7 @@ func (c *ManagedHostingClient) ReplaceWebhooks(ctx context.Context, webhooks []R
 
 func (c *ManagedHostingClient) DeleteWebhook(ctx context.Context, webhookID string) error {
 	httpReq, err := http.NewRequestWithContext(ctx, "DELETE",
-		c.baseURL+"/api/v1/stripe/webhooks/"+webhookID, nil)
+		c.baseURL+"/api/v1/stripe/webhooks/"+url.PathEscape(webhookID), nil)
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)
 	}

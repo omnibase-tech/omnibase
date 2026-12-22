@@ -32,7 +32,8 @@ export function upsertEnvFile(
 	const pending: Array<[string, string]> = [];
 
 	for (const [key, value] of Object.entries(entries)) {
-		if (Object.keys(env).includes(key) && env[key] !== undefined) {
+		const current = env[key]?.trim();
+		if (current && current.toLowerCase() !== "placeholder") {
 			skipped.push(key);
 			continue;
 		}

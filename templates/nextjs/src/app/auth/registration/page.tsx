@@ -1,5 +1,6 @@
 import type { AuthFlow } from "@omnibase/sdk";
 import { RegistrationForm } from "@omnibase/shadcn";
+import { redirect } from "next/navigation";
 import { formDataToSubmitBody, handleAuthFlowResult } from "@/lib/auth";
 import { safeReturnTo, withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
@@ -16,18 +17,17 @@ export default async function RegisterPage({
 		process.env.NEXT_PUBLIC_WEBSITE_URL ?? "http://127.0.0.1:3000";
 
 	let flow: AuthFlow;
-	if (flowId) {
-		flow = await omnibase.auth.getAuthFlow({
-			type: "registration",
-			id: flowId,
-		});
-	} else {
-		flow = await omnibase.auth.createAuthFlow({
-			type: "registration",
-			body: {
-				returnTo: `${websiteUrl}${withReturnTo("/auth/callback", returnTo)}`,
-			},
-		});
+	try {
+		flow = flowId
+			? await omnibase.auth.getAuthFlow({ type: "registration", id: flowId })
+			: await omnibase.auth.createAuthFlow({
+					type: "registration",
+					body: {
+						returnTo: `${websiteUrl}${withReturnTo("/auth/callback", returnTo)}`,
+					},
+				});
+	} catch {
+		redirect(withReturnTo("/auth/login", returnTo));
 	}
 
 	return (
