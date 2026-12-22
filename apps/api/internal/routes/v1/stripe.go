@@ -33,10 +33,19 @@ func SetUpStripeRoutes(group *gin.RouterGroup, root *gin.RouterGroup, api huma.A
 		encryptionSvc = svc
 	}
 	stripeClient := stripe_client.New(cfg.StripeConfig)
+	if cfg.StripeConfig.IsManaged && !stripeClient.IsManaged() {
+		logger.Logger.Error("STRIPE_MANAGED enabled without managed proxy configuration")
+		panic("STRIPE_MANAGED=true requires MANAGED_HOSTING_API_URL, INTERNAL_SERVICE_TOKEN, and MANAGED_BRANCH_ID")
+	}
+	var managedClient *stripe_config.ManagedHostingClient
+	if stripeClient.IsManaged() {
+		managedClient = stripe_config.NewManagedHostingClient(&cfg.ManagedHostingConfig)
+	}
 	stripeConfigSvc := stripe_config.New(stripe_config.Deps{
 		Repo:       repo,
 		Stripe:     stripeClient,
 		Encryption: encryptionSvc,
+		Managed:    managedClient,
 	})
 	billingSvc := billing.New(billing.Deps{
 		Repo:   repo,

@@ -4,7 +4,7 @@ title: "Cloud"
 
 ## Summary
 
-Manage OmniBase Cloud
+Manage Omnibase Cloud
 
 ## Usage
 
@@ -14,7 +14,7 @@ omnibase cloud
 
 ## Description
 
-Manage OmniBase Cloud — profile authentication, branch provisioning, Cloudflare Workers deployments, custom domains, and environment config.
+Manage Omnibase Cloud — profile authentication, branch provisioning, Cloudflare Workers deployments, custom domains, and environment config.
 
 Start with `login` to authenticate with an API key and create a profile, then `workers deploy` to ship deployments and `env push` to sync omnibase.toml config to a branch.
 

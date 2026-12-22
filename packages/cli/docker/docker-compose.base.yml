@@ -84,7 +84,7 @@ services:
       - SERVE_PUBLIC_BASE_URL=${SERVE_PUBLIC_BASE_URL:-http://127.0.0.1:4433}
       - COURIER_SMTP_CONNECTION_URI=${COURIER_SMTP_CONNECTION_URI:-smtp://mailpit:1025?disable_starttls=true}
       - COURIER_SMTP_FROM_ADDRESS=${COURIER_SMTP_FROM_ADDRESS:-no-reply@omnibase.tech}
-      - COURIER_SMTP_FROM_NAME=${COURIER_SMTP_FROM_NAME:-OmniBase Auth}
+      - COURIER_SMTP_FROM_NAME=${COURIER_SMTP_FROM_NAME:-Omnibase Auth}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -190,6 +190,8 @@ services:
         condition: service_healthy
     networks:
       - app-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
     environment:
       # Application
@@ -242,12 +244,37 @@ services:
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
       - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
       - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - STRIPE_MANAGED=${STRIPE_MANAGED:-false}
+      - OMNIBASE_MANAGED=${OMNIBASE_MANAGED:-false}
+      - MANAGED_HOSTING_API_URL=${MANAGED_HOSTING_API_URL:-}
+      - MANAGED_BRANCH_ID=${MANAGED_BRANCH_ID:-}
+      - INTERNAL_SERVICE_TOKEN=${INTERNAL_SERVICE_TOKEN:-}
 
       - ENV=${ENV:-development}
       - LOG_LEVEL=${LOG_LEVEL:-TRACE}
       - LOG_FORMAT=${LOG_FORMAT:-pretty}
 
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-*}
+
+  webhook-relay:
+    image: ghcr.io/omnibase-tech/webhook-relay:latest
+    profiles: ["managed-stripe"]
+    depends_on:
+      - rest-api
+    networks:
+      - app-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    environment:
+      - MANAGED_HOSTING_API_URL=${MANAGED_HOSTING_API_URL:-}
+      - MANAGED_BRANCH_ID=${MANAGED_BRANCH_ID:-}
+      - INTERNAL_SERVICE_TOKEN=${INTERNAL_SERVICE_TOKEN:-}
+      - WEBHOOK_FORWARD_URL=${WEBHOOK_RELAY_FORWARD_URL:-}
+      - WEBHOOK_FORWARD_TARGETS=${WEBHOOK_RELAY_FORWARD_TARGETS:-}
+      - STRIPE_WEBHOOK_SECRET=${WEBHOOK_RELAY_SIGNING_SECRET:-}
+      - PORT=8090
+      - LOG_LEVEL=${LOG_LEVEL:-info}
 
   permissions-migrate:
     image: oryd/keto:v25.4.0

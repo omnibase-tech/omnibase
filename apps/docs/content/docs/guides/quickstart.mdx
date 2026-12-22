@@ -57,12 +57,29 @@ my-app/
     ├── email/               # Kratos courier + HTML email templates
     ├── permissions/         # RBAC namespaces
     ├── stripe/              # Stripe product/price config (*.config.json)
-    └── workers/             # Sample worker for `omnibase start`
+    └── workers/             # Sample worker for the empty scaffold
 ```
 
 <Callout type="info">
-The scaffolder also drops in a sample `omnibase/workers/` Cloudflare Worker so `omnibase start` has something to run out of the box. For real projects you'll usually delete it and point `[[deployments]]` at your own wrangler apps instead.
+The empty scaffold includes a sample `omnibase/workers/` Cloudflare Worker. Starter templates such as `nextjs` bring their own app files and layout instead. `omnibase start` does not start app dev servers; run your app separately with its own dev command (for example `bun run dev`).
 </Callout>
+
+`omnibase init` can scaffold an empty project or a published starter template. Use the interactive picker, or pass `--template`:
+
+```bash
+omnibase init                          # interactive template + Stripe mode picker
+omnibase init my-app --template nextjs --yes
+omnibase init --template nextjs --ref main
+```
+
+Options:
+- `[dir]` — target directory (defaults to the current directory)
+- `--template <name>` — start from a template; `nextjs` is the Next.js SaaS starter with auth, onboarding/workspaces, members, projects, uploads, and billing
+- `--ref <ref>` — use a template from a branch/commit (for unreleased changes)
+- `--yes` — accept defaults for non-interactive runs
+- `--stripe-self-managed` — choose self-managed local Stripe instead of cloud mode
+
+Interactive `init` also asks for the local Stripe mode and writes `[local.stripe].mode = "cloud"` or `"self-managed"` to `omnibase.toml`.
 
 The heart of your project is `omnibase/omnibase.toml`. It declares which apps to deploy, the auth settings, and which service versions to use:
 
@@ -71,8 +88,7 @@ project_id = "..." # set when you create a cloud project
 
 [[deployments]]
 name = "api"
-path = "../apps/api"        # any dir with a wrangler.toml + `bun run dev`
-port = 8787                 # optional; defaults to 8787 + deployment index
+path = "../apps/api"        # any dir with a wrangler.toml for workers deploy
 
 [auth.selfservice]
 default_browser_return_url = "http://127.0.0.1:3000"
@@ -101,7 +117,7 @@ WEBSITE_URL=http://127.0.0.1:3000
 COOKIE_SECRET=change-this-to-a-secure-random-string
 CIPHER_SECRET=32-character-secret-for-encryption
 
-# Stripe (get keys from https://dashboard.stripe.com/apikeys)
+# Stripe (self-managed mode only; cloud mode uses the managed sandbox)
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_PUBLISHABLE_KEY=pk_test_...
 ```
@@ -120,16 +136,15 @@ For other environments (a branch, staging, prod) create a matching file — `omn
 
 ## 4. Start Services
 
-Launch everything with a single command:
+Start the control plane:
 
 ```bash
 omnibase start
 ```
 
-`omnibase start` runs in the foreground and streams logs; press Ctrl+C to stop everything, or use `omnibase start -d` to run the containers in the background (stop them with `omnibase stop`). It does two things:
+`omnibase start` pulls the pinned images, starts the control-plane containers detached with Docker Compose, waits for `/health/ready`, prints the summary, and exits. It does not stream logs or spawn your app dev servers; run your app separately (for example `bun run dev` in the template/project directory).
 
-1. **Starts the control plane** with Docker Compose — Postgres + PgBouncer, the REST API, Auth (Kratos), Permissions (Keto), PostgREST, Mailpit (email), RustFS (S3-compatible storage), and Adminer, then runs database migrations.
-2. **Spawns a dev server** (`bun run dev`) for every deployment in `omnibase.toml`, on ports starting at `8787`.
+The control plane includes Postgres + PgBouncer, the REST API, Auth (Kratos), Permissions (Keto), PostgREST, Mailpit (email), RustFS (S3-compatible storage), and Adminer.
 
 | Service | URL |
 |---------|-----|
@@ -139,7 +154,7 @@ omnibase start
 | Adminer (DB UI) | `http://localhost:8081` |
 | RustFS console (storage) | `http://localhost:9001` |
 | Mailpit (email UI) | `http://localhost:8025` |
-| Your deployments | `http://localhost:8787`+ |
+| Your app | your own dev server (for example `http://localhost:3000`) |
 
 Wait for the health check to pass:
 
@@ -150,7 +165,7 @@ curl http://localhost:8080/health/ready
 
 <Cards>
   <Card href="/cli/start" title="`omnibase start` Reference" icon={<Play />}>
-    Options like `--build`, ports, and how deployment env is resolved
+    Options like `--build`, detached mode, and `--verbose`
   </Card>
 </Cards>
 
@@ -390,7 +405,7 @@ When you're done developing:
 omnibase stop
 ```
 
-This gracefully shuts down the control plane containers and terminates any spawned deployment dev servers, while preserving your data.
+This shuts down the control-plane containers while preserving your data. App dev servers you started separately (such as `bun run dev`) are not managed by `omnibase stop` and should be stopped in their own terminal.
 
 ---
 

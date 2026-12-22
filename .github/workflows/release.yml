@@ -6,7 +6,7 @@ on:
       packages:
         description: >-
           What to release: "all", or a comma-separated list of
-          api, shadcn, cli
+          api, shadcn, cli, template-nextjs, webhook-relay
         type: string
         default: all
 
@@ -35,6 +35,7 @@ jobs:
       api: ${{ steps.select.outputs.api }}
       docker: ${{ steps.select.outputs.docker }}
       npm: ${{ steps.select.outputs.npm }}
+      templates: ${{ steps.select.outputs.templates }}
       dry: ${{ steps.select.outputs.dry }}
     steps:
       - name: Resolve selection
@@ -45,9 +46,10 @@ jobs:
           SEL=$(echo "${PACKAGES:-all}" | tr -d '[:space:]')
           [ -z "$SEL" ] && SEL=all
 
-          DOCKER='[]'
+          DOCKER='[{"name":"webhook-relay","path":"packages/webhook-relay","image":"ghcr.io/omnibase-tech/webhook-relay","dockerfile":"../../packages/webhook-relay/Dockerfile","build_context":"../.."}]'
           NPM='[{"package":"components/shadcn","name":"shadcn"},{"package":"packages/cli","name":"cli"}]'
-          KNOWN="api shadcn cli"
+          TEMPLATES='[{"package":"templates/nextjs","name":"template-nextjs"}]'
+          KNOWN="api shadcn cli template-nextjs webhook-relay"
 
           if [ "$SEL" != "all" ]; then
             for name in ${SEL//,/ }; do
@@ -61,6 +63,7 @@ jobs:
           filter='if $sel == "all" then . else map(select(.name as $n | $sel | split(",") | index($n))) end'
           DOCKER_JSON=$(jq -c --arg sel "$SEL" "$filter" <<< "$DOCKER")
           NPM_JSON=$(jq -c --arg sel "$SEL" "$filter" <<< "$NPM")
+          TEMPLATES_JSON=$(jq -c --arg sel "$SEL" "$filter" <<< "$TEMPLATES")
           if [ "$SEL" = "all" ] || [[ ",$SEL," == *",api,"* ]]; then
             API=true
             API_JSON='[{"kind":"api","name":"api","path":"apps/api"}]'
@@ -68,12 +71,13 @@ jobs:
             API=false
             API_JSON='[]'
           fi
-          DRY=$(jq -c -n --argjson api "$API_JSON" --argjson docker "$DOCKER_JSON" --argjson npm "$NPM_JSON" \
-            '$api + ($docker | map(. + {kind:"docker"})) + ($npm | map(. + {kind:"npm"}))')
+          DRY=$(jq -c -n --argjson api "$API_JSON" --argjson docker "$DOCKER_JSON" --argjson npm "$NPM_JSON" --argjson templates "$TEMPLATES_JSON" \
+            '$api + ($docker | map(. + {kind:"docker"})) + ($npm | map(. + {kind:"npm"})) + ($templates | map(. + {kind:"template"}))')
           {
             echo "api=$API"
             echo "docker=$DOCKER_JSON"
             echo "npm=$NPM_JSON"
+            echo "templates=$TEMPLATES_JSON"
             echo "dry=$DRY"
           } >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
@@ -133,6 +137,14 @@ jobs:
           DOCKER_BUILD_CONTEXT: ${{ matrix.build_context }}
           DRY_RUN: "1"
         run: ../../scripts/release-docker.sh 0.0.0-dryrun
+
+      - name: Dry run template release
+        if: matrix.kind == 'template'
+        working-directory: ${{ matrix.package }}
+        run: |
+          bun install
+          bun run typecheck
+          bun run build
 
       - name: Dry run npm release
         if: matrix.kind == 'npm'
@@ -341,6 +353,98 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DOCKER_IMAGE: ${{ matrix.image }}
         run: bunx semantic-release
+
+  # ============================================
+  # Release templates (independent versions)
+  # ============================================
+  release-templates:
+    name: Release ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    needs:
+      [check-tests, select, dry-run, release-api, release-docker, release-npm]
+    if: |
+      !cancelled() &&
+      needs.check-tests.result == 'success' &&
+      (needs.dry-run.result == 'success' || needs.dry-run.result == 'skipped') &&
+      needs.select.outputs.templates != '[]' &&
+      (needs.release-api.result == 'success' || needs.release-api.result == 'skipped') &&
+      (needs.release-docker.result == 'success' || needs.release-docker.result == 'skipped') &&
+      (needs.release-npm.result == 'success' || needs.release-npm.result == 'skipped')
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.templates) }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
+
+      - name: Check for changes
+        id: changes
+        run: |
+          LAST_TAG=$(git tag -l "${{ matrix.name }}-v*" --sort=-v:refname | head -n1)
+          if [ -z "$LAST_TAG" ]; then
+            echo "No previous release found for ${{ matrix.name }}, will release"
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          else
+            CHANGES=$(git diff --name-only $LAST_TAG HEAD -- ${{ matrix.package }}/ | wc -l)
+            if [ "$CHANGES" -gt 0 ]; then
+              echo "${{ matrix.name }} has $CHANGES changed files since $LAST_TAG"
+              echo "has_changes=true" >> $GITHUB_OUTPUT
+            else
+              echo "No changes for ${{ matrix.name }} since $LAST_TAG"
+              echo "has_changes=false" >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - uses: oven-sh/setup-bun@v1
+        if: steps.changes.outputs.has_changes == 'true'
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.has_changes == 'true'
+        with:
+          node-version: 24
+
+      - name: Configure git
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Install dependencies (skip lifecycle scripts)
+        if: steps.changes.outputs.has_changes == 'true'
+        run: bun install --ignore-scripts
+
+      - name: Pull latest changes
+        if: steps.changes.outputs.has_changes == 'true'
+        run: git pull --rebase --autostash origin main
+
+      - name: Install template dependencies
+        if: steps.changes.outputs.has_changes == 'true'
+        working-directory: ${{ matrix.package }}
+        run: bun install
+
+      - name: Build template
+        if: steps.changes.outputs.has_changes == 'true'
+        working-directory: ${{ matrix.package }}
+        run: bun run typecheck && bun run build
+
+      - name: Release
+        if: steps.changes.outputs.has_changes == 'true'
+        working-directory: ${{ matrix.package }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ../../node_modules/.bin/semantic-release
 
   # ============================================
   # Release npm packages (independent versions)

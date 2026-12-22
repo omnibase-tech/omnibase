@@ -1,13 +1,13 @@
 ---
 title: Stripe Proxy
-description: Call the Stripe API through OmniBase with tenant and config ID resolution
+description: Call the Stripe API through Omnibase with tenant and config ID resolution
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
 # Stripe Proxy
 
-OmniBase exposes a Stripe-compatible proxy:
+Omnibase exposes a Stripe-compatible proxy:
 
 ```
 {OMNIBASE_API_URL}/stripe/v1/*
@@ -23,7 +23,7 @@ curl -X POST "$OMNIBASE_API_URL/stripe/v1/customers" \
 
 ## Authentication
 
-Use the OmniBase service key for server-to-server calls:
+Use the Omnibase service key for server-to-server calls:
 
 | Header | Value |
 |--------|-------|
@@ -67,7 +67,7 @@ Customer injection requires `application/x-www-form-urlencoded`. JSON bodies are
 
 ## Config ID resolution
 
-Use OmniBase config IDs anywhere Stripe expects an ID:
+Use Omnibase config IDs anywhere Stripe expects an ID:
 
 | Stripe field | Config value | Example |
 |--------------|--------------|---------|
@@ -116,9 +116,17 @@ Use `omnibase stripe push` or `omnibase.stripe.config.updateStripeConfig()` inst
 
 With managed hosting, the API forwards to the managed-hosting Stripe proxy and sends the branch credentials. The Stripe secret stays in managed hosting. The request and response contract is unchanged.
 
+`STRIPE_MANAGED=true` enables this Stripe-managed path independently of `OMNIBASE_MANAGED`. It requires:
+
+- `MANAGED_HOSTING_API_URL`
+- `INTERNAL_SERVICE_TOKEN`
+- `MANAGED_BRANCH_ID`
+
+If `STRIPE_MANAGED=true` is set without all three, the API fails at startup instead of silently falling back to self-hosted Stripe.
+
 ## Local example
 
-With `omnibase start`, the API runs on `http://localhost:8080` and uses the Stripe test key from the local environment.
+With `omnibase start`, the API runs on `http://localhost:8080`. In `self-managed` mode it uses `STRIPE_SECRET_KEY` from the local environment; in `cloud` mode it runs with `STRIPE_MANAGED=true` and forwards through managed hosting without local Stripe keys.
 
 ### curl
 
@@ -197,7 +205,7 @@ const session = await response.json();
 | `401` | Missing or invalid service key/session |
 | `403` | Write to a config-managed Stripe resource |
 | `404` | Tenant not found |
-| `422` | Unknown OmniBase config ID |
+| `422` | Unknown Omnibase config ID |
 | `5xx` | Upstream Stripe or managed-host error |
 
 Stripe errors keep Stripe's status and response body.

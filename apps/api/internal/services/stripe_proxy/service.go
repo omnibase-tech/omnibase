@@ -125,7 +125,7 @@ func (s *Service) Forward(ctx context.Context, req Request) (*http.Response, err
 		return nil, &Error{Status: http.StatusNotFound, Message: "unknown stripe path"}
 	}
 	if isBlockedWrite(req.Method, path) {
-		return nil, &Error{Status: http.StatusForbidden, Message: "stripe config resources are managed by OmniBase"}
+		return nil, &Error{Status: http.StatusForbidden, Message: "stripe config resources are managed by Omnibase"}
 	}
 
 	form := cloneValues(req.Form)

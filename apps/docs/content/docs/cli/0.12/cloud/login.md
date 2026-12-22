@@ -18,7 +18,7 @@ Verify an API key against the managed hosting API and save it as a local profile
 
 The profile is named after the tenant and key (or `--name`) and is set as active, so subsequent cloud commands use it automatically. Authentication is stored in the CLI credentials file, not in the project.
 
-Before: obtain an API key from the OmniBase dashboard.
+Before: obtain an API key from the Omnibase dashboard.
 After: a profile is saved and active. Verify with `omnibase cloud profiles`.
 
 ```bash

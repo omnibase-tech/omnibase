@@ -1,0 +1,6 @@
+{
+	"name": "nextjs",
+	"label": "Next.js",
+	"description": "B2B SaaS starter with auth, workspaces, billing, and a projects example",
+	"version": "0.1.0"
+}

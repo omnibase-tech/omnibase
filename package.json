@@ -49,6 +49,7 @@
 		"components/storybook",
 		"components/frameworks/*",
 		"packages/cli",
+		"packages/webhook-relay",
 		"apps/*"
 	],
 	"peerDependencies": {

@@ -4,7 +4,7 @@ title: "shadcn"
 
 # @omnibase/shadcn
 
-Prebuilt React components for OmniBase, built on [shadcn/ui](https://ui.shadcn.com) and [Radix UI](https://www.radix-ui.com). Drop in auth forms, tenant/role management, pricing tables, and permission pickers without scaffolding the UI yourself.
+Prebuilt React components for Omnibase, built on [shadcn/ui](https://ui.shadcn.com) and [Radix UI](https://www.radix-ui.com). Drop in auth forms, tenant/role management, pricing tables, and permission pickers without scaffolding the UI yourself.
 
 ## Install
 

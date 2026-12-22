@@ -1,8 +1,8 @@
-# OmniBase
+# Omnibase
 
-This project uses OmniBase, an open-source backend for authentication, multi-tenancy, permissions, storage, payments, email, and edge workers.
+This project uses Omnibase, an open-source backend for authentication, multi-tenancy, permissions, storage, payments, email, and edge workers.
 
-## What OmniBase offers
+## What Omnibase offers
 
 - **Auth** — sessions, identities, OIDC login, API keys, and tenant switching.
 - **Multi-tenancy** — tenants, invitations, and tenant isolation.
@@ -29,7 +29,7 @@ This project uses OmniBase, an open-source backend for authentication, multi-ten
 
 ## Documentation
 
-Do not guess OmniBase APIs or configuration. Query the current docs with the CLI:
+Do not guess Omnibase APIs or configuration. Query the current docs with the CLI:
 
 ```bash
 omnibase docs list                        # latest docs pages

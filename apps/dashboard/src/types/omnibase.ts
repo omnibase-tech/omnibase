@@ -305,6 +305,7 @@ export type Database = {
 					storage_endpoint: string | null;
 					storage_secret_key_encrypted: string | null;
 					stripe_account_id: string | null;
+					type: string;
 					stripe_environment: string | null;
 					suspension_reason: string | null;
 					updated_at: string;
@@ -337,6 +338,7 @@ export type Database = {
 					storage_endpoint?: string | null;
 					storage_secret_key_encrypted?: string | null;
 					stripe_account_id?: string | null;
+					type?: string;
 					stripe_environment?: string | null;
 					suspension_reason?: string | null;
 					updated_at?: string;
@@ -369,6 +371,7 @@ export type Database = {
 					storage_endpoint?: string | null;
 					storage_secret_key_encrypted?: string | null;
 					stripe_account_id?: string | null;
+					type?: string;
 					stripe_environment?: string | null;
 					suspension_reason?: string | null;
 					updated_at?: string;

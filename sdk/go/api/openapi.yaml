@@ -13256,7 +13256,7 @@ components:
       name: X-App-Key
       type: apiKey
     CookieAuth:
-      description: OmniBase session token cookie set after login.
+      description: Omnibase session token cookie set after login.
       in: cookie
       name: omnibase_session_token
       type: apiKey
@@ -13267,7 +13267,7 @@ components:
       name: X-Service-Key
       type: apiKey
     SessionTokenAuth:
-      description: OmniBase session token. Also accepted via the omnibase_session_token
+      description: Omnibase session token. Also accepted via the omnibase_session_token
         cookie.
       in: header
       name: X-Session-Token

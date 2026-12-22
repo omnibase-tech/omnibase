@@ -1,11 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+	applyNamespaceFix,
 	compareNamespaceSource,
 	fetchBaseNamespaceFiles,
 	fixNamespaceSource,
 	type NamespaceFile,
 	type NamespaceRequirement,
 	permissionsGitRef,
+	requirementsFromNamespaceFiles,
 } from "./permission-namespaces";
 
 const apiFile: NamespaceFile = {
@@ -211,5 +222,47 @@ describe("fetchBaseNamespaceFiles", () => {
 		await expect(fetchBaseNamespaceFiles("9.9.9", fakeFetch)).rejects.toThrow(
 			"Failed to list permission namespaces (404)",
 		);
+	});
+});
+
+describe("requirementsFromNamespaceFiles", () => {
+	test("derives required relations and permits from API namespace files", () => {
+		const requirements = requirementsFromNamespaceFiles([
+			apiFile,
+			{ name: "types.ts", contents: "export type Context = {};\n" },
+		]);
+
+		expect(requirements.files).toHaveLength(2);
+		expect(requirements.namespaces).toEqual([requirement]);
+	});
+
+	test("fixes existing namespace files while writing missing ones", () => {
+		const root = mkdtempSync(join(tmpdir(), "omni-permissions-init-"));
+		try {
+			const dir = join(root, "omnibase", "permissions");
+			mkdirSync(dir, { recursive: true });
+			writeFileSync(
+				join(dir, "tenants.ts"),
+				`export class Tenant implements Namespace {
+  related: {
+    can_invite_user: User[];
+  };
+  permits = {
+    invite_user: (ctx: Context): boolean => true,
+  };
+}
+`,
+			);
+			const requirements = requirementsFromNamespaceFiles([apiFile]);
+			const result = applyNamespaceFix(root, requirements);
+
+			expect(result.written).toEqual([]);
+			expect(result.fixed).toEqual(["Tenant"]);
+			const fixed = readFileSync(join(dir, "tenants.ts"), "utf-8");
+			expect(fixed).toContain("can_delete_tenant: User[];");
+			expect(fixed).toContain("delete_tenant: (ctx: Context): boolean =>");
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
 	});
 });

@@ -5,7 +5,7 @@ import { ProvisioningForm } from "@/components/provisioning-form";
 import { getProjectBranch } from "@/utils/get-project";
 
 export const metadata: Metadata = {
-	title: "New Branch | OmniBase",
+	title: "New Branch | Omnibase",
 	description: "Create a new project branch",
 };
 

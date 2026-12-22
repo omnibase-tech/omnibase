@@ -29,3 +29,5 @@ lerna-debug.log
 
 .sdk-docs.hash
 .docs-review/
+
+template-*.tar.gz

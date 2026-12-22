@@ -17,8 +17,8 @@ Your project's behavior is defined by a single config file in the `omnibase/` di
 # omnibase/omnibase.toml
 project_id = "69df45c1-2580-4781-915f-b6ecdc792683"
 
-# Apps to run locally and deploy. Each is a directory with a wrangler
-# config and a `bun run dev` script.
+# Wrangler apps used by `omnibase workers deploy`. Run them locally with
+# their own dev command; `omnibase start` only starts the control plane.
 [[deployments]]
 name = "dashboard"
 path = "../apps/dashboard"
@@ -26,7 +26,6 @@ path = "../apps/dashboard"
 [[deployments]]
 name = "api"
 path = "../apps/api"
-port = 8788
 
 [auth.selfservice]
 default_browser_return_url = "{WEBSITE_URL}"
@@ -54,7 +53,7 @@ level = "info"
 # Local-only settings. Never pushed to the cloud.
 # [local]
 
-# Version pins for the OmniBase control-plane images.
+# Version pins for the Omnibase control-plane images.
 # `api` is required and selects the platform requirements for every other service.
 [versions]
 api = "0.25.2"
@@ -74,13 +73,12 @@ Your Omnibase Cloud project ID, created when you set up managed hosting. Not nee
 
 ### `[[deployments]]`
 
-The apps you're building. Each entry points at a directory containing a Cloudflare Wrangler app (a `wrangler.toml`/`wrangler.jsonc` plus a `bun run dev` script) — the same app you'd deploy to the edge.
+The apps you're building with `omnibase workers deploy`. Each entry points at a directory containing a Cloudflare Wrangler app (a `wrangler.toml`/`wrangler.jsonc`) — the same app you'd deploy to the edge. The app is not started by `omnibase start`; run it locally with its own dev command.
 
 - **`name`** — a label used in CLI output and cloud deploy naming
 - **`path`** — directory relative to `omnibase/`
-- **`port`** — local dev port; defaults to `8787 + deployment index`
 
-`omnibase start` spawns `bun run dev` in every deployment directory and passes each the resolved environment (see below). If no deployments are configured, it falls back to a bundled sample `omnibase/workers/`.
+`omnibase start` starts only the control-plane containers and exits after readiness; it does not spawn `bun run dev` for deployments. Run each app separately with its own dev command. `[[deployments]]` is used by `omnibase workers deploy` (and `deployments.port` is no longer read by the CLI).
 
 ### `[auth]`
 
@@ -104,6 +102,16 @@ The settings every project needs:
 - **`identity.schemas`** — the identity schema, usually `file://auth/identity.schema.json`
 - **`secrets.cookie`** / **`secrets.cipher`** — secrets used to sign session cookies and encrypt data
 - **`log.level`** — Kratos log level (`trace`, `debug`, `info`, `warn`, `error`)
+
+New projects and the Next.js template add registration session hooks so registration attaches a session immediately (and can still return a verification continuation):
+
+```toml
+[auth.selfservice.flows.registration.after.password]
+hooks = [{ hook = "session" }]
+
+[auth.selfservice.flows.registration.after.code]
+hooks = [{ hook = "session" }]
+```
 
 Other Kratos sections such as `serve`, `dsn`, `courier`, `hashers`, and `identity` are passed through unchanged, which is useful for self-hosting.
 
@@ -129,7 +137,21 @@ schemas = ["public", "auth", "storage"]
 
 ### `[local]`
 
-Local-development-only settings that are **never sent to the cloud**. Any key placed here stays on your machine; dev secrets and Stripe keys for local dev live in `omnibase/.env.local` (see [Environment Files](#environment-files)).
+Local-development-only settings that are **never sent to the cloud**. Any key placed here stays on your machine; local env vars live in `omnibase/.env.local` (see [Environment Files](#environment-files)).
+
+#### `[local.stripe]`
+
+Controls how local Stripe works:
+
+```toml
+[local.stripe]
+mode = "cloud" # or "self-managed"
+```
+
+- `cloud` — requires `omnibase auth login`, uses an Omnibase Cloud sandbox project/local branch, injects managed proxy env, and generates/reuses `STRIPE_WEBHOOK_SECRET` in `omnibase/.env.local`.
+- `self-managed` — uses your own `STRIPE_SECRET_KEY` / `STRIPE_PUBLISHABLE_KEY` from `omnibase/.env.local` or the environment.
+
+Interactive `init`/`start` writes `mode` to `omnibase.toml` automatically. For other config formats, set `[local.stripe].mode` manually. Local cloud mode reads webhook destinations from `omnibase/stripe/*.config.json`; there is no separate webhook-path setting.
 
 ### `[env]`
 

@@ -2,8 +2,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { select } from "@inquirer/prompts";
 import axios from "axios";
-import { config as dotenvConfig } from "dotenv";
-import { loadConfig, type OmnibaseConfig } from "./config";
+import { parse as dotenvParse } from "dotenv";
+import {
+	LOCAL_DEV_API_URL,
+	LOCAL_DEV_SERVICE_KEY,
+	loadConfig,
+	type OmnibaseConfig,
+} from "./config";
 import { getActiveProfile } from "./credentials";
 
 export interface EnvironmentConfig {
@@ -24,6 +29,7 @@ interface BranchSummary {
 	name: string;
 	slug: string;
 	status: string;
+	type?: string;
 	api_url?: string;
 }
 
@@ -39,7 +45,7 @@ export function findOmnibaseRoot(): string {
 	}
 
 	throw new Error(
-		"OmniBase project not found. Run 'omnibase init' to initialize a project.",
+		"Omnibase project not found. Run 'omnibase init' to initialize a project.",
 	);
 }
 
@@ -102,7 +108,10 @@ async function fetchBranches(projectId: string): Promise<BranchSummary[]> {
 		{ headers },
 	);
 	const data = response.data;
-	return Array.isArray(data) ? data : [];
+	if (!Array.isArray(data)) return [];
+	return (data as BranchSummary[]).filter(
+		(branch) => branch.status === "active" && branch.type !== "local",
+	);
 }
 
 export function loadLocalEnvironment(
@@ -112,14 +121,18 @@ export function loadLocalEnvironment(
 	const root = projectRoot ?? findOmnibaseRoot();
 
 	const envPath = path.join(root, "omnibase", ".env.local");
-
-	const envConfig = dotenvConfig({ path: envPath });
-	const env = envConfig.parsed || {};
+	const env = fs.existsSync(envPath)
+		? dotenvParse(fs.readFileSync(envPath, "utf-8"))
+		: {};
 
 	return {
 		name: "local",
-		omnibaseApiUrl: env.OMNIBASE_API_URL || "http://localhost:8080",
-		omnibaseServiceKey: env.OMNIBASE_SERVICE_KEY,
+		omnibaseApiUrl:
+			process.env.OMNIBASE_API_URL || env.OMNIBASE_API_URL || LOCAL_DEV_API_URL,
+		omnibaseServiceKey:
+			process.env.OMNIBASE_SERVICE_KEY ||
+			env.OMNIBASE_SERVICE_KEY ||
+			LOCAL_DEV_SERVICE_KEY,
 		branchId: env.OMNIBASE_BRANCH_ID || env.OMNIBASE_PROJECT_ID,
 		managedHostingApiUrl:
 			env.MANAGED_HOSTING_API_URL || "https://api.omnibase.tech",
@@ -165,7 +178,7 @@ async function loadBranchEnvironment(
 
 export function localNotRunningError(): Error {
 	return new Error(
-		"The local OmniBase project isn't running.\n  Run `omnibase start` to interact with the local project.",
+		"The local Omnibase project isn't running.\n  Run `omnibase start` to interact with the local project.",
 	);
 }
 
@@ -180,6 +193,58 @@ export async function localApiIsReady(
 		return res.ok;
 	} catch {
 		return false;
+	}
+}
+
+export const LOCAL_DEV_POSTGREST_URL = "http://localhost:8001";
+
+export async function localPostgrestIsReady(
+	postgrestUrl = LOCAL_DEV_POSTGREST_URL,
+	timeoutMs = 1_500,
+): Promise<boolean> {
+	try {
+		const res = await fetch(postgrestUrl, {
+			signal: AbortSignal.timeout(timeoutMs),
+		});
+		return res.ok;
+	} catch {
+		return false;
+	}
+}
+
+export async function waitForLocalApiReady(
+	apiUrl: string,
+	timeoutMs = 30_000,
+	intervalMs = 250,
+): Promise<boolean> {
+	return waitUntil(() => localApiIsReady(apiUrl), timeoutMs, intervalMs);
+}
+
+export async function waitForLocalPostgrestReady(
+	postgrestUrl = LOCAL_DEV_POSTGREST_URL,
+	timeoutMs = 30_000,
+	intervalMs = 250,
+): Promise<boolean> {
+	return waitUntil(
+		() => localPostgrestIsReady(postgrestUrl),
+		timeoutMs,
+		intervalMs,
+	);
+}
+
+async function waitUntil(
+	check: () => Promise<boolean>,
+	timeoutMs: number,
+	intervalMs: number,
+): Promise<boolean> {
+	const deadline = Date.now() + timeoutMs;
+	while (true) {
+		if (await check()) return true;
+		const remaining = deadline - Date.now();
+		if (remaining <= 0) return false;
+		await new Promise((resolve) =>
+			setTimeout(resolve, Math.min(intervalMs, remaining)),
+		);
 	}
 }
 
@@ -237,7 +302,7 @@ export async function resolveEnvironment(
 
 	if (remote.length === 0 && !hasLocal) {
 		throw new Error(
-			"No environments available. Either set up omnibase/.env.local or connect to OmniBase Cloud with 'omnibase auth login'.",
+			"No environments available. Either set up omnibase/.env.local or connect to Omnibase Cloud with 'omnibase auth login'.",
 		);
 	}
 

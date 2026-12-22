@@ -1,6 +1,6 @@
 # Database Migrations
 
-This directory contains SQL migration files that can be applied to your OmniBase database.
+This directory contains SQL migration files that can be applied to your Omnibase database.
 
 ## Quick Start
 

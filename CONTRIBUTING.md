@@ -1,4 +1,4 @@
-# Contributing to OmniBase
+# Contributing to Omnibase
 
 Issues and pull requests are welcome. To run the whole stack from this repo's source
 (the API with hot reload, the CLI from `packages/cli/src`, and the dashboard, docs,

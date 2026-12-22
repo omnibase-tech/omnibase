@@ -6,7 +6,7 @@ export async function projectHasActiveBranch(
 	projectId: string,
 	branchName: string,
 ): Promise<boolean> {
-	const branches = await getProjectBranches(projectId, branchName);
+	const branches = await getProjectBranches(projectId);
 
 	return (
 		branches?.some(

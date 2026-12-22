@@ -96,7 +96,7 @@ The TS facade requires `types_import` (the generated base package). The Go facad
 - TS derives types from the generated API signatures (`Parameters`, `ReturnType`). Go cannot, so the Go emitter maps OpenAPI types to Go types and delegates to generated builder chains.
 - Every operation must be wrapped. Each emitter records the operations it emitted in `emit.Result.Operations`; the pipeline fails generation if any operation is missing.
 - Multipart/form bodies are wrapped as typed params (`*os.File` for binary fields, pointers for optional text). JSON request bodies must use a `$ref` schema; untyped bodies are a generation error, not a silent skip.
-- Keep the tool generic. OmniBase-specific names, package paths, or auth logic belong in `openapi-facade.toml`, target commands, and templates, not in the emitters.
+- Keep the tool generic. Omnibase-specific names, package paths, or auth logic belong in `openapi-facade.toml`, target commands, and templates, not in the emitters.
 - Deterministic output: sort map-derived keys and avoid timestamps.
 
 ## Adding a language emitter

@@ -22,6 +22,7 @@
 			"!sdk/**/.gitignore",
 			"!sdk/js/dist",
 			"!sdk/go",
+			"!templates",
 			"!**/CHANGELOG.md",
 			"!components/frameworks/*/src",
 			"!components/frameworks/*/styles.css",

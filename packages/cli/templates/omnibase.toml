@@ -1,4 +1,4 @@
-# OmniBase project configuration
+# Omnibase project configuration
 # project_id = ""
 
 [[deployments]]
@@ -17,6 +17,12 @@ ui_url = "http://127.0.0.1:3000/auth/login"
 
 [auth.selfservice.flows.registration]
 ui_url = "http://127.0.0.1:3000/auth/registration"
+
+[auth.selfservice.flows.registration.after.password]
+hooks = [{ hook = "session" }]
+
+[auth.selfservice.flows.registration.after.code]
+hooks = [{ hook = "session" }]
 
 [auth.selfservice.flows.settings]
 ui_url = "http://127.0.0.1:3000/auth/settings"
@@ -86,11 +92,16 @@ body = { plaintext = "file://email/auth/recovery/invalid/email.body.plaintext.go
 # [auth.courier.smtp]
 # connection_uri = "smtp://mailpit:1025?disable_starttls=true"
 # from_address = "no-reply@example.com"
-# from_name = "OmniBase Auth"
+# from_name = "Omnibase Auth"
 
 # PostgREST exposes these Postgres schemas. Defaults to public, auth, storage.
 # [postgrest]
 # schemas = ["public", "auth", "storage"]
+
+# Local Stripe mode: "cloud" uses an Omnibase Cloud sandbox, "self-managed"
+# uses your own Stripe keys.
+[local.stripe]
+# mode = "self-managed"
 
 # Stripe keys are required for local dev (omnibase start / self-hosted).
 # Set them via process env or in the omnibase/.env.local file.
@@ -99,7 +110,7 @@ body = { plaintext = "file://email/auth/recovery/invalid/email.body.plaintext.go
 # secret_key = "{STRIPE_SECRET_KEY}"
 # publishable_key = "{STRIPE_PUBLISHABLE_KEY}"
 
-# Pin the OmniBase API version. Auth, permissions, PostgREST, and Postgres
+# Pin the Omnibase API version. Auth, permissions, PostgREST, and Postgres
 # resolve from that API release's platform requirements.
 # `omnibase init` pins the latest published API version.
 # Override a dependency only when needed; the pin must match the API's version.

@@ -10,7 +10,7 @@ import { currentReturnTo, isUnauthorized } from "@/lib/session";
 import { SIDEBAR_COOKIE } from "@/lib/sidebar-constant";
 
 export const metadata: Metadata = {
-	title: "OmniBase Dashboard",
+	title: "Omnibase Dashboard",
 	description: "Manage your organization and projects",
 };
 

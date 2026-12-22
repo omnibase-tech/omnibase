@@ -1551,7 +1551,7 @@ async function generateCliCommandDocs(): Promise<void> {
 			'title: "CLI Reference"',
 			"---",
 			"",
-			"# OmniBase CLI",
+			"# Omnibase CLI",
 			"",
 			program.description(),
 			"",
@@ -1642,7 +1642,7 @@ async function writeVersionsManifest(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-	console.log("🚀 OmniBase Documentation Generator\n");
+	console.log("🚀 Omnibase Documentation Generator\n");
 	console.log(`   Root: ${ROOT}`);
 	console.log(`   Output: ${DOCS_CONTENT}`);
 

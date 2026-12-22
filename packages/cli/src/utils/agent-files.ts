@@ -4,10 +4,10 @@ import * as path from "node:path";
 const POINTER = "omnibase/AGENTS.md";
 
 const POINTER_SECTION = [
-	"## OmniBase",
+	"## Omnibase",
 	"",
-	"This project uses OmniBase for authentication, multi-tenancy, permissions, storage, payments, email, and edge workers.",
-	`Read \`${POINTER}\` before changing OmniBase configuration or using its APIs, and run \`omnibase docs\` for current guides and API references.`,
+	"This project uses Omnibase for authentication, multi-tenancy, permissions, storage, payments, email, and edge workers.",
+	`Read \`${POINTER}\` before changing Omnibase configuration or using its APIs, and run \`omnibase docs\` for current guides and API references.`,
 	"",
 ].join("\n");
 

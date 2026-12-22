@@ -1,4 +1,4 @@
-# Contributing to OmniBase API
+# Contributing to Omnibase API
 
 The API is a Go REST API built with the Gin framework and GORM, backed by PostgreSQL
 with Row-Level Security, Ory Kratos/Keto for auth and permissions, Stripe for billing,

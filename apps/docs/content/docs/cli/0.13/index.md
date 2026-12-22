@@ -2,9 +2,9 @@
 title: "CLI Reference"
 ---
 
-# OmniBase CLI
+# Omnibase CLI
 
-OmniBase CLI - Manage Docker Compose services and environment configuration
+Omnibase CLI - Manage Docker Compose services and environment configuration
 
 ## Usage
 
@@ -29,7 +29,7 @@ omnibase [command] [options]
 - [`stripe`](/cli/0.13/stripe) — Manage Stripe configuration
 - [`email`](/cli/0.13/email) — Manage email templates
 - [`db`](/cli/0.13/db) — Database management commands
-- [`cloud`](/cli/0.13/cloud) — Manage OmniBase Cloud
+- [`cloud`](/cli/0.13/cloud) — Manage Omnibase Cloud
 - [`sync`](/cli/0.13/sync) — Sync local configuration to a remote environment
 - [`restart`](/cli/0.13/restart) — Restart one or more services
 - [`docs`](/cli/0.13/docs) — Search and read the Omnibase documentation

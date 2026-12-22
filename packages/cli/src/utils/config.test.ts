@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -11,8 +17,11 @@ import {
 	loadSecretsMap,
 	loadWranglerConfigFile,
 	localEnvFromConfig,
+	localStripeModeOf,
 	type OmnibaseConfig,
 	resolveStartEnv,
+	setLocalStripeMode,
+	setProjectId,
 } from "./config";
 
 // Tests deliberately pass partial configs; this fills in the required fields.
@@ -218,6 +227,38 @@ describe("loadSecretsMap", () => {
 		);
 		const secrets = loadSecretsMap(root, "local");
 		expect(secrets.COOKIE_SECRET).toBe("local-secret");
+	});
+
+	test("local secrets fall back to defaults when .env.local is missing", () => {
+		const secrets = loadSecretsMap(root, "local");
+		expect(secrets.COOKIE_SECRET).toBe("PLEASE-CHANGE-ME-I-AM-VERY-INSECURE");
+		expect(secrets.CIPHER_SECRET).toBe("32-LONG-SECRET-NOT-SECURE-AT-ALL");
+	});
+
+	test("local secrets prefer provided values over defaults", () => {
+		writeFileSync(
+			join(root, "omnibase", ".env.local"),
+			"COOKIE_SECRET=local-cookie-secret-value\nCIPHER_SECRET=local-cipher-secret-value-32-bytes\n",
+		);
+		const secrets = loadSecretsMap(root, "local");
+		expect(secrets.COOKIE_SECRET).toBe("local-cookie-secret-value");
+		expect(secrets.CIPHER_SECRET).toBe("local-cipher-secret-value-32-bytes");
+	});
+
+	test("local secret defaults do not override process.env", () => {
+		process.env.COOKIE_SECRET = "from-process-env";
+		try {
+			const secrets = loadSecretsMap(root, "local");
+			expect(secrets.COOKIE_SECRET).toBe("from-process-env");
+		} finally {
+			delete process.env.COOKIE_SECRET;
+		}
+	});
+
+	test("branch env does not get local secret defaults", () => {
+		const secrets = loadSecretsMap(root, "dev");
+		expect(secrets.COOKIE_SECRET).toBeUndefined();
+		expect(secrets.CIPHER_SECRET).toBeUndefined();
 	});
 });
 
@@ -466,5 +507,139 @@ describe("assertValidVersions", () => {
 				"must be a tag, not an image reference",
 			);
 		}
+	});
+});
+
+describe("local Stripe mode", () => {
+	let root: string;
+	beforeEach(() => {
+		root = mkdtempSync(join(tmpdir(), "omni-stripe-mode-"));
+		mkdirSync(join(root, "omnibase"), { recursive: true });
+	});
+	afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+	test("reads mode from [local.stripe]", () => {
+		expect(
+			localStripeModeOf(cfgOf({ local: { stripe: { mode: "cloud" } } })),
+		).toBe("cloud");
+		expect(
+			localStripeModeOf(cfgOf({ local: { stripe: { mode: "self-managed" } } })),
+		).toBe("self-managed");
+	});
+
+	test("returns undefined when the local stripe table or mode is absent", () => {
+		expect(localStripeModeOf(cfgOf({}))).toBeUndefined();
+		expect(localStripeModeOf(cfgOf({ local: {} }))).toBeUndefined();
+		expect(localStripeModeOf(cfgOf({ local: { stripe: {} } }))).toBeUndefined();
+	});
+
+	test("rejects an unknown mode", () => {
+		expect(() =>
+			localStripeModeOf(
+				cfgOf({
+					local: {
+						stripe: { mode: "managed" as never },
+					},
+				}),
+			),
+		).toThrow('[local.stripe].mode must be "cloud" or "self-managed"');
+	});
+
+	test("appends [local.stripe] mode while preserving existing TOML", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'# keep me\nproject_id = "p1"\n\n[versions]\napi = "0.28.0"\n',
+		);
+		setLocalStripeMode(root, "cloud");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain("# keep me");
+		expect(toml).toContain('api = "0.28.0"');
+		expect(toml).toContain('[local.stripe]\nmode = "cloud"\n');
+		expect(loadConfig(root).local?.stripe?.mode).toBe("cloud");
+	});
+
+	test("updates an existing mode in place without duplicating it", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'[local.stripe]\n# keep comment\nmode = "cloud"\n\n[versions]\napi = "0.28.0"\n',
+		);
+		setLocalStripeMode(root, "self-managed");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain('# keep comment\nmode = "self-managed"');
+		expect(toml).not.toContain('mode = "cloud"');
+		expect(toml.match(/\[local\.stripe\]/g)).toHaveLength(1);
+		expect(toml).toContain('[versions]\napi = "0.28.0"');
+	});
+
+	test("inserts mode into an existing empty [local.stripe] table", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'[local.stripe]\n# mode = "cloud"\n\n[versions]\napi = "0.28.0"\n',
+		);
+		setLocalStripeMode(root, "self-managed");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain(
+			'[local.stripe]\nmode = "self-managed"\n# mode = "cloud"',
+		);
+		expect(loadConfig(root).local?.stripe?.mode).toBe("self-managed");
+	});
+
+	test("rejects non-TOML config files", () => {
+		writeFileSync(join(root, "omnibase", "omnibase.json"), "{}");
+		expect(() => setLocalStripeMode(root, "cloud")).toThrow(
+			"only support omnibase.toml",
+		);
+	});
+});
+
+describe("setProjectId", () => {
+	let root: string;
+	beforeEach(() => {
+		root = mkdtempSync(join(tmpdir(), "omni-project-id-"));
+		mkdirSync(join(root, "omnibase"), { recursive: true });
+	});
+	afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+	test("inserts project_id before the first table", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'# keep\n# project_id = ""\n\n[[deployments]]\nname = "web"\n',
+		);
+		setProjectId(root, "project-123");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain(
+			'# keep\n# project_id = ""\n\nproject_id = "project-123"',
+		);
+		expect(toml).toContain('[[deployments]]\nname = "web"');
+		expect(loadConfig(root).project_id).toBe("project-123");
+	});
+
+	test("updates an existing top-level project_id preserving the rest", () => {
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'project_id = "old"\n\n[versions]\napi = "0.28.0"\n',
+		);
+		setProjectId(root, "new-id");
+		const toml = readFileSync(join(root, "omnibase", "omnibase.toml"), "utf-8");
+		expect(toml).toContain('project_id = "new-id"');
+		expect(toml).not.toContain('project_id = "old"');
+		expect(toml).toContain('[versions]\napi = "0.28.0"');
+	});
+
+	test("writes project_id when there are no tables yet", () => {
+		writeFileSync(join(root, "omnibase", "omnibase.toml"), "# empty\n");
+		setProjectId(root, "only-top-level");
+		expect(loadConfig(root).project_id).toBe("only-top-level");
+	});
+
+	test("rejects empty IDs and non-TOML configs", () => {
+		writeFileSync(join(root, "omnibase", "omnibase.toml"), "");
+		expect(() => setProjectId(root, "   ")).toThrow("cannot be empty");
+
+		rmSync(join(root, "omnibase", "omnibase.toml"));
+		writeFileSync(join(root, "omnibase", "omnibase.json"), "{}");
+		expect(() => setProjectId(root, "id")).toThrow(
+			"only support omnibase.toml",
+		);
 	});
 });
