@@ -5,7 +5,12 @@ import { input, select } from "@inquirer/prompts";
 import axios from "axios";
 import { parse as dotenvParse } from "dotenv";
 import { unwrapManagedHostingData } from "./api-client";
-import { loadConfig, type OmnibaseConfig, setProjectId } from "./config";
+import {
+	loadConfig,
+	loadSecretsMap,
+	type OmnibaseConfig,
+	setProjectId,
+} from "./config";
 import {
 	getActiveProfile,
 	loadCredentials,
@@ -26,6 +31,7 @@ export const MANAGED_LOCAL_ENV_KEYS = [
 	"MANAGED_BRANCH_ID",
 	"INTERNAL_SERVICE_TOKEN",
 	"WEBHOOK_RELAY_FORWARD_URL",
+	"WEBHOOK_RELAY_FORWARD_TARGETS",
 	"WEBHOOK_RELAY_SIGNING_SECRET",
 ] as const;
 
@@ -129,18 +135,100 @@ export function ensureLocalWebhookSecret(
 	return { secret, created: true };
 }
 
-function webhookRelayForwardUrl(config: OmnibaseConfig): string {
-	const deployment =
-		config.deployments.find((item) => item.name === "web") ??
-		config.deployments[0];
-	const port = deployment?.port ?? 3000;
-	let webhookPath =
-		typeof config.local?.stripe?.webhook_path === "string"
-			? config.local.stripe.webhook_path.trim()
-			: "";
-	if (!webhookPath) webhookPath = "/api/webhooks/stripe";
-	if (!webhookPath.startsWith("/")) webhookPath = `/${webhookPath}`;
-	return `http://host.docker.internal:${port}${webhookPath}`;
+function findConfigFiles(dir: string): string[] {
+	const files: string[] = [];
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const fullPath = path.join(dir, entry.name);
+		if (entry.isDirectory()) {
+			files.push(...findConfigFiles(fullPath));
+		} else if (entry.isFile() && entry.name.endsWith(".config.json")) {
+			files.push(fullPath);
+		}
+	}
+	return files.sort();
+}
+
+export interface WebhookRelayTarget {
+	id: string;
+	url: string;
+	events: string[];
+}
+
+export function resolveWebhookDestinations(
+	projectRoot: string,
+): WebhookRelayTarget[] {
+	const stripeDir = path.join(projectRoot, "omnibase", "stripe");
+	if (!fs.existsSync(stripeDir) || !fs.statSync(stripeDir).isDirectory()) {
+		throw new Error(
+			"No Stripe config directory found at omnibase/stripe. Add a webhooks.config.json with a webhooks[].url destination before using local cloud Stripe.",
+		);
+	}
+
+	const secrets = loadSecretsMap(projectRoot, "local");
+	const targets: WebhookRelayTarget[] = [];
+	for (const file of findConfigFiles(stripeDir)) {
+		let parsed: {
+			webhooks?: Array<{ id?: unknown; url?: unknown; events?: unknown }>;
+		};
+		try {
+			parsed = JSON.parse(fs.readFileSync(file, "utf-8"));
+		} catch (error) {
+			throw new Error(
+				`Failed to parse Stripe config ${path.relative(projectRoot, file)}: ${error instanceof Error ? error.message : String(error)}`,
+			);
+		}
+		for (const webhook of parsed.webhooks ?? []) {
+			if (typeof webhook.url !== "string" || !webhook.url.trim()) continue;
+			const unresolved: string[] = [];
+			const expanded = webhook.url.replace(/\$\{([^}]+)\}/g, (match, name) => {
+				const value = secrets[name];
+				if (!value) {
+					unresolved.push(name);
+					return match;
+				}
+				return value;
+			});
+			if (unresolved.length > 0) {
+				throw new Error(
+					`Cannot resolve webhook URL variable(s) ${unresolved.join(", ")} in ${path.relative(projectRoot, file)}. Set them in omnibase/.env.local.`,
+				);
+			}
+			let url: URL;
+			try {
+				url = new URL(expanded);
+			} catch {
+				throw new Error(
+					`Invalid webhook URL ${expanded} in ${path.relative(projectRoot, file)}`,
+				);
+			}
+			if (
+				url.hostname === "localhost" ||
+				url.hostname === "127.0.0.1" ||
+				url.hostname === "[::1]" ||
+				url.hostname === "::1"
+			) {
+				url.hostname = "host.docker.internal";
+			}
+			const events = Array.isArray(webhook.events)
+				? webhook.events.filter(
+						(event): event is string =>
+							typeof event === "string" && event.length > 0,
+					)
+				: [];
+			targets.push({
+				id: typeof webhook.id === "string" && webhook.id ? webhook.id : url.toString(),
+				url: url.toString(),
+				events: events.length > 0 ? events : ["*"],
+			});
+		}
+	}
+
+	if (targets.length === 0) {
+		throw new Error(
+			"No webhook destination found in omnibase/stripe/*.config.json. Add a webhooks[].url entry before using local cloud Stripe.",
+		);
+	}
+	return targets;
 }
 
 function defaultSleep(ms: number): Promise<void> {
@@ -402,7 +490,8 @@ export async function prepareManagedLocalStripe(
 		projectRoot,
 		options.env ?? process.env,
 	);
-	const forwardUrl = webhookRelayForwardUrl(loadConfig(projectRoot));
+	const forwardTargets = resolveWebhookDestinations(projectRoot);
+	const forwardUrl = forwardTargets[0]?.url ?? "";
 	const stateKey = managedLocalStateKey({
 		managedHostingUrl: profile.managed_hosting_url,
 		projectId: project.id,
@@ -423,6 +512,7 @@ export async function prepareManagedLocalStripe(
 			MANAGED_BRANCH_ID: branch.branchId,
 			INTERNAL_SERVICE_TOKEN: secret,
 			WEBHOOK_RELAY_FORWARD_URL: forwardUrl,
+			WEBHOOK_RELAY_FORWARD_TARGETS: JSON.stringify(forwardTargets),
 			WEBHOOK_RELAY_SIGNING_SECRET: webhookSecret.secret,
 		},
 		project,

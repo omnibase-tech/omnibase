@@ -14,6 +14,7 @@ function configOf(overrides: Partial<RelayConfig> = {}): RelayConfig {
 		branchId: "branch-1",
 		branchApiKey: "branch-key",
 		forwardUrl: "http://app/hook",
+		targets: [{ id: "default", url: "http://app/hook", events: ["*"] }],
 		signingSecret: "whsec_test",
 		port: 8090,
 		maxAttempts: 3,
@@ -38,6 +39,7 @@ describe("readConfig", () => {
 			MANAGED_BRANCH_ID: "branch-1",
 			INTERNAL_SERVICE_TOKEN: "secret",
 			STRIPE_WEBHOOK_SECRET: "whsec_1",
+			WEBHOOK_FORWARD_URL: "http://host.docker.internal:3000/api/webhooks/stripe",
 		});
 		expect(config).toMatchObject({
 			managedHostingUrl: "https://api.example.com",
@@ -67,6 +69,7 @@ describe("readConfig", () => {
 				MANAGED_HOSTING_API_URL: "https://api.example.com",
 				MANAGED_BRANCH_ID: "branch-1",
 				INTERNAL_SERVICE_TOKEN: "secret",
+				WEBHOOK_FORWARD_URL: "http://app/hook",
 			}),
 		).toThrow("STRIPE_WEBHOOK_SECRET");
 	});
@@ -207,5 +210,67 @@ test("runStream subscribes with branch auth and forwards events", async () => {
 	for (let i = 0; i < 50 && state.forwarded < 1; i++) {
 		await new Promise((resolve) => setTimeout(resolve, 10));
 	}
+	expect(state.forwarded).toBe(1);
+});
+
+test("routes events to matching webhook destinations only", async () => {
+	const { runStream } = await import("./index");
+	const controller = new AbortController();
+	const state = {
+		connected: false,
+		lastEventAt: null,
+		forwarded: 0,
+		failed: 0,
+		dropped: 0,
+	};
+	const forwardedUrls: string[] = [];
+	const fetchImpl = (async (input: RequestInfo | URL) => {
+		const url = String(input);
+		if (url.endsWith("/api/v1/webhooks/stripe/stream")) {
+			const stream = new ReadableStream<Uint8Array>({
+				start(streamController) {
+					streamController.enqueue(
+						new TextEncoder().encode(
+							'data: {"id":"evt_invoice","type":"invoice.paid"}\n\n',
+						),
+					);
+					streamController.close();
+				},
+			});
+			return new Response(stream, { status: 200 });
+		}
+		forwardedUrls.push(url);
+		controller.abort();
+		return new Response("ok", { status: 200 });
+	}) as unknown as typeof fetch;
+
+	await runStream(
+		configOf({
+			managedHostingUrl: "http://managed",
+			targets: [
+				{
+					id: "subscriptions",
+					url: "http://host.docker.internal:8912/stripe/webhook/subscriptions",
+					events: ["customer.subscription.*"],
+				},
+				{
+					id: "invoices",
+					url: "http://host.docker.internal:8911/stripe/webhook/invoices",
+					events: ["invoice.*"],
+				},
+			],
+		}),
+		controller.signal,
+		state,
+		fetchImpl,
+		async () => {},
+	);
+
+	for (let i = 0; i < 50 && state.forwarded < 1; i++) {
+		await new Promise((resolve) => setTimeout(resolve, 10));
+	}
+	expect(forwardedUrls).toEqual([
+		"http://host.docker.internal:8911/stripe/webhook/invoices",
+	]);
 	expect(state.forwarded).toBe(1);
 });

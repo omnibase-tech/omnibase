@@ -1,11 +1,18 @@
 import { createHmac } from "node:crypto";
 import { createServer, type Server } from "node:http";
 
+export interface ForwardTarget {
+	id?: string;
+	url: string;
+	events: string[];
+}
+
 export interface RelayConfig {
 	managedHostingUrl: string;
 	branchId: string;
 	branchApiKey: string;
 	forwardUrl: string;
+	targets: ForwardTarget[];
 	signingSecret: string;
 	port: number;
 	maxAttempts: number;
@@ -31,22 +38,58 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): RelayConfig {
 	);
 	const branchId = env.MANAGED_BRANCH_ID ?? "";
 	const branchApiKey = env.INTERNAL_SERVICE_TOKEN ?? "";
-	const forwardUrl =
-		env.WEBHOOK_FORWARD_URL ??
-		"http://host.docker.internal:3000/api/webhooks/stripe";
+	const forwardUrl = (env.WEBHOOK_FORWARD_URL ?? "").trim();
+	const targetsRaw = (env.WEBHOOK_FORWARD_TARGETS ?? "").trim();
 	const signingSecret = env.STRIPE_WEBHOOK_SECRET ?? "";
 	if (!managedHostingUrl)
 		throw new Error("MANAGED_HOSTING_API_URL is required");
 	if (!branchId) throw new Error("MANAGED_BRANCH_ID is required");
 	if (!branchApiKey) throw new Error("INTERNAL_SERVICE_TOKEN is required");
-	if (!forwardUrl) throw new Error("WEBHOOK_FORWARD_URL is required");
+	let targets: ForwardTarget[] = [];
+	if (targetsRaw) {
+		try {
+			const parsed = JSON.parse(targetsRaw) as unknown;
+			if (!Array.isArray(parsed)) throw new Error("not an array");
+			targets = parsed
+				.filter(
+					(item): item is Record<string, unknown> =>
+						typeof item === "object" &&
+						item !== null &&
+						typeof (item as Record<string, unknown>).url === "string",
+				)
+				.map((item) => ({
+					id: typeof item.id === "string" ? item.id : undefined,
+					url: String(item.url),
+					events:
+						Array.isArray(item.events) &&
+						item.events.some((event) => typeof event === "string")
+							? item.events.filter(
+									(event): event is string => typeof event === "string",
+								)
+							: ["*"],
+				}));
+		} catch (error) {
+			throw new Error(
+				`WEBHOOK_FORWARD_TARGETS must be valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+			);
+		}
+	}
+	if (targets.length === 0 && forwardUrl) {
+		targets = [{ id: "default", url: forwardUrl, events: ["*"] }];
+	}
+	if (targets.length === 0) {
+		throw new Error(
+			"WEBHOOK_FORWARD_URL or WEBHOOK_FORWARD_TARGETS is required",
+		);
+	}
 	if (!signingSecret) throw new Error("STRIPE_WEBHOOK_SECRET is required");
 	const port = Number.parseInt(env.PORT ?? "8090", 10);
 	return {
 		managedHostingUrl,
 		branchId,
 		branchApiKey,
-		forwardUrl,
+		forwardUrl: forwardUrl || targets[0].url,
+		targets,
 		signingSecret,
 		port: Number.isFinite(port) && port > 0 ? port : 8090,
 		maxAttempts: Number.parseInt(env.WEBHOOK_RELAY_ATTEMPTS ?? "3", 10) || 3,
@@ -125,6 +168,7 @@ export async function forwardEvent(
 	fetchImpl: typeof fetch = fetch,
 	sleep: (ms: number) => Promise<void> = defaultSleep,
 	parentSignal?: AbortSignal,
+	targetUrl = config.forwardUrl,
 ): Promise<boolean> {
 	const signature = signStripePayload(payload, config.signingSecret);
 	for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
@@ -134,7 +178,7 @@ export async function forwardEvent(
 			const occupied = parentSignal
 				? AbortSignal.any([parentSignal, timeout])
 				: timeout;
-			const response = await fetchImpl(config.forwardUrl, {
+			const response = await fetchImpl(targetUrl, {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
@@ -178,8 +222,21 @@ export async function forwardEvent(
 	return false;
 }
 
+function matchesEvent(patterns: string[], eventType: string): boolean {
+	if (!eventType) return patterns.includes("*");
+	return patterns.some((pattern) => {
+		if (pattern === "*" || pattern === eventType) return true;
+		if (!pattern.includes("*")) return false;
+		const escaped = pattern
+			.split("*")
+			.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+			.join(".*");
+		return new RegExp(`^${escaped}$`).test(eventType);
+	});
+}
+
 export class ForwardDispatcher {
-	private readonly queue: string[] = [];
+	private readonly queue: Array<{ payload: string; url: string }> = [];
 	private active = 0;
 	private closed = false;
 
@@ -193,17 +250,33 @@ export class ForwardDispatcher {
 
 	enqueue(payload: string): boolean {
 		if (this.closed || this.signal.aborted) return false;
-		if (this.queue.length >= this.config.queueSize) {
-			this.state.dropped++;
-			log("warn", "webhook_relay.queue_full", {
-				queue_size: this.config.queueSize,
-				dropped: this.state.dropped,
-			});
-			return false;
+		let eventType = "";
+		try {
+			const parsed = JSON.parse(payload) as { type?: unknown };
+			if (typeof parsed.type === "string") eventType = parsed.type;
+		} catch {
+			eventType = "";
 		}
-		this.queue.push(payload);
-		this.pump();
-		return true;
+		const targets = this.config.targets.filter((target) =>
+			matchesEvent(target.events, eventType),
+		);
+		if (targets.length === 0) return true;
+		let enqueued = false;
+		for (const target of targets) {
+			if (this.queue.length >= this.config.queueSize) {
+				this.state.dropped++;
+				log("warn", "webhook_relay.queue_full", {
+					queue_size: this.config.queueSize,
+					dropped: this.state.dropped,
+					target_id: target.id,
+				});
+				continue;
+			}
+			this.queue.push({ payload, url: target.url });
+			enqueued = true;
+		}
+		if (enqueued) this.pump();
+		return enqueued;
 	}
 
 	close(): void {
@@ -217,15 +290,16 @@ export class ForwardDispatcher {
 			this.active < this.config.concurrency &&
 			this.queue.length > 0
 		) {
-			const payload = this.queue.shift();
-			if (payload === undefined) break;
+			const job = this.queue.shift();
+			if (job === undefined) break;
 			this.active++;
 			void forwardEvent(
 				this.config,
-				payload,
+				job.payload,
 				this.fetchImpl,
 				this.sleep,
 				this.signal,
+				job.url,
 			)
 				.then((delivered) => {
 					if (delivered) this.state.forwarded++;

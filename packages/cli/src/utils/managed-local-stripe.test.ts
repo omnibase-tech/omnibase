@@ -136,10 +136,26 @@ describe("prepareManagedLocalStripe", () => {
 	beforeEach(() => {
 		home = mkdtempSync(join(tmpdir(), "omni-managed-stripe-home-"));
 		projectRoot = mkdtempSync(join(tmpdir(), "omni-managed-stripe-project-"));
-		mkdirSync(join(projectRoot, "omnibase"), { recursive: true });
+		mkdirSync(join(projectRoot, "omnibase", "stripe"), { recursive: true });
 		writeFileSync(
 			join(projectRoot, "omnibase", "omnibase.toml"),
 			'# Omnibase\n[[deployments]]\nname = "web"\npath = ".."\nport = 3000\n',
+		);
+		writeFileSync(
+			join(projectRoot, "omnibase", ".env.local"),
+			"NEXT_PUBLIC_WEBSITE_URL=http://127.0.0.1:3000\n",
+		);
+		writeFileSync(
+			join(projectRoot, "omnibase", "stripe", "webhooks.config.json"),
+			JSON.stringify({
+				webhooks: [
+					{
+						id: "app",
+						url: "${NEXT_PUBLIC_WEBSITE_URL}/api/webhooks/stripe",
+						events: ["invoice.paid"],
+					},
+				],
+			}),
 		);
 		homedirSpy = spyOn(os, "homedir").mockReturnValue(home);
 	});
@@ -210,12 +226,61 @@ describe("prepareManagedLocalStripe", () => {
 		]);
 	});
 
+	test("resolves every configured webhook destination for relay routing", async () => {
+		writeFileSync(
+			join(projectRoot, "omnibase", "stripe", "webhooks.config.json"),
+			JSON.stringify({
+				webhooks: [
+					{
+						id: "subscriptions",
+						url: "http://localhost:8912/stripe/webhook/subscriptions",
+						events: ["customer.subscription.*"],
+					},
+					{
+						id: "invoices",
+						url: "http://localhost:8911/stripe/webhook/invoices",
+						events: ["invoice.*"],
+					},
+				],
+			}),
+		);
+		const result = await prepareManagedLocalStripe(projectRoot, {
+			interactive: false,
+			profile: testProfile(),
+			client: new FakeManagedClient(),
+		});
+
+		expect(result.envOverrides.WEBHOOK_RELAY_FORWARD_URL).toBe(
+			"http://host.docker.internal:8912/stripe/webhook/subscriptions",
+		);
+		expect(
+			JSON.parse(result.envOverrides.WEBHOOK_RELAY_FORWARD_TARGETS),
+		).toEqual([
+			{
+				id: "subscriptions",
+				url: "http://host.docker.internal:8912/stripe/webhook/subscriptions",
+				events: ["customer.subscription.*"],
+			},
+			{
+				id: "invoices",
+				url: "http://host.docker.internal:8911/stripe/webhook/invoices",
+				events: ["invoice.*"],
+			},
+		]);
+	});
+
 	test("creates a local-only project non-interactively using the directory name", async () => {
 		const projectDir = join(projectRoot, "my-local-app");
-		mkdirSync(join(projectDir, "omnibase"), { recursive: true });
+		mkdirSync(join(projectDir, "omnibase", "stripe"), { recursive: true });
 		writeFileSync(
 			join(projectDir, "omnibase", "omnibase.toml"),
 			'# keep\n[[deployments]]\nname = "web"\n',
+		);
+		writeFileSync(
+			join(projectDir, "omnibase", "stripe", "webhooks.config.json"),
+			JSON.stringify({
+				webhooks: [{ id: "app", url: "http://localhost:3000/api/webhooks/stripe" }],
+			}),
 		);
 		const client = new FakeManagedClient();
 		client.projects = [];
