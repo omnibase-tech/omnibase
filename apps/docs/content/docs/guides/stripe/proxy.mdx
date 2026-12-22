@@ -116,6 +116,14 @@ Use `omnibase stripe push` or `omnibase.stripe.config.updateStripeConfig()` inst
 
 With managed hosting, the API forwards to the managed-hosting Stripe proxy and sends the branch credentials. The Stripe secret stays in managed hosting. The request and response contract is unchanged.
 
+`STRIPE_MANAGED=true` enables this Stripe-managed path independently of `OMNIBASE_MANAGED`. It requires:
+
+- `MANAGED_HOSTING_API_URL`
+- `INTERNAL_SERVICE_TOKEN`
+- `MANAGED_BRANCH_ID`
+
+If `STRIPE_MANAGED=true` is set without all three, the API fails at startup instead of silently falling back to self-hosted Stripe.
+
 ## Local example
 
 With `omnibase start`, the API runs on `http://localhost:8080`. In `self-managed` mode it uses `STRIPE_SECRET_KEY` from the local environment; in `cloud` mode it runs with `STRIPE_MANAGED=true` and forwards through managed hosting without local Stripe keys.

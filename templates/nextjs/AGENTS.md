@@ -27,6 +27,6 @@ Run `omnibase start` for the local control plane, then `bun run dev` for the Nex
 - Use `@omnibase/sdk` and the API auth flow routes directly.
 - Use `@omnibase/shadcn` components wherever possible (`LoginForm`, `RegistrationForm`, `TenantCreator`, `SwitchActiveTenant`, `UserInvite`, `UserViewer`, `RoleCreator`, `PricingTable`, `SettingsForm`, etc.).
 - Query tenant data through PostgREST with the user session; never use the service key in browser code.
-- Generate types and policies with `omnibase typegen` and `omnibase policy` after changing `omnibase/db/`.
+- Generate database types with `omnibase typegen` and maintain policy files with `omnibase policy typegen` / `omnibase policy new` after changing `omnibase/db/`.
 - Prefix storage object paths with the workspace (tenant) ID.
 - Query Omnibase docs with `omnibase docs search "<query>"` instead of guessing API shapes.

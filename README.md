@@ -87,6 +87,7 @@ npm i -g @omnibase/cli
 mkdir my-app && cd my-app
 omnibase init --template nextjs
 omnibase start
+bun install
 bun run dev
 ```
 

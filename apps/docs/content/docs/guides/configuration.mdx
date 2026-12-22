@@ -17,8 +17,8 @@ Your project's behavior is defined by a single config file in the `omnibase/` di
 # omnibase/omnibase.toml
 project_id = "69df45c1-2580-4781-915f-b6ecdc792683"
 
-# Apps to run locally and deploy. Each is a directory with a wrangler
-# config and a `bun run dev` script.
+# Wrangler apps used by `omnibase workers deploy`. Run them locally with
+# their own dev command; `omnibase start` only starts the control plane.
 [[deployments]]
 name = "dashboard"
 path = "../apps/dashboard"
@@ -26,7 +26,6 @@ path = "../apps/dashboard"
 [[deployments]]
 name = "api"
 path = "../apps/api"
-port = 8788
 
 [auth.selfservice]
 default_browser_return_url = "{WEBSITE_URL}"
@@ -74,7 +73,7 @@ Your Omnibase Cloud project ID, created when you set up managed hosting. Not nee
 
 ### `[[deployments]]`
 
-The apps you're building. Each entry points at a directory containing a Cloudflare Wrangler app (a `wrangler.toml`/`wrangler.jsonc` plus a `bun run dev` script) — the same app you'd deploy to the edge.
+The apps you're building with `omnibase workers deploy`. Each entry points at a directory containing a Cloudflare Wrangler app (a `wrangler.toml`/`wrangler.jsonc`) — the same app you'd deploy to the edge. The app is not started by `omnibase start`; run it locally with its own dev command.
 
 - **`name`** — a label used in CLI output and cloud deploy naming
 - **`path`** — directory relative to `omnibase/`
@@ -103,6 +102,16 @@ The settings every project needs:
 - **`identity.schemas`** — the identity schema, usually `file://auth/identity.schema.json`
 - **`secrets.cookie`** / **`secrets.cipher`** — secrets used to sign session cookies and encrypt data
 - **`log.level`** — Kratos log level (`trace`, `debug`, `info`, `warn`, `error`)
+
+New projects and the Next.js template add registration session hooks so registration attaches a session immediately (and can still return a verification continuation):
+
+```toml
+[auth.selfservice.flows.registration.after.password]
+hooks = [{ hook = "session" }]
+
+[auth.selfservice.flows.registration.after.code]
+hooks = [{ hook = "session" }]
+```
 
 Other Kratos sections such as `serve`, `dsn`, `courier`, `hashers`, and `identity` are passed through unchanged, which is useful for self-hosting.
 

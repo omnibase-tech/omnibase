@@ -20,7 +20,7 @@ Webhooks allow your application to receive real-time notifications about events 
   "webhooks": [
     {
       "id": "main_webhook",
-      "url": "${STRIPE_WEBHOOK_URL}/api/stripe/webhook",
+      "url": "${STRIPE_WEBHOOK_URL}/api/webhooks/stripe",
       "events": [
         "customer.subscription.created",
         "customer.subscription.updated",
@@ -50,7 +50,7 @@ Use `${VAR_NAME}` syntax for environment-specific URLs:
   "webhooks": [
     {
       "id": "main_webhook",
-      "url": "${STRIPE_WEBHOOK_URL}/api/stripe/webhook",
+      "url": "${STRIPE_WEBHOOK_URL}/api/webhooks/stripe",
       "events": ["invoice.created"]
     }
   ]
@@ -174,7 +174,7 @@ For platforms using Stripe Connect, set `connect: true` to receive events from c
   "webhooks": [
     {
       "id": "platform_webhook",
-      "url": "${WEBHOOK_URL}/api/stripe/webhook",
+      "url": "${WEBHOOK_URL}/api/webhooks/stripe",
       "events": [
         "account.updated",
         "payment_intent.succeeded"
@@ -224,7 +224,7 @@ Response:
       "id": "8f3c7e8e-1f5d-4e1d-9b1f-0a6b2c9d4e11",
       "config_id": "4c1d2a86-3f4b-4c0a-8d8c-2f6a1b7e9d32",
       "stripe_id": "we_1ABC123...",
-      "url": "https://api.example.com/api/stripe/webhook",
+      "url": "https://api.example.com/api/webhooks/stripe",
       "events": ["invoice.paid", "customer.subscription.created"],
       "connect": false,
       "secret": "whsec_xxxxxxxxxxxxx",
@@ -249,7 +249,7 @@ Always verify webhook signatures to ensure events are from Stripe:
 
 <Tabs items={['Next.js', 'Go']}>
 <Tab value="Next.js">
-```typescript title="app/api/stripe/webhook/route.ts"
+```typescript title="app/api/webhooks/stripe/route.ts"
 import Stripe from 'stripe';
 import { headers } from 'next/headers';
 

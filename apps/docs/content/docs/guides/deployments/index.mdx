@@ -1,6 +1,6 @@
 ---
 title: Deployments
-description: Attach any Cloudflare Workers app to your Omnibase project, run it locally, and deploy it to the edge
+description: Attach any Cloudflare Workers app to your Omnibase project and deploy it to the edge
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -9,7 +9,7 @@ import { Boxes, Cloud, Terminal } from 'lucide-react';
 
 # Deployments
 
-A **deployment** is any app you're building that runs on Cloudflare Workers. It doesn't matter what framework or language it uses — Hono, a Vite frontend, a Go or Rust Worker, Next.js via OpenNext, or anything else that can be deployed with `wrangler`. Omnibase treats every deployment the same way: it runs the app locally during development and ships it to the edge on deploy.
+A **deployment** is any app you're building that runs on Cloudflare Workers. It doesn't matter what framework or language it uses — Hono, a Vite frontend, a Go or Rust Worker, Next.js via OpenNext, or anything else that can be deployed with `wrangler`. Omnibase treats every deployment the same way: it ships it to the edge with `omnibase workers deploy`. For local development, run the app yourself with its own dev command; `omnibase start` only starts the control plane.
 
 Deployments are declared in `omnibase/omnibase.toml` under `[[deployments]]`, each pointing at a directory with a `wrangler.toml`, `wrangler.jsonc`, or `wrangler.json`.
 

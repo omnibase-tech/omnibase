@@ -149,7 +149,7 @@ DB_DIRECT_PORT=5432
 
 `JWT_SIGNING_KEY` is shared: the API uses it to mint PostgREST tokens and PostgREST uses it to verify them. `DB_DIRECT_HOST` / `DB_DIRECT_PORT` must point at Postgres, not PgBouncer — Atlas migrations use advisory locks that PgBouncer transaction pooling breaks.
 
-Do **not** set `MANAGED_HOSTING_API_URL` unless you are intentionally connecting to the hosted control plane. The core stack does not need it.
+Do **not** set `MANAGED_HOSTING_API_URL` unless you are intentionally connecting to the hosted control plane. The core stack does not need it. If you set `STRIPE_MANAGED=true` to use managed Stripe, you must also set `MANAGED_HOSTING_API_URL`, `INTERNAL_SERVICE_TOKEN`, and `MANAGED_BRANCH_ID`; the API refuses to start otherwise. `STRIPE_MANAGED` is independent of `OMNIBASE_MANAGED`.
 
 ### 3. Start the stack
 
