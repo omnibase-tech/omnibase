@@ -268,8 +268,10 @@ jobs:
     name: Release ${{ matrix.name }}
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
+      issues: write
+      pull-requests: write
     needs: [check-tests, select, release-api, dry-run]
     if: |
       !cancelled() &&
