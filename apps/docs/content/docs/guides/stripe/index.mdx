@@ -126,7 +126,12 @@ For Node, use `fetch` against the proxy or a Stripe client with a custom HTTP cl
 omnibase start
 ```
 
-This starts the Omnibase API on `http://localhost:8080` and loads the service key from `omnibase/.env.local`.
+This starts the Omnibase API on `http://localhost:8080` and loads the service key from `omnibase/.env.local`. Local Stripe supports two modes in `[local.stripe]`:
+
+- **`cloud`** — requires `omnibase auth login`, uses an Omnibase Cloud sandbox project/local branch, injects `STRIPE_MANAGED=true` and proxy settings, and generates/reuses `STRIPE_WEBHOOK_SECRET` in `omnibase/.env.local`. No local Stripe keys are needed.
+- **`self-managed`** — uses your own `STRIPE_SECRET_KEY` / `STRIPE_PUBLISHABLE_KEY` from `omnibase/.env.local` (prompted during interactive `init`, or selected with `--stripe-self-managed`).
+
+Interactive `init`/`start` asks which mode to use and writes `[local.stripe].mode` to `omnibase.toml`.
 
 Set the service key for your application:
 

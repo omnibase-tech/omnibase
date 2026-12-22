@@ -61,6 +61,9 @@ The proxy's config ID mappings and meter payload mappings are derived from the l
 - Re-adding an archived price reuses it when the product and managed hash still match.
 - Changing an immutable price field (amount or currency) creates a new Stripe price and archives the old one.
 - Unmanaged Stripe objects are left alone.
+- In managed mode, `stripe push` replaces the whole webhook set through managed hosting (`/api/v1/stripe/webhooks`) instead of mutating Stripe webhook endpoints directly.
+- In managed mode, `stripe pull` rebuilds webhook declarations from the stored `stripe.stripe_webhooks` rows.
+- Managed webhook drift detection ignores Stripe metadata hash and disabled checks, since managed webhooks are owned by managed hosting.
 
 ## Drift detection
 

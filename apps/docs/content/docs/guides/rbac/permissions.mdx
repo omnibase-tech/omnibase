@@ -33,8 +33,8 @@ The API owns the canonical namespace files in `apps/api/permissions/`. Every pro
 Each API release carries the namespaces it needs:
 
 - **Keto** loads the namespace bundle deployed with the project. If no bundle has been deployed, it falls back to the API's embedded `apps/api/permissions` bundle.
-- **`omnibase init`** fetches the namespace files for the pinned `api` version from GitHub and writes them to `omnibase/permissions/`. If GitHub is unreachable, the directory is created empty.
-- **`omnibase permissions fix`** is the only command that writes missing namespace files, relations, and permits from the running API's definitions. It only inserts members; existing members are never removed or rewritten.
+- **`omnibase init`** fetches the namespace files for the pinned `api` version from GitHub, writes missing files to `omnibase/permissions/`, and applies the same missing-relations/permits fix to existing namespace files that `permissions fix` uses. Existing template namespace files can therefore be modified. If GitHub is unreachable, the directory is created empty.
+- **`omnibase permissions fix`** writes missing namespace files, relations, and permits from the running API's definitions. It only inserts members; existing members are never removed or rewritten.
 - **`omnibase permissions push`** and cloud deploys reject namespace uploads that are missing required entries and name exactly what is missing.
 
 <Callout type="warn">

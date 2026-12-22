@@ -78,9 +78,8 @@ The apps you're building. Each entry points at a directory containing a Cloudfla
 
 - **`name`** — a label used in CLI output and cloud deploy naming
 - **`path`** — directory relative to `omnibase/`
-- **`port`** — local dev port; defaults to `8787 + deployment index`
 
-`omnibase start` spawns `bun run dev` in every deployment directory and passes each the resolved environment (see below). If no deployments are configured, it falls back to a bundled sample `omnibase/workers/`.
+`omnibase start` starts only the control-plane containers and exits after readiness; it does not spawn `bun run dev` for deployments. Run each app separately with its own dev command. `[[deployments]]` is used by `omnibase workers deploy` (and `deployments.port` is no longer read by the CLI).
 
 ### `[auth]`
 
@@ -129,7 +128,21 @@ schemas = ["public", "auth", "storage"]
 
 ### `[local]`
 
-Local-development-only settings that are **never sent to the cloud**. Any key placed here stays on your machine; dev secrets and Stripe keys for local dev live in `omnibase/.env.local` (see [Environment Files](#environment-files)).
+Local-development-only settings that are **never sent to the cloud**. Any key placed here stays on your machine; local env vars live in `omnibase/.env.local` (see [Environment Files](#environment-files)).
+
+#### `[local.stripe]`
+
+Controls how local Stripe works:
+
+```toml
+[local.stripe]
+mode = "cloud" # or "self-managed"
+```
+
+- `cloud` — requires `omnibase auth login`, uses an Omnibase Cloud sandbox project/local branch, injects managed proxy env, and generates/reuses `STRIPE_WEBHOOK_SECRET` in `omnibase/.env.local`.
+- `self-managed` — uses your own `STRIPE_SECRET_KEY` / `STRIPE_PUBLISHABLE_KEY` from `omnibase/.env.local` or the environment.
+
+Interactive `init`/`start` writes `mode` to `omnibase.toml` automatically. For other config formats, set `[local.stripe].mode` manually. Local cloud mode reads webhook destinations from `omnibase/stripe/*.config.json`; there is no separate webhook-path setting.
 
 ### `[env]`
 

@@ -205,6 +205,8 @@ After configuring webhooks, retrieve the signing secrets:
 omnibase stripe webhook secret
 ```
 
+In local `cloud` Stripe mode, `omnibase stripe webhook secret` and `omnibase stripe push` return the local generated `STRIPE_WEBHOOK_SECRET` stored in `omnibase/.env.local` rather than the managed webhook secret. If the secret is rotated, restart `omnibase start` and your app dev server so both the relay and app use the new value.
+
 ### API
 
 ```bash
@@ -437,10 +439,24 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
 
 ### Local Development
 
+#### Cloud mode (`[local.stripe].mode = "cloud"`)
+
+Managed local Stripe uses the `webhook-relay` Compose service under the `managed-stripe` profile. It connects to the managed sandbox event stream and forwards each Stripe event to the matching webhook destinations defined in your `omnibase/stripe/*.config.json` files:
+
+- Every `webhooks[]` entry becomes a relay target, using its configured `url` and `events` list.
+- `${VAR}` references in URLs are expanded from `omnibase/.env.local` and the process environment.
+- Loopback URLs (`localhost` / `127.0.0.1` / `::1`) are rewritten to `host.docker.internal` so the container can reach your host app.
+- Events are routed by Stripe event `type` to every matching target; exact event names and `*` wildcards (for example `invoice.*` or `*`) are supported. Events that match no configured webhook are ignored.
+- Forwarded requests are signed with the local generated `STRIPE_WEBHOOK_SECRET`; verify that secret in each handler.
+
+You do not need `stripe listen` in cloud mode.
+
+#### Self-managed mode (`[local.stripe].mode = "self-managed"`)
+
 Use the Stripe CLI to forward webhooks to your local server:
 
 ```bash
-stripe listen --forward-to localhost:3000/api/stripe/webhook
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
 ```
 
 ### Trigger Test Events

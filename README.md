@@ -85,11 +85,12 @@ You need [Docker](https://docs.docker.com/get-docker/) with Compose v2 and [Bun]
 npm i -g @omnibase/cli
 
 mkdir my-app && cd my-app
-omnibase init
+omnibase init --template nextjs
 omnibase start
+bun run dev
 ```
 
-`omnibase init` scaffolds an `omnibase/` directory and pins the latest API release. `omnibase start` pulls the images, runs migrations, starts a dev server for each deployment in `omnibase.toml`, and prints where everything is:
+`omnibase init` scaffolds an `omnibase/` directory and pins the latest API release — pass `--template nextjs` for the Next.js SaaS starter (or run interactively to pick a template). `omnibase start` pulls images, starts the control plane detached, waits for readiness, prints where everything is, and exits. It does not spawn app dev servers; run `bun run dev` separately for the template/app:
 
 ```text
   Omnibase API:            http://localhost:8080
@@ -103,7 +104,6 @@ omnibase start
   Mailpit (email UI):      http://localhost:8025
   RustFS API (storage):    http://localhost:9000
   RustFS console:          http://localhost:9001
-  default:                 http://localhost:8787
 ```
 
 Then push your project config (migrations, permissions, email templates, Stripe products) into the running stack:
@@ -261,7 +261,6 @@ Omnibase is in **alpha** and working toward its first beta. APIs may still chang
 - Realtime database events ([#56](https://github.com/omnibase-tech/omnibase/issues/56))
 - Keto relationships usable inside RLS policies ([#157](https://github.com/omnibase-tech/omnibase/issues/157))
 - SQL editor, storage viewer, and email template studio in the dashboard ([#226](https://github.com/omnibase-tech/omnibase/issues/226), [#23](https://github.com/omnibase-tech/omnibase/issues/23), [#26](https://github.com/omnibase-tech/omnibase/issues/26))
-- Stripe Connect in local development ([#250](https://github.com/omnibase-tech/omnibase/issues/250))
 
 ## Contributing
 

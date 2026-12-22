@@ -92,7 +92,7 @@ api = "0.25.2"
 
 ### 2. Configure the environment
 
-Put real values in `omnibase/.env.local` (or `omnibase/.env.production`, selected with `--env production`). The CLI uses this file both for Docker Compose and for deployment dev servers.
+Put real values in `omnibase/.env.local` (or `omnibase/.env.production`, selected with `--env production`). The CLI uses this file for Docker Compose; app dev servers are started separately and use their own environment.
 
 ```bash
 # --- Public URLs ---
@@ -154,10 +154,10 @@ Do **not** set `MANAGED_HOSTING_API_URL` unless you are intentionally connecting
 ### 3. Start the stack
 
 ```bash
-omnibase start -d
+omnibase start
 ```
 
-This pulls the pinned images, runs `db-migrate`, `auth-migrate`, and `permissions-migrate`, then starts the API and supporting services. It also spawns `bun run dev` for each `[[deployments]]` entry — set those to your production build or run them separately.
+`start` is detached by default. It pulls the pinned images, starts the control-plane containers (including migrations), waits for readiness, prints the summary, and exits. It does not spawn `bun run dev` for `[[deployments]]`; build and run your apps separately.
 
 Verify readiness:
 
@@ -254,7 +254,7 @@ The API, PostgREST, Kratos, and Keto are stateless enough to scale horizontally 
 1. Back up Postgres and object storage.
 2. Review the release notes for the target API version.
 3. Change `[versions] api` in `omnibase/omnibase.toml`.
-4. Run `omnibase start -d`. The migration containers run before the API serves traffic.
+4. Run `omnibase start`. The migration containers run before the API serves traffic.
 5. Apply your own migrations with `omnibase db migrate push`.
 6. Check `/health/ready` and the logs.
 

@@ -127,7 +127,7 @@ The SDK facade wraps these as `omnibase.auth.createAuthFlow`, `getAuthFlow`, `su
 | State | Meaning | What to do |
 |-------|---------|------------|
 | `flow` | The flow needs more input, or validation failed | Re-render `result.flow.ui`; surface `result.flow.ui.messages` |
-| `session` | Authentication succeeded | Store `result.session_token`, then redirect |
+| `session` | Authentication succeeded; may also include `continue` entries (for example verification) | Store `result.session_token`; still inspect `result.continue` before redirecting |
 | `redirect` | The browser must continue elsewhere (OIDC, account linking) | Send the browser to `result.redirect_to` |
 | `continue` | The flow completed with follow-up actions | Inspect `result.continue` (see below) |
 
@@ -143,6 +143,10 @@ The SDK facade wraps these as `omnibase.auth.createAuthFlow`, `getAuthFlow`, `su
 
 <Callout type="info">
 The JSON field is `continue`, but the generated TypeScript SDK exposes it as `_continue` because `continue` is a reserved word. Go exposes `result.Continue`.
+</Callout>
+
+<Callout type="warn">
+`state: "session"` and `continue` are not mutually exclusive. With post-registration session hooks (the default in new `omnibase.toml` files), registration can return `state: "session"` with a `session_token` **and** a `continue` entry such as `show_verification_ui`. Consumers must store the session token and still process `continue`; do not redirect immediately on `session` alone.
 </Callout>
 
 ## Session Token Storage

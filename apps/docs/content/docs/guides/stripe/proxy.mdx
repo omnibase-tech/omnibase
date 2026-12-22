@@ -118,7 +118,7 @@ With managed hosting, the API forwards to the managed-hosting Stripe proxy and s
 
 ## Local example
 
-With `omnibase start`, the API runs on `http://localhost:8080` and uses the Stripe test key from the local environment.
+With `omnibase start`, the API runs on `http://localhost:8080`. In `self-managed` mode it uses `STRIPE_SECRET_KEY` from the local environment; in `cloud` mode it runs with `STRIPE_MANAGED=true` and forwards through managed hosting without local Stripe keys.
 
 ### curl
 

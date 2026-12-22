@@ -853,7 +853,8 @@ export function addStripeCommands(program: Command): void {
 			"List the configured webhooks and print each one's signing secret, " +
 				"ready to use as `STRIPE_WEBHOOK_SECRET`.\n\n" +
 				"With a single webhook the secret is shown directly; with multiple, an " +
-				"interactive multi-select chooses which to display.\n\n" +
+				"interactive multi-select chooses which to display. In local cloud mode, " +
+				"returns the generated `STRIPE_WEBHOOK_SECRET` from `omnibase/.env.local`.\n\n" +
 				"Before: webhooks must already be configured (e.g. by `stripe push`).\n\n" +
 				"```bash\n" +
 				"omnibase stripe webhook secret\n" +

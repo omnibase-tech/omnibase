@@ -46,9 +46,9 @@ omnibase-l --version
 The repo root already has `omnibase/omnibase.toml` — this repo is itself an Omnibase
 project (`omnibase start` finds it by walking up for a directory literally named
 `omnibase/`). `omnibase-l start` builds one effective env file from
-`omnibase/.env.local` and uses it both as Docker Compose's `--env-file` **and** as the
-environment for the `apps/dashboard` dev server it spawns — so this one file covers
-both.
+`omnibase/.env.local` and uses it as Docker Compose's `--env-file`. The dashboard,
+docs, and website dev servers run separately with `bun run dev` and read their own
+environment files.
 
 `omnibase/.env.local` is already gitignored (`.env.*` in the root `.gitignore`), so
 it's safe to put real secrets in it.
@@ -62,7 +62,7 @@ NEXT_PUBLIC_OMNIBASE_API_URL=http://localhost:8080
 
 # --- Auth / cookies ---
 # The dashboard hosts /auth/* (login, callback, etc.), so it's the "website"
-# as far as the auth service is concerned. omnibase start runs it on :8787.
+# as far as the auth service is concerned. Run the dashboard dev server on :8787.
 WEBSITE_URL=http://localhost:8787
 NEXT_PUBLIC_WEBSITE_URL=http://localhost:8787
 ALLOWED_RETURN_URLS=http://localhost:8787
@@ -110,6 +110,14 @@ omnibase-l start --mode dev           # subsequent runs
 `auth-migrate` use the stock `oryd/kratos:v25.4.0` image, and `permissions` and
 `permissions-migrate` use `oryd/keto:v25.4.0`.
 
+`omnibase-l start` only starts the Docker control-plane containers. Start the repo's frontend dev servers separately:
+
+```bash
+(cd apps/dashboard && bun run dev)   # http://localhost:8787
+(cd apps/docs && bun run dev)        # http://localhost:8788
+(cd apps/website && bun run dev)     # http://localhost:8789
+```
+
 This brings up:
 
 | Service                 | URL                                           |
@@ -123,13 +131,9 @@ This brings up:
 | Adminer                 | http://localhost:8081                         |
 | Mailpit (SMTP inbox UI) | http://localhost:8025                         |
 | RustFS (S3-compatible)  | http://localhost:9000 (API), :9001 (console)  |
-| Dashboard               | http://localhost:8787                         |
-| Docs                    | http://localhost:8788                         |
-| Website                 | http://localhost:8789                         |
 
-The last three are spawned as `bun run dev` processes (one per `[[deployments]]` entry
-in `omnibase/omnibase.toml`), not Docker containers — their logs stream to the same
-terminal, prefixed with the deployment name.
+The frontend dev servers are not Docker containers and are not spawned by
+`omnibase-l start`; run each with `bun run dev` as shown above.
 
 Stop everything with:
 

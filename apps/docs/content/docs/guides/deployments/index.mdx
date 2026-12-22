@@ -33,12 +33,10 @@ path = "../apps/dashboard"
 [[deployments]]
 name = "api"
 path = "../apps/api"
-port = 8788
 ```
 
 - **`name`** — a label used in CLI output and cloud deploy naming
-- **`path`** — directory relative to `omnibase/`; must contain a wrangler config and a `bun run dev` script
-- **`port`** — local dev port, defaults to `8787 + deployment index`
+- **`path`** — directory relative to `omnibase/`; must contain a wrangler config
 
 <Callout type="info">
 The Omnibase repo itself is a real example — `omnibase/omnibase.toml` declares three deployments (`dashboard`, `docs`, `website`) pointing at `apps/*`, each with its own `wrangler.jsonc`.
@@ -50,7 +48,7 @@ The Omnibase repo itself is a real example — `omnibase/omnibase.toml` declares
 omnibase start
 ```
 
-This starts the control plane (API, auth, permissions, Postgres, storage, email) with Docker Compose, then spawns `bun run dev` in every deployment directory on `http://localhost:<port>` (default `8787` for the first). Each dev server receives the same resolved environment it would get in the cloud.
+This starts the control plane (API, auth, permissions, Postgres, storage, email) with Docker Compose, waits for readiness, prints the summary, and exits. Deployment dev servers are not spawned; run each app yourself with its own dev command (for example `bun run dev`). `[[deployments]]` is still used by `omnibase workers deploy`.
 
 ## Deploy
 
