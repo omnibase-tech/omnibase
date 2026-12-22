@@ -150,7 +150,7 @@ describe("prepareManagedLocalStripe", () => {
 			JSON.stringify({
 				webhooks: [
 					{
-						id: "app",
+            id: "app",
 						url: "${NEXT_PUBLIC_WEBSITE_URL}/api/webhooks/stripe",
 						events: ["invoice.paid"],
 					},
@@ -279,7 +279,9 @@ describe("prepareManagedLocalStripe", () => {
 		writeFileSync(
 			join(projectDir, "omnibase", "stripe", "webhooks.config.json"),
 			JSON.stringify({
-				webhooks: [{ id: "app", url: "http://localhost:3000/api/webhooks/stripe" }],
+				webhooks: [
+					{ id: "app", url: "http://localhost:3000/api/webhooks/stripe" },
+				],
 			}),
 		);
 		const client = new FakeManagedClient();

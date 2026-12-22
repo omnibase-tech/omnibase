@@ -39,7 +39,8 @@ describe("readConfig", () => {
 			MANAGED_BRANCH_ID: "branch-1",
 			INTERNAL_SERVICE_TOKEN: "secret",
 			STRIPE_WEBHOOK_SECRET: "whsec_1",
-			WEBHOOK_FORWARD_URL: "http://host.docker.internal:3000/api/webhooks/stripe",
+			WEBHOOK_FORWARD_URL:
+				"http://host.docker.internal:3000/api/webhooks/stripe",
 		});
 		expect(config).toMatchObject({
 			managedHostingUrl: "https://api.example.com",

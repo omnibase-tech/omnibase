@@ -5,12 +5,7 @@ import { input, select } from "@inquirer/prompts";
 import axios from "axios";
 import { parse as dotenvParse } from "dotenv";
 import { unwrapManagedHostingData } from "./api-client";
-import {
-	loadConfig,
-	loadSecretsMap,
-	type OmnibaseConfig,
-	setProjectId,
-} from "./config";
+import { loadConfig, loadSecretsMap, setProjectId } from "./config";
 import {
 	getActiveProfile,
 	loadCredentials,
@@ -216,7 +211,10 @@ export function resolveWebhookDestinations(
 					)
 				: [];
 			targets.push({
-				id: typeof webhook.id === "string" && webhook.id ? webhook.id : url.toString(),
+				id:
+					typeof webhook.id === "string" && webhook.id
+						? webhook.id
+						: url.toString(),
 				url: url.toString(),
 				events: events.length > 0 ? events : ["*"],
 			});
