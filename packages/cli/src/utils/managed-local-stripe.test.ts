@@ -150,7 +150,7 @@ describe("prepareManagedLocalStripe", () => {
 			JSON.stringify({
 				webhooks: [
 					{
-            id: "app",
+						id: "app",
 						url: "${NEXT_PUBLIC_WEBSITE_URL}/api/webhooks/stripe",
 						events: ["invoice.paid"],
 					},
