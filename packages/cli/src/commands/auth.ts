@@ -71,6 +71,7 @@ export async function authenticate(
 		tenant_name: string;
 		key_name: string;
 		key_prefix: string;
+		api_key_id?: string;
 	}>(response.data);
 	if (!data?.tenant_id) {
 		throw new Error("Invalid API key");
@@ -89,6 +90,7 @@ export async function authenticate(
 		key_name: data.key_name,
 		key_prefix: data.key_prefix,
 		api_key: key,
+		api_key_id: data.api_key_id,
 		managed_hosting_url: managedHostingUrl,
 	};
 
@@ -240,7 +242,7 @@ export function addAuthCommands(program: Command): void {
 		.command("auth")
 		.summary("Manage authentication profiles")
 		.description(
-			"Authenticate with OmniBase Cloud and manage the local profiles that " +
+			"Authenticate with Omnibase Cloud and manage the local profiles that " +
 				"cloud commands use.\n\n" +
 				"Start with `login` to verify an API key and save a profile, then use " +
 				"`switch`, `profiles`, and `logout` to manage saved credentials.",

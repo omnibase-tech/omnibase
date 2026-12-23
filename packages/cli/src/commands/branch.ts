@@ -18,6 +18,7 @@ interface BranchSummary {
 	name: string;
 	slug?: string;
 	status: string;
+	type?: string;
 	api_url?: string;
 }
 
@@ -40,6 +41,10 @@ const FAILED_BRANCH_STATUSES = new Set([
 
 export function isGoneBranchStatus(status: string): boolean {
 	return GONE_BRANCH_STATUSES.has(status);
+}
+
+export function isListedCloudBranch(branch: BranchSummary): boolean {
+	return branch.status === "active" && branch.type !== "local";
 }
 
 export function findLiveBranchByName(
@@ -344,7 +349,7 @@ async function branchList(projectIdFlag?: string): Promise<void> {
 	if (!getActiveProfile()) {
 		if (localEnvs.length === 0) logger.warn("No environments found.");
 		logger.log(
-			"Connect to OmniBase Cloud with 'omnibase auth login' to list branches.",
+			"Connect to Omnibase Cloud with 'omnibase auth login' to list branches.",
 		);
 		return;
 	}
@@ -353,7 +358,9 @@ async function branchList(projectIdFlag?: string): Promise<void> {
 
 	try {
 		const api = createProfileClient();
-		const branches = await listProjectBranches(api, projectId);
+		const branches = (await listProjectBranches(api, projectId)).filter(
+			isListedCloudBranch,
+		);
 
 		logger.succeed(`Found ${branches.length} branch(es)`);
 
@@ -655,11 +662,12 @@ export function addBranchCommands(program: Command): void {
 
 	branch
 		.command("list")
-		.summary("List local environments and project branches")
+		.summary("List local environments and active cloud branches")
 		.description(
-			"List the environments available to this project: local environments " +
-				"from `omnibase/.env.local`, and the project's cloud branches with " +
-				"their status and API URL when a profile and `project_id` are configured.\n\n" +
+			"List local environments from `omnibase/.env.local` and the project's " +
+				"active, non-local cloud branches with their status and API URL when a " +
+				"profile and `project_id` are configured. Local, provisioning, failed, " +
+				"suspended, deleting, deleted, and failed-deletion branches are hidden.\n\n" +
 				"Before: `project_id` must be set in omnibase.toml (or passed with " +
 				"`--project-id`) and a profile must be configured to show cloud " +
 				"branches; local environments are always shown.\n\n" +

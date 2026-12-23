@@ -8,6 +8,7 @@ export interface Profile {
 	key_name: string;
 	key_prefix: string;
 	api_key: string;
+	api_key_id?: string;
 	managed_hosting_url: string;
 }
 

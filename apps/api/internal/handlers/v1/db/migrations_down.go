@@ -88,7 +88,7 @@ func (h *Handler) MigrationsDown(ctx context.Context, in *MigrationsDownInput) (
 	if err != nil {
 		return nil, migrationHTTPError(MigrationsDownError, err)
 	}
-	if err := h.reloadPostgREST(); err != nil {
+	if err := h.reloadPostgREST(ctx); err != nil {
 		logger.Logger.Warn("PostgREST schema reload failed (migration down still applied)", "error", err)
 	}
 

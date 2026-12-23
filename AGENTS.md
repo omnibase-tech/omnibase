@@ -1,8 +1,8 @@
-# OmniBase — Public Monorepo
+# Omnibase — Public Monorepo
 
-This repository contains the open-source OmniBase platform: the REST API, CLI, SDKs, dashboard, and documentation.
+This repository contains the open-source Omnibase platform: the REST API, CLI, SDKs, dashboard, and documentation.
 
-## What OmniBase offers
+## What Omnibase offers
 
 - **Auth** — sessions, identities, OIDC login, API keys, and tenant switching.
 - **Multi-tenancy** — tenants, invitations, and tenant isolation.
@@ -17,7 +17,7 @@ This repository contains the open-source OmniBase platform: the REST API, CLI, S
 
 ## Documentation
 
-Do not guess OmniBase APIs or configuration. Query the current docs with the CLI:
+Do not guess Omnibase APIs or configuration. Query the current docs with the CLI:
 
 ```bash
 omnibase docs list                        # latest docs pages

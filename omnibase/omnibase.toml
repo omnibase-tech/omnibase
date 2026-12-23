@@ -1,4 +1,4 @@
-project_id = "ef505b1a-565a-4879-9b55-fc0ae093145e"
+project_id = "7ad972f9-facf-4ec3-a178-94d846ce2008"
 
 [[deployments]]
 name = "dashboard"

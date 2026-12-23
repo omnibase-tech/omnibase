@@ -5,3 +5,9 @@
 !sdk/
 !sdk/go/
 !sdk/go/**
+!packages/
+!packages/webhook-relay/
+!packages/webhook-relay/package.json
+!packages/webhook-relay/tsconfig.json
+!packages/webhook-relay/src/
+!packages/webhook-relay/src/**

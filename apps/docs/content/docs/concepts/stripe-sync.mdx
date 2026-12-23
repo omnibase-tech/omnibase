@@ -1,18 +1,18 @@
 ---
 title: Stripe Sync
-description: How OmniBase identifies, applies, and reconciles Stripe configuration
+description: How Omnibase identifies, applies, and reconciles Stripe configuration
 ---
 
 # How Stripe Sync Works
 
-OmniBase treats JSON files as the source of truth for Stripe configuration, applies them to Stripe, and keeps enough state in PostgreSQL to detect drift and preserve history.
+Omnibase treats JSON files as the source of truth for Stripe configuration, applies them to Stripe, and keeps enough state in PostgreSQL to detect drift and preserve history.
 
 ```
 omnibase/stripe/*.config.json
             │
             │  merge + validate
             ▼
-      OmniBase API  ──────────────►  Stripe
+      Omnibase API  ──────────────►  Stripe
             │                         products, prices, meters,
             │                         coupons, promotion codes, webhooks
             ▼
@@ -23,15 +23,15 @@ omnibase/stripe/*.config.json
 
 ## Identity lives in Stripe metadata
 
-OmniBase does not rely on a separate ID mapping table. Products, coupons, and promotion codes carry:
+Omnibase does not rely on a separate ID mapping table. Products, coupons, and promotion codes carry:
 
 | Metadata key | Meaning |
 |--------------|---------|
 | `omnibase_id` | Your config ID (for example `pro`) |
-| `omnibase_managed` | `"true"` for objects owned by OmniBase |
+| `omnibase_managed` | `"true"` for objects owned by Omnibase |
 | `omnibase_hash` | Hash of the managed fields used to detect drift |
 
-Prices additionally use the config ID as their Stripe `lookup_key`. This is how OmniBase finds a price without requiring the Stripe ID in your files. Meters are matched by `event_name`; webhook endpoints by their configured ID and URL.
+Prices additionally use the config ID as their Stripe `lookup_key`. This is how Omnibase finds a price without requiring the Stripe ID in your files. Meters are matched by `event_name`; webhook endpoints by their configured ID and URL.
 
 Identity limits, enforced during validation:
 
@@ -61,6 +61,9 @@ The proxy's config ID mappings and meter payload mappings are derived from the l
 - Re-adding an archived price reuses it when the product and managed hash still match.
 - Changing an immutable price field (amount or currency) creates a new Stripe price and archives the old one.
 - Unmanaged Stripe objects are left alone.
+- In managed mode, `stripe push` replaces the whole webhook set through managed hosting (`/api/v1/stripe/webhooks`) instead of mutating Stripe webhook endpoints directly.
+- In managed mode, `stripe pull` rebuilds webhook declarations from the stored `stripe.stripe_webhooks` rows.
+- Managed webhook drift detection ignores Stripe metadata hash and disabled checks, since managed webhooks are owned by managed hosting.
 
 ## Drift detection
 

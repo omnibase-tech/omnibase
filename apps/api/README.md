@@ -1,6 +1,6 @@
-# OmniBase API
+# Omnibase API
 
-Go REST API for OmniBase, built with Gin framework and GORM.
+Go REST API for Omnibase, built with Gin framework and GORM.
 
 ## Tech Stack
 

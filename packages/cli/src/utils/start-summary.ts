@@ -3,7 +3,9 @@ export interface SummaryEntry {
 	url: string;
 }
 
-const API_URL = "http://localhost:8080";
+export const LOCAL_API_URL = "http://localhost:8080";
+
+const API_URL = LOCAL_API_URL;
 
 /**
  * Host ports published by the control-plane compose files

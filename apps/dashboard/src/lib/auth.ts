@@ -1,4 +1,5 @@
 import type {
+	AuthFlow,
 	AuthFlowContinue,
 	AuthFlowResult,
 	SubmitAuthFlowRequest,
@@ -6,6 +7,7 @@ import type {
 import _ from "lodash";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { booleanFieldNames } from "@/lib/form-fields";
 import { withReturnTo } from "@/lib/return-to";
 import { OIDC_INIT_CODE_COOKIE, setSessionToken } from "@/lib/session";
 
@@ -24,13 +26,19 @@ const FIELD_ALIASES: Record<string, string> = {
 
 export async function formDataToSubmitBody(
 	formData: FormData,
-	initCode?: string,
+	flow: Pick<AuthFlow, "ui" | "sessionTokenExchangeCode">,
 ): Promise<SubmitAuthFlowRequest> {
 	const body = {} as SubmitAuthFlowRequest;
+	const booleanFields = booleanFieldNames(flow);
+	const initCode = flow.sessionTokenExchangeCode;
 
 	for (const [key, value] of formData.entries()) {
 		if (key === "csrf_token" || typeof value !== "string") continue;
-		_.set(body, FIELD_ALIASES[key] ?? key, value);
+		_.set(
+			body,
+			FIELD_ALIASES[key] ?? key,
+			booleanFields.has(key) ? value === "true" : value,
+		);
 	}
 
 	if (!body.method && body.provider) {

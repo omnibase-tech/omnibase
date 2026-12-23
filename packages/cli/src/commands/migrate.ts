@@ -226,11 +226,11 @@ export function addMigrateCommands(program: Command): void {
 		.option("-n, --name <name>", "Migration name")
 		.option(
 			"--api-url <url>",
-			"OmniBase API URL used to load platform migrations",
+			"Omnibase API URL used to load platform migrations",
 		)
 		.option(
 			"--service-key <key>",
-			"OmniBase service key used to load platform migrations",
+			"Omnibase service key used to load platform migrations",
 		)
 		.action(async (options) => {
 			let name = options.name;

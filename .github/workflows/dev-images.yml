@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - apps/api/**
+      - packages/webhook-relay/**
       - sdk/go/**
       - .github/workflows/dev-images.yml
   workflow_dispatch:
@@ -28,6 +29,10 @@ jobs:
             image: ghcr.io/omnibase-tech/api
             context: .
             file: apps/api/Dockerfile
+          - name: webhook-relay
+            image: ghcr.io/omnibase-tech/webhook-relay
+            context: .
+            file: packages/webhook-relay/Dockerfile
 
     steps:
       - uses: actions/checkout@v4

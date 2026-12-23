@@ -115,6 +115,34 @@ export function writeNamespaceFiles(
 	return written;
 }
 
+export function requirementsFromNamespaceFiles(
+	files: NamespaceFile[],
+): PermissionRequirements {
+	const namespaces: NamespaceRequirement[] = [];
+
+	for (const file of files) {
+		if (file.name === "types.ts") continue;
+		const sourceFile = parseSource(file.name, file.contents);
+		for (const statement of sourceFile.statements) {
+			if (!ts.isClassDeclaration(statement) || !statement.name) continue;
+			namespaces.push({
+				namespace: statement.name.text,
+				file: file.name,
+				relations:
+					relatedMembers(statement)
+						?.members.map(memberName)
+						.filter((name): name is string => Boolean(name)) ?? [],
+				permits:
+					permitsObject(statement)
+						?.properties.map(memberName)
+						.filter((name): name is string => Boolean(name)) ?? [],
+			});
+		}
+	}
+
+	return { files, namespaces };
+}
+
 export function compareNamespaceSource(
 	requirement: NamespaceRequirement,
 	source: string,

@@ -47,26 +47,52 @@ func (s *Service) Pull(ctx context.Context) (*StripeConfiguration, error) {
 		stripePrices = append(stripePrices, p)
 	}
 
-	webhookParams := &stripe.WebhookEndpointListParams{}
-	webhookParams.Limit = stripe.Int64(100)
-	s.stripe.ApplyAccount(webhookParams)
 	var configWebhooks []WebhookEndpointConfig
-	for ep, err := range s.stripe.Stripe.V1WebhookEndpoints.List(ctx, webhookParams) {
+	if !s.isManaged() {
+		webhookParams := &stripe.WebhookEndpointListParams{}
+		webhookParams.Limit = stripe.Int64(100)
+		s.stripe.ApplyAccount(webhookParams)
+		for ep, err := range s.stripe.Stripe.V1WebhookEndpoints.List(ctx, webhookParams) {
+			if err != nil {
+				return nil, fmt.Errorf("%w: webhooks: %w", PullConfigError, err)
+			}
+			events := make([]string, len(ep.EnabledEvents))
+			copy(events, ep.EnabledEvents)
+			webhookID := configIDFromMetadata(ep.Metadata)
+			if webhookID == "" && !isManagedMetadata(ep.Metadata) {
+				webhookID = ep.ID
+			}
+			configWebhooks = append(configWebhooks, WebhookEndpointConfig{
+				ID:      webhookID,
+				URL:     ep.URL,
+				Events:  events,
+				Connect: ep.Application != "",
+			})
+		}
+	} else if s.repo != nil {
+		rows, err := s.repo.ListStripeWebhooks(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("%w: webhooks: %w", PullConfigError, err)
 		}
-		events := make([]string, len(ep.EnabledEvents))
-		copy(events, ep.EnabledEvents)
-		webhookID := configIDFromMetadata(ep.Metadata)
-		if webhookID == "" && !isManagedMetadata(ep.Metadata) {
-			webhookID = ep.ID
+		applied, _ := s.loadAppliedConfig(ctx)
+		appliedIDsByURL := make(map[string]string)
+		if applied != nil {
+			for _, webhook := range applied.Webhooks {
+				appliedIDsByURL[webhook.URL] = webhook.ID
+			}
 		}
-		configWebhooks = append(configWebhooks, WebhookEndpointConfig{
-			ID:      webhookID,
-			URL:     ep.URL,
-			Events:  events,
-			Connect: ep.Application != "",
-		})
+		for _, row := range rows {
+			id := appliedIDsByURL[row.Url]
+			if id == "" {
+				id = row.StripeID
+			}
+			configWebhooks = append(configWebhooks, WebhookEndpointConfig{
+				ID:      id,
+				URL:     row.Url,
+				Events:  row.Events,
+				Connect: row.Connect,
+			})
+		}
 	}
 
 	couponListParams := &stripe.CouponListParams{}

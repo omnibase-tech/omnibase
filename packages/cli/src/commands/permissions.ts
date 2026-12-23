@@ -20,6 +20,7 @@ import {
 	findOmnibaseRoot,
 	loadLocalEnvironment,
 	selectEnvironment,
+	waitForLocalApiReady,
 } from "../utils/environment";
 import { extractApiError, formatHttpError } from "../utils/errors";
 import { logger } from "../utils/logger";
@@ -154,7 +155,13 @@ export class PermissionsCommand {
 						envConfig: localEnvConfig,
 						stdio: "ignore",
 					});
-					logger.log("   Permissions restarted successfully");
+					if (await waitForLocalApiReady(env.omnibaseApiUrl)) {
+						logger.log("   Permissions restarted successfully");
+					} else {
+						logger.warn(
+							"   Permissions restarted, but local API is not ready yet",
+						);
+					}
 				} catch (_error) {
 					logger.warn("Failed to restart permissions automatically");
 					logger.log(

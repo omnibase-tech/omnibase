@@ -39,6 +39,6 @@ omnibase migrate generate --name add_billing
 - **`-n, --name <name>`**
   Migration name
 - **`--api-url <url>`**
-  OmniBase API URL used to load platform migrations
+  Omnibase API URL used to load platform migrations
 - **`--service-key <key>`**
-  OmniBase service key used to load platform migrations
+  Omnibase service key used to load platform migrations

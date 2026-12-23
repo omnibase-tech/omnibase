@@ -14,7 +14,7 @@ import {
 } from "@/utils/get-project";
 
 export const metadata: Metadata = {
-	title: "OmniBase Dashboard",
+	title: "Omnibase Dashboard",
 	description: "Manage your organization and projects",
 };
 

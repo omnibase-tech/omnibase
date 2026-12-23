@@ -75,10 +75,10 @@ export function ConfigurationClient({ project }: ConfigurationClientProps) {
 
 			if (!result?.success) {
 				toast.warning(
-					"OmniBase env copied with placeholder for unauthorized keys",
+					"Omnibase env copied with placeholder for unauthorized keys",
 				);
 			} else {
-				toast.success("OmniBase environment variables copied to clipboard");
+				toast.success("Omnibase environment variables copied to clipboard");
 			}
 		} catch (_error) {
 			toast.error("Failed to copy environment variables");
@@ -113,7 +113,7 @@ export function ConfigurationClient({ project }: ConfigurationClientProps) {
 
 			const envVars: string[] = [];
 
-			// OmniBase core
+			// Omnibase core
 			envVars.push(`OMNIBASE_BRANCH_ID=${project.id}`);
 			if (project.api_url) envVars.push(`OMNIBASE_API_URL=${project.api_url}`);
 			envVars.push(
@@ -310,7 +310,7 @@ export function ConfigurationClient({ project }: ConfigurationClientProps) {
 								onClick={copyingEnv ? undefined : copyOmnibaseEnv}
 								className={copyingEnv ? "opacity-50 cursor-not-allowed" : ""}
 							>
-								Copy OmniBase Env
+								Copy Omnibase Env
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={copyingEnv ? undefined : copyAllEnv}

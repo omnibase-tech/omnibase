@@ -103,18 +103,18 @@ func (h *Handler) submitRegistration(ctx context.Context, id string, body Submit
 		return submitError(AuthFlowRegistration, err, resp, body.InitCode)
 	}
 
-	if len(registration.ContinueWith) > 0 {
-		return &SubmitAuthFlowOutput{Body: AuthFlowResult{
-			State:    AuthFlowStateContinue,
-			Continue: authFlowContinues(registration.ContinueWith),
-		}}, nil
-	}
-
-	return &SubmitAuthFlowOutput{Body: AuthFlowResult{
+	result := AuthFlowResult{
 		State:        AuthFlowStateSession,
 		SessionToken: deref(registration.SessionToken),
 		Session:      registration.Session,
-	}}, nil
+	}
+	if len(registration.ContinueWith) > 0 {
+		result.Continue = authFlowContinues(registration.ContinueWith)
+		if result.SessionToken == "" {
+			result.State = AuthFlowStateContinue
+		}
+	}
+	return &SubmitAuthFlowOutput{Body: result}, nil
 }
 
 func (h *Handler) submitRecovery(ctx context.Context, id string, body SubmitAuthFlowRequest) (*SubmitAuthFlowOutput, error) {

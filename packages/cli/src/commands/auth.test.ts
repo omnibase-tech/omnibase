@@ -33,6 +33,7 @@ beforeEach(() => {
 					tenant_name: "Acme",
 					key_name: "Laptop",
 					key_prefix: "sk_live_va",
+					api_key_id: "key_1",
 				},
 			});
 		},
@@ -80,6 +81,7 @@ test("authenticate without a key opens and prints the link, then saves the paste
 	const credentials = loadCredentials();
 	expect(credentials.active_profile).toBe("acme-laptop");
 	expect(credentials.profiles["acme-laptop"].api_key).toBe(VALID_KEY);
+	expect(credentials.profiles["acme-laptop"].api_key_id).toBe("key_1");
 	expect(credentials.profiles["acme-laptop"].managed_hosting_url).toBe(url);
 });
 

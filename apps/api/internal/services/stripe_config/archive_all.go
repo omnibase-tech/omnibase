@@ -92,21 +92,41 @@ func (s *Service) ArchiveAll(ctx context.Context, options ArchiveAllOptions) (*A
 		result.Archived = append(result.Archived, fmt.Sprintf("meter: %s (%s)", m.ID, m.DisplayName))
 	}
 
-	webhookParams := &stripe.WebhookEndpointListParams{}
-	webhookParams.Limit = stripe.Int64(100)
-	s.stripe.ApplyAccount(webhookParams)
-	for endpoint, err := range s.stripe.Stripe.V1WebhookEndpoints.List(ctx, webhookParams) {
+	if !s.isManaged() {
+		webhookParams := &stripe.WebhookEndpointListParams{}
+		webhookParams.Limit = stripe.Int64(100)
+		s.stripe.ApplyAccount(webhookParams)
+		for endpoint, err := range s.stripe.Stripe.V1WebhookEndpoints.List(ctx, webhookParams) {
+			if err != nil {
+				return nil, fmt.Errorf("%w: list webhooks: %w", ArchiveAllError, err)
+			}
+			if !options.Force && !isManagedMetadata(endpoint.Metadata) {
+				continue
+			}
+			if err := s.DeleteWebhook(ctx, endpoint.ID); err != nil {
+				result.Errors = append(result.Errors, fmt.Sprintf("webhook %s: %v", endpoint.ID, err))
+				continue
+			}
+			result.Archived = append(result.Archived, fmt.Sprintf("webhook: %s (%s)", endpoint.ID, endpoint.URL))
+		}
+	} else if s.repo != nil {
+		rows, err := s.repo.ListStripeWebhooks(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("%w: list webhooks: %w", ArchiveAllError, err)
 		}
-		if !options.Force && !isManagedMetadata(endpoint.Metadata) {
-			continue
+		for _, row := range rows {
+			if s.managed != nil {
+				if err := s.managed.DeleteWebhook(ctx, row.StripeID); err != nil {
+					result.Errors = append(result.Errors, fmt.Sprintf("webhook %s: %v", row.StripeID, err))
+					continue
+				}
+			}
+			if err := s.repo.DeleteStripeWebhookByStripeID(ctx, row.StripeID); err != nil {
+				result.Errors = append(result.Errors, fmt.Sprintf("webhook row %s: %v", row.StripeID, err))
+				continue
+			}
+			result.Archived = append(result.Archived, fmt.Sprintf("webhook: %s (%s)", row.StripeID, row.Url))
 		}
-		if err := s.DeleteWebhook(ctx, endpoint.ID); err != nil {
-			result.Errors = append(result.Errors, fmt.Sprintf("webhook %s: %v", endpoint.ID, err))
-			continue
-		}
-		result.Archived = append(result.Archived, fmt.Sprintf("webhook: %s (%s)", endpoint.ID, endpoint.URL))
 	}
 
 	priceListParams := &stripe.PriceListParams{Active: stripe.Bool(true)}

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildVersionsOverrideCompose } from "./docker";
+import { buildEffectiveEnvFile, buildVersionsOverrideCompose } from "./docker";
 
 test("builds override compose pinning the declared images", () => {
 	const root = mkdtempSync(join(tmpdir(), "omni-ovr-"));
@@ -44,6 +44,38 @@ test("returns null when nothing to override", () => {
 	try {
 		expect(buildVersionsOverrideCompose(root, {})).toBeNull();
 	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test("buildEffectiveEnvFile appends runtime overrides after the env file", async () => {
+	const { mkdirSync, writeFileSync } = await import("node:fs");
+	const root = mkdtempSync(join(tmpdir(), "omni-effective-env-"));
+	const previousCwd = process.cwd();
+	try {
+		mkdirSync(join(root, "omnibase"), { recursive: true });
+		writeFileSync(
+			join(root, "omnibase", "omnibase.toml"),
+			'[[deployments]]\nname = "web"\npath = ".."\nport = 3000\n',
+		);
+		writeFileSync(
+			join(root, "omnibase", ".env.local"),
+			"STRIPE_MANAGED=false\nFOO=bar\n",
+		);
+		process.chdir(root);
+		const effectivePath = buildEffectiveEnvFile("local", {
+			STRIPE_MANAGED: "true",
+			INTERNAL_SERVICE_TOKEN: "sk_local_test",
+		});
+		expect(effectivePath).not.toBe(join(root, "omnibase", ".env.local"));
+		const body = readFileSync(effectivePath, "utf-8");
+		expect(body).toContain("STRIPE_MANAGED=false\nFOO=bar\n");
+		expect(body).toContain(
+			"STRIPE_MANAGED=true\nINTERNAL_SERVICE_TOKEN=sk_local_test\n",
+		);
+		rmSync(effectivePath, { force: true });
+	} finally {
+		process.chdir(previousCwd);
 		rmSync(root, { recursive: true, force: true });
 	}
 });

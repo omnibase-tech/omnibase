@@ -164,6 +164,9 @@ export interface DockerComposeOptions {
 	envConfig: EnvironmentConfig;
 	stdio?: StdioOptions;
 	versions?: Record<string, string>;
+	envOverrides?: Record<string, string>;
+	unsetEnv?: string[];
+	profiles?: string[];
 }
 
 /**
@@ -182,7 +185,10 @@ export interface DockerComposeOptions {
  * Returns the original env file path when omnibase.toml contributes nothing,
  * so projects without a toml behave as before.
  */
-export function buildEffectiveEnvFile(envName: string): string {
+export function buildEffectiveEnvFile(
+	envName: string,
+	envOverrides: Record<string, string> = {},
+): string {
 	const root = findOmnibaseRoot();
 	const config = loadConfig(root);
 	const branchEnvPath = path.join(root, "omnibase", `.env.${envName}`);
@@ -198,12 +204,13 @@ export function buildEffectiveEnvFile(envName: string): string {
 	const secrets = loadSecretsMap(root, envName);
 	const resolved = interpolateValue(config, secrets) as OmnibaseConfig;
 	const derived = localEnvFromConfig(resolved, root);
+	const merged = { ...derived, ...envOverrides };
 
-	if (Object.keys(derived).length === 0) {
+	if (Object.keys(merged).length === 0) {
 		return envPath;
 	}
 
-	const appended = Object.entries(derived)
+	const appended = Object.entries(merged)
 		.map(([k, v]) => `${k}=${v}`)
 		.join("\n");
 	const body =
@@ -212,10 +219,8 @@ export function buildEffectiveEnvFile(envName: string): string {
 		appended +
 		"\n";
 
-	const effectivePath = path.join(
-		os.tmpdir(),
-		`omnibase-${getProjectName()}-${envName}.env`,
-	);
+	const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omnibase-env-"));
+	const effectivePath = path.join(tempDir, `${envName}.env`);
 	fs.writeFileSync(effectivePath, body, { mode: 0o600 });
 
 	return effectivePath;
@@ -257,7 +262,19 @@ function buildDockerComposeInvocation(
 		if (override) composeFiles.push(override);
 	}
 
-	const envPath = buildEffectiveEnvFile(options.envConfig.name);
+	const envOverrides = options.envOverrides ?? {};
+	const envPath = buildEffectiveEnvFile(options.envConfig.name, envOverrides);
+	const env: NodeJS.ProcessEnv = {
+		...process.env,
+		OMNIBASE_PROJECT_DIR: projectRoot,
+		OMNIBASE_ENV_FILE: envPath,
+	};
+	for (const key of [
+		...Object.keys(envOverrides),
+		...(options.unsetEnv ?? []),
+	]) {
+		delete env[key];
+	}
 
 	const composeArgs = composeFiles.flatMap((f) => ["-f", f]);
 	const serviceArgs = services.length > 0 ? services : [];
@@ -271,15 +288,12 @@ function buildDockerComposeInvocation(
 			...composeArgs,
 			"--env-file",
 			envPath,
+			...(options.profiles ?? []).flatMap((profile) => ["--profile", profile]),
 			...commandParts,
 			...serviceArgs,
 		],
 		cwd: projectRoot,
-		env: {
-			...process.env,
-			OMNIBASE_PROJECT_DIR: projectRoot,
-			OMNIBASE_ENV_FILE: envPath,
-		},
+		env,
 	};
 }
 
@@ -335,6 +349,30 @@ export function spawnDockerComposeCommand(
 	});
 }
 
+export function isComposeServiceRunning(service: string): boolean {
+	try {
+		const projectName = getProjectName();
+		const result = spawnSync(
+			"docker",
+			[
+				"ps",
+				"--filter",
+				`label=com.docker.compose.project=${projectName}`,
+				"--filter",
+				`label=com.docker.compose.service=${service}`,
+				"--filter",
+				"status=running",
+				"--format",
+				"{{.ID}}",
+			],
+			{ stdio: "pipe", env: process.env },
+		);
+		return result.status === 0 && result.stdout.toString().trim().length > 0;
+	} catch {
+		return false;
+	}
+}
+
 /**
  * Run a command inside a running docker compose service
  */
@@ -349,7 +387,19 @@ export function composeExec(
 
 	validateComposeFiles(composeFiles);
 
-	const envPath = buildEffectiveEnvFile(options.envConfig.name);
+	const envOverrides = options.envOverrides ?? {};
+	const envPath = buildEffectiveEnvFile(options.envConfig.name, envOverrides);
+	const env: NodeJS.ProcessEnv = {
+		...process.env,
+		OMNIBASE_PROJECT_DIR: projectRoot,
+		OMNIBASE_ENV_FILE: envPath,
+	};
+	for (const key of [
+		...Object.keys(envOverrides),
+		...(options.unsetEnv ?? []),
+	]) {
+		delete env[key];
+	}
 	const composeArgs = composeFiles.flatMap((f) => ["-f", f]);
 	const cmdArgs = [
 		"compose",
@@ -358,6 +408,7 @@ export function composeExec(
 		...composeArgs,
 		"--env-file",
 		envPath,
+		...(options.profiles ?? []).flatMap((profile) => ["--profile", profile]),
 		"exec",
 		"-T",
 		service,
@@ -367,11 +418,7 @@ export function composeExec(
 	const result = spawnSync("docker", cmdArgs, {
 		stdio: options.stdio || "inherit",
 		cwd: projectRoot,
-		env: {
-			...process.env,
-			OMNIBASE_PROJECT_DIR: projectRoot,
-			OMNIBASE_ENV_FILE: envPath,
-		},
+		env,
 	});
 
 	if (result.status !== 0) {

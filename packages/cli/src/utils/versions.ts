@@ -104,14 +104,35 @@ export function pinVersionsInToml(
 	const keys = Object.keys(versions);
 	if (keys.length === 0) return toml;
 
-	const block = /^# \[versions\]\n(?:# \w+ = "[^"]*"\n?)*/m;
-	if (!block.test(toml)) return toml;
+	const block = /^(# )?\[versions\]\n((?:(?:# )?[\w-]+ = "[^"]*"\n?)*)/m;
+	const match = block.exec(toml);
+	if (!match) return toml;
 
-	const pinned = [
-		"[versions]",
-		...keys.map((k) => `${k} = "${versions[k]}"`),
-	].join("\n");
-	return toml.replace(block, (match) =>
-		match.endsWith("\n") ? `${pinned}\n` : pinned,
+	const existing = match[2]
+		.split("\n")
+		.filter(Boolean)
+		.map((line) => line.replace(/^# /, ""));
+	const merged: string[] = [];
+	const seen = new Set<string>();
+	for (const line of existing) {
+		const key = line.split("=")[0]?.trim();
+		if (!key) continue;
+		seen.add(key);
+		merged.push(
+			`${key} = "${
+				versions[key] ??
+				line
+					.slice(line.indexOf("=") + 1)
+					.trim()
+					.replace(/^"|"$/g, "")
+			}"`,
+		);
+	}
+	for (const key of keys) {
+		if (!seen.has(key)) merged.push(`${key} = "${versions[key]}"`);
+	}
+	const pinned = ["[versions]", ...merged].join("\n");
+	return toml.replace(block, (full) =>
+		full.endsWith("\n") ? `${pinned}\n` : pinned,
 	);
 }

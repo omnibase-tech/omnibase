@@ -15,6 +15,12 @@ services:
       - ../../../apps/api:/app:z
       - ../../../sdk/go:/sdk/go:z
 
+  webhook-relay:
+    image: ""
+    build:
+      context: ../../..
+      dockerfile: packages/webhook-relay/Dockerfile
+
   db-migrate:
     image: ""
     build:

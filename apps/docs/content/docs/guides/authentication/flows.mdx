@@ -153,7 +153,7 @@ export default async function LoginPage({
       register_url="/auth/registration"
       onSubmit={async (formData) => {
         'use server';
-        const body = await formDataToSubmitBody(formData, flow.sessionTokenExchangeCode);
+        const body = await formDataToSubmitBody(formData, flow);
         const omnibase = await createClient();
         const result = await omnibase.auth.submitAuthFlow({
           type: 'login',
@@ -169,6 +169,7 @@ export default async function LoginPage({
 
 ```ts title="lib/auth.ts"
 import type {
+  AuthFlow,
   AuthFlowContinue,
   AuthFlowResult,
   SubmitAuthFlowRequest,
@@ -182,14 +183,29 @@ const ALIASES: Record<string, string> = {
   lookup_secret: 'lookupSecret',
 };
 
+function booleanFieldNames(flow?: Pick<AuthFlow, 'ui'>): Set<string> {
+  const names = new Set<string>();
+  for (const node of flow?.ui.nodes ?? []) {
+    const { name, type, value } = node.attributes;
+    if (name && (type === 'checkbox' || typeof value === 'boolean')) {
+      names.add(name);
+    }
+  }
+  return names;
+}
+
 export async function formDataToSubmitBody(
   formData: FormData,
-  initCode?: string,
+  flow: Pick<AuthFlow, 'ui' | 'sessionTokenExchangeCode'>,
 ): Promise<SubmitAuthFlowRequest> {
   const body = {} as SubmitAuthFlowRequest;
+  const booleanFields = booleanFieldNames(flow);
+  const initCode = flow.sessionTokenExchangeCode;
   for (const [key, value] of formData.entries()) {
     if (key === 'csrf_token' || typeof value !== 'string') continue;
-    (body as Record<string, unknown>)[ALIASES[key] ?? key] = value;
+    (body as Record<string, unknown>)[ALIASES[key] ?? key] = booleanFields.has(key)
+      ? value === 'true'
+      : value;
   }
   if (!body.method) body.method = body.provider ? 'oidc' : 'password';
   if (initCode) body.initCode = initCode;
@@ -231,19 +247,22 @@ export async function handleAuthFlowResult(
   successPath = '/',
 ): Promise<never> {
   switch (result.state) {
-    case 'session':
+    case 'session': {
       if (result.sessionToken) await storeSession(result.sessionToken);
-      redirect(successPath);
+      const target = continueTarget(result._continue);
+      redirect(target ?? successPath);
+    }
     case 'redirect':
       redirect(result.redirectTo ?? `/auth/${type}`);
     case 'continue': {
-      const session = result._continue?.find((item) => item.sessionToken);
-      if (session?.sessionToken) {
-        await storeSession(session.sessionToken);
-        redirect(successPath);
-      }
+      const sessionToken = result._continue?.find(
+        (item) => item.sessionToken,
+      )?.sessionToken;
+      if (sessionToken) await storeSession(sessionToken);
       const target = continueTarget(result._continue);
-      redirect(target ?? `/auth/${type}`);
+      if (target) redirect(target);
+      if (sessionToken) redirect(successPath);
+      redirect(`/auth/${type}`);
     }
     case 'flow':
       redirect(`/auth/${type}?flow=${result.flow?.id ?? ''}`);
@@ -365,6 +384,12 @@ app.post('/auth/login/:id', async (c) => {
       sameSite: 'Lax',
       path: '/',
     });
+    const verify = result._continue?.find(
+      (item) => item.action === 'show_verification_ui' && item.flowId,
+    );
+    if (verify?.flowId) return c.redirect(`/auth/verification?flow=${verify.flowId}`);
+    const redirectTo = result._continue?.find((item) => item.redirectTo)?.redirectTo;
+    if (redirectTo) return c.redirect(redirectTo);
     return c.redirect('/');
   }
 
@@ -372,6 +397,17 @@ app.post('/auth/login/:id', async (c) => {
   if (result.state === 'flow') return c.html(renderFlow(result.flow!));
 
   if (result.state === 'continue') {
+    const sessionToken = result._continue?.find(
+      (item) => item.sessionToken,
+    )?.sessionToken;
+    if (sessionToken) {
+      setCookie(c, 'omnibase_session_token', sessionToken, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'Lax',
+        path: '/',
+      });
+    }
     const verify = result._continue?.find(
       (item) => item.action === 'show_verification_ui' && item.flowId,
     );
@@ -445,6 +481,18 @@ All auth forms take a `flow` and an optional `onSubmit`. `LoginForm` requires `o
 | `SettingsForm` | `flow`, `onSubmit`, `className`, `sectionClassName` |
 | `ErrorForm` | `error`, `login_url` |
 
+Checkbox nodes (`attributes.type === "checkbox"`), such as a boolean identity trait, render as checkboxes in the auth and settings forms. Labels support inline markdown links (`[text](url)`), which open in a new tab. Use this for consent fields:
+
+```json title="identity.schema.json"
+"tos_2026_12_20": {
+  "type": "boolean",
+  "title": "I agree to the [Terms of Service](https://example.com/terms)",
+  "const": true
+}
+```
+
+Add the trait to the schema's `required` list so registration fails without it.
+
 ---
 
 ## OIDC
@@ -484,10 +532,12 @@ Store `init_code` before redirecting. The callback receives a `return_to_code`; 
 
 <Accordions type="single">
 <Accordion title="Login">
-`method: "password"` with `identifier` and `password` is the common path. OAuth buttons submit `method: "oidc"`. An unverified email completes with a `continue` action pointing at a verification flow rather than a session.
+`method: "password"` with `identifier` and `password` is the common path. OAuth buttons submit `method: "oidc"`. An unverified email can complete with `state: "session"` plus a `continue` action pointing at a verification flow; inspect `continue` even when a session token is present.
 </Accordion>
 <Accordion title="Registration">
-Send `method: "profile"` with `traits` (for example `{ email, name: { first, last } }`) plus `password`. When verification is enabled, the result is a `continue` action with a verification `flow_id`.
+Send `method: "profile"` with `traits` (for example `{ email, name: { first, last } }`) plus `password`. With registration session hooks enabled, the result is `state: "session"` with a `session_token`; when verification is also enabled, the same result can include a `continue` entry with a verification `flow_id`. Inspect `continue` even on a `session` result so verification redirects are not skipped.
+
+Boolean traits must be sent as booleans, not strings. HTML forms submit a ticked checkbox as the string `"true"` and omit an unticked one, so a trait with `const: true` is rejected unless you convert it. `formDataToSubmitBody` reads the checkbox fields from the flow and converts them.
 </Accordion>
 <Accordion title="Recovery">
 The recovery form submits the email first, then the code and new password. Recovery links carry a `token`; pass it through on submit so the flow resumes.

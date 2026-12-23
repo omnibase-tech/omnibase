@@ -1,7 +1,7 @@
 {
 	"name": "@omnibase/shadcn",
 	"version": "0.11.0",
-	"description": "OmniBase ShadCN UI Package",
+	"description": "Omnibase ShadCN UI Package",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/omnibase-tech/omnibase"
@@ -21,6 +21,7 @@
 	"scripts": {
 		"build": "tsup src/index.ts --format cjs,esm --dts",
 		"lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+		"test": "bun test",
 		"prepublishOnly": "bun run build",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build"
