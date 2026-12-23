@@ -9,6 +9,8 @@
 		"./base/alert/*": "./src/base/alert/*.tsx",
 		"./base/card": "./src/base/card/index.ts",
 		"./base/card/*": "./src/base/card/*.tsx",
+		"./base/collapsible": "./src/base/collapsible/index.ts",
+		"./base/collapsible/*": "./src/base/collapsible/*.tsx",
 		"./base/*": "./src/base/*.tsx",
 		"./components/*": "./src/components/*.tsx",
 		"./styles.css": "./styles.css"

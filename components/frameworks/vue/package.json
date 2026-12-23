@@ -9,6 +9,8 @@
 		"./base/alert/*": "./src/base/alert/*.vue",
 		"./base/card": "./src/base/card/index.ts",
 		"./base/card/*": "./src/base/card/*.vue",
+		"./base/collapsible": "./src/base/collapsible/index.ts",
+		"./base/collapsible/*": "./src/base/collapsible/*.vue",
 		"./base/*": "./src/base/*.vue",
 		"./components/*": "./src/components/*.vue",
 		"./styles.css": "./styles.css"

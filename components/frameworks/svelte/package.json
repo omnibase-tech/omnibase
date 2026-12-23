@@ -21,6 +21,14 @@
 			"svelte": "./src/base/card/*.svelte",
 			"default": "./src/base/card/*.svelte"
 		},
+		"./base/collapsible": {
+			"svelte": "./src/base/collapsible/index.ts",
+			"default": "./src/base/collapsible/index.ts"
+		},
+		"./base/collapsible/*": {
+			"svelte": "./src/base/collapsible/*.svelte",
+			"default": "./src/base/collapsible/*.svelte"
+		},
 		"./base/*": {
 			"svelte": "./src/base/*.svelte",
 			"default": "./src/base/*.svelte"

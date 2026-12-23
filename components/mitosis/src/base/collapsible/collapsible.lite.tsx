@@ -11,6 +11,8 @@ export interface CollapsibleProps {
 export default function Collapsible(props: CollapsibleProps) {
 	const state = useStore({
 		handleToggle(event: any) {
+			// React also calls this when a nested collapsible toggles
+			if (event.target !== event.currentTarget) return;
 			props.onOpenChange?.(event.target.open);
 		},
 	});
