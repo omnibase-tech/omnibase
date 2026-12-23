@@ -1,10 +1,10 @@
+import RoleCreator from "@components/react/components/role-creator";
 import type { ListRolesByTenantRow as Role } from "@omnibase/sdk";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { RoleCreator } from ".";
 import {
 	mockEnrichedDefinitions,
 	mockRoleCreatorDefinitions,
-} from "./mock-definitions";
+} from "../mock/mock-definitions";
 
 const mockRoles: Role[] = [
 	{
@@ -60,11 +60,10 @@ const mockNamespaceMap = {
 	],
 };
 
-const meta: Meta<typeof RoleCreator> = {
+const meta = {
 	title: "Permissions/RoleCreator",
 	component: RoleCreator,
 	parameters: {
-		layout: "padded",
 		docs: {
 			description: {
 				component:
@@ -73,13 +72,23 @@ const meta: Meta<typeof RoleCreator> = {
 		},
 	},
 	tags: ["autodocs"],
+	args: {
+		definitions: mockRoleCreatorDefinitions,
+		roles: mockRoles,
+		namespaceMap: mockNamespaceMap,
+		onRoleCreate: (roleData) => console.log("Creating role:", roleData),
+		onRoleUpdate: (roleData) => console.log("Updating role:", roleData),
+	},
+	// The centered layout shrinks to its content, so give the card a stable width
+	decorators: [
+		(Story) => (
+			<div style={{ width: "min(56rem, calc(100vw - 2rem))" }}>
+				<Story />
+			</div>
+		),
+	],
 	argTypes: {
-		selector: {
-			description:
-				'Which permission picker to render. "tree" (default) uses a grouped checkbox tree, "rows" uses combobox rows.',
-			control: "inline-radio",
-			options: ["tree", "rows"],
-		},
+		className: { control: "text" },
 		definitions: {
 			description:
 				"Array of namespace definitions that define available permissions",
@@ -102,98 +111,45 @@ const meta: Meta<typeof RoleCreator> = {
 			control: false,
 		},
 	},
-};
+} satisfies Meta<typeof RoleCreator>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
 	args: {
-		definitions: mockRoleCreatorDefinitions,
-		roles: mockRoles,
-		namespaceMap: mockNamespaceMap,
 		onRoleCreate: (roleData) => {
 			console.log("Creating role:", roleData);
 			alert(
-				`Creating role: ${
-					roleData.role_name
-				}\nPermissions: ${roleData.permissions.join(", ")}`,
+				`Creating role: ${roleData.role_name}\nPermissions: ${roleData.permissions.join(", ")}`,
 			);
 		},
 		onRoleUpdate: (roleData) => {
 			console.log("Updating role:", roleData);
 			alert(
-				`Updating role: ${
-					roleData.role_name
-				}\nPermissions: ${roleData.permissions.join(", ")}`,
+				`Updating role: ${roleData.role_name}\nPermissions: ${roleData.permissions.join(", ")}`,
 			);
-		},
-	},
-};
-
-export const RowsMode: Story = {
-	args: {
-		selector: "rows",
-		definitions: mockRoleCreatorDefinitions,
-		roles: mockRoles,
-		namespaceMap: mockNamespaceMap,
-		onRoleCreate: (roleData) => {
-			console.log("Creating role:", roleData);
-		},
-		onRoleUpdate: (roleData) => {
-			console.log("Updating role:", roleData);
 		},
 	},
 };
 
 export const EmptyState: Story = {
-	args: {
-		definitions: mockRoleCreatorDefinitions,
-		roles: [],
-		namespaceMap: mockNamespaceMap,
-		onRoleCreate: (roleData) => {
-			console.log("Creating role:", roleData);
-		},
-		onRoleUpdate: (roleData) => {
-			console.log("Updating role:", roleData);
-		},
-	},
+	args: { roles: [] },
 };
 
-export const WithExistingRoles: Story = {
-	args: {
-		definitions: mockRoleCreatorDefinitions,
-		roles: mockRoles,
-		namespaceMap: mockNamespaceMap,
-		onRoleCreate: (roleData) => {
-			console.log("Creating role:", roleData);
-		},
-		onRoleUpdate: (roleData) => {
-			console.log("Updating role:", roleData);
-		},
-	},
-};
+export const WithExistingRoles: Story = {};
 
 export const TenantOnlyNamespaces: Story = {
 	args: {
 		definitions: mockRoleCreatorDefinitions.filter(
 			(d) => d.namespace === "Tenant",
 		),
-		roles: mockRoles,
 		namespaceMap: {},
-		onRoleCreate: (roleData) => {
-			console.log("Creating role:", roleData);
-		},
-		onRoleUpdate: (roleData) => {
-			console.log("Updating role:", roleData);
-		},
 	},
 };
 
 export const WithManyProjects: Story = {
 	args: {
-		definitions: mockRoleCreatorDefinitions,
-		roles: mockRoles,
 		namespaceMap: {
 			project: [
 				{ id: "proj_main", label: "Main Project" },
@@ -205,56 +161,16 @@ export const WithManyProjects: Story = {
 				{ id: "proj_sandbox", label: "Sandbox" },
 			],
 		},
-		onRoleCreate: (roleData) => {
-			console.log("Creating role:", roleData);
-		},
-		onRoleUpdate: (roleData) => {
-			console.log("Updating role:", roleData);
-		},
 	},
 };
 
 export const FullJSDocAnnotations: Story = {
-	args: {
-		selector: "tree",
-		definitions: mockEnrichedDefinitions,
-		roles: mockRoles,
-		namespaceMap: mockNamespaceMap,
-		onRoleCreate: (roleData) => {
-			console.log("Creating role:", roleData);
-		},
-		onRoleUpdate: (roleData) => {
-			console.log("Updating role:", roleData);
-		},
-	},
+	args: { definitions: mockEnrichedDefinitions },
 	parameters: {
 		docs: {
 			description: {
 				story:
 					"Enriched definitions with full JSDoc annotations: relationsMetadata drives custom display names and collapsible groups/subgroups. Pick the Tenant or Project namespace to see the tree.",
-			},
-		},
-	},
-};
-
-export const FullJSDocAnnotationsRows: Story = {
-	args: {
-		selector: "rows",
-		definitions: mockEnrichedDefinitions,
-		roles: mockRoles,
-		namespaceMap: mockNamespaceMap,
-		onRoleCreate: (roleData) => {
-			console.log("Creating role:", roleData);
-		},
-		onRoleUpdate: (roleData) => {
-			console.log("Updating role:", roleData);
-		},
-	},
-	parameters: {
-		docs: {
-			description: {
-				story:
-					"The same fully annotated definitions rendered with the combobox rows selector. The permission picker is grouped and shows custom display-name labels.",
 			},
 		},
 	},
