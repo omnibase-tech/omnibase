@@ -3,7 +3,7 @@ import Label from "@components/react/base/label";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {
-	title: "Components/Label",
+	title: "Base/Label",
 	component: Label,
 	args: {
 		children: "Organization Name",
@@ -22,7 +22,9 @@ export const Default: Story = {};
 export const WithInput: Story = {
 	args: { htmlFor: "organizationName" },
 	render: (args) => (
-		<div style={{ display: "flex", flexDirection: "column", gap: 8, width: 320 }}>
+		<div
+			style={{ display: "flex", flexDirection: "column", gap: 8, width: 320 }}
+		>
 			<Label {...args} />
 			<Input id="organizationName" placeholder="Enter organization name" />
 		</div>
@@ -32,7 +34,9 @@ export const WithInput: Story = {
 export const WithRequiredInput: Story = {
 	args: { htmlFor: "billingEmail", children: "Billing Email" },
 	render: (args) => (
-		<div style={{ display: "flex", flexDirection: "column", gap: 8, width: 320 }}>
+		<div
+			style={{ display: "flex", flexDirection: "column", gap: 8, width: 320 }}
+		>
 			<Label {...args} />
 			<Input
 				id="billingEmail"
@@ -47,7 +51,9 @@ export const WithRequiredInput: Story = {
 export const WithDisabledInput: Story = {
 	args: { htmlFor: "token", children: "Invitation Token" },
 	render: (args) => (
-		<div style={{ display: "flex", flexDirection: "column", gap: 8, width: 320 }}>
+		<div
+			style={{ display: "flex", flexDirection: "column", gap: 8, width: 320 }}
+		>
 			<Label {...args} />
 			<Input id="token" placeholder="Enter invitation token" disabled />
 		</div>

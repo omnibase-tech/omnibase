@@ -6,7 +6,7 @@ import {
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {
-	title: "Components/Alert",
+	title: "Base/Alert",
 	component: Alert,
 	args: {
 		variant: "default",

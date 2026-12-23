@@ -8,7 +8,7 @@ const options = [
 ];
 
 const meta = {
-	title: "Components/Select",
+	title: "Base/Select",
 	component: Select,
 	args: {
 		options,

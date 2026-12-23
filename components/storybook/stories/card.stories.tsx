@@ -10,7 +10,7 @@ import {
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {
-	title: "Components/Card",
+	title: "Base/Card",
 	component: Card,
 	args: {
 		className: "w-96",
@@ -43,7 +43,12 @@ export const WithActionAndFooter: Story = {
 				<CardTitle>Team settings</CardTitle>
 				<CardDescription>Manage how your team works together</CardDescription>
 				<CardAction>
-					<button type="button" className="btn" data-variant="outline" data-size="sm">
+					<button
+						type="button"
+						className="btn"
+						data-variant="outline"
+						data-size="sm"
+					>
 						Edit
 					</button>
 				</CardAction>

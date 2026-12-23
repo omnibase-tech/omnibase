@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
 const meta = {
-	title: "Components/Input",
+	title: "Base/Input",
 	component: Input,
 	args: {
 		placeholder: "Enter text",
