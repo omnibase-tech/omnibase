@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
 import { For, Show, useStore } from "@builder.io/mitosis";
 import type { NamespaceDefinitionResponse as NamespaceDefinition } from "@omnibase/sdk";
 import Checkbox from "../base/checkbox.lite";

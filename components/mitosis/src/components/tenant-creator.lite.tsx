@@ -203,7 +203,11 @@ export default function TenantCreator(props: TenantCreatorProps) {
 								disabled={state.isLoading}
 							/>
 						</div>
-						<Button type="submit" className={state.submitClassName} disabled={state.isLoading}>
+						<Button
+							type="submit"
+							className={state.submitClassName}
+							disabled={state.isLoading}
+						>
 							{state.isLoading ? "Creating..." : "Create Organization"}
 						</Button>
 					</form>
@@ -230,7 +234,11 @@ export default function TenantCreator(props: TenantCreatorProps) {
 								disabled={state.isLoading}
 							/>
 						</div>
-						<Button type="submit" className={state.submitClassName} disabled={state.isLoading}>
+						<Button
+							type="submit"
+							className={state.submitClassName}
+							disabled={state.isLoading}
+						>
 							{state.isLoading ? "Joining..." : "Join Organization"}
 						</Button>
 					</form>

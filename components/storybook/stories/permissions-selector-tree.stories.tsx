@@ -1,10 +1,7 @@
 import PermissionsSelectorTree from "@components/react/components/permissions-selector-tree";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ComponentProps, useState } from "react";
-import {
-	mockEnrichedDefinitions,
-	mockRoleCreatorDefinitions,
-} from "../mock/mock-definitions";
+import { useState } from "react";
+import { mockEnrichedDefinitions } from "../mock/mock-definitions";
 
 const mockNamespaceMap = {
 	project: [
@@ -181,13 +178,6 @@ export const GroupedPermissions: Story = {
 		},
 	},
 };
-
-function Tree(args: ComponentProps<typeof PermissionsSelectorTree>) {
-	const [value, setValue] = useState(args.value ?? []);
-	return (
-		<PermissionsSelectorTree {...args} value={value} onChange={setValue} />
-	);
-}
 
 export const Controlled: Story = {
 	render: function Render(args) {

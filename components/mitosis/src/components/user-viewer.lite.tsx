@@ -107,9 +107,7 @@ export default function UserViewer(props: UserViewerProps) {
 	});
 
 	return (
-		<Card
-			className={`w-full max-w-6xl ${props.className || ""}`}
-		>
+		<Card className={`w-full max-w-6xl ${props.className || ""}`}>
 			<CardHeader>
 				<CardTitle>Team Members</CardTitle>
 				<CardDescription>{state.description}</CardDescription>
@@ -181,7 +179,10 @@ export default function UserViewer(props: UserViewerProps) {
 													<div class="flex items-center gap-3">
 														<span class="avatar">
 															<span>
-																{state.getInitials(user.firstName, user.lastName)}
+																{state.getInitials(
+																	user.firstName,
+																	user.lastName,
+																)}
 															</span>
 														</span>
 														<div>
@@ -220,7 +221,9 @@ export default function UserViewer(props: UserViewerProps) {
 														<Button
 															variant="ghost"
 															size="icon"
-															onClick={() => state.handleRemoveUser(user.userId)}
+															onClick={() =>
+																state.handleRemoveUser(user.userId)
+															}
 															disabled={state.isRowUpdating(user.userId)}
 														>
 															<svg

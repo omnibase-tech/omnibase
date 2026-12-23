@@ -93,12 +93,12 @@ export default function UserInvite(props: UserInviteProps) {
 	});
 
 	return (
-		<Card
-			className={`w-full max-w-2xl ${props.className || ""}`}
-		>
+		<Card className={`w-full max-w-2xl ${props.className || ""}`}>
 			<CardHeader>
 				<CardTitle>Invite User</CardTitle>
-				<CardDescription>Send an invitation to a new user to join your organization</CardDescription>
+				<CardDescription>
+					Send an invitation to a new user to join your organization
+				</CardDescription>
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={(event) => state.handleSubmit(event)} class="space-y-6">

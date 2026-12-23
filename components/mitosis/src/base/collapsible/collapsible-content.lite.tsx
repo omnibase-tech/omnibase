@@ -7,10 +7,7 @@ export interface CollapsibleContentProps {
 
 export default function CollapsibleContent(props: CollapsibleContentProps) {
 	return (
-		<div
-			data-slot="collapsible-content"
-			class={` ${props.className || ""}`}
-		>
+		<div data-slot="collapsible-content" class={` ${props.className || ""}`}>
 			<Slot />
 		</div>
 	);
