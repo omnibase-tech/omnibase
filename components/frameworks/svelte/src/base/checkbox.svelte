@@ -57,6 +57,6 @@
     ></span
   >
   {#if label}
-    <span>{label}</span>
+    <span class={`${disabled ? "text-muted-foreground" : ""}`}>{label}</span>
   {/if}
 </div>

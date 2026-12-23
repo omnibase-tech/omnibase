@@ -45,7 +45,11 @@ export default function Checkbox(props: CheckboxProps) {
 					<path d="M20 6 9 17l-5-5" />
 				</svg>
 			</span>
-			{props.label ? <span>{props.label}</span> : null}
+			{props.label ? (
+				<span class={`${props.disabled ? "text-muted-foreground" : ""}`}>
+					{props.label}
+				</span>
+			) : null}
 		</div>
 	);
 }

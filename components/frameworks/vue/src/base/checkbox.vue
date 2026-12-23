@@ -30,7 +30,9 @@
         <path d="M20 6 9 17l-5-5"></path></svg
     ></span>
     <template v-if="label">
-      <span>{{ label }}</span>
+      <span :class="`${disabled ? 'text-muted-foreground' : ''}`">{{
+        label
+      }}</span>
     </template>
   </div>
 </template>
