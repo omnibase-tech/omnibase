@@ -1,63 +1,68 @@
 <template>
-  <Card
-    title="Invite User"
-    description="Send an invitation to a new user to join your organization"
-    :className="`w-full max-w-2xl ${className || ''}`"
-    ><form class="space-y-6" @submit="async (event) => handleSubmit(event)">
-      <div class="space-y-2">
-        <label class="label" for="email"> Email Address </label
-        ><input
-          id="email"
-          class="input"
-          type="email"
-          placeholder="colleague@company.com"
-          :value="email"
-          @input="async (event) => handleEmailInput(event)"
-          :aria-invalid="emailInvalid"
-        />
-        <template v-if="emailInvalid">
-          <p class="text-xs text-destructive">
-            Please enter a valid email address
-          </p>
-        </template>
-      </div>
-      <div class="space-y-2">
-        <label class="label" for="role"> Role </label
-        ><Select
-          id="role"
-          placeholder="Select a role"
-          :className="selectClassName"
-          :options="roleOptions"
-          :value="selectedRole"
-          :onChange="(value) => (selectedRole = value)"
-        ></Select>
-        <p class="text-xs text-muted-foreground">
-          The role determines what permissions the user will have
-        </p>
-      </div>
-      <template v-if="error">
-        <div
-          class="p-3 rounded-md bg-destructive/10 border border-destructive/20"
-        >
-          <p class="text-sm text-destructive">{{ error }}</p>
+  <Card :className="`w-full max-w-2xl ${className || ''}`"
+    ><CardHeader
+      ><CardTitle>Invite User</CardTitle
+      ><CardDescription
+        >Send an invitation to a new user to join your
+        organization</CardDescription
+      ></CardHeader
+    ><CardContent
+      ><form class="space-y-6" @submit="async (event) => handleSubmit(event)">
+        <div class="space-y-2">
+          <label class="label" for="email"> Email Address </label
+          ><input
+            id="email"
+            class="input"
+            type="email"
+            placeholder="colleague@company.com"
+            :value="email"
+            @input="async (event) => handleEmailInput(event)"
+            :aria-invalid="emailInvalid"
+          />
+          <template v-if="emailInvalid">
+            <p class="text-xs text-destructive">
+              Please enter a valid email address
+            </p>
+          </template>
         </div>
-      </template>
+        <div class="space-y-2">
+          <label class="label" for="role"> Role </label
+          ><Select
+            id="role"
+            placeholder="Select a role"
+            :className="selectClassName"
+            :options="roleOptions"
+            :value="selectedRole"
+            :onChange="(value) => (selectedRole = value)"
+          ></Select>
+          <p class="text-xs text-muted-foreground">
+            The role determines what permissions the user will have
+          </p>
+        </div>
+        <template v-if="error">
+          <div
+            class="p-3 rounded-md bg-destructive/10 border border-destructive/20"
+          >
+            <p class="text-sm text-destructive">{{ error }}</p>
+          </div>
+        </template>
 
-      <div class="flex justify-end space-x-2">
-        <Button
-          type="button"
-          variant="outline"
-          :onClick="(event) => handleReset()"
-          :disabled="isSubmitting"
-        >
-          Reset </Button
-        ><Button type="submit" :disabled="!formValid || isSubmitting">
-          <template v-if="isSubmitting"> Sending... </template>
+        <div class="flex justify-end space-x-2">
+          <Button
+            type="button"
+            variant="outline"
+            :onClick="(event) => handleReset()"
+            :disabled="isSubmitting"
+          >
+            Reset </Button
+          ><Button type="submit" :disabled="!formValid || isSubmitting">
+            <template v-if="isSubmitting"> Sending... </template>
 
-          <template v-else> Send Invitation </template>
-        </Button>
-      </div>
-    </form></Card
+            <template v-else> Send Invitation </template>
+          </Button>
+        </div>
+      </form></CardContent
+    ></Card
   >
 </template>
 
@@ -65,7 +70,13 @@
 import { defineComponent } from "vue";
 
 import Button from "../base/button.vue";
-import Card from "../base/card.vue";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../base/card";
 import Select from "../base/select.vue";
 
 export interface UserInviteData {
@@ -84,7 +95,15 @@ export interface UserInviteProps {
 
 export default defineComponent({
   name: "user-invite",
-  components: { Card: Card, Select: Select, Button: Button },
+  components: {
+    Card: Card,
+    CardHeader: CardHeader,
+    CardTitle: CardTitle,
+    CardDescription: CardDescription,
+    CardContent: CardContent,
+    Select: Select,
+    Button: Button,
+  },
   props: ["roles", "onInvite", "className"],
 
   data() {

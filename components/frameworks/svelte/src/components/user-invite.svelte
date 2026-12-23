@@ -17,7 +17,13 @@
 
 <script lang="ts">
   import Button from "../base/button.svelte";
-  import Card from "../base/card.svelte";
+  import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+  } from "../base/card";
   import Select from "../base/select.svelte";
 
   export let roles: UserInviteProps["roles"];
@@ -88,69 +94,72 @@
   let selectClassName = "w-full";
 </script>
 
-<Card
-  title="Invite User"
-  description="Send an invitation to a new user to join your organization"
-  className={`w-full max-w-2xl ${className || ""}`}
-  ><form
-    class="space-y-6"
-    on:submit={(event) => {
-      handleSubmit(event);
-    }}
-  >
-    <div class="space-y-2">
-      <label class="label" for="email"> Email Address </label><input
-        id="email"
-        class="input"
-        type="email"
-        placeholder="colleague@company.com"
-        value={email}
-        on:input={(event) => {
-          handleEmailInput(event);
-        }}
-        aria-invalid={emailInvalid()}
-      />
-      {#if emailInvalid()}
-        <p class="text-xs text-destructive">
-          Please enter a valid email address
-        </p>
-      {/if}
-    </div>
-    <div class="space-y-2">
-      <label class="label" for="role"> Role </label><Select
-        id="role"
-        placeholder="Select a role"
-        className={selectClassName}
-        options={roleOptions()}
-        value={selectedRole}
-        onChange={(value) => (selectedRole = value)}
-      />
-      <p class="text-xs text-muted-foreground">
-        The role determines what permissions the user will have
-      </p>
-    </div>
-    {#if error}
-      <div
-        class="p-3 rounded-md bg-destructive/10 border border-destructive/20"
-      >
-        <p class="text-sm text-destructive">{error}</p>
+<Card className={`w-full max-w-2xl ${className || ""}`}
+  ><CardHeader
+    ><CardTitle>Invite User</CardTitle><CardDescription
+      >Send an invitation to a new user to join your organization</CardDescription
+    ></CardHeader
+  ><CardContent
+    ><form
+      class="space-y-6"
+      on:submit={(event) => {
+        handleSubmit(event);
+      }}
+    >
+      <div class="space-y-2">
+        <label class="label" for="email"> Email Address </label><input
+          id="email"
+          class="input"
+          type="email"
+          placeholder="colleague@company.com"
+          value={email}
+          on:input={(event) => {
+            handleEmailInput(event);
+          }}
+          aria-invalid={emailInvalid()}
+        />
+        {#if emailInvalid()}
+          <p class="text-xs text-destructive">
+            Please enter a valid email address
+          </p>
+        {/if}
       </div>
-    {/if}
-    <div class="flex justify-end space-x-2">
-      <Button
-        type="button"
-        variant="outline"
-        onClick={(event) => handleReset()}
-        disabled={isSubmitting}
-      >
-        Reset
-      </Button><Button type="submit" disabled={!formValid() || isSubmitting}>
-        {#if isSubmitting}
-          Sending...
-        {:else}
-          Send Invitation
-        {/if}</Button
-      >
-    </div>
-  </form></Card
+      <div class="space-y-2">
+        <label class="label" for="role"> Role </label><Select
+          id="role"
+          placeholder="Select a role"
+          className={selectClassName}
+          options={roleOptions()}
+          value={selectedRole}
+          onChange={(value) => (selectedRole = value)}
+        />
+        <p class="text-xs text-muted-foreground">
+          The role determines what permissions the user will have
+        </p>
+      </div>
+      {#if error}
+        <div
+          class="p-3 rounded-md bg-destructive/10 border border-destructive/20"
+        >
+          <p class="text-sm text-destructive">{error}</p>
+        </div>
+      {/if}
+      <div class="flex justify-end space-x-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={(event) => handleReset()}
+          disabled={isSubmitting}
+        >
+          Reset
+        </Button><Button type="submit" disabled={!formValid() || isSubmitting}>
+          {#if isSubmitting}
+            Sending...
+          {:else}
+            Send Invitation
+          {/if}</Button
+        >
+      </div>
+    </form></CardContent
+  ></Card
 >

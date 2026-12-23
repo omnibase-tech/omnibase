@@ -1,28 +1,69 @@
-import Card from "@components/react/base/card";
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "@components/react/base/card";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {
 	title: "Components/Card",
 	component: Card,
 	args: {
-		title: "Card title",
-		description: "A short description of what this card is about",
-		children: <p>Card content goes here.</p>,
 		className: "w-96",
-	},
-	argTypes: {
-		size: { control: "radio", options: ["default", "sm"] },
-		title: { control: "text" },
-		description: { control: "text" },
 	},
 } satisfies Meta<typeof Card>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
-export const Small: Story = { args: { size: "sm" } };
-export const TitleOnly: Story = { args: { description: undefined } };
-export const WithoutHeader: Story = {
-	args: { title: undefined, description: undefined },
+export const Default: Story = {
+	render: (args) => (
+		<Card {...args}>
+			<CardHeader>
+				<CardTitle>Card title</CardTitle>
+				<CardDescription>
+					A short description of what this card is about
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				<p>Card content goes here.</p>
+			</CardContent>
+		</Card>
+	),
+};
+
+export const WithActionAndFooter: Story = {
+	render: (args) => (
+		<Card {...args}>
+			<CardHeader>
+				<CardTitle>Team settings</CardTitle>
+				<CardDescription>Manage how your team works together</CardDescription>
+				<CardAction>
+					<button type="button" className="btn" data-variant="outline" data-size="sm">
+						Edit
+					</button>
+				</CardAction>
+			</CardHeader>
+			<CardContent>
+				<p>Card content goes here.</p>
+			</CardContent>
+			<CardFooter>
+				<span>Last updated today</span>
+			</CardFooter>
+		</Card>
+	),
+};
+
+export const ContentOnly: Story = {
+	render: (args) => (
+		<Card {...args}>
+			<CardContent>
+				<p>A card without a header.</p>
+			</CardContent>
+		</Card>
+	),
 };

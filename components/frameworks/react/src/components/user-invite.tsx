@@ -17,7 +17,13 @@ export interface UserInviteProps {
 }
 
 import Button from "../base/button";
-import Card from "../base/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../base/card";
 import Select from "../base/select";
 
 function UserInvite(props: UserInviteProps) {
@@ -97,66 +103,70 @@ function UserInvite(props: UserInviteProps) {
   }
 
   return (
-    <Card
-      title="Invite User"
-      description="Send an invitation to a new user to join your organization"
-      className={`w-full max-w-2xl ${props.className || ""}`}
-    >
-      <form className="space-y-6" onSubmit={(event) => handleSubmit(event)}>
-        <div className="space-y-2">
-          <label className="label" htmlFor="email">
-            Email Address
-          </label>
-          <input
-            id="email"
-            className="input"
-            type="email"
-            placeholder="colleague@company.com"
-            value={email}
-            onInput={(event) => handleEmailInput(event)}
-            aria-invalid={emailInvalid()}
-          />
-          {emailInvalid() ? (
-            <p className="text-xs text-destructive">
-              Please enter a valid email address
-            </p>
-          ) : null}
-        </div>
-        <div className="space-y-2">
-          <label className="label" htmlFor="role">
-            Role
-          </label>
-          <Select
-            id="role"
-            placeholder="Select a role"
-            className={selectClassName}
-            options={roleOptions()}
-            value={selectedRole}
-            onChange={(value) => setSelectedRole(value)}
-          />
-          <p className="text-xs text-muted-foreground">
-            The role determines what permissions the user will have
-          </p>
-        </div>
-        {error ? (
-          <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20">
-            <p className="text-sm text-destructive">{error}</p>
+    <Card className={`w-full max-w-2xl ${props.className || ""}`}>
+      <CardHeader>
+        <CardTitle>Invite User</CardTitle>
+        <CardDescription>
+          Send an invitation to a new user to join your organization
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form className="space-y-6" onSubmit={(event) => handleSubmit(event)}>
+          <div className="space-y-2">
+            <label className="label" htmlFor="email">
+              Email Address
+            </label>
+            <input
+              id="email"
+              className="input"
+              type="email"
+              placeholder="colleague@company.com"
+              value={email}
+              onInput={(event) => handleEmailInput(event)}
+              aria-invalid={emailInvalid()}
+            />
+            {emailInvalid() ? (
+              <p className="text-xs text-destructive">
+                Please enter a valid email address
+              </p>
+            ) : null}
           </div>
-        ) : null}
-        <div className="flex justify-end space-x-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={(event) => handleReset()}
-            disabled={isSubmitting}
-          >
-            Reset
-          </Button>
-          <Button type="submit" disabled={!formValid() || isSubmitting}>
-            {isSubmitting ? <>Sending...</> : <>Send Invitation</>}
-          </Button>
-        </div>
-      </form>
+          <div className="space-y-2">
+            <label className="label" htmlFor="role">
+              Role
+            </label>
+            <Select
+              id="role"
+              placeholder="Select a role"
+              className={selectClassName}
+              options={roleOptions()}
+              value={selectedRole}
+              onChange={(value) => setSelectedRole(value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              The role determines what permissions the user will have
+            </p>
+          </div>
+          {error ? (
+            <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20">
+              <p className="text-sm text-destructive">{error}</p>
+            </div>
+          ) : null}
+          <div className="flex justify-end space-x-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={(event) => handleReset()}
+              disabled={isSubmitting}
+            >
+              Reset
+            </Button>
+            <Button type="submit" disabled={!formValid() || isSubmitting}>
+              {isSubmitting ? <>Sending...</> : <>Send Invitation</>}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
     </Card>
   );
 }

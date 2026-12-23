@@ -21,6 +21,7 @@ export interface ButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   type?: "button" | "submit" | "reset";
+  className?: string;
   disabled?: boolean;
   onClick?: (event: any) => void;
   children?: any;
@@ -29,7 +30,7 @@ export interface ButtonProps {
 function Button(props: ButtonProps) {
   return (
     <button
-      className="btn"
+      className={`btn ${props.className || ""}`}
       type={props.type || "button"}
       data-variant={props.variant || "primary"}
       data-size={props.size || "default"}

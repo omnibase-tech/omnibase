@@ -1,149 +1,157 @@
 <template>
-  <Card
-    title="Team Members"
-    :className="`w-full max-w-6xl ${className || ''}`"
-    :description="description"
-    ><div class="mb-6">
-      <label class="label sr-only" for="search"> Search users </label>
-      <div class="relative">
-        <svg
-          class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <title>search icon</title>
-          <path d="m21 21-4.34-4.34"></path>
-          <circle cx="11" cy="11" r="8"></circle></svg
-        ><input
-          id="search"
-          class="input pl-10"
-          type="text"
-          placeholder="Search by name, email, or role..."
-          :value="searchQuery"
-          @input="async (event) => handleSearchInput(event)"
-        />
-      </div>
-      <p class="mt-2 text-xs text-muted-foreground">
-        Showing {{ filteredUsers.length }} of {{ users.length }} users
-      </p>
-    </div>
-    <template v-if="filteredUsers.length > 0">
-      <div class="overflow-hidden rounded-lg border">
-        <div class="table-container">
-          <table class="table">
-            <thead>
-              <tr>
-                <th class="w-75">User</th>
-                <th>Email</th>
-                <th class="w-45">Role</th>
-                <template v-if="canRemove">
-                  <th class="w-25 text-right">Actions</th>
-                </template>
-              </tr>
-            </thead>
-            <tbody>
-              <template
-                :key="user.userId"
-                v-for="(user, index) in filteredUsers"
-              >
-                <tr>
-                  <td class="font-medium">
-                    <div class="flex items-center gap-3">
-                      <span class="avatar"
-                        ><span>{{
-                          getInitials(user.firstName, user.lastName)
-                        }}</span></span
-                      >
-                      <div>
-                        <div class="font-medium">
-                          {{ `${user.firstName} ${user.lastName}` }}
-                        </div>
-                        <div class="text-xs text-muted-foreground md:hidden">
-                          {{ user.email }}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="hidden md:table-cell">{{ user.email }}</td>
-                  <td>
-                    <template v-if="canEditRoles">
-                      <Select
-                        :className="selectClassName"
-                        :options="roleOptions"
-                        :value="user.role"
-                        :disabled="isRowUpdating(user.userId)"
-                        :onChange="
-                          (newRole) => handleRoleUpdate(user.userId, newRole)
-                        "
-                      ></Select>
-                    </template>
-
-                    <template v-else>
-                      <span class="text-sm font-medium capitalize">{{
-                        user.role
-                      }}</span>
-                    </template>
-                  </td>
-                  <template v-if="canRemove">
-                    <td class="text-right">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        :onClick="(event) => handleRemoveUser(user.userId)"
-                        :disabled="isRowUpdating(user.userId)"
-                        ><svg
-                          class="size-4"
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <title>remove user icon</title>
-                          <path
-                            d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
-                          ></path>
-                          <circle cx="9" cy="7" r="4"></circle>
-                          <line x1="17" x2="22" y1="8" y2="13"></line>
-                          <line x1="22" x2="17" y1="8" y2="13"></line></svg
-                        ><span class="sr-only">Remove user</span></Button
-                      >
-                    </td>
-                  </template>
-                </tr>
-              </template>
-            </tbody>
-          </table>
+  <Card :className="`w-full max-w-6xl ${className || ''}`"
+    ><CardHeader
+      ><CardTitle>Team Members</CardTitle
+      ><CardDescription>{{ description }}</CardDescription></CardHeader
+    ><CardContent
+      ><div class="mb-6">
+        <label class="label sr-only" for="search"> Search users </label>
+        <div class="relative">
+          <svg
+            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <title>search icon</title>
+            <path d="m21 21-4.34-4.34"></path>
+            <circle cx="11" cy="11" r="8"></circle></svg
+          ><input
+            id="search"
+            class="input pl-10"
+            type="text"
+            placeholder="Search by name, email, or role..."
+            :value="searchQuery"
+            @input="async (event) => handleSearchInput(event)"
+          />
         </div>
-      </div>
-    </template>
-
-    <template v-else>
-      <div class="rounded-lg border py-12 text-center">
-        <p class="text-muted-foreground">
-          <template v-if="searchQuery">
-            No users found matching your search
-          </template>
-
-          <template v-else> No users in this organization yet </template>
+        <p class="mt-2 text-xs text-muted-foreground">
+          Showing {{ filteredUsers.length }} of {{ users.length }} users
         </p>
       </div>
-    </template>
-  </Card>
+      <template v-if="filteredUsers.length > 0">
+        <div class="overflow-hidden rounded-lg border">
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="w-75">User</th>
+                  <th>Email</th>
+                  <th class="w-45">Role</th>
+                  <template v-if="canRemove">
+                    <th class="w-25 text-right">Actions</th>
+                  </template>
+                </tr>
+              </thead>
+              <tbody>
+                <template
+                  :key="user.userId"
+                  v-for="(user, index) in filteredUsers"
+                >
+                  <tr>
+                    <td class="font-medium">
+                      <div class="flex items-center gap-3">
+                        <span class="avatar"
+                          ><span>{{
+                            getInitials(user.firstName, user.lastName)
+                          }}</span></span
+                        >
+                        <div>
+                          <div class="font-medium">
+                            {{ `${user.firstName} ${user.lastName}` }}
+                          </div>
+                          <div class="text-xs text-muted-foreground md:hidden">
+                            {{ user.email }}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="hidden md:table-cell">{{ user.email }}</td>
+                    <td>
+                      <template v-if="canEditRoles">
+                        <Select
+                          :className="selectClassName"
+                          :options="roleOptions"
+                          :value="user.role"
+                          :disabled="isRowUpdating(user.userId)"
+                          :onChange="
+                            (newRole) => handleRoleUpdate(user.userId, newRole)
+                          "
+                        ></Select>
+                      </template>
+
+                      <template v-else>
+                        <span class="text-sm font-medium capitalize">{{
+                          user.role
+                        }}</span>
+                      </template>
+                    </td>
+                    <template v-if="canRemove">
+                      <td class="text-right">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          :onClick="(event) => handleRemoveUser(user.userId)"
+                          :disabled="isRowUpdating(user.userId)"
+                          ><svg
+                            class="size-4"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <title>remove user icon</title>
+                            <path
+                              d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                            ></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <line x1="17" x2="22" y1="8" y2="13"></line>
+                            <line x1="22" x2="17" y1="8" y2="13"></line></svg
+                          ><span class="sr-only">Remove user</span></Button
+                        >
+                      </td>
+                    </template>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </template>
+
+      <template v-else>
+        <div class="rounded-lg border py-12 text-center">
+          <p class="text-muted-foreground">
+            <template v-if="searchQuery">
+              No users found matching your search
+            </template>
+
+            <template v-else> No users in this organization yet </template>
+          </p>
+        </div>
+      </template>
+    </CardContent></Card
+  >
 </template>
 
 <script lang="ts">
 import { defineComponent } from "vue";
 
 import Button from "../base/button.vue";
-import Card from "../base/card.vue";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../base/card";
 import Select from "../base/select.vue";
 
 export interface TenantUser {
@@ -170,7 +178,15 @@ export interface UserViewerProps {
 
 export default defineComponent({
   name: "user-viewer",
-  components: { Card: Card, Select: Select, Button: Button },
+  components: {
+    Card: Card,
+    CardHeader: CardHeader,
+    CardTitle: CardTitle,
+    CardDescription: CardDescription,
+    CardContent: CardContent,
+    Select: Select,
+    Button: Button,
+  },
   props: [
     "canEditUsers",
     "onRoleUpdate",
