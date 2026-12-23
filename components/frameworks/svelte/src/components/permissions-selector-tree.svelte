@@ -1,0 +1,401 @@
+<script context="module" lang="ts">
+  export interface NamespaceMapEntry {
+    id: string;
+    label: string;
+  }
+
+  export interface PermissionsSelectorTreeProps {
+    /** Namespaces and the permissions they offer */
+    definitions: NamespaceDefinition[];
+    /** Resources per namespace, keyed by the lowercase namespace name */
+    namespaceMap?: Record<string, NamespaceMapEntry[]>;
+    /** Selected permissions, e.g. `tenant#can_view_users` or `project:id#can_rotate_keys` */
+    value?: string[];
+    /** Called with the full list of selected permissions */
+    onChange?: (permissions: string[]) => void;
+    disabled?: boolean;
+    /** Lists the selected permissions below the tree. Defaults to true */
+    showPreview?: boolean;
+    /** Additional CSS classes */
+    className?: string;
+    /** Namespace that is selected initially */
+    defaultNamespace?: string;
+  }
+
+  interface PermissionNode {
+    key: string;
+    label: string;
+    checked: boolean;
+  }
+
+  interface SubGroupNode {
+    key: string;
+    name: string;
+    open: boolean;
+    checked: boolean;
+    permissions: PermissionNode[];
+  }
+
+  interface GroupNode extends SubGroupNode {
+    subGroups: SubGroupNode[];
+    /** Every permission key in the group, including subgroups */
+    allKeys: string[];
+  }
+
+  interface PermissionTree {
+    ungrouped: PermissionNode[];
+    groups: GroupNode[];
+  }
+</script>
+
+<script lang="ts">
+  import type { NamespaceDefinitionResponse as NamespaceDefinition } from "@omnibase/sdk";
+  import Checkbox from "../base/checkbox.svelte";
+  import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+  } from "../base/collapsible";
+  import Select from "../base/select.svelte";
+  const findDefinition = (
+    definitions: NamespaceDefinition[],
+    namespace: string
+  ): NamespaceDefinition | undefined =>
+    (definitions || []).find(
+      (definition) =>
+        definition.namespace.toLowerCase() === namespace.toLowerCase()
+    );
+  const formatRelation = (relation: string): string =>
+    relation
+      .replace(/^can_/, "")
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  const buildPermissionKey = (
+    namespace: string,
+    relation: string,
+    objectId: string
+  ): string => {
+    const name = namespace.toLowerCase();
+    return name === "tenant" || !objectId
+      ? `${name}#${relation}`
+      : `${name}:${objectId}#${relation}`;
+  };
+
+  // Holds everything the template shows, so it never has to look up state itself
+  // Holds everything the template shows, so it never has to look up state itself
+  const buildTree = (
+    definition: NamespaceDefinition | undefined,
+    objectId: string,
+    selected: string[],
+    closedGroups: Record<string, boolean>
+  ): PermissionTree => {
+    const tree: PermissionTree = {
+      ungrouped: [],
+      groups: [],
+    };
+    if (!definition) return tree;
+    const metadata = definition.relationsMetadata || [];
+    const relations =
+      metadata.length > 0
+        ? metadata.map((relation) => ({
+            name: relation.name,
+            label: relation.displayName,
+            group: relation.group,
+            subGroup: relation.subGroup,
+          }))
+        : (definition.relations || [])
+            .filter((name) => name.startsWith("can_") || name.startsWith("is_"))
+            .map((name) => ({
+              name,
+              label: formatRelation(name),
+              group: null,
+              subGroup: null,
+            }));
+    for (const relation of relations) {
+      const key = buildPermissionKey(
+        definition.namespace,
+        relation.name,
+        objectId
+      );
+      const node = {
+        key,
+        label: relation.label,
+        checked: selected.includes(key),
+      };
+      if (!relation.group) {
+        tree.ungrouped.push(node);
+        continue;
+      }
+      const groupKey = relation.group;
+      let group = tree.groups.find((item) => item.key === groupKey);
+      if (!group) {
+        group = {
+          key: groupKey,
+          name: groupKey,
+          open: !closedGroups[groupKey],
+          checked: true,
+          permissions: [],
+          subGroups: [],
+          allKeys: [],
+        };
+        tree.groups.push(group);
+      }
+      group.allKeys.push(key);
+      group.checked = group.checked && node.checked;
+      if (!relation.subGroup) {
+        group.permissions.push(node);
+        continue;
+      }
+      const subGroupKey = `${groupKey}:${relation.subGroup}`;
+      let subGroup = group.subGroups.find((item) => item.key === subGroupKey);
+      if (!subGroup) {
+        subGroup = {
+          key: subGroupKey,
+          name: relation.subGroup,
+          open: !closedGroups[subGroupKey],
+          checked: true,
+          permissions: [],
+        };
+        group.subGroups.push(subGroup);
+      }
+      subGroup.permissions.push(node);
+      subGroup.checked = subGroup.checked && node.checked;
+    }
+    return tree;
+  };
+
+  export let definitions: PermissionsSelectorTreeProps["definitions"];
+  export let defaultNamespace: PermissionsSelectorTreeProps["defaultNamespace"] =
+    undefined;
+  export let value: PermissionsSelectorTreeProps["value"] = undefined;
+  export let namespaceMap: PermissionsSelectorTreeProps["namespaceMap"] =
+    undefined;
+  export let onChange: PermissionsSelectorTreeProps["onChange"] = undefined;
+  export let className: PermissionsSelectorTreeProps["className"] = undefined;
+  export let disabled: PermissionsSelectorTreeProps["disabled"] = undefined;
+  export let showPreview: PermissionsSelectorTreeProps["showPreview"] =
+    undefined;
+
+  function selectNamespace(namespace: string) {
+    namespace = namespace;
+    objectId = "";
+    closedGroups = {};
+  }
+  function selectResource(objectId: string) {
+    objectId = objectId;
+  }
+  function setGroupOpen(key: string, open: boolean) {
+    if (Boolean((closedGroups as any)[key]) === !open) return;
+    closedGroups = {
+      ...closedGroups,
+      [key]: !open,
+    };
+  }
+  function togglePermissions(keys: string[], checked: boolean) {
+    const others = (value || []).filter((key) => !keys.includes(key));
+    onChange?.(checked ? [...others, ...keys] : others);
+  }
+  $: selected = () => {
+    return value || [];
+  };
+  $: namespaceOptions = () => {
+    return (definitions || []).map((definition) => ({
+      value: definition.namespace,
+      label: definition.namespace,
+    }));
+  };
+  $: requiresResource = () => {
+    return namespace !== "" && namespace.toLowerCase() !== "tenant";
+  };
+  $: resourceOptions = () => {
+    const resources = namespaceMap?.[namespace.toLowerCase()] || [];
+    return resources.map((resource) => ({
+      value: resource.id,
+      label: resource.label,
+    }));
+  };
+  $: tree = () => {
+    return buildTree(
+      findDefinition(definitions, namespace),
+      objectId,
+      value || [],
+      closedGroups
+    );
+  };
+
+  let namespace =
+    findDefinition(definitions, defaultNamespace || "")?.namespace || "";
+  let objectId = "";
+  let closedGroups = {};
+  let selectClassName = "w-full";
+  let groupTriggerClassName =
+    "mt-1 flex w-full items-center gap-2 rounded bg-muted/30 px-2 py-2 transition-colors hover:bg-muted/50";
+  let subGroupTriggerClassName =
+    "flex w-full items-center gap-2 rounded py-1.5 pr-2 pl-6 transition-colors hover:bg-muted/50";
+</script>
+
+<div class={`space-y-4 ${className || ""}`}>
+  <div class="flex gap-2">
+    <label class="block flex-1"
+      ><span class="mb-1 block text-xs font-medium text-muted-foreground">
+        Namespace
+      </span><Select
+        placeholder="Select namespace..."
+        className={selectClassName}
+        options={namespaceOptions()}
+        value={namespace}
+        {disabled}
+        onChange={(value) => selectNamespace(value)}
+      /></label
+    >
+    {#if requiresResource()}
+      <label class="block flex-1"
+        ><span class="mb-1 block text-xs font-medium text-muted-foreground">
+          Resource
+        </span><Select
+          className={selectClassName}
+          options={resourceOptions()}
+          value={objectId}
+          placeholder={resourceOptions().length === 0
+            ? "No resources available"
+            : "Select resource..."}
+          disabled={disabled || resourceOptions().length === 0}
+          onChange={(value) => selectResource(value)}
+        /></label
+      >
+    {/if}
+  </div>
+  {#if namespace !== "" && (!requiresResource() || objectId !== "")}
+    <div class="max-h-100 overflow-y-auto rounded-md border p-2">
+      {#each tree().ungrouped as permission (permission.key)}
+        <label
+          class={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-6 transition-colors hover:bg-muted/50 ${
+            disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+          }`}
+          ><Checkbox
+            checked={permission.checked}
+            {disabled}
+            onCheckedChange={(checked) =>
+              togglePermissions([permission.key], checked)}
+          /><span class="text-sm text-foreground/90">{permission.label}</span
+          ></label
+        >
+      {/each}
+
+      {#each tree().groups as group (group.key)}
+        <Collapsible
+          open={group.open}
+          onOpenChange={(open) => setGroupOpen(group.key, open)}
+          ><CollapsibleTrigger className={groupTriggerClassName}
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class={`h-4 w-4 shrink-0 text-foreground/70 transition-transform duration-200 ${
+                group.open ? "rotate-90" : ""
+              }`}
+              ><title>toggle group icon</title><path d="m9 18 6-6-6-6" /></svg
+            ><label class="flex items-center"
+              ><span class="sr-only">{`Select all ${group.name}`}</span
+              ><Checkbox
+                checked={group.checked}
+                {disabled}
+                onCheckedChange={(checked) =>
+                  togglePermissions(group.allKeys, checked)}
+              /></label
+            ><span class="text-sm font-semibold text-foreground select-none"
+              >{group.name}</span
+            ></CollapsibleTrigger
+          ><CollapsibleContent>
+            {#each group.permissions as permission (permission.key)}
+              <label
+                class={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-10 transition-colors hover:bg-muted/50 ${
+                  disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                }`}
+                ><Checkbox
+                  checked={permission.checked}
+                  {disabled}
+                  onCheckedChange={(checked) =>
+                    togglePermissions([permission.key], checked)}
+                /><span class="text-sm text-foreground/90"
+                  >{permission.label}</span
+                ></label
+              >
+            {/each}
+
+            {#each group.subGroups as subGroup (subGroup.key)}
+              <Collapsible
+                open={subGroup.open}
+                onOpenChange={(open) => setGroupOpen(subGroup.key, open)}
+                ><CollapsibleTrigger className={subGroupTriggerClassName}
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${
+                      subGroup.open ? "rotate-90" : ""
+                    }`}
+                    ><title>toggle subgroup icon</title><path
+                      d="m9 18 6-6-6-6"
+                    /></svg
+                  ><label class="flex items-center"
+                    ><span class="sr-only">{`Select all ${subGroup.name}`}</span
+                    ><Checkbox
+                      checked={subGroup.checked}
+                      {disabled}
+                      onCheckedChange={(checked) =>
+                        togglePermissions(
+                          subGroup.permissions.map((item) => item.key),
+                          checked
+                        )}
+                    /></label
+                  ><span
+                    class="text-xs font-medium tracking-wider text-muted-foreground uppercase select-none"
+                    >{subGroup.name}</span
+                  ></CollapsibleTrigger
+                ><CollapsibleContent>
+                  {#each subGroup.permissions as permission (permission.key)}
+                    <label
+                      class={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-14 transition-colors hover:bg-muted/50 ${
+                        disabled
+                          ? "cursor-not-allowed opacity-50"
+                          : "cursor-pointer"
+                      }`}
+                      ><Checkbox
+                        checked={permission.checked}
+                        {disabled}
+                        onCheckedChange={(checked) =>
+                          togglePermissions([permission.key], checked)}
+                      /><span class="text-sm text-foreground/90"
+                        >{permission.label}</span
+                      ></label
+                    >
+                  {/each}
+                </CollapsibleContent></Collapsible
+              >
+            {/each}
+          </CollapsibleContent></Collapsible
+        >
+      {/each}
+    </div>
+  {/if}
+  {#if showPreview !== false && selected().length > 0}
+    <div class="rounded-md bg-muted p-3">
+      <p class="mb-2 text-xs text-muted-foreground">
+        {`Selected permissions (${selected().length}):`}
+      </p>
+      <ul class="space-y-1 font-mono text-xs">
+        {#each selected() as permission (permission)}
+          <li class="text-muted-foreground">{permission}</li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
+</div>
