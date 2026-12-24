@@ -49,10 +49,10 @@ const plans = [
 		price: "$0",
 		period: "/month, plus usage",
 		description:
-			"No monthly fee. Projects and branches are billed by the hour, so you only pay for what you run.",
+			"No monthly fee. Branches are billed by the hour, so you only pay for what you run.",
 		features: [
-			"Projects $0.0223 an hour, $15 a month at most",
-			"Extra branches $0.0074 an hour, $5 a month at most",
+			"Every branch $0.0223 an hour, $15 a month at most",
+			"Each project comes with a main branch, and extra branches cost the same",
 			"250k worker requests, 5 GB of storage and 1,000 emails included each month",
 			"Email support within 2 business days",
 		],
