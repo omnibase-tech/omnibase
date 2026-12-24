@@ -122,8 +122,12 @@ function TenantCreator(props: TenantCreatorProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className={contentClassName}>
-        <div className="grid grid-cols-2 rounded-lg bg-muted p-1">
+        <div
+          className="grid grid-cols-2 rounded-lg bg-muted p-1"
+          data-omnibase=""
+        >
           <label
+            data-omnibase=""
             className={`flex cursor-pointer items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-all ${
               mode === "create"
                 ? "bg-background text-foreground shadow-sm"
@@ -135,6 +139,7 @@ function TenantCreator(props: TenantCreatorProps) {
               name="mode"
               value="create"
               className="sr-only"
+              data-omnibase=""
               checked={mode === "create"}
               onChange={(event) => selectCreate()}
               disabled={isLoading}
@@ -142,6 +147,7 @@ function TenantCreator(props: TenantCreatorProps) {
             {props.config?.createOrganizationText || "Create Organization"}
           </label>
           <label
+            data-omnibase=""
             className={`flex cursor-pointer items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-all ${
               mode === "join"
                 ? "bg-background text-foreground shadow-sm"
@@ -153,6 +159,7 @@ function TenantCreator(props: TenantCreatorProps) {
               name="mode"
               value="join"
               className="sr-only"
+              data-omnibase=""
               checked={mode === "join"}
               onChange={(event) => selectJoin()}
               disabled={isLoading}
@@ -161,8 +168,12 @@ function TenantCreator(props: TenantCreatorProps) {
           </label>
         </div>
         {mode === "create" ? (
-          <form className="space-y-4" onSubmit={(e) => handleCreateSubmit(e)}>
-            <div className="space-y-2">
+          <form
+            className="space-y-4"
+            data-omnibase=""
+            onSubmit={(e) => handleCreateSubmit(e)}
+          >
+            <div className="space-y-2" data-omnibase="">
               <Label htmlFor="organizationName">
                 {props.config?.createForm?.organizationName?.label ||
                   "Organization Name"}
@@ -181,7 +192,7 @@ function TenantCreator(props: TenantCreatorProps) {
                 disabled={isLoading}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2" data-omnibase="">
               <Label htmlFor="billingEmail">
                 {props.config?.createForm?.billingEmail?.label ||
                   "Billing Email"}
@@ -210,8 +221,12 @@ function TenantCreator(props: TenantCreatorProps) {
           </form>
         ) : null}
         {mode === "join" ? (
-          <form className="space-y-4" onSubmit={(e) => handleJoinSubmit(e)}>
-            <div className="space-y-2">
+          <form
+            className="space-y-4"
+            data-omnibase=""
+            onSubmit={(e) => handleJoinSubmit(e)}
+          >
+            <div className="space-y-2" data-omnibase="">
               <Label htmlFor="token">
                 {props.config?.joinForm?.token?.label || "Invitation Token"}
               </Label>

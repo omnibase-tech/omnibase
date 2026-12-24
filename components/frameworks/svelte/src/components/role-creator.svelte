@@ -149,9 +149,9 @@
       {/if}</CardDescription
     ></CardHeader
   ><CardContent className={contentClassName}
-    ><div class="space-y-2">
+    ><div class="space-y-2" data-omnibase="">
       <Label for="role-name">Role Name</Label>
-      <div class="relative">
+      <div class="relative" data-omnibase="">
         <Input
           id="role-name"
           type="text"
@@ -165,11 +165,13 @@
         {#if showSuggestions && suggestions().length > 0}
           <div
             class="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-lg"
+            data-omnibase=""
           >
             {#each suggestions() as suggestion (suggestion)}
               <button
                 type="button"
                 class="w-full px-4 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                data-omnibase=""
                 on:mousedown={(event) => {
                   event.preventDefault();
                 }}
@@ -182,14 +184,16 @@
         {/if}
       </div>
       {#if editingRoleId !== ""}
-        <p class="text-xs text-amber-600 dark:text-amber-400">
+        <p class="text-xs text-amber-600 dark:text-amber-400" data-omnibase="">
           Editing existing role - changes will update all users with this role
         </p>
       {/if}
     </div>
-    <hr class="border-border" />
-    <div class="space-y-4">
-      <p class="text-sm leading-none font-medium">Permissions</p>
+    <hr class="border-border" data-omnibase="" />
+    <div class="space-y-4" data-omnibase="">
+      <p class="text-sm leading-none font-medium" data-omnibase="">
+        Permissions
+      </p>
       <PermissionsSelectorTree
         {definitions}
         {namespaceMap}
@@ -197,8 +201,8 @@
         onChange={(next) => updatePermissions(next)}
       />
     </div>
-    <hr class="border-border" />
-    <div class="flex justify-end space-x-3">
+    <hr class="border-border" data-omnibase="" />
+    <div class="flex justify-end space-x-3" data-omnibase="">
       <Button variant="outline" onClick={(event) => handleReset()}>
         Reset
       </Button><Button

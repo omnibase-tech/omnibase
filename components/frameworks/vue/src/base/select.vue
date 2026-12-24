@@ -1,5 +1,6 @@
 <template>
   <select
+    data-omnibase=""
     :class="`select ${className || ''}`"
     :id="id"
     :name="name"
@@ -8,11 +9,17 @@
     @change="async (event) => handleChange(event)"
   >
     <template v-if="placeholder">
-      <option value="" :disabled="true">{{ placeholder }}</option>
+      <option value="" data-omnibase="" :disabled="true">
+        {{ placeholder }}
+      </option>
     </template>
 
     <template :key="option.value" v-for="(option, index) in options">
-      <option :value="option.value" :disabled="option.disabled">
+      <option
+        data-omnibase=""
+        :value="option.value"
+        :disabled="option.disabled"
+      >
         {{ option.label }}
       </option>
     </template>

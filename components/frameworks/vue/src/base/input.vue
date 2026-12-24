@@ -1,6 +1,7 @@
 <template>
   <input
     data-slot="input"
+    data-omnibase=""
     :type="type"
     :id="id"
     :name="name"

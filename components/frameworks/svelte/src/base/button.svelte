@@ -38,6 +38,7 @@
 </script>
 
 <button
+  data-omnibase=""
   class={`btn ${className || ""}`}
   type={type || "button"}
   data-variant={variant || "primary"}

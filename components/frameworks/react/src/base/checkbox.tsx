@@ -16,9 +16,10 @@ export interface CheckboxProps {
 
 function Checkbox(props: CheckboxProps) {
   return (
-    <div className="flex gap-2 items-center">
+    <div className="flex gap-2 items-center" data-omnibase="">
       <span
         data-slot="checkbox"
+        data-omnibase=""
         className={`relative inline-flex size-4 shrink-0 ${
           props.className || ""
         }`}
@@ -26,6 +27,7 @@ function Checkbox(props: CheckboxProps) {
         <input
           type="checkbox"
           className="peer border-input dark:bg-input/30 checked:bg-primary checked:border-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 cursor-pointer appearance-none rounded-sm border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
+          data-omnibase=""
           id={props.id}
           name={props.name}
           value={props.value}
@@ -45,13 +47,17 @@ function Checkbox(props: CheckboxProps) {
           stroke-width="3"
           stroke-linecap="round"
           stroke-linejoin="round"
+          data-omnibase=""
         >
-          <title>checkmark</title>
-          <path d="M20 6 9 17l-5-5" />
+          <title data-omnibase="">checkmark</title>
+          <path d="M20 6 9 17l-5-5" data-omnibase="" />
         </svg>
       </span>
       {props.label ? (
-        <span className={`${props.disabled ? "text-muted-foreground" : ""}`}>
+        <span
+          data-omnibase=""
+          className={`${props.disabled ? "text-muted-foreground" : ""}`}
+        >
           {props.label}
         </span>
       ) : null}

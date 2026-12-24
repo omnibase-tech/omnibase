@@ -9,6 +9,7 @@ function CollapsibleTrigger(props: CollapsibleTriggerProps) {
   return (
     <summary
       data-slot="collapsible-trigger"
+      data-omnibase=""
       className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${
         props.className || ""
       }`}

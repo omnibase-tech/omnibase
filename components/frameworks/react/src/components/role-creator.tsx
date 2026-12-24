@@ -159,9 +159,9 @@ function RoleCreator(props: RoleCreatorProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className={contentClassName}>
-        <div className="space-y-2">
+        <div className="space-y-2" data-omnibase="">
           <Label htmlFor="role-name">Role Name</Label>
-          <div className="relative">
+          <div className="relative" data-omnibase="">
             <Input
               id="role-name"
               type="text"
@@ -173,11 +173,15 @@ function RoleCreator(props: RoleCreatorProps) {
               onBlur={(event) => closeSuggestions()}
             />
             {showSuggestions && suggestions().length > 0 ? (
-              <div className="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-lg">
+              <div
+                className="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-lg"
+                data-omnibase=""
+              >
                 {suggestions()?.map((suggestion) => (
                   <button
                     type="button"
                     className="w-full px-4 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                    data-omnibase=""
                     key={suggestion}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={(event) => selectSuggestion(suggestion)}
@@ -189,15 +193,20 @@ function RoleCreator(props: RoleCreatorProps) {
             ) : null}
           </div>
           {editingRoleId !== "" ? (
-            <p className="text-xs text-amber-600 dark:text-amber-400">
+            <p
+              className="text-xs text-amber-600 dark:text-amber-400"
+              data-omnibase=""
+            >
               Editing existing role - changes will update all users with this
               role
             </p>
           ) : null}
         </div>
-        <hr className="border-border" />
-        <div className="space-y-4">
-          <p className="text-sm leading-none font-medium">Permissions</p>
+        <hr className="border-border" data-omnibase="" />
+        <div className="space-y-4" data-omnibase="">
+          <p className="text-sm leading-none font-medium" data-omnibase="">
+            Permissions
+          </p>
           <PermissionsSelectorTree
             definitions={props.definitions}
             namespaceMap={props.namespaceMap}
@@ -205,8 +214,8 @@ function RoleCreator(props: RoleCreatorProps) {
             onChange={(next) => updatePermissions(next)}
           />
         </div>
-        <hr className="border-border" />
-        <div className="flex justify-end space-x-3">
+        <hr className="border-border" data-omnibase="" />
+        <div className="flex justify-end space-x-3" data-omnibase="">
           <Button variant="outline" onClick={(event) => handleReset()}>
             Reset
           </Button>

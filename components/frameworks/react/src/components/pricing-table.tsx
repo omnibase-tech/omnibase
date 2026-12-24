@@ -120,10 +120,10 @@ function PricingTable(props: PricingTableProps) {
   }
 
   return (
-    <div className={`w-full ${props.className || ""}`}>
+    <div data-omnibase="" className={`w-full ${props.className || ""}`}>
       {props.showPricingToggle && hasMultipleIntervals() ? (
-        <div className="mb-4 flex justify-center">
-          <div className="flex rounded-lg bg-muted p-1">
+        <div className="mb-4 flex justify-center" data-omnibase="">
+          <div className="flex rounded-lg bg-muted p-1" data-omnibase="">
             <Button
               size="sm"
               className="rounded-md"
@@ -143,8 +143,9 @@ function PricingTable(props: PricingTableProps) {
           </div>
         </div>
       ) : null}
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-7xl" data-omnibase="">
         <div
+          data-omnibase=""
           className={`mx-auto w-80 overflow-hidden ${
             sortedProducts().length > 3
               ? "lg:w-[1008px]"
@@ -152,6 +153,7 @@ function PricingTable(props: PricingTableProps) {
           }`}
         >
           <div
+            data-omnibase=""
             className={`flex items-stretch translate-x-[calc(var(--index)*-320px)] transition-transform duration-300 ease-in-out lg:gap-6 ${
               sortedProducts().length > 3
                 ? "lg:translate-x-[calc(var(--index)*-344px)]"
@@ -164,21 +166,31 @@ function PricingTable(props: PricingTableProps) {
             }
           >
             {sortedProducts()?.map((product) => (
-              <div className="w-80 shrink-0" key={product.id}>
+              <div className="w-80 shrink-0" data-omnibase="" key={product.id}>
                 {!!getDisplayedPrice(product) ? (
-                  <div className="flex h-full flex-col pb-6">
-                    <div className="relative h-4 shrink-0">
+                  <div className="flex h-full flex-col pb-6" data-omnibase="">
+                    <div className="relative h-4 shrink-0" data-omnibase="">
                       {!!product.ui?.badge ? (
-                        <div className="absolute top-0 left-1/2 z-10 -translate-x-1/2">
-                          <div className="flex items-center gap-1 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-sm font-medium text-primary-foreground shadow-md">
+                        <div
+                          className="absolute top-0 left-1/2 z-10 -translate-x-1/2"
+                          data-omnibase=""
+                        >
+                          <div
+                            className="flex items-center gap-1 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-sm font-medium text-primary-foreground shadow-md"
+                            data-omnibase=""
+                          >
                             {product.ui?.badge === "Most Popular" ? (
                               <svg
                                 className="h-3 w-3"
                                 viewBox="0 0 24 24"
                                 fill="currentColor"
+                                data-omnibase=""
                               >
-                                <title>star icon</title>
-                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                <title data-omnibase="">star icon</title>
+                                <path
+                                  d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"
+                                  data-omnibase=""
+                                />
                               </svg>
                             ) : null}
                             {product.ui?.badge}
@@ -208,20 +220,26 @@ function PricingTable(props: PricingTableProps) {
                         ) : null}
                       </CardHeader>
                       <CardContent className="flex-1 space-y-6">
-                        <div className="text-center">
-                          <div className="text-3xl font-bold">
+                        <div className="text-center" data-omnibase="">
+                          <div className="text-3xl font-bold" data-omnibase="">
                             {formatPrice(getDisplayedPrice(product))}
                           </div>
                           {!!getDisplayedPrice(product)?.ui?.priceDisplay
                             ?.suffix ? (
-                            <div className="text-xs text-muted-foreground">
+                            <div
+                              className="text-xs text-muted-foreground"
+                              data-omnibase=""
+                            >
                               {
                                 getDisplayedPrice(product)?.ui?.priceDisplay
                                   ?.suffix
                               }
                             </div>
                           ) : null}
-                          <div className="text-sm text-muted-foreground">
+                          <div
+                            className="text-sm text-muted-foreground"
+                            data-omnibase=""
+                          >
                             {formatBillingPeriod(getDisplayedPrice(product))}
                           </div>
                         </div>
@@ -230,17 +248,21 @@ function PricingTable(props: PricingTableProps) {
                           0 ||
                         (getDisplayedPrice(product).ui?.limits?.length ?? 0) >
                           0 ? (
-                          <div className="space-y-4">
+                          <div className="space-y-4" data-omnibase="">
                             {(product.ui?.features?.length ?? 0) > 0 ? (
-                              <div className="space-y-2">
-                                <h4 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+                              <div className="space-y-2" data-omnibase="">
+                                <h4
+                                  className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
+                                  data-omnibase=""
+                                >
                                   Features
                                 </h4>
-                                <ul className="space-y-2">
+                                <ul className="space-y-2" data-omnibase="">
                                   {getProductFeatures(product)?.map(
                                     (feature) => (
                                       <li
                                         className="flex items-start gap-2"
+                                        data-omnibase=""
                                         key={feature}
                                       >
                                         <svg
@@ -251,11 +273,20 @@ function PricingTable(props: PricingTableProps) {
                                           stroke-width="2"
                                           stroke-linecap="round"
                                           stroke-linejoin="round"
+                                          data-omnibase=""
                                         >
-                                          <title>checkmark</title>
-                                          <path d="M20 6 9 17l-5-5" />
+                                          <title data-omnibase="">
+                                            checkmark
+                                          </title>
+                                          <path
+                                            d="M20 6 9 17l-5-5"
+                                            data-omnibase=""
+                                          />
                                         </svg>
-                                        <span className="text-sm">
+                                        <span
+                                          className="text-sm"
+                                          data-omnibase=""
+                                        >
                                           {feature}
                                         </span>
                                       </li>
@@ -266,14 +297,18 @@ function PricingTable(props: PricingTableProps) {
                             ) : null}
                             {(getDisplayedPrice(product).ui?.features?.length ??
                               0) > 0 ? (
-                              <div className="space-y-2">
-                                <h4 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+                              <div className="space-y-2" data-omnibase="">
+                                <h4
+                                  className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
+                                  data-omnibase=""
+                                >
                                   This Plan
                                 </h4>
-                                <ul className="space-y-2">
+                                <ul className="space-y-2" data-omnibase="">
                                   {getPriceFeatures(product)?.map((feature) => (
                                     <li
                                       className="flex items-start gap-2"
+                                      data-omnibase=""
                                       key={feature}
                                     >
                                       <svg
@@ -284,11 +319,22 @@ function PricingTable(props: PricingTableProps) {
                                         stroke-width="2"
                                         stroke-linecap="round"
                                         stroke-linejoin="round"
+                                        data-omnibase=""
                                       >
-                                        <title>checkmark</title>
-                                        <path d="M20 6 9 17l-5-5" />
+                                        <title data-omnibase="">
+                                          checkmark
+                                        </title>
+                                        <path
+                                          d="M20 6 9 17l-5-5"
+                                          data-omnibase=""
+                                        />
                                       </svg>
-                                      <span className="text-sm">{feature}</span>
+                                      <span
+                                        className="text-sm"
+                                        data-omnibase=""
+                                      >
+                                        {feature}
+                                      </span>
                                     </li>
                                   ))}
                                 </ul>
@@ -296,14 +342,18 @@ function PricingTable(props: PricingTableProps) {
                             ) : null}
                             {(getDisplayedPrice(product).ui?.limits?.length ??
                               0) > 0 ? (
-                              <div className="space-y-2">
-                                <h4 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+                              <div className="space-y-2" data-omnibase="">
+                                <h4
+                                  className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
+                                  data-omnibase=""
+                                >
                                   Usage Limits
                                 </h4>
-                                <ul className="space-y-1">
+                                <ul className="space-y-1" data-omnibase="">
                                   {getPriceLimits(product)?.map((limit) => (
                                     <li
                                       className="text-sm text-muted-foreground"
+                                      data-omnibase=""
                                       key={limit.text}
                                     >
                                       {limit.text || ""}
@@ -358,9 +408,10 @@ function PricingTable(props: PricingTableProps) {
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
+                data-omnibase=""
               >
-                <title>previous icon</title>
-                <path d="m15 18-6-6 6-6" />
+                <title data-omnibase="">previous icon</title>
+                <path d="m15 18-6-6 6-6" data-omnibase="" />
               </svg>
             </Button>
             <Button
@@ -378,9 +429,10 @@ function PricingTable(props: PricingTableProps) {
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
+                data-omnibase=""
               >
-                <title>next icon</title>
-                <path d="m9 18 6-6-6-6" />
+                <title data-omnibase="">next icon</title>
+                <path d="m9 18 6-6-6-6" data-omnibase="" />
               </svg>
             </Button>
             {sortedProducts().length > 3 ? (
@@ -399,13 +451,15 @@ function PricingTable(props: PricingTableProps) {
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  data-omnibase=""
                 >
-                  <title>next icon</title>
-                  <path d="m9 18 6-6-6-6" />
+                  <title data-omnibase="">next icon</title>
+                  <path d="m9 18 6-6-6-6" data-omnibase="" />
                 </svg>
               </Button>
             ) : null}
             <div
+              data-omnibase=""
               className={`mt-6 flex justify-center space-x-2 ${
                 sortedProducts().length > 3 ? "" : "lg:hidden"
               }`}
@@ -413,6 +467,7 @@ function PricingTable(props: PricingTableProps) {
               {sortedProducts()?.map((product, index) => (
                 <button
                   type="button"
+                  data-omnibase=""
                   key={product.id}
                   className={`h-2 w-2 rounded-full transition-colors ${
                     index === carouselIndex

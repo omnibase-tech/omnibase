@@ -234,12 +234,13 @@
   let panelClassName = "w-full! min-w-56 p-0!";
 </script>
 
-<div class={`relative ${className || ""}`}>
+<div data-omnibase="" class={`relative ${className || ""}`}>
   <button
     type="button"
     class="btn w-full min-w-0 justify-between font-normal"
     data-variant="outline"
     data-size="default"
+    data-omnibase=""
     bind:this={triggerRef}
     aria-expanded={open}
     aria-label={selectedLabel()
@@ -249,7 +250,9 @@
     on:click={(event) => {
       togglePanel();
     }}
-    ><span class={`truncate ${selectedLabel() ? "" : "text-muted-foreground"}`}
+    ><span
+      data-omnibase=""
+      class={`truncate ${selectedLabel() ? "" : "text-muted-foreground"}`}
       >{selectedLabel() ||
         (isEmpty() ? "None" : placeholder || "Select...")}</span
     ><svg
@@ -260,9 +263,11 @@
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      ><title>toggle options icon</title><path d="m7 15 5 5 5-5" /><path
-        d="m7 9 5-5 5 5"
-      /></svg
+      data-omnibase=""
+      ><title data-omnibase="">toggle options icon</title><path
+        d="m7 15 5 5 5-5"
+        data-omnibase=""
+      /><path d="m7 9 5-5 5 5" data-omnibase="" /></svg
     ></button
   ><Popover
     {open}
@@ -273,6 +278,7 @@
       type="text"
       autoComplete="off"
       class="h-9 w-full border-b bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+      data-omnibase=""
       bind:this={searchRef}
       placeholder={searchPlaceholder || "Search..."}
       aria-label={searchPlaceholder || "Search..."}
@@ -284,15 +290,20 @@
         handleKeyDown(event);
       }}
     />
-    <div class="max-h-72 overflow-y-auto p-1" bind:this={listRef}>
+    <div
+      class="max-h-72 overflow-y-auto p-1"
+      data-omnibase=""
+      bind:this={listRef}
+    >
       {#if entries().length === 0}
-        <p class="py-6 text-center text-sm">
+        <p class="py-6 text-center text-sm" data-omnibase="">
           {emptyText || "No results found."}
         </p>
       {/if}
       {#each entries() as entry (entry.key)}
         <button
           type="button"
+          data-omnibase=""
           tabIndex={-1}
           disabled={!entry.selectable}
           data-active={entry.active ? "true" : "false"}
@@ -313,9 +324,10 @@
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
+              data-omnibase=""
               class={`h-4 w-4 shrink-0 ${
                 entry.selected ? "opacity-100" : "opacity-0"
-              }`}><path d="M20 6 9 17l-5-5" /></svg
+              }`}><path d="M20 6 9 17l-5-5" data-omnibase="" /></svg
             >
           {/if}
           {#if entry.kind !== "option" && entry.selectable}
@@ -327,11 +339,13 @@
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
-              ><title>Add all</title><path d="M5 12h14" /><path
-                d="M12 5v14"
-              /></svg
+              data-omnibase=""
+              ><title data-omnibase="">Add all</title><path
+                d="M5 12h14"
+                data-omnibase=""
+              /><path d="M12 5v14" data-omnibase="" /></svg
             >
-          {/if}<span>{entry.label}</span></button
+          {/if}<span data-omnibase="">{entry.label}</span></button
         >
       {/each}
     </div></Popover

@@ -1,8 +1,8 @@
 <template>
-  <div :class="`space-y-4 ${className || ''}`">
-    <div class="space-y-3">
+  <div data-omnibase="" :class="`space-y-4 ${className || ''}`">
+    <div class="space-y-3" data-omnibase="">
       <template :key="row.id" v-for="(row, index) in rowViews">
-        <div class="flex items-start gap-2">
+        <div class="flex items-start gap-2" data-omnibase="">
           <Button
             variant="ghost"
             size="icon"
@@ -17,15 +17,25 @@
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              data-omnibase=""
             >
-              <title>Remove permission</title>
-              <path d="M3 6h18"></path>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
-              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              <path d="M10 11v6"></path>
-              <path d="M14 11v6"></path></svg
+              <title data-omnibase="">Remove permission</title>
+              <path d="M3 6h18" data-omnibase=""></path>
+              <path
+                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
+                data-omnibase=""
+              ></path>
+              <path
+                d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                data-omnibase=""
+              ></path>
+              <path d="M10 11v6" data-omnibase=""></path>
+              <path d="M14 11v6" data-omnibase=""></path></svg
           ></Button>
-          <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
+          <div
+            class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row"
+            data-omnibase=""
+          >
             <Combobox
               placeholder="Namespace"
               searchPlaceholder="Search namespaces..."
@@ -64,16 +74,18 @@
       </template>
     </div>
     <template v-if="showPreview !== false && permissions.length > 0">
-      <div class="rounded-md bg-muted p-3">
-        <p class="mb-2 text-xs text-muted-foreground">
+      <div class="rounded-md bg-muted p-3" data-omnibase="">
+        <p class="mb-2 text-xs text-muted-foreground" data-omnibase="">
           Permissions to be granted:
         </p>
-        <ul class="space-y-1 font-mono text-xs">
+        <ul class="space-y-1 font-mono text-xs" data-omnibase="">
           <template
             :key="permission"
             v-for="(permission, index) in permissions"
           >
-            <li class="text-muted-foreground">{{ permission }}</li>
+            <li class="text-muted-foreground" data-omnibase="">
+              {{ permission }}
+            </li>
           </template>
         </ul>
       </div>

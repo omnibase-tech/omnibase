@@ -1,6 +1,7 @@
 <template>
   <div
     data-slot="card-footer"
+    data-omnibase=""
     :class="`flex items-center px-6 [.border-t]:pt-6 ${className || ''}`"
   >
     <slot />

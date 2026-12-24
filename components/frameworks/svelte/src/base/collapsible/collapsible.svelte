@@ -23,6 +23,7 @@
 
 <details
   data-slot="collapsible"
+  data-omnibase=""
   {open}
   on:toggle={(event) => {
     handleToggle(event);

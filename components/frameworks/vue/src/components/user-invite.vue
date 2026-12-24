@@ -2,31 +2,36 @@
   <Card :className="`w-full max-w-2xl ${className || ''}`"
     ><CardHeader
       ><CardTitle>Invite User</CardTitle
-      ><CardDescription
-        >Send an invitation to a new user to join your
-        organization</CardDescription
-      ></CardHeader
+      ><CardDescription>
+        Send an invitation to a new user to join your organization
+      </CardDescription></CardHeader
     ><CardContent
-      ><form class="space-y-6" @submit="async (event) => handleSubmit(event)">
-        <div class="space-y-2">
-          <label class="label" for="email"> Email Address </label
+      ><form
+        class="space-y-6"
+        data-omnibase=""
+        @submit="async (event) => handleSubmit(event)"
+      >
+        <div class="space-y-2" data-omnibase="">
+          <label class="label" for="email" data-omnibase="">
+            Email Address </label
           ><input
             id="email"
             class="input"
             type="email"
             placeholder="colleague@company.com"
+            data-omnibase=""
             :value="email"
             @input="async (event) => handleEmailInput(event)"
             :aria-invalid="emailInvalid"
           />
           <template v-if="emailInvalid">
-            <p class="text-xs text-destructive">
+            <p class="text-xs text-destructive" data-omnibase="">
               Please enter a valid email address
             </p>
           </template>
         </div>
-        <div class="space-y-2">
-          <label class="label" for="role"> Role </label
+        <div class="space-y-2" data-omnibase="">
+          <label class="label" for="role" data-omnibase=""> Role </label
           ><Select
             id="role"
             placeholder="Select a role"
@@ -35,19 +40,20 @@
             :value="selectedRole"
             :onChange="(value) => (selectedRole = value)"
           ></Select>
-          <p class="text-xs text-muted-foreground">
+          <p class="text-xs text-muted-foreground" data-omnibase="">
             The role determines what permissions the user will have
           </p>
         </div>
         <template v-if="error">
           <div
             class="p-3 rounded-md bg-destructive/10 border border-destructive/20"
+            data-omnibase=""
           >
-            <p class="text-sm text-destructive">{{ error }}</p>
+            <p class="text-sm text-destructive" data-omnibase="">{{ error }}</p>
           </div>
         </template>
 
-        <div class="flex justify-end space-x-2">
+        <div class="flex justify-end space-x-2" data-omnibase="">
           <Button
             type="button"
             variant="outline"

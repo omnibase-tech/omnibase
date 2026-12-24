@@ -296,10 +296,10 @@
   let removeClassName = "shrink-0 text-muted-foreground";
 </script>
 
-<div class={`space-y-4 ${className || ""}`}>
-  <div class="space-y-3">
+<div data-omnibase="" class={`space-y-4 ${className || ""}`}>
+  <div class="space-y-3" data-omnibase="">
     {#each rowViews() as row (row.id)}
-      <div class="flex items-start gap-2">
+      <div class="flex items-start gap-2" data-omnibase="">
         <Button
           variant="ghost"
           size="icon"
@@ -314,14 +314,26 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-            ><title>Remove permission</title><path d="M3 6h18" /><path
+            data-omnibase=""
+            ><title data-omnibase="">Remove permission</title><path
+              d="M3 6h18"
+              data-omnibase=""
+            /><path
               d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
-            /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path
-              d="M10 11v6"
-            /><path d="M14 11v6" /></svg
+              data-omnibase=""
+            /><path
+              d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+              data-omnibase=""
+            /><path d="M10 11v6" data-omnibase="" /><path
+              d="M14 11v6"
+              data-omnibase=""
+            /></svg
           ></Button
         >
-        <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
+        <div
+          class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row"
+          data-omnibase=""
+        >
           <Combobox
             placeholder="Namespace"
             searchPlaceholder="Search namespaces..."
@@ -357,13 +369,13 @@
     {/each}
   </div>
   {#if showPreview !== false && permissions().length > 0}
-    <div class="rounded-md bg-muted p-3">
-      <p class="mb-2 text-xs text-muted-foreground">
+    <div class="rounded-md bg-muted p-3" data-omnibase="">
+      <p class="mb-2 text-xs text-muted-foreground" data-omnibase="">
         Permissions to be granted:
       </p>
-      <ul class="space-y-1 font-mono text-xs">
+      <ul class="space-y-1 font-mono text-xs" data-omnibase="">
         {#each permissions() as permission (permission)}
-          <li class="text-muted-foreground">{permission}</li>
+          <li class="text-muted-foreground" data-omnibase="">{permission}</li>
         {/each}
       </ul>
     </div>

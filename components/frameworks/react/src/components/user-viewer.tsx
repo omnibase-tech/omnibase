@@ -128,11 +128,11 @@ function UserViewer(props: UserViewerProps) {
         <CardDescription>{description()}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="mb-6">
-          <label className="label sr-only" htmlFor="search">
+        <div className="mb-6" data-omnibase="">
+          <label className="label sr-only" htmlFor="search" data-omnibase="">
             Search users
           </label>
-          <div className="relative">
+          <div className="relative" data-omnibase="">
             <svg
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               xmlns="http://www.w3.org/2000/svg"
@@ -142,58 +142,77 @@ function UserViewer(props: UserViewerProps) {
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              data-omnibase=""
             >
-              <title>search icon</title>
-              <path d="m21 21-4.34-4.34" />
-              <circle cx="11" cy="11" r="8" />
+              <title data-omnibase="">search icon</title>
+              <path d="m21 21-4.34-4.34" data-omnibase="" />
+              <circle cx="11" cy="11" r="8" data-omnibase="" />
             </svg>
             <input
               id="search"
               className="input pl-10"
               type="text"
               placeholder="Search by name, email, or role..."
+              data-omnibase=""
               value={searchQuery}
               onInput={(event) => handleSearchInput(event)}
             />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground" data-omnibase="">
             Showing {filteredUsers().length} of {props.users.length} users
           </p>
         </div>
         {filteredUsers().length > 0 ? (
-          <div className="overflow-hidden rounded-lg border">
-            <div className="table-container">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th className="w-75">User</th>
-                    <th>Email</th>
-                    <th className="w-45">Role</th>
+          <div className="overflow-hidden rounded-lg border" data-omnibase="">
+            <div className="table-container" data-omnibase="">
+              <table className="table" data-omnibase="">
+                <thead data-omnibase="">
+                  <tr data-omnibase="">
+                    <th className="w-75" data-omnibase="">
+                      User
+                    </th>
+                    <th data-omnibase="">Email</th>
+                    <th className="w-45" data-omnibase="">
+                      Role
+                    </th>
                     {canRemove() ? (
-                      <th className="w-25 text-right">Actions</th>
+                      <th className="w-25 text-right" data-omnibase="">
+                        Actions
+                      </th>
                     ) : null}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody data-omnibase="">
                   {filteredUsers()?.map((user) => (
-                    <tr key={user.userId}>
-                      <td className="font-medium">
-                        <div className="flex items-center gap-3">
-                          <span className="avatar">
-                            <span>
+                    <tr data-omnibase="" key={user.userId}>
+                      <td className="font-medium" data-omnibase="">
+                        <div
+                          className="flex items-center gap-3"
+                          data-omnibase=""
+                        >
+                          <span className="avatar" data-omnibase="">
+                            <span data-omnibase="">
                               {getInitials(user.firstName, user.lastName)}
                             </span>
                           </span>
-                          <div>
-                            <div className="font-medium">{`${user.firstName} ${user.lastName}`}</div>
-                            <div className="text-xs text-muted-foreground md:hidden">
+                          <div data-omnibase="">
+                            <div
+                              className="font-medium"
+                              data-omnibase=""
+                            >{`${user.firstName} ${user.lastName}`}</div>
+                            <div
+                              className="text-xs text-muted-foreground md:hidden"
+                              data-omnibase=""
+                            >
                               {user.email}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="hidden md:table-cell">{user.email}</td>
-                      <td>
+                      <td className="hidden md:table-cell" data-omnibase="">
+                        {user.email}
+                      </td>
+                      <td data-omnibase="">
                         {canEditRoles() ? (
                           <Select
                             className={selectClassName}
@@ -205,13 +224,16 @@ function UserViewer(props: UserViewerProps) {
                             }
                           />
                         ) : (
-                          <span className="text-sm font-medium capitalize">
+                          <span
+                            className="text-sm font-medium capitalize"
+                            data-omnibase=""
+                          >
                             {user.role}
                           </span>
                         )}
                       </td>
                       {canRemove() ? (
-                        <td className="text-right">
+                        <td className="text-right" data-omnibase="">
                           <Button
                             variant="ghost"
                             size="icon"
@@ -227,14 +249,32 @@ function UserViewer(props: UserViewerProps) {
                               stroke-width="2"
                               stroke-linecap="round"
                               stroke-linejoin="round"
+                              data-omnibase=""
                             >
-                              <title>remove user icon</title>
-                              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                              <circle cx="9" cy="7" r="4" />
-                              <line x1="17" x2="22" y1="8" y2="13" />
-                              <line x1="22" x2="17" y1="8" y2="13" />
+                              <title data-omnibase="">remove user icon</title>
+                              <path
+                                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                                data-omnibase=""
+                              />
+                              <circle cx="9" cy="7" r="4" data-omnibase="" />
+                              <line
+                                x1="17"
+                                x2="22"
+                                y1="8"
+                                y2="13"
+                                data-omnibase=""
+                              />
+                              <line
+                                x1="22"
+                                x2="17"
+                                y1="8"
+                                y2="13"
+                                data-omnibase=""
+                              />
                             </svg>
-                            <span className="sr-only">Remove user</span>
+                            <span className="sr-only" data-omnibase="">
+                              Remove user
+                            </span>
                           </Button>
                         </td>
                       ) : null}
@@ -245,8 +285,8 @@ function UserViewer(props: UserViewerProps) {
             </div>
           </div>
         ) : (
-          <div className="rounded-lg border py-12 text-center">
-            <p className="text-muted-foreground">
+          <div className="rounded-lg border py-12 text-center" data-omnibase="">
+            <p className="text-muted-foreground" data-omnibase="">
               {searchQuery ? (
                 <>No users found matching your search</>
               ) : (

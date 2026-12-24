@@ -30,15 +30,17 @@
 </script>
 
 {#if !!open}
-  <div class="contents">
+  <div class="contents" data-omnibase="">
     <div
       class="fixed inset-0 z-40"
+      data-omnibase=""
       on:click={(event) => {
         close();
       }}
     />
     <div
       data-slot="popover-content"
+      data-omnibase=""
       class={`bg-popover text-popover-foreground absolute top-full z-50 mt-1 w-72 rounded-md border p-4 shadow-md outline-hidden ${alignClass()} ${
         className || ""
       }`}

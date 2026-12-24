@@ -9,6 +9,7 @@ function CardTitle(props: CardTitleProps) {
   return (
     <div
       data-slot="card-title"
+      data-omnibase=""
       className={`leading-none font-semibold ${props.className || ""}`}
     >
       <>{props.children}</>

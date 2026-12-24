@@ -26,6 +26,7 @@ function Select(props: SelectProps) {
 
   return (
     <select
+      data-omnibase=""
       className={`select ${props.className || ""}`}
       id={props.id}
       name={props.name}
@@ -34,12 +35,13 @@ function Select(props: SelectProps) {
       onChange={(event) => handleChange(event)}
     >
       {props.placeholder ? (
-        <option value="" disabled>
+        <option value="" data-omnibase="" disabled>
           {props.placeholder}
         </option>
       ) : null}
       {props.options?.map((option) => (
         <option
+          data-omnibase=""
           key={option.value}
           value={option.value}
           disabled={option.disabled}

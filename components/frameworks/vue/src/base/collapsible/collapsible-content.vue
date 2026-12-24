@@ -1,5 +1,9 @@
 <template>
-  <div data-slot="collapsible-content" :class="` ${className || ''}`">
+  <div
+    data-slot="collapsible-content"
+    data-omnibase=""
+    :class="` ${className || ''}`"
+  >
     <slot />
   </div>
 </template>

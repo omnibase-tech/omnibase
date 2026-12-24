@@ -1,5 +1,9 @@
 <template>
-  <div data-slot="card-content" :class="`px-6 ${className || ''}`">
+  <div
+    data-slot="card-content"
+    data-omnibase=""
+    :class="`px-6 ${className || ''}`"
+  >
     <slot />
   </div>
 </template>

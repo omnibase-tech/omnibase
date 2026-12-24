@@ -23,6 +23,7 @@ function Input(props: InputProps) {
   return (
     <input
       data-slot="input"
+      data-omnibase=""
       type={props.type}
       id={props.id}
       name={props.name}

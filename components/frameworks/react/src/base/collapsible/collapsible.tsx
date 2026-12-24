@@ -20,6 +20,7 @@ function Collapsible(props: CollapsibleProps) {
   return (
     <details
       data-slot="collapsible"
+      data-omnibase=""
       open={props.open}
       onToggle={(event) => handleToggle(event)}
       className={props.className || ""}

@@ -301,10 +301,10 @@ function PermissionsSelector(props: PermissionsSelectorProps) {
   }
 
   return (
-    <div className={`space-y-4 ${props.className || ""}`}>
-      <div className="space-y-3">
+    <div data-omnibase="" className={`space-y-4 ${props.className || ""}`}>
+      <div className="space-y-3" data-omnibase="">
         {rowViews()?.map((row) => (
-          <div className="flex items-start gap-2" key={row.id}>
+          <div className="flex items-start gap-2" data-omnibase="" key={row.id}>
             <Button
               variant="ghost"
               size="icon"
@@ -320,16 +320,26 @@ function PermissionsSelector(props: PermissionsSelectorProps) {
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
+                data-omnibase=""
               >
-                <title>Remove permission</title>
-                <path d="M3 6h18" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                <path d="M10 11v6" />
-                <path d="M14 11v6" />
+                <title data-omnibase="">Remove permission</title>
+                <path d="M3 6h18" data-omnibase="" />
+                <path
+                  d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
+                  data-omnibase=""
+                />
+                <path
+                  d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                  data-omnibase=""
+                />
+                <path d="M10 11v6" data-omnibase="" />
+                <path d="M14 11v6" data-omnibase="" />
               </svg>
             </Button>
-            <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
+            <div
+              className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row"
+              data-omnibase=""
+            >
               <Combobox
                 placeholder="Namespace"
                 searchPlaceholder="Search namespaces..."
@@ -368,13 +378,17 @@ function PermissionsSelector(props: PermissionsSelectorProps) {
         ))}
       </div>
       {props.showPreview !== false && permissions().length > 0 ? (
-        <div className="rounded-md bg-muted p-3">
-          <p className="mb-2 text-xs text-muted-foreground">
+        <div className="rounded-md bg-muted p-3" data-omnibase="">
+          <p className="mb-2 text-xs text-muted-foreground" data-omnibase="">
             Permissions to be granted:
           </p>
-          <ul className="space-y-1 font-mono text-xs">
+          <ul className="space-y-1 font-mono text-xs" data-omnibase="">
             {permissions()?.map((permission) => (
-              <li className="text-muted-foreground" key={permission}>
+              <li
+                className="text-muted-foreground"
+                data-omnibase=""
+                key={permission}
+              >
                 {permission}
               </li>
             ))}

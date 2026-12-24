@@ -38,6 +38,7 @@
 
 <input
   data-slot="input"
+  data-omnibase=""
   {type}
   {id}
   {name}

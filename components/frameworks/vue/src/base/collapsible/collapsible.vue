@@ -1,6 +1,7 @@
 <template>
   <details
     data-slot="collapsible"
+    data-omnibase=""
     :open="open"
     @toggle="async (event) => handleToggle(event)"
     :class="className || ''"

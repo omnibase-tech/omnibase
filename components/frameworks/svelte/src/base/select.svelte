@@ -35,6 +35,7 @@
 </script>
 
 <select
+  data-omnibase=""
   class={`select ${className || ""}`}
   {id}
   {name}
@@ -45,10 +46,10 @@
   }}
 >
   {#if placeholder}
-    <option value="" disabled={true}>{placeholder}</option>
+    <option value="" data-omnibase="" disabled={true}>{placeholder}</option>
   {/if}
   {#each options as option (option.value)}
-    <option value={option.value} disabled={option.disabled}
+    <option data-omnibase="" value={option.value} disabled={option.disabled}
       >{option.label}</option
     >
   {/each}

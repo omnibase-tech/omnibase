@@ -8,7 +8,7 @@
 		"build:mitosis": "mitosis build",
 		"build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
 		"clean": "bun scripts/clean.mjs",
-		"build": "bun run clean && bun run build:mitosis && bun scripts/copy-barrels.mjs && bun run build:css && bun scripts/copy-styles.mjs",
+		"build": "bun run clean && bun run build:mitosis && bun scripts/copy-barrels.mjs && bun run build:css && bun scripts/scope-styles.mjs && bun scripts/copy-styles.mjs",
 		"dev": "bun run build && bun scripts/watch.mjs"
 	},
 	"devDependencies": {
@@ -16,6 +16,8 @@
 		"@builder.io/mitosis-cli": "0.14.4",
 		"@tailwindcss/cli": "^4.3.5",
 		"basecoat-css": "^1.4.8",
+		"postcss": "^8.5.35",
+		"postcss-selector-parser": "^7.1.1",
 		"tailwindcss": "^4.3.5"
 	}
 }

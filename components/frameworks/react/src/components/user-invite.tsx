@@ -111,9 +111,13 @@ function UserInvite(props: UserInviteProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="space-y-6" onSubmit={(event) => handleSubmit(event)}>
-          <div className="space-y-2">
-            <label className="label" htmlFor="email">
+        <form
+          className="space-y-6"
+          data-omnibase=""
+          onSubmit={(event) => handleSubmit(event)}
+        >
+          <div className="space-y-2" data-omnibase="">
+            <label className="label" htmlFor="email" data-omnibase="">
               Email Address
             </label>
             <input
@@ -121,18 +125,19 @@ function UserInvite(props: UserInviteProps) {
               className="input"
               type="email"
               placeholder="colleague@company.com"
+              data-omnibase=""
               value={email}
               onInput={(event) => handleEmailInput(event)}
               aria-invalid={emailInvalid()}
             />
             {emailInvalid() ? (
-              <p className="text-xs text-destructive">
+              <p className="text-xs text-destructive" data-omnibase="">
                 Please enter a valid email address
               </p>
             ) : null}
           </div>
-          <div className="space-y-2">
-            <label className="label" htmlFor="role">
+          <div className="space-y-2" data-omnibase="">
+            <label className="label" htmlFor="role" data-omnibase="">
               Role
             </label>
             <Select
@@ -143,16 +148,21 @@ function UserInvite(props: UserInviteProps) {
               value={selectedRole}
               onChange={(value) => setSelectedRole(value)}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground" data-omnibase="">
               The role determines what permissions the user will have
             </p>
           </div>
           {error ? (
-            <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20">
-              <p className="text-sm text-destructive">{error}</p>
+            <div
+              className="p-3 rounded-md bg-destructive/10 border border-destructive/20"
+              data-omnibase=""
+            >
+              <p className="text-sm text-destructive" data-omnibase="">
+                {error}
+              </p>
             </div>
           ) : null}
-          <div className="flex justify-end space-x-2">
+          <div className="flex justify-end space-x-2" data-omnibase="">
             <Button
               type="button"
               variant="outline"

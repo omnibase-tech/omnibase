@@ -1,8 +1,12 @@
 <script context="module" lang="ts">
+  /** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
   export interface NamespaceMapEntry {
     id: string;
     label: string;
   }
+
+  /** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
 
   export interface PermissionsSelectorTreeProps {
     /** Namespaces and the permissions they offer */
@@ -22,11 +26,15 @@
     defaultNamespace?: string;
   }
 
+  /** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
   interface PermissionNode {
     key: string;
     label: string;
     checked: boolean;
   }
+
+  /** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
 
   interface SubGroupNode {
     key: string;
@@ -36,11 +44,15 @@
     permissions: PermissionNode[];
   }
 
+  /** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
   interface GroupNode extends SubGroupNode {
     subGroups: SubGroupNode[];
     /** Every permission key in the group, including subgroups */
     allKeys: string[];
   }
+
+  /** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
 
   interface PermissionTree {
     ungrouped: PermissionNode[];
@@ -235,10 +247,13 @@
     "flex w-full items-center gap-2 rounded py-1.5 pr-2 pl-6 transition-colors hover:bg-muted/50";
 </script>
 
-<div class={`space-y-4 ${className || ""}`}>
-  <div class="flex gap-2">
-    <label class="block flex-1"
-      ><span class="mb-1 block text-xs font-medium text-muted-foreground">
+<div data-omnibase="" class={`space-y-4 ${className || ""}`}>
+  <div class="flex gap-2" data-omnibase="">
+    <label class="block flex-1" data-omnibase=""
+      ><span
+        class="mb-1 block text-xs font-medium text-muted-foreground"
+        data-omnibase=""
+      >
         Namespace
       </span><Select
         placeholder="Select namespace..."
@@ -250,8 +265,11 @@
       /></label
     >
     {#if requiresResource()}
-      <label class="block flex-1"
-        ><span class="mb-1 block text-xs font-medium text-muted-foreground">
+      <label class="block flex-1" data-omnibase=""
+        ><span
+          class="mb-1 block text-xs font-medium text-muted-foreground"
+          data-omnibase=""
+        >
           Resource
         </span><Select
           className={selectClassName}
@@ -267,9 +285,13 @@
     {/if}
   </div>
   {#if namespace !== "" && (!requiresResource() || objectId !== "")}
-    <div class="max-h-100 overflow-y-auto rounded-md border p-2">
+    <div
+      class="max-h-100 overflow-y-auto rounded-md border p-2"
+      data-omnibase=""
+    >
       {#each tree().ungrouped as permission (permission.key)}
         <label
+          data-omnibase=""
           class={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-6 transition-colors hover:bg-muted/50 ${
             disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           }`}
@@ -278,7 +300,8 @@
             {disabled}
             onCheckedChange={(checked) =>
               togglePermissions([permission.key], checked)}
-          /><span class="text-sm text-foreground/90">{permission.label}</span
+          /><span class="text-sm text-foreground/90" data-omnibase=""
+            >{permission.label}</span
           ></label
         >
       {/each}
@@ -295,24 +318,31 @@
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              data-omnibase=""
               class={`h-4 w-4 shrink-0 text-foreground/70 transition-transform duration-200 ${
                 group.open ? "rotate-90" : ""
               }`}
-              ><title>toggle group icon</title><path d="m9 18 6-6-6-6" /></svg
-            ><label class="flex items-center"
-              ><span class="sr-only">{`Select all ${group.name}`}</span
+              ><title data-omnibase="">toggle group icon</title><path
+                d="m9 18 6-6-6-6"
+                data-omnibase=""
+              /></svg
+            ><label class="flex items-center" data-omnibase=""
+              ><span class="sr-only" data-omnibase=""
+                >{`Select all ${group.name}`}</span
               ><Checkbox
                 checked={group.checked}
                 {disabled}
                 onCheckedChange={(checked) =>
                   togglePermissions(group.allKeys, checked)}
               /></label
-            ><span class="text-sm font-semibold text-foreground select-none"
-              >{group.name}</span
+            ><span
+              class="text-sm font-semibold text-foreground select-none"
+              data-omnibase="">{group.name}</span
             ></CollapsibleTrigger
           ><CollapsibleContent>
             {#each group.permissions as permission (permission.key)}
               <label
+                data-omnibase=""
                 class={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-10 transition-colors hover:bg-muted/50 ${
                   disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                 }`}
@@ -321,7 +351,7 @@
                   {disabled}
                   onCheckedChange={(checked) =>
                     togglePermissions([permission.key], checked)}
-                /><span class="text-sm text-foreground/90"
+                /><span class="text-sm text-foreground/90" data-omnibase=""
                   >{permission.label}</span
                 ></label
               >
@@ -339,14 +369,17 @@
                     stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
+                    data-omnibase=""
                     class={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${
                       subGroup.open ? "rotate-90" : ""
                     }`}
-                    ><title>toggle subgroup icon</title><path
+                    ><title data-omnibase="">toggle subgroup icon</title><path
                       d="m9 18 6-6-6-6"
+                      data-omnibase=""
                     /></svg
-                  ><label class="flex items-center"
-                    ><span class="sr-only">{`Select all ${subGroup.name}`}</span
+                  ><label class="flex items-center" data-omnibase=""
+                    ><span class="sr-only" data-omnibase=""
+                      >{`Select all ${subGroup.name}`}</span
                     ><Checkbox
                       checked={subGroup.checked}
                       {disabled}
@@ -358,11 +391,12 @@
                     /></label
                   ><span
                     class="text-xs font-medium tracking-wider text-muted-foreground uppercase select-none"
-                    >{subGroup.name}</span
+                    data-omnibase="">{subGroup.name}</span
                   ></CollapsibleTrigger
                 ><CollapsibleContent>
                   {#each subGroup.permissions as permission (permission.key)}
                     <label
+                      data-omnibase=""
                       class={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-14 transition-colors hover:bg-muted/50 ${
                         disabled
                           ? "cursor-not-allowed opacity-50"
@@ -373,8 +407,9 @@
                         {disabled}
                         onCheckedChange={(checked) =>
                           togglePermissions([permission.key], checked)}
-                      /><span class="text-sm text-foreground/90"
-                        >{permission.label}</span
+                      /><span
+                        class="text-sm text-foreground/90"
+                        data-omnibase="">{permission.label}</span
                       ></label
                     >
                   {/each}
@@ -387,13 +422,13 @@
     </div>
   {/if}
   {#if showPreview !== false && selected().length > 0}
-    <div class="rounded-md bg-muted p-3">
-      <p class="mb-2 text-xs text-muted-foreground">
+    <div class="rounded-md bg-muted p-3" data-omnibase="">
+      <p class="mb-2 text-xs text-muted-foreground" data-omnibase="">
         {`Selected permissions (${selected().length}):`}
       </p>
-      <ul class="space-y-1 font-mono text-xs">
+      <ul class="space-y-1 font-mono text-xs" data-omnibase="">
         {#each selected() as permission (permission)}
-          <li class="text-muted-foreground">{permission}</li>
+          <li class="text-muted-foreground" data-omnibase="">{permission}</li>
         {/each}
       </ul>
     </div>

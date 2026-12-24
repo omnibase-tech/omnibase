@@ -2,10 +2,14 @@
 import * as React from "react";
 import { useState } from "react";
 
+/** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
 export interface NamespaceMapEntry {
   id: string;
   label: string;
 }
+/** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
 export interface PermissionsSelectorTreeProps {
   /** Namespaces and the permissions they offer */
   definitions: NamespaceDefinition[];
@@ -23,11 +27,15 @@ export interface PermissionsSelectorTreeProps {
   /** Namespace that is selected initially */
   defaultNamespace?: string;
 }
+/** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
 interface PermissionNode {
   key: string;
   label: string;
   checked: boolean;
 }
+/** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
 interface SubGroupNode {
   key: string;
   name: string;
@@ -35,11 +43,15 @@ interface SubGroupNode {
   checked: boolean;
   permissions: PermissionNode[];
 }
+/** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
 interface GroupNode extends SubGroupNode {
   subGroups: SubGroupNode[];
   /** Every permission key in the group, including subgroups */
   allKeys: string[];
 }
+/** biome-ignore-all lint/a11y/noLabelWithoutControl: intenationally supressing the label rule */
+
 interface PermissionTree {
   ungrouped: PermissionNode[];
   groups: GroupNode[];
@@ -240,10 +252,13 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
   }
 
   return (
-    <div className={`space-y-4 ${props.className || ""}`}>
-      <div className="flex gap-2">
-        <label className="block flex-1">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">
+    <div data-omnibase="" className={`space-y-4 ${props.className || ""}`}>
+      <div className="flex gap-2" data-omnibase="">
+        <label className="block flex-1" data-omnibase="">
+          <span
+            className="mb-1 block text-xs font-medium text-muted-foreground"
+            data-omnibase=""
+          >
             Namespace
           </span>
           <Select
@@ -256,8 +271,11 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
           />
         </label>
         {requiresResource() ? (
-          <label className="block flex-1">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label className="block flex-1" data-omnibase="">
+            <span
+              className="mb-1 block text-xs font-medium text-muted-foreground"
+              data-omnibase=""
+            >
               Resource
             </span>
             <Select
@@ -276,9 +294,13 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
         ) : null}
       </div>
       {namespace !== "" && (!requiresResource() || objectId !== "") ? (
-        <div className="max-h-100 overflow-y-auto rounded-md border p-2">
+        <div
+          className="max-h-100 overflow-y-auto rounded-md border p-2"
+          data-omnibase=""
+        >
           {tree().ungrouped?.map((permission) => (
             <label
+              data-omnibase=""
               key={permission.key}
               className={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-6 transition-colors hover:bg-muted/50 ${
                 props.disabled
@@ -293,7 +315,7 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
                   togglePermissions([permission.key], checked)
                 }
               />
-              <span className="text-sm text-foreground/90">
+              <span className="text-sm text-foreground/90" data-omnibase="">
                 {permission.label}
               </span>
             </label>
@@ -312,15 +334,19 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  data-omnibase=""
                   className={`h-4 w-4 shrink-0 text-foreground/70 transition-transform duration-200 ${
                     group.open ? "rotate-90" : ""
                   }`}
                 >
-                  <title>toggle group icon</title>
-                  <path d="m9 18 6-6-6-6" />
+                  <title data-omnibase="">toggle group icon</title>
+                  <path d="m9 18 6-6-6-6" data-omnibase="" />
                 </svg>
-                <label className="flex items-center">
-                  <span className="sr-only">{`Select all ${group.name}`}</span>
+                <label className="flex items-center" data-omnibase="">
+                  <span
+                    className="sr-only"
+                    data-omnibase=""
+                  >{`Select all ${group.name}`}</span>
                   <Checkbox
                     checked={group.checked}
                     disabled={props.disabled}
@@ -329,13 +355,17 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
                     }
                   />
                 </label>
-                <span className="text-sm font-semibold text-foreground select-none">
+                <span
+                  className="text-sm font-semibold text-foreground select-none"
+                  data-omnibase=""
+                >
                   {group.name}
                 </span>
               </CollapsibleTrigger>
               <CollapsibleContent>
                 {group.permissions?.map((permission) => (
                   <label
+                    data-omnibase=""
                     key={permission.key}
                     className={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-10 transition-colors hover:bg-muted/50 ${
                       props.disabled
@@ -350,7 +380,10 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
                         togglePermissions([permission.key], checked)
                       }
                     />
-                    <span className="text-sm text-foreground/90">
+                    <span
+                      className="text-sm text-foreground/90"
+                      data-omnibase=""
+                    >
                       {permission.label}
                     </span>
                   </label>
@@ -369,15 +402,19 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
                         stroke-width="2"
                         stroke-linecap="round"
                         stroke-linejoin="round"
+                        data-omnibase=""
                         className={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${
                           subGroup.open ? "rotate-90" : ""
                         }`}
                       >
-                        <title>toggle subgroup icon</title>
-                        <path d="m9 18 6-6-6-6" />
+                        <title data-omnibase="">toggle subgroup icon</title>
+                        <path d="m9 18 6-6-6-6" data-omnibase="" />
                       </svg>
-                      <label className="flex items-center">
-                        <span className="sr-only">{`Select all ${subGroup.name}`}</span>
+                      <label className="flex items-center" data-omnibase="">
+                        <span
+                          className="sr-only"
+                          data-omnibase=""
+                        >{`Select all ${subGroup.name}`}</span>
                         <Checkbox
                           checked={subGroup.checked}
                           disabled={props.disabled}
@@ -389,13 +426,17 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
                           }
                         />
                       </label>
-                      <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase select-none">
+                      <span
+                        className="text-xs font-medium tracking-wider text-muted-foreground uppercase select-none"
+                        data-omnibase=""
+                      >
                         {subGroup.name}
                       </span>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       {subGroup.permissions?.map((permission) => (
                         <label
+                          data-omnibase=""
                           key={permission.key}
                           className={`flex items-center gap-2.5 rounded py-1.5 pr-2 pl-14 transition-colors hover:bg-muted/50 ${
                             props.disabled
@@ -410,7 +451,10 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
                               togglePermissions([permission.key], checked)
                             }
                           />
-                          <span className="text-sm text-foreground/90">
+                          <span
+                            className="text-sm text-foreground/90"
+                            data-omnibase=""
+                          >
                             {permission.label}
                           </span>
                         </label>
@@ -424,13 +468,18 @@ function PermissionsSelectorTree(props: PermissionsSelectorTreeProps) {
         </div>
       ) : null}
       {props.showPreview !== false && selected().length > 0 ? (
-        <div className="rounded-md bg-muted p-3">
-          <p className="mb-2 text-xs text-muted-foreground">{`Selected permissions (${
-            selected().length
-          }):`}</p>
-          <ul className="space-y-1 font-mono text-xs">
+        <div className="rounded-md bg-muted p-3" data-omnibase="">
+          <p
+            className="mb-2 text-xs text-muted-foreground"
+            data-omnibase=""
+          >{`Selected permissions (${selected().length}):`}</p>
+          <ul className="space-y-1 font-mono text-xs" data-omnibase="">
             {selected()?.map((permission) => (
-              <li className="text-muted-foreground" key={permission}>
+              <li
+                className="text-muted-foreground"
+                data-omnibase=""
+                key={permission}
+              >
                 {permission}
               </li>
             ))}

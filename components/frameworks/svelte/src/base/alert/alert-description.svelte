@@ -11,6 +11,7 @@
 
 <div
   data-slot="alert-description"
+  data-omnibase=""
   class={`text-sm [&_p]:leading-relaxed ${className || ""}`}
 >
   <slot />

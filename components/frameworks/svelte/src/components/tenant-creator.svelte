@@ -110,8 +110,9 @@
       Choose how you want to get started with your organization.
     </CardDescription></CardHeader
   ><CardContent className={contentClassName}
-    ><div class="grid grid-cols-2 rounded-lg bg-muted p-1">
+    ><div class="grid grid-cols-2 rounded-lg bg-muted p-1" data-omnibase="">
       <label
+        data-omnibase=""
         class={`flex cursor-pointer items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-all ${
           mode === "create"
             ? "bg-background text-foreground shadow-sm"
@@ -122,6 +123,7 @@
           name="mode"
           value="create"
           class="sr-only"
+          data-omnibase=""
           checked={mode === "create"}
           on:change={(event) => {
             selectCreate();
@@ -129,6 +131,7 @@
           disabled={isLoading}
         />{config?.createOrganizationText || "Create Organization"}</label
       ><label
+        data-omnibase=""
         class={`flex cursor-pointer items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-all ${
           mode === "join"
             ? "bg-background text-foreground shadow-sm"
@@ -139,6 +142,7 @@
           name="mode"
           value="join"
           class="sr-only"
+          data-omnibase=""
           checked={mode === "join"}
           on:change={(event) => {
             selectJoin();
@@ -150,11 +154,12 @@
     {#if mode === "create"}
       <form
         class="space-y-4"
+        data-omnibase=""
         on:submit={(e) => {
           handleCreateSubmit(e);
         }}
       >
-        <div class="space-y-2">
+        <div class="space-y-2" data-omnibase="">
           <Label for="organizationName"
             >{config?.createForm?.organizationName?.label ||
               "Organization Name"}</Label
@@ -170,7 +175,7 @@
             disabled={isLoading}
           />
         </div>
-        <div class="space-y-2">
+        <div class="space-y-2" data-omnibase="">
           <Label for="billingEmail"
             >{config?.createForm?.billingEmail?.label || "Billing Email"}</Label
           ><Input
@@ -197,11 +202,12 @@
     {#if mode === "join"}
       <form
         class="space-y-4"
+        data-omnibase=""
         on:submit={(e) => {
           handleJoinSubmit(e);
         }}
       >
-        <div class="space-y-2">
+        <div class="space-y-2" data-omnibase="">
           <Label for="token"
             >{config?.joinForm?.token?.label || "Invitation Token"}</Label
           ><Input

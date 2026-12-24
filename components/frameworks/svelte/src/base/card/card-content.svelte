@@ -9,4 +9,10 @@
   export let className: CardContentProps["className"] = undefined;
 </script>
 
-<div data-slot="card-content" class={`px-6 ${className || ""}`}><slot /></div>
+<div
+  data-slot="card-content"
+  data-omnibase=""
+  class={`px-6 ${className || ""}`}
+>
+  <slot />
+</div>

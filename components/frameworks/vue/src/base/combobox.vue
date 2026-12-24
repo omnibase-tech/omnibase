@@ -1,10 +1,11 @@
 <template>
-  <div :class="`relative ${className || ''}`">
+  <div data-omnibase="" :class="`relative ${className || ''}`">
     <button
       type="button"
       class="btn w-full min-w-0 justify-between font-normal"
       data-variant="outline"
       data-size="default"
+      data-omnibase=""
       ref="triggerRef"
       :aria-expanded="open"
       :aria-label="
@@ -16,6 +17,7 @@
       @click="async (event) => togglePanel()"
     >
       <span
+        data-omnibase=""
         :class="`truncate ${selectedLabel ? '' : 'text-muted-foreground'}`"
         >{{
           selectedLabel || (isEmpty ? "None" : placeholder || "Select...")
@@ -28,10 +30,11 @@
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
+        data-omnibase=""
       >
-        <title>toggle options icon</title>
-        <path d="m7 15 5 5 5-5"></path>
-        <path d="m7 9 5-5 5 5"></path>
+        <title data-omnibase="">toggle options icon</title>
+        <path d="m7 15 5 5 5-5" data-omnibase=""></path>
+        <path d="m7 9 5-5 5 5" data-omnibase=""></path>
       </svg></button
     ><Popover
       :open="open"
@@ -42,6 +45,7 @@
         type="text"
         autoComplete="off"
         class="h-9 w-full border-b bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+        data-omnibase=""
         ref="searchRef"
         :placeholder="searchPlaceholder || 'Search...'"
         :aria-label="searchPlaceholder || 'Search...'"
@@ -49,9 +53,9 @@
         @input="async (event) => handleSearch(event)"
         @keydown="async (event) => handleKeyDown(event)"
       />
-      <div class="max-h-72 overflow-y-auto p-1" ref="listRef">
+      <div class="max-h-72 overflow-y-auto p-1" data-omnibase="" ref="listRef">
         <template v-if="entries.length === 0">
-          <p class="py-6 text-center text-sm">
+          <p class="py-6 text-center text-sm" data-omnibase="">
             {{ emptyText || "No results found." }}
           </p>
         </template>
@@ -59,6 +63,7 @@
         <template :key="entry.key" v-for="(entry, index) in entries">
           <button
             type="button"
+            data-omnibase=""
             :tabIndex="-1"
             :disabled="!entry.selectable"
             :data-active="entry.active ? 'true' : 'false'"
@@ -75,11 +80,12 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
+                data-omnibase=""
                 :class="`h-4 w-4 shrink-0 ${
                   entry.selected ? 'opacity-100' : 'opacity-0'
                 }`"
               >
-                <path d="M20 6 9 17l-5-5"></path>
+                <path d="M20 6 9 17l-5-5" data-omnibase=""></path>
               </svg>
             </template>
 
@@ -92,14 +98,15 @@
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
+                data-omnibase=""
               >
-                <title>Add all</title>
-                <path d="M5 12h14"></path>
-                <path d="M12 5v14"></path>
+                <title data-omnibase="">Add all</title>
+                <path d="M5 12h14" data-omnibase=""></path>
+                <path d="M12 5v14" data-omnibase=""></path>
               </svg>
             </template>
 
-            <span>{{ entry.label }}</span>
+            <span data-omnibase="">{{ entry.label }}</span>
           </button>
         </template>
       </div></Popover

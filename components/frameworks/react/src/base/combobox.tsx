@@ -239,12 +239,13 @@ function Combobox(props: ComboboxProps) {
   }
 
   return (
-    <div className={`relative ${props.className || ""}`}>
+    <div data-omnibase="" className={`relative ${props.className || ""}`}>
       <button
         type="button"
         className="btn w-full min-w-0 justify-between font-normal"
         data-variant="outline"
         data-size="default"
+        data-omnibase=""
         ref={triggerRef}
         aria-expanded={open}
         aria-label={
@@ -256,6 +257,7 @@ function Combobox(props: ComboboxProps) {
         onClick={(event) => togglePanel()}
       >
         <span
+          data-omnibase=""
           className={`truncate ${
             selectedLabel() ? "" : "text-muted-foreground"
           }`}
@@ -271,10 +273,11 @@ function Combobox(props: ComboboxProps) {
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
+          data-omnibase=""
         >
-          <title>toggle options icon</title>
-          <path d="m7 15 5 5 5-5" />
-          <path d="m7 9 5-5 5 5" />
+          <title data-omnibase="">toggle options icon</title>
+          <path d="m7 15 5 5 5-5" data-omnibase="" />
+          <path d="m7 9 5-5 5 5" data-omnibase="" />
         </svg>
       </button>
       <Popover
@@ -287,6 +290,7 @@ function Combobox(props: ComboboxProps) {
           type="text"
           autoComplete="off"
           className="h-9 w-full border-b bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+          data-omnibase=""
           ref={searchRef}
           placeholder={props.searchPlaceholder || "Search..."}
           aria-label={props.searchPlaceholder || "Search..."}
@@ -294,15 +298,20 @@ function Combobox(props: ComboboxProps) {
           onInput={(event) => handleSearch(event)}
           onKeyDown={(event) => handleKeyDown(event)}
         />
-        <div className="max-h-72 overflow-y-auto p-1" ref={listRef}>
+        <div
+          className="max-h-72 overflow-y-auto p-1"
+          data-omnibase=""
+          ref={listRef}
+        >
           {entries().length === 0 ? (
-            <p className="py-6 text-center text-sm">
+            <p className="py-6 text-center text-sm" data-omnibase="">
               {props.emptyText || "No results found."}
             </p>
           ) : null}
           {entries()?.map((entry) => (
             <button
               type="button"
+              data-omnibase=""
               key={entry.key}
               tabIndex={-1}
               disabled={!entry.selectable}
@@ -320,11 +329,12 @@ function Combobox(props: ComboboxProps) {
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
+                  data-omnibase=""
                   className={`h-4 w-4 shrink-0 ${
                     entry.selected ? "opacity-100" : "opacity-0"
                   }`}
                 >
-                  <path d="M20 6 9 17l-5-5" />
+                  <path d="M20 6 9 17l-5-5" data-omnibase="" />
                 </svg>
               ) : null}
               {entry.kind !== "option" && entry.selectable ? (
@@ -336,13 +346,14 @@ function Combobox(props: ComboboxProps) {
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  data-omnibase=""
                 >
-                  <title>Add all</title>
-                  <path d="M5 12h14" />
-                  <path d="M12 5v14" />
+                  <title data-omnibase="">Add all</title>
+                  <path d="M5 12h14" data-omnibase="" />
+                  <path d="M12 5v14" data-omnibase="" />
                 </svg>
               ) : null}
-              <span>{entry.label}</span>
+              <span data-omnibase="">{entry.label}</span>
             </button>
           ))}
         </div>

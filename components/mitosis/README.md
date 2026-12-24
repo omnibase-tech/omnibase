@@ -159,7 +159,7 @@ Add them to the React, Vue and Svelte `package.json` files, following the existi
 bun run --cwd components/mitosis build
 ```
 
-The build first runs `scripts/clean.mjs`, which deletes each `frameworks/*/src` so that renamed or removed components do not linger. It then generates `frameworks/{react,vue,svelte}/src/base/select.*`, compiles `mitosis/dist/styles.css` and copies it into each framework folder.
+The build first runs `scripts/clean.mjs`, which deletes each `frameworks/*/src` so that renamed or removed components do not linger. It then generates `frameworks/{react,vue,svelte}/src/base/select.*`, compiles `mitosis/dist/styles.css`, scopes it so it cannot override the app (see [Theming](#theming)) and copies it into each framework folder.
 
 To run only the cleanup:
 
@@ -342,7 +342,31 @@ export function FruitPicker() {
 }
 ```
 
-Import `styles.css` once, at the root of the app (for example in `main.tsx`).
+Import `styles.css` once, at the root of the app (for example in `main.tsx`), **before the app's own CSS**. The app does not need Tailwind.
+
+### Theming
+
+The components use the shadcn variable names. Anything the app defines wins; anything it leaves out falls back to the Basecoat default:
+
+```css
+:root {
+	--primary: oklch(58.7% 0.178 24.4);
+	--primary-foreground: white;
+	--radius: 10px;
+}
+
+.dark {
+	--primary: oklch(59.1% 0.233 28.4);
+}
+```
+
+- Tokens are overridden regardless of import order. Importing `styles.css` first also lets the app's Tailwind utilities win over ours.
+- A variable set only in `:root` also applies in dark mode. Dark mode is active when `<html>` has the class `dark`.
+- The font is inherited from the app, there is no variable to set.
+
+This works because `scripts/scope-styles.mjs` rewrites the compiled CSS: tokens become zero-specificity defaults in `@layer theme`, `html` and `body` rules are removed, and the CSS reset is limited to elements with `data-omnibase`. A plugin in `mitosis.config.cjs` adds that attribute to every generated element.
+
+Known limit: utility classes (`flex`, `hidden`, ...) are not prefixed, so they can still clash with utilities of the same name in the app.
 
 Vue and Svelte work the same way with `@components/vue` and `@components/svelte`:
 

@@ -9,6 +9,7 @@ function CardFooter(props: CardFooterProps) {
   return (
     <div
       data-slot="card-footer"
+      data-omnibase=""
       className={`flex items-center px-6 [.border-t]:pt-6 ${
         props.className || ""
       }`}

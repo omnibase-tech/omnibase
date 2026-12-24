@@ -1,8 +1,8 @@
 <template>
-  <div :class="`w-full ${className || ''}`">
+  <div data-omnibase="" :class="`w-full ${className || ''}`">
     <template v-if="showPricingToggle && hasMultipleIntervals">
-      <div class="mb-4 flex justify-center">
-        <div class="flex rounded-lg bg-muted p-1">
+      <div class="mb-4 flex justify-center" data-omnibase="">
+        <div class="flex rounded-lg bg-muted p-1" data-omnibase="">
           <Button
             size="sm"
             :variant="selectedInterval === 'month' ? 'primary' : 'ghost'"
@@ -20,8 +20,9 @@
       </div>
     </template>
 
-    <div class="relative mx-auto max-w-7xl">
+    <div class="relative mx-auto max-w-7xl" data-omnibase="">
       <div
+        data-omnibase=""
         :class="`mx-auto w-80 overflow-hidden ${
           sortedProducts.length > 3
             ? 'lg:w-[1008px]'
@@ -29,6 +30,7 @@
         }`"
       >
         <div
+          data-omnibase=""
           :class="`flex items-stretch translate-x-[calc(var(--index)*-320px)] transition-transform duration-300 ease-in-out lg:gap-6 ${
             sortedProducts.length > 3
               ? 'lg:translate-x-[calc(var(--index)*-344px)]'
@@ -42,26 +44,30 @@
             :key="product.id"
             v-for="(product, index) in sortedProducts"
           >
-            <div class="w-80 shrink-0">
+            <div class="w-80 shrink-0" data-omnibase="">
               <template v-if="!!getDisplayedPrice(product)">
-                <div class="flex h-full flex-col pb-6">
-                  <div class="relative h-4 shrink-0">
+                <div class="flex h-full flex-col pb-6" data-omnibase="">
+                  <div class="relative h-4 shrink-0" data-omnibase="">
                     <template v-if="!!product.ui?.badge">
                       <div
                         class="absolute top-0 left-1/2 z-10 -translate-x-1/2"
+                        data-omnibase=""
                       >
                         <div
                           class="flex items-center gap-1 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-sm font-medium text-primary-foreground shadow-md"
+                          data-omnibase=""
                         >
                           <template v-if="product.ui?.badge === 'Most Popular'">
                             <svg
                               class="h-3 w-3"
                               viewBox="0 0 24 24"
                               fill="currentColor"
+                              data-omnibase=""
                             >
-                              <title>star icon</title>
+                              <title data-omnibase="">star icon</title>
                               <path
                                 d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"
+                                data-omnibase=""
                               ></path>
                             </svg>
                           </template>
@@ -89,8 +95,8 @@
                         }}</CardDescription>
                       </template> </CardHeader
                     ><CardContent
-                      ><div class="text-center">
-                        <div class="text-3xl font-bold">
+                      ><div class="text-center" data-omnibase="">
+                        <div class="text-3xl font-bold" data-omnibase="">
                           {{ formatPrice(getDisplayedPrice(product)) }}
                         </div>
                         <template
@@ -99,7 +105,10 @@
                               ?.suffix
                           "
                         >
-                          <div class="text-xs text-muted-foreground">
+                          <div
+                            class="text-xs text-muted-foreground"
+                            data-omnibase=""
+                          >
                             {{
                               getDisplayedPrice(product)?.ui?.priceDisplay
                                 ?.suffix
@@ -107,7 +116,10 @@
                           </div>
                         </template>
 
-                        <div class="text-sm text-muted-foreground">
+                        <div
+                          class="text-sm text-muted-foreground"
+                          data-omnibase=""
+                        >
                           {{ formatBillingPeriod(getDisplayedPrice(product)) }}
                         </div>
                       </div>
@@ -120,24 +132,28 @@
                             0
                         "
                       >
-                        <div class="space-y-4">
+                        <div class="space-y-4" data-omnibase="">
                           <template
                             v-if="(product.ui?.features?.length ?? 0) > 0"
                           >
-                            <div class="space-y-2">
+                            <div class="space-y-2" data-omnibase="">
                               <h4
                                 class="text-sm font-medium uppercase tracking-wide text-muted-foreground"
+                                data-omnibase=""
                               >
                                 Features
                               </h4>
-                              <ul class="space-y-2">
+                              <ul class="space-y-2" data-omnibase="">
                                 <template
                                   :key="feature"
                                   v-for="(feature, index) in getProductFeatures(
                                     product
                                   )"
                                 >
-                                  <li class="flex items-start gap-2">
+                                  <li
+                                    class="flex items-start gap-2"
+                                    data-omnibase=""
+                                  >
                                     <svg
                                       class="mt-0.5 h-4 w-4 shrink-0 text-green-500"
                                       viewBox="0 0 24 24"
@@ -146,10 +162,16 @@
                                       stroke-width="2"
                                       stroke-linecap="round"
                                       stroke-linejoin="round"
+                                      data-omnibase=""
                                     >
-                                      <title>checkmark</title>
-                                      <path d="M20 6 9 17l-5-5"></path></svg
-                                    ><span class="text-sm">{{ feature }}</span>
+                                      <title data-omnibase="">checkmark</title>
+                                      <path
+                                        d="M20 6 9 17l-5-5"
+                                        data-omnibase=""
+                                      ></path></svg
+                                    ><span class="text-sm" data-omnibase="">{{
+                                      feature
+                                    }}</span>
                                   </li>
                                 </template>
                               </ul>
@@ -162,20 +184,24 @@
                                 ?.length ?? 0) > 0
                             "
                           >
-                            <div class="space-y-2">
+                            <div class="space-y-2" data-omnibase="">
                               <h4
                                 class="text-sm font-medium uppercase tracking-wide text-muted-foreground"
+                                data-omnibase=""
                               >
                                 This Plan
                               </h4>
-                              <ul class="space-y-2">
+                              <ul class="space-y-2" data-omnibase="">
                                 <template
                                   :key="feature"
                                   v-for="(feature, index) in getPriceFeatures(
                                     product
                                   )"
                                 >
-                                  <li class="flex items-start gap-2">
+                                  <li
+                                    class="flex items-start gap-2"
+                                    data-omnibase=""
+                                  >
                                     <svg
                                       class="mt-0.5 h-4 w-4 shrink-0 text-blue-500"
                                       viewBox="0 0 24 24"
@@ -184,10 +210,16 @@
                                       stroke-width="2"
                                       stroke-linecap="round"
                                       stroke-linejoin="round"
+                                      data-omnibase=""
                                     >
-                                      <title>checkmark</title>
-                                      <path d="M20 6 9 17l-5-5"></path></svg
-                                    ><span class="text-sm">{{ feature }}</span>
+                                      <title data-omnibase="">checkmark</title>
+                                      <path
+                                        d="M20 6 9 17l-5-5"
+                                        data-omnibase=""
+                                      ></path></svg
+                                    ><span class="text-sm" data-omnibase="">{{
+                                      feature
+                                    }}</span>
                                   </li>
                                 </template>
                               </ul>
@@ -200,20 +232,24 @@
                                 0) > 0
                             "
                           >
-                            <div class="space-y-2">
+                            <div class="space-y-2" data-omnibase="">
                               <h4
                                 class="text-sm font-medium uppercase tracking-wide text-muted-foreground"
+                                data-omnibase=""
                               >
                                 Usage Limits
                               </h4>
-                              <ul class="space-y-1">
+                              <ul class="space-y-1" data-omnibase="">
                                 <template
                                   :key="limit.text"
                                   v-for="(limit, index) in getPriceLimits(
                                     product
                                   )"
                                 >
-                                  <li class="text-sm text-muted-foreground">
+                                  <li
+                                    class="text-sm text-muted-foreground"
+                                    data-omnibase=""
+                                  >
                                     {{ limit.text || "" }}
                                   </li>
                                 </template>
@@ -262,9 +298,10 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            data-omnibase=""
           >
-            <title>previous icon</title>
-            <path d="m15 18-6-6 6-6"></path></svg
+            <title data-omnibase="">previous icon</title>
+            <path d="m15 18-6-6 6-6" data-omnibase=""></path></svg
         ></Button>
         <Button
           variant="ghost"
@@ -279,9 +316,10 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            data-omnibase=""
           >
-            <title>next icon</title>
-            <path d="m9 18 6-6-6-6"></path></svg
+            <title data-omnibase="">next icon</title>
+            <path d="m9 18 6-6-6-6" data-omnibase=""></path></svg
         ></Button>
 
         <template v-if="sortedProducts.length > 3">
@@ -298,13 +336,15 @@
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              data-omnibase=""
             >
-              <title>next icon</title>
-              <path d="m9 18 6-6-6-6"></path></svg
+              <title data-omnibase="">next icon</title>
+              <path d="m9 18 6-6-6-6" data-omnibase=""></path></svg
           ></Button>
         </template>
 
         <div
+          data-omnibase=""
           :class="`mt-6 flex justify-center space-x-2 ${
             sortedProducts.length > 3 ? '' : 'lg:hidden'
           }`"
@@ -315,6 +355,7 @@
           >
             <button
               type="button"
+              data-omnibase=""
               :class="`h-2 w-2 rounded-full transition-colors ${
                 index === carouselIndex
                   ? 'bg-primary'

@@ -7,7 +7,11 @@ export interface CardContentProps {
 
 function CardContent(props: CardContentProps) {
   return (
-    <div data-slot="card-content" className={`px-6 ${props.className || ""}`}>
+    <div
+      data-slot="card-content"
+      data-omnibase=""
+      className={`px-6 ${props.className || ""}`}
+    >
       <>{props.children}</>
     </div>
   );

@@ -1,0 +1,7 @@
+/* Page styles for Storybook only. The component stylesheet does not style the page. */
+body {
+	background-color: var(--background);
+	color: var(--foreground);
+	font-family: "Geist", "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+	line-height: 1.5;
+}

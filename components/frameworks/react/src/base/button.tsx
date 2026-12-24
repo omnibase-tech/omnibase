@@ -30,6 +30,7 @@ export interface ButtonProps {
 function Button(props: ButtonProps) {
   return (
     <button
+      data-omnibase=""
       className={`btn ${props.className || ""}`}
       type={props.type || "button"}
       data-variant={props.variant || "primary"}

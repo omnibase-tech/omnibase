@@ -1,6 +1,7 @@
 <template>
   <summary
     data-slot="collapsible-trigger"
+    data-omnibase=""
     :class="`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${
       className || ''
     }`"

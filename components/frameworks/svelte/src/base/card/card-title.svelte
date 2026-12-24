@@ -11,6 +11,7 @@
 
 <div
   data-slot="card-title"
+  data-omnibase=""
   class={`leading-none font-semibold ${className || ""}`}
 >
   <slot />

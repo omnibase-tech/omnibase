@@ -9,6 +9,7 @@ function CollapsibleContent(props: CollapsibleContentProps) {
   return (
     <div
       data-slot="collapsible-content"
+      data-omnibase=""
       className={` ${props.className || ""}`}
     >
       <>{props.children}</>

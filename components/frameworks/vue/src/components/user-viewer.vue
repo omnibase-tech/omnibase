@@ -4,9 +4,11 @@
       ><CardTitle>Team Members</CardTitle
       ><CardDescription>{{ description }}</CardDescription></CardHeader
     ><CardContent
-      ><div class="mb-6">
-        <label class="label sr-only" for="search"> Search users </label>
-        <div class="relative">
+      ><div class="mb-6" data-omnibase="">
+        <label class="label sr-only" for="search" data-omnibase="">
+          Search users
+        </label>
+        <div class="relative" data-omnibase="">
           <svg
             class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             xmlns="http://www.w3.org/2000/svg"
@@ -16,62 +18,69 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            data-omnibase=""
           >
-            <title>search icon</title>
-            <path d="m21 21-4.34-4.34"></path>
-            <circle cx="11" cy="11" r="8"></circle></svg
+            <title data-omnibase="">search icon</title>
+            <path d="m21 21-4.34-4.34" data-omnibase=""></path>
+            <circle cx="11" cy="11" r="8" data-omnibase=""></circle></svg
           ><input
             id="search"
             class="input pl-10"
             type="text"
             placeholder="Search by name, email, or role..."
+            data-omnibase=""
             :value="searchQuery"
             @input="async (event) => handleSearchInput(event)"
           />
         </div>
-        <p class="mt-2 text-xs text-muted-foreground">
+        <p class="mt-2 text-xs text-muted-foreground" data-omnibase="">
           Showing {{ filteredUsers.length }} of {{ users.length }} users
         </p>
       </div>
       <template v-if="filteredUsers.length > 0">
-        <div class="overflow-hidden rounded-lg border">
-          <div class="table-container">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th class="w-75">User</th>
-                  <th>Email</th>
-                  <th class="w-45">Role</th>
+        <div class="overflow-hidden rounded-lg border" data-omnibase="">
+          <div class="table-container" data-omnibase="">
+            <table class="table" data-omnibase="">
+              <thead data-omnibase="">
+                <tr data-omnibase="">
+                  <th class="w-75" data-omnibase="">User</th>
+                  <th data-omnibase="">Email</th>
+                  <th class="w-45" data-omnibase="">Role</th>
                   <template v-if="canRemove">
-                    <th class="w-25 text-right">Actions</th>
+                    <th class="w-25 text-right" data-omnibase="">Actions</th>
                   </template>
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-omnibase="">
                 <template
                   :key="user.userId"
                   v-for="(user, index) in filteredUsers"
                 >
-                  <tr>
-                    <td class="font-medium">
-                      <div class="flex items-center gap-3">
-                        <span class="avatar"
-                          ><span>{{
+                  <tr data-omnibase="">
+                    <td class="font-medium" data-omnibase="">
+                      <div class="flex items-center gap-3" data-omnibase="">
+                        <span class="avatar" data-omnibase=""
+                          ><span data-omnibase="">{{
                             getInitials(user.firstName, user.lastName)
                           }}</span></span
                         >
-                        <div>
-                          <div class="font-medium">
+                        <div data-omnibase="">
+                          <div class="font-medium" data-omnibase="">
                             {{ `${user.firstName} ${user.lastName}` }}
                           </div>
-                          <div class="text-xs text-muted-foreground md:hidden">
+                          <div
+                            class="text-xs text-muted-foreground md:hidden"
+                            data-omnibase=""
+                          >
                             {{ user.email }}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td class="hidden md:table-cell">{{ user.email }}</td>
-                    <td>
+                    <td class="hidden md:table-cell" data-omnibase="">
+                      {{ user.email }}
+                    </td>
+                    <td data-omnibase="">
                       <template v-if="canEditRoles">
                         <Select
                           :className="selectClassName"
@@ -85,13 +94,15 @@
                       </template>
 
                       <template v-else>
-                        <span class="text-sm font-medium capitalize">{{
-                          user.role
-                        }}</span>
+                        <span
+                          class="text-sm font-medium capitalize"
+                          data-omnibase=""
+                          >{{ user.role }}</span
+                        >
                       </template>
                     </td>
                     <template v-if="canRemove">
-                      <td class="text-right">
+                      <td class="text-right" data-omnibase="">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -106,15 +117,36 @@
                             stroke-width="2"
                             stroke-linecap="round"
                             stroke-linejoin="round"
+                            data-omnibase=""
                           >
-                            <title>remove user icon</title>
+                            <title data-omnibase="">remove user icon</title>
                             <path
                               d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                              data-omnibase=""
                             ></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <line x1="17" x2="22" y1="8" y2="13"></line>
-                            <line x1="22" x2="17" y1="8" y2="13"></line></svg
-                          ><span class="sr-only">Remove user</span></Button
+                            <circle
+                              cx="9"
+                              cy="7"
+                              r="4"
+                              data-omnibase=""
+                            ></circle>
+                            <line
+                              x1="17"
+                              x2="22"
+                              y1="8"
+                              y2="13"
+                              data-omnibase=""
+                            ></line>
+                            <line
+                              x1="22"
+                              x2="17"
+                              y1="8"
+                              y2="13"
+                              data-omnibase=""
+                            ></line></svg
+                          ><span class="sr-only" data-omnibase=""
+                            >Remove user</span
+                          ></Button
                         >
                       </td>
                     </template>
@@ -127,8 +159,8 @@
       </template>
 
       <template v-else>
-        <div class="rounded-lg border py-12 text-center">
-          <p class="text-muted-foreground">
+        <div class="rounded-lg border py-12 text-center" data-omnibase="">
+          <p class="text-muted-foreground" data-omnibase="">
             <template v-if="searchQuery">
               No users found matching your search
             </template>

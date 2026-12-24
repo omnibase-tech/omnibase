@@ -26,13 +26,15 @@
   export let label: CheckboxProps["label"] = undefined;
 </script>
 
-<div class="flex gap-2 items-center">
+<div class="flex gap-2 items-center" data-omnibase="">
   <span
     data-slot="checkbox"
+    data-omnibase=""
     class={`relative inline-flex size-4 shrink-0 ${className || ""}`}
     ><input
       type="checkbox"
       class="peer border-input dark:bg-input/30 checked:bg-primary checked:border-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 cursor-pointer appearance-none rounded-sm border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
+      data-omnibase=""
       {id}
       {name}
       {value}
@@ -53,10 +55,16 @@
       stroke-width="3"
       stroke-linecap="round"
       stroke-linejoin="round"
-      ><title>checkmark</title><path d="M20 6 9 17l-5-5" /></svg
+      data-omnibase=""
+      ><title data-omnibase="">checkmark</title><path
+        d="M20 6 9 17l-5-5"
+        data-omnibase=""
+      /></svg
     ></span
   >
   {#if label}
-    <span class={`${disabled ? "text-muted-foreground" : ""}`}>{label}</span>
+    <span data-omnibase="" class={`${disabled ? "text-muted-foreground" : ""}`}
+      >{label}</span
+    >
   {/if}
 </div>

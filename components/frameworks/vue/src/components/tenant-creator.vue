@@ -6,8 +6,9 @@
         Choose how you want to get started with your organization.
       </CardDescription></CardHeader
     ><CardContent :className="contentClassName"
-      ><div class="grid grid-cols-2 rounded-lg bg-muted p-1">
+      ><div class="grid grid-cols-2 rounded-lg bg-muted p-1" data-omnibase="">
         <label
+          data-omnibase=""
           :class="`flex cursor-pointer items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-all ${
             mode === 'create'
               ? 'bg-background text-foreground shadow-sm'
@@ -18,11 +19,13 @@
             name="mode"
             value="create"
             class="sr-only"
+            data-omnibase=""
             :checked="mode === 'create'"
             @change="async (event) => selectCreate()"
             :disabled="isLoading"
           />{{ config?.createOrganizationText || "Create Organization" }}</label
         ><label
+          data-omnibase=""
           :class="`flex cursor-pointer items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-all ${
             mode === 'join'
               ? 'bg-background text-foreground shadow-sm'
@@ -33,6 +36,7 @@
             name="mode"
             value="join"
             class="sr-only"
+            data-omnibase=""
             :checked="mode === 'join'"
             @change="async (event) => selectJoin()"
             :disabled="isLoading"
@@ -40,8 +44,12 @@
         >
       </div>
       <template v-if="mode === 'create'">
-        <form class="space-y-4" @submit="async (e) => handleCreateSubmit(e)">
-          <div class="space-y-2">
+        <form
+          class="space-y-4"
+          data-omnibase=""
+          @submit="async (e) => handleCreateSubmit(e)"
+        >
+          <div class="space-y-2" data-omnibase="">
             <Label for="organizationName">{{
               config?.createForm?.organizationName?.label || "Organization Name"
             }}</Label
@@ -59,7 +67,7 @@
               :disabled="isLoading"
             ></Input>
           </div>
-          <div class="space-y-2">
+          <div class="space-y-2" data-omnibase="">
             <Label for="billingEmail">{{
               config?.createForm?.billingEmail?.label || "Billing Email"
             }}</Label
@@ -90,8 +98,12 @@
       </template>
 
       <template v-if="mode === 'join'">
-        <form class="space-y-4" @submit="async (e) => handleJoinSubmit(e)">
-          <div class="space-y-2">
+        <form
+          class="space-y-4"
+          data-omnibase=""
+          @submit="async (e) => handleJoinSubmit(e)"
+        >
+          <div class="space-y-2" data-omnibase="">
             <Label for="token">{{
               config?.joinForm?.token?.label || "Invitation Token"
             }}</Label

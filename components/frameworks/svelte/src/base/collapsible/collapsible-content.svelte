@@ -9,6 +9,10 @@
   export let className: CollapsibleContentProps["className"] = undefined;
 </script>
 
-<div data-slot="collapsible-content" class={` ${className || ""}`}>
+<div
+  data-slot="collapsible-content"
+  data-omnibase=""
+  class={` ${className || ""}`}
+>
   <slot />
 </div>
