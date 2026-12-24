@@ -6,7 +6,9 @@ Component library built once with [Mitosis](https://mitosis.builder.io), styled 
 components/
 ├─ mitosis/               source of truth: *.lite.tsx + styles.css
 │  ├─ src/
-│  ├─ scripts/
+│  │  ├─ base/            primitives (button.lite.tsx, select.lite.tsx, ...)
+│  │  └─ components/      composed components
+│  ├─ scripts/            clean.mjs, copy-barrels.mjs
 │  └─ dist/styles.css     compiled Basecoat + Tailwind (generated)
 ├─ frameworks/
 │  ├─ react/              generated src/ (never edit by hand)
@@ -14,6 +16,8 @@ components/
 │  └─ svelte/
 └─ storybook/             stories for the React output
 ```
+
+Grouped components live in their own folder with an `index.ts` barrel next to them (for example `base/card/`).
 
 Everything in `frameworks/*/src` is generated. All changes go into `mitosis/src`.
 
@@ -66,7 +70,14 @@ Example: Basecoat has two selects.
 
 ## Step 2: Write the Mitosis source
 
-Create `mitosis/src/select.lite.tsx`:
+Decide where the component goes:
+
+- `mitosis/src/base/`: primitives.
+- `mitosis/src/components/`: composed components.
+
+A single-file component sits directly in that folder. A grouped component (like `alert/`, `card/` or `collapsible/`) gets its own folder with an `index.ts` barrel. `scripts/copy-barrels.mjs` copies each `mitosis/src/.../index.ts` to every framework, rewriting the extension for that framework.
+
+Create `mitosis/src/base/select.lite.tsx`:
 
 ```tsx
 import { For, Show } from "@builder.io/mitosis";
@@ -124,35 +135,21 @@ Rules for `.lite.tsx` files:
 - Use Mitosis's `<For>` and `<Show>` instead of `.map()` and `&&`.
 - Props arrive as `props.x`, children as `props.children`.
 - One default-exported component per file.
-- Variants and sizes follow Basecoat's attributes (`data-variant`, `data-size`), as in `button.lite.tsx`.
+- Variants and sizes follow Basecoat's attributes (`data-variant`, `data-size`), as in `base/button.lite.tsx`.
 - For internal state (for example an open dialog) use `useStore` from `@builder.io/mitosis`.
 
 ---
 
 ## Step 3: Expose it in the framework packages
 
-Add one line to `exports` in each `frameworks/*/package.json`.
+Each `frameworks/*/package.json` exports the wildcards `./base/*` and `./components/*`, so **a new file under `base/` or `components/` needs no `package.json` change**.
 
-React (`frameworks/react/package.json`):
+A new folder with an `index.ts` barrel needs two explicit entries in `exports`, for the folder and for its contents:
 
-```json
-"./select": "./src/select.tsx"
-```
+- `./base/<name>`
+- `./base/<name>/*`
 
-Vue (`frameworks/vue/package.json`):
-
-```json
-"./select": "./src/select.vue"
-```
-
-Svelte (`frameworks/svelte/package.json`):
-
-```json
-"./select": {
-	"svelte": "./src/select.svelte",
-	"default": "./src/select.svelte"
-}
-```
+Add them to the React, Vue and Svelte `package.json` files, following the existing `./base/alert` entries.
 
 ---
 
@@ -162,7 +159,13 @@ Svelte (`frameworks/svelte/package.json`):
 bun run --cwd components/mitosis build
 ```
 
-This generates `frameworks/{react,vue,svelte}/src/select.*`, compiles `mitosis/dist/styles.css` and copies it into each framework folder.
+The build first runs `scripts/clean.mjs`, which deletes each `frameworks/*/src` so that renamed or removed components do not linger. It then generates `frameworks/{react,vue,svelte}/src/base/select.*`, compiles `mitosis/dist/styles.css` and copies it into each framework folder.
+
+To run only the cleanup:
+
+```bash
+bun run --cwd components/mitosis clean
+```
 
 After the first build of a new component, skim the generated Vue and Svelte versions. Mitosis sometimes handles unusual patterns differently there.
 
@@ -195,7 +198,7 @@ Open the `.lite.tsx` file and look at its props interface. For `Select`: `option
 Create `storybook/stories/select.stories.tsx`:
 
 ```tsx
-import Select from "@components/react/select";
+import Select from "@components/react/base/select";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const options = [
@@ -205,7 +208,7 @@ const options = [
 ];
 
 const meta = {
-	title: "Components/Select",
+	title: "Base/Select",
 	component: Select,
 	args: {
 		options,
@@ -320,7 +323,7 @@ Add the framework package as a dependency of the app (for example in `apps/<name
 Run `bun install` in the repository root, then:
 
 ```tsx
-import Select from "@components/react/select";
+import Select from "@components/react/base/select";
 import "@components/react/styles.css";
 
 export function FruitPicker() {
@@ -345,14 +348,16 @@ Vue and Svelte work the same way with `@components/vue` and `@components/svelte`
 
 ```vue
 <script setup lang="ts">
-import Select from "@components/vue/select";
+import Select from "@components/vue/base/select";
 import "@components/vue/styles.css";
 </script>
 ```
 
 ```svelte
 <script lang="ts">
-	import Select from "@components/svelte/select";
+	import Select from "@components/svelte/base/select";
 	import "@components/svelte/styles.css";
 </script>
 ```
+
+Grouped components are imported through their barrel, for example `@components/react/base/alert`.

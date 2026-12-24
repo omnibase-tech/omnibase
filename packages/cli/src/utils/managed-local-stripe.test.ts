@@ -151,6 +151,7 @@ describe("prepareManagedLocalStripe", () => {
 				webhooks: [
 					{
 						id: "app",
+						// biome-ignore lint/suspicious/noTemplateCurlyInString: intentional template string
 						url: "${NEXT_PUBLIC_WEBSITE_URL}/api/webhooks/stripe",
 						events: ["invoice.paid"],
 					},

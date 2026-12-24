@@ -7,7 +7,8 @@
 	"scripts": {
 		"build:mitosis": "mitosis build",
 		"build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
-		"build": "bun run build:mitosis && bun run build:css && bun scripts/copy-styles.mjs",
+		"clean": "bun scripts/clean.mjs",
+		"build": "bun run clean && bun run build:mitosis && bun scripts/copy-barrels.mjs && bun run build:css && bun scripts/copy-styles.mjs",
 		"dev": "bun run build && bun scripts/watch.mjs"
 	},
 	"devDependencies": {

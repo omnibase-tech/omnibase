@@ -1,4 +1,4 @@
-import Select from "@components/react/select";
+import Select from "@components/react/base/select";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const options = [
@@ -8,7 +8,7 @@ const options = [
 ];
 
 const meta = {
-	title: "Components/Select",
+	title: "Base/Select",
 	component: Select,
 	args: {
 		options,
