@@ -1,18 +1,26 @@
 "use client";
 
 import { Database, Globe, Loader2, Server, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import {
+	type BillingOverview,
+	type ComputeRate,
+	FREE_PLAN_ID,
+	formatHourlyRate,
+	ManagedHostingError,
+	managedHostingRequest,
+} from "@/lib/billing";
 import formatPrice from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import { ButtonGroup } from "./ui/button-group";
 import { CheckboxCard } from "./ui/checkbox-card";
 import { RadioChoiceCard } from "./ui/radio-choice-card";
 import { RadioGroup } from "./ui/radio-group";
@@ -26,7 +34,7 @@ type Price = {
 	id: string;
 	amount: number;
 	currency: string;
-	interval: "month" | "year";
+	interval: string;
 };
 
 type Region = {
@@ -67,22 +75,13 @@ type Plan = {
 	prices: Price[];
 	provider: string;
 	regions: Region[];
+	rate: ComputeRate | null;
 };
 
 type PlansResponse = {
 	tiers: Plan[];
+	branch_rate: ComputeRate;
 };
-
-type Entitlement = {
-	free_project_limit: number;
-	free_projects_used: number;
-	free_projects_remaining: number;
-	eligible: boolean;
-};
-
-const SHARED_PLAN_ID = "shared_tier";
-
-type PaymentInterval = Price["interval"];
 
 type FormData = {
 	branch_name: string;
@@ -125,29 +124,9 @@ function SummaryRow({
 	);
 }
 
-function priceFor(
-	option: PlanOption | undefined,
-	interval: PaymentInterval,
-): Price | undefined {
-	return option?.prices.find((p) => p.interval === interval);
-}
-
-function OptionPriceLabel({
-	option,
-	interval,
-}: {
-	option: PlanOption;
-	interval: PaymentInterval;
-}) {
-	if (option.included) {
-		return <span className="text-sm">Included</span>;
-	}
-	const price = priceFor(option, interval);
-	if (!price) return null;
+function RateLabel({ rate }: { rate: ComputeRate }) {
 	return (
-		<span className="text-sm">
-			+{formatPrice(price.amount)} / {price.interval}
-		</span>
+		<span className="text-sm">{formatPrice(rate.monthly_cents)} / month</span>
 	);
 }
 
@@ -156,16 +135,9 @@ interface OptionGroupProps {
 	options: PlanOption[];
 	value: string;
 	onChange: (id: string) => void;
-	interval: PaymentInterval;
 }
 
-function OptionGroup({
-	idPrefix,
-	options,
-	value,
-	onChange,
-	interval,
-}: OptionGroupProps) {
+function OptionGroup({ idPrefix, options, value, onChange }: OptionGroupProps) {
 	return (
 		<RadioGroup
 			value={value}
@@ -180,7 +152,7 @@ function OptionGroup({
 					title={
 						<div className="flex justify-between w-full">
 							<span className="text-sm">{option.name}</span>
-							<OptionPriceLabel option={option} interval={interval} />
+							{option.included && <span className="text-sm">Included</span>}
 						</div>
 					}
 				>
@@ -212,11 +184,9 @@ export function ProvisioningForm({
 	const [loading, setLoading] = React.useState(true);
 	const [submitting, setSubmitting] = React.useState(false);
 	const [plans, setPlans] = React.useState<Plan[]>([]);
-	const [entitlement, setEntitlement] = React.useState<Entitlement | null>(
-		null,
-	);
-	const [paymentInterval, setPaymentInterval] =
-		React.useState<PaymentInterval>("month");
+	const [branchRate, setBranchRate] = React.useState<ComputeRate | null>(null);
+	const [billing, setBilling] = React.useState<BillingOverview | null>(null);
+	const [planLimit, setPlanLimit] = React.useState<string | null>(null);
 
 	const isBranchMode = mode === "branch";
 
@@ -247,20 +217,11 @@ export function ProvisioningForm({
 		[pathname],
 	);
 
-	const managed_hosting_url = process.env.NEXT_PUBLIC_MANAGED_HOSTING_API_URL;
-	if (!managed_hosting_url) {
-		throw new Error("Must set NEXT_PUBLIC_MANAGED_HOSTING_API_URL");
-	}
-
 	React.useEffect(() => {
 		async function fetchPlans() {
 			try {
-				const res = await fetch(
-					`${managed_hosting_url}/api/v1/projects/plans`,
-					{ credentials: "include" },
-				);
-				if (!res.ok) throw new Error("Failed to fetch plans");
-				const data: PlansResponse = await res.json();
+				const data =
+					await managedHostingRequest<PlansResponse>("/projects/plans");
 
 				// Go serializes nil slices as null, so normalize them here.
 				const tiers = (data.tiers ?? []).map((t) => ({
@@ -271,6 +232,7 @@ export function ProvisioningForm({
 					regions: t.regions ?? [],
 				}));
 				setPlans(tiers);
+				setBranchRate(data.branch_rate);
 			} catch (e) {
 				toast.error(
 					`Failed to load plans${e instanceof Error ? `: ${e.message}` : ""}`,
@@ -280,26 +242,13 @@ export function ProvisioningForm({
 			}
 		}
 		fetchPlans();
-	}, [managed_hosting_url]);
+	}, []);
 
 	React.useEffect(() => {
-		if (isBranchMode) return;
-
-		async function fetchEntitlement() {
-			try {
-				const res = await fetch(
-					`${managed_hosting_url}/api/v1/projects/entitlements`,
-					{ credentials: "include" },
-				);
-				if (!res.ok) return;
-				setEntitlement(await res.json());
-			} catch {
-				setEntitlement(null);
-			}
-		}
-
-		fetchEntitlement();
-	}, [isBranchMode, managed_hosting_url]);
+		managedHostingRequest<BillingOverview>("/billing")
+			.then(setBilling)
+			.catch(() => setBilling(null));
+	}, []);
 
 	React.useEffect(() => {
 		if (plans.length === 0) return;
@@ -335,12 +284,6 @@ export function ProvisioningForm({
 		[plans, tierId],
 	);
 
-	const _selectedPrice = React.useMemo(
-		() =>
-			selectedPlan?.prices.find((p) => p.interval === paymentInterval) ?? null,
-		[selectedPlan, paymentInterval],
-	);
-
 	const availableRegions = React.useMemo(
 		() => selectedPlan?.regions ?? [],
 		[selectedPlan],
@@ -352,29 +295,12 @@ export function ProvisioningForm({
 
 	const selectedRegion = availableRegions.find((r) => r.id === regionId);
 
-	const freeProjectsRemaining = entitlement?.free_projects_remaining ?? 0;
-	const freeSharedEligible =
-		!isBranchMode &&
-		entitlement?.eligible === true &&
-		freeProjectsRemaining > 0;
-	const freeSharedSelected =
-		freeSharedEligible && selectedPlan?.id === SHARED_PLAN_ID;
-
-	// Plan price + selected add-ons, for a given interval.
-	const totalFor = React.useCallback(
-		(interval: PaymentInterval): number | null => {
-			if (freeSharedEligible && selectedPlan?.id === SHARED_PLAN_ID) {
-				return 0;
-			}
-			const base = selectedPlan?.prices.find((p) => p.interval === interval);
-			if (!base) return null;
-			return base.amount + (priceFor(selectedPostgres, interval)?.amount ?? 0);
-		},
-		[freeSharedEligible, selectedPlan, selectedPostgres],
-	);
-
-	const totalPrice = totalFor(paymentInterval);
-	const monthlyTotal = totalFor("month");
+	const onFreePlan = billing?.plan.id === FREE_PLAN_ID;
+	const branchesLeft =
+		billing && onFreePlan
+			? Math.max(0, billing.plan.branch_limit - billing.branches_used)
+			: null;
+	const rate = isBranchMode ? branchRate : (selectedPlan?.rate ?? null);
 
 	const selectPlan = (plan: Plan) => {
 		const region = plan.regions.some((r) => r.id === regionId)
@@ -392,26 +318,15 @@ export function ProvisioningForm({
 		e.preventDefault();
 		if (!isBranchMode && !selectedPlan) return;
 		setSubmitting(true);
+		setPlanLimit(null);
 
 		try {
 			if (isBranchMode) {
 				if (!projectId) throw new Error("Missing project id");
-				const res = await fetch(
-					`${managed_hosting_url}/api/v1/project_branches`,
-					{
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({
-							project_id: projectId,
-							branch_name: formData.branch_name,
-						}),
-						credentials: "include",
-					},
-				);
-				if (!res.ok) {
-					const err = await res.json().catch(() => ({}));
-					throw new Error(err.error || err.message || "Branch creation failed");
-				}
+				await managedHostingRequest("/project_branches", {
+					method: "POST",
+					body: { project_id: projectId, branch_name: formData.branch_name },
+				});
 				toast.success("Branch creation initiated!");
 				router.push(`/projects/${projectId}/${formData.branch_name}/dashboard`);
 			} else {
@@ -420,30 +335,24 @@ export function ProvisioningForm({
 					throw new Error("Project name is required");
 				}
 
-				const res = await fetch(`${managed_hosting_url}/api/v1/projects`, {
+				const { project_id } = await managedHostingRequest<{
+					project_id: string;
+				}>("/projects", {
 					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({
+					body: {
 						name,
 						plan_id: selectedPlan.id,
 						region: regionId,
 						postgres_id: postgresId,
-						interval: paymentInterval,
-						success_url: `${window.location.origin}/projects/{project_id}/main/dashboard`,
-						cancel_url: window.location.href,
-					}),
-					credentials: "include",
+					},
 				});
-				if (!res.ok) {
-					const err = await res.json().catch(() => ({}));
-					throw new Error(
-						err.error || err.message || "Project creation failed",
-					);
-				}
-				const { redirect_url } = await res.json();
-				router.push(redirect_url);
+				router.push(`/projects/${project_id}/main/dashboard`);
 			}
 		} catch (error) {
+			if (error instanceof ManagedHostingError && error.isPlanLimit) {
+				setPlanLimit(error.message);
+				return;
+			}
 			toast.error(error instanceof Error ? error.message : "Unknown error");
 		} finally {
 			setSubmitting(false);
@@ -509,14 +418,6 @@ export function ProvisioningForm({
 								<Server className="h-5 w-5" />
 								<h3 className="text-base font-medium">Tier</h3>
 							</div>
-							{freeSharedEligible && (
-								<p className="text-xs text-muted-foreground">
-									{freeProjectsRemaining} free Shared{" "}
-									{freeProjectsRemaining === 1 ? "project" : "projects"}{" "}
-									remaining on this account.
-								</p>
-							)}
-
 							<RadioGroup
 								value={tierId}
 								onValueChange={(planId) => {
@@ -525,47 +426,25 @@ export function ProvisioningForm({
 								}}
 								className="grid grid-cols-1 md:grid-cols-2 gap-2"
 							>
-								{plans.map((plan) => {
-									const price = plan.prices.find(
-										(p) => p.interval === paymentInterval,
-									);
-									const isFreeShared =
-										freeSharedEligible && plan.id === SHARED_PLAN_ID;
-									return (
-										<RadioChoiceCard
-											key={plan.id}
-											id={`plan-${plan.id}`}
-											value={plan.id}
-											title={
-												<div className="flex justify-between w-full">
-													<span className="flex items-center gap-2 text-sm">
-														{plan.display_name}
-														{isFreeShared && (
-															<Badge variant="secondary">Free</Badge>
-														)}
-													</span>
-													{isFreeShared ? (
-														<span className="text-sm">
-															{formatPrice(0)} / {paymentInterval}
-														</span>
-													) : (
-														price && (
-															<span className="text-sm">
-																{formatPrice(price.amount)} / {price.interval}
-															</span>
-														)
-													)}
-												</div>
-											}
-										>
-											<div className="flex flex-col">
-												<span className="text-xs text-muted-foreground mt-1">
-													{plan.features_summary}
-												</span>
+								{plans.map((plan) => (
+									<RadioChoiceCard
+										key={plan.id}
+										id={`plan-${plan.id}`}
+										value={plan.id}
+										title={
+											<div className="flex justify-between w-full">
+												<span className="text-sm">{plan.display_name}</span>
+												{plan.rate && !onFreePlan && (
+													<RateLabel rate={plan.rate} />
+												)}
 											</div>
-										</RadioChoiceCard>
-									);
-								})}
+										}
+									>
+										<span className="text-xs text-muted-foreground mt-1">
+											{plan.features_summary}
+										</span>
+									</RadioChoiceCard>
+								))}
 							</RadioGroup>
 						</div>
 
@@ -605,7 +484,6 @@ export function ProvisioningForm({
 									options={postgresOptions}
 									value={postgresId}
 									onChange={(id) => setQuery({ postgres: id || null })}
-									interval={paymentInterval}
 								/>
 							</div>
 						)}
@@ -652,67 +530,67 @@ export function ProvisioningForm({
 						<Separator />
 
 						<div className="flex flex-col gap-2">
-							<SummaryRow
-								label="Tier"
-								value={selectedPlan?.display_name ?? "-"}
-							/>
-							{freeSharedSelected && (
-								<SummaryRow
-									label="Billing"
-									value={`Free (${freeProjectsRemaining} remaining)`}
-								/>
+							<SummaryRow label="Plan" value={billing?.plan.name ?? "-"} />
+							{!isBranchMode && (
+								<>
+									<SummaryRow
+										label="Tier"
+										value={selectedPlan?.display_name ?? "-"}
+									/>
+									<SummaryRow
+										label="Region"
+										value={
+											selectedRegion
+												? `${selectedRegion.name}, ${selectedRegion.country}`
+												: "-"
+										}
+									/>
+									{postgresOptions.length > 0 && (
+										<SummaryRow
+											label="Postgres"
+											value={selectedPostgres?.name ?? "-"}
+										/>
+									)}
+								</>
 							)}
-
-							<SummaryRow
-								label="Region"
-								value={
-									selectedRegion
-										? `${selectedRegion.name}, ${selectedRegion.country}`
-										: "-"
-								}
-							/>
-							{postgresOptions.length > 0 && (
+							{branchesLeft !== null && (
 								<SummaryRow
-									label="Postgres"
-									value={selectedPostgres?.name ?? "-"}
+									label="Free branches left"
+									value={`${branchesLeft} of ${billing?.plan.branch_limit}`}
 								/>
 							)}
 						</div>
 						<Separator />
 
-						<div className="grid grid-cols-4">
-							<span className="col-span-2 text-sm">Estimated cost</span>
-							<div className="col-span-2 flex justify-end gap-2">
-								{paymentInterval === "year" && monthlyTotal !== null && (
-									<span className="text-sm line-through text-muted-foreground">
-										{formatPrice(monthlyTotal * 12)}
+						<div className="flex items-start justify-between">
+							<span className="text-sm">Cost</span>
+							{onFreePlan ? (
+								<span className="text-sm font-medium">Free</span>
+							) : (
+								<div className="flex flex-col items-end">
+									<span className="text-sm font-medium">
+										{rate
+											? `${formatHourlyRate(rate.hourly_cents)} / hour`
+											: "-"}
 									</span>
-								)}
-								<span className="text-sm font-medium text-end ">
-									{totalPrice !== null ? formatPrice(totalPrice) : "-"}
-								</span>
-							</div>
+									{rate && (
+										<span className="text-xs text-muted-foreground">
+											{formatPrice(rate.monthly_cents)} / month at most
+										</span>
+									)}
+								</div>
+							)}
 						</div>
-						<div className="flex justify-end">
-							<ButtonGroup>
-								<Button
-									type="button"
-									variant={paymentInterval === "month" ? "default" : "outline"}
-									size="sm"
-									onClick={() => setPaymentInterval("month")}
-								>
-									Monthly
-								</Button>
-								<Button
-									type="button"
-									variant={paymentInterval === "year" ? "default" : "outline"}
-									size="sm"
-									onClick={() => setPaymentInterval("year")}
-								>
-									Yearly
-								</Button>
-							</ButtonGroup>
-						</div>
+						{(planLimit || branchesLeft === 0) && (
+							<Alert>
+								<AlertTitle>Upgrade to continue</AlertTitle>
+								<AlertDescription>
+									{planLimit ??
+										`The Free plan includes ${billing?.plan.branch_limit} branches in total, and you are using all of them.`}{" "}
+									<Link href="/billing">Go to billing</Link>
+								</AlertDescription>
+							</Alert>
+						)}
 						<div className="flex">
 							<Button
 								type="submit"

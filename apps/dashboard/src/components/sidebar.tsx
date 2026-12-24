@@ -159,6 +159,11 @@ export const organizationNavigationItems = [
 		icon: Globe,
 	},
 	{
+		title: "Billing",
+		href: "/billing",
+		icon: CreditCard,
+	},
+	{
 		title: "Settings",
 		href: "/settings",
 		icon: Settings,
