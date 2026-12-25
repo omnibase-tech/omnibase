@@ -33,10 +33,12 @@ import {
 } from "@/components/ui/table";
 import {
 	type BillingOverview,
+	canMoveToFree,
 	FREE_PLAN_ID,
 	formatMicroUsd,
 	managedHostingRequest,
 	PAYG_PLAN_ID,
+	paymentFailedMessage,
 	usageRows,
 } from "@/lib/billing";
 
@@ -79,7 +81,7 @@ function StatusAlerts({ overview }: { overview: BillingOverview }) {
 					</AlertTitle>
 					<AlertDescription>
 						{overview.grace_reason === "payment_failed"
-							? `Pay your open invoice to keep your projects. If it is not paid by ${deleteOn}, every project in this organization will be deleted.`
+							? paymentFailedMessage(overview, deleteOn)
 							: `Delete branches until you have ${overview.plans.find((p) => p.id === FREE_PLAN_ID)?.branch_limit ?? 2} or fewer and finish moving to Free, or restart pay as you go. Otherwise every project in this organization will be deleted after ${deleteOn}.`}
 					</AlertDescription>
 				</Alert>
@@ -169,7 +171,7 @@ export function BillingClient() {
 	const [overview, setOverview] = useState<BillingOverview | null>(null);
 	const [loadError, setLoadError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
-	const [activating, setActivating] = useState(returnedFromCheckout);
+	const [activationSlow, setActivationSlow] = useState(false);
 
 	const load = useCallback(async () => {
 		try {
@@ -189,10 +191,9 @@ export function BillingClient() {
 		const run = async (attempt: number) => {
 			const current = await load();
 			if (stopped || !returnedFromCheckout) return;
-			const active =
-				current?.plan.id === PAYG_PLAN_ID && current.status === "active";
-			if (active || attempt >= ACTIVATION_ATTEMPTS) {
-				setActivating(false);
+			if (current?.subscribed) return;
+			if (attempt >= ACTIVATION_ATTEMPTS) {
+				setActivationSlow(true);
 				return;
 			}
 			timer = setTimeout(() => run(attempt + 1), ACTIVATION_POLL_MS);
@@ -265,7 +266,8 @@ export function BillingClient() {
 	const { plan, estimate, status } = overview;
 	const onPayg = plan.id === PAYG_PLAN_ID;
 	const inGrace = status === "grace";
-	const canUpgrade = !overview.subscribed;
+	const activating = returnedFromCheckout && !overview.subscribed;
+	const canUpgrade = !overview.subscribed && !activating;
 
 	return (
 		<div className="container mx-auto max-w-5xl space-y-6 px-4 py-10">
@@ -276,7 +278,21 @@ export function BillingClient() {
 				</p>
 			</div>
 
-			{activating && (
+			{activating && activationSlow && (
+				<Alert>
+					<AlertTitle>This is taking longer than usual</AlertTitle>
+					<AlertDescription>
+						<p>
+							Your checkout went through, but the plan is not active yet. You do
+							not need to check out again.
+						</p>
+						<Button variant="outline" size="sm" onClick={load}>
+							Check again
+						</Button>
+					</AlertDescription>
+				</Alert>
+			)}
+			{activating && !activationSlow && (
 				<Alert>
 					<Loader2 className="animate-spin" />
 					<AlertTitle>Activating pay as you go</AlertTitle>
@@ -309,12 +325,10 @@ export function BillingClient() {
 								Invoices and card
 							</Button>
 						)}
-						{onPayg &&
-							(status === "active" ||
-								overview.grace_reason === "over_free_limit") && (
-								<CancelDialog busy={busy} onConfirm={cancel} />
-							)}
-						{canUpgrade && !activating && (
+						{canMoveToFree(overview) && (
+							<CancelDialog busy={busy} onConfirm={cancel} />
+						)}
+						{canUpgrade && (
 							<Button disabled={busy} onClick={upgrade}>
 								{inGrace ? "Restart pay as you go" : "Upgrade to pay as you go"}
 							</Button>
@@ -327,37 +341,40 @@ export function BillingClient() {
 				<CardHeader>
 					<CardTitle>Usage</CardTitle>
 					<CardDescription>
-						Since {formatDay(estimate.period_start)}, across all projects.
-						Storage figures can be a day behind.
+						{estimate
+							? `Since ${formatDay(estimate.period_start)}, across all projects. Storage figures can be a day behind.`
+							: "Usage is unavailable right now. Try again in a few minutes."}
 					</CardDescription>
 				</CardHeader>
-				<CardContent>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead />
-								<TableHead className="text-right">Used</TableHead>
-								<TableHead className="text-right">Included</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{usageRows(estimate.usage, plan.allowance).map((row) => (
-								<TableRow key={row.label}>
-									<TableCell>{row.label}</TableCell>
-									<TableCell className="text-right">
-										{formatAmount(row.used)} {row.unit}
-									</TableCell>
-									<TableCell className="text-right text-muted-foreground">
-										{formatAmount(row.included)} {row.unit}
-									</TableCell>
+				{estimate && (
+					<CardContent>
+						<Table>
+							<TableHeader>
+								<TableRow>
+									<TableHead />
+									<TableHead className="text-right">Used</TableHead>
+									<TableHead className="text-right">Included</TableHead>
 								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</CardContent>
+							</TableHeader>
+							<TableBody>
+								{usageRows(estimate.usage, plan.allowance).map((row) => (
+									<TableRow key={row.label}>
+										<TableCell>{row.label}</TableCell>
+										<TableCell className="text-right">
+											{formatAmount(row.used)} {row.unit}
+										</TableCell>
+										<TableCell className="text-right text-muted-foreground">
+											{formatAmount(row.included)} {row.unit}
+										</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					</CardContent>
+				)}
 			</Card>
 
-			{onPayg && (
+			{onPayg && estimate && (
 				<Card>
 					<CardHeader>
 						<CardTitle>Bill so far</CardTitle>

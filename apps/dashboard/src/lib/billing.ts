@@ -53,8 +53,27 @@ export type BillingOverview = {
 		usage: BillingUsage;
 		items: BillingItem[];
 		amount_micro_usd: number;
-	};
+	} | null;
 };
+
+export function paymentFailedMessage(
+	overview: Pick<BillingOverview, "subscribed" | "plan">,
+	deleteOn: string | null,
+): string {
+	const pay = `Pay your open invoice to keep your projects. If it is not paid by ${deleteOn}, every project in this organization will be deleted.`;
+	if (overview.subscribed || overview.plan.id !== PAYG_PLAN_ID) return pay;
+	return `${pay} Your subscription has ended, so paying moves you to the Free plan. If you have too many branches for Free, you get 14 more days to delete some or restart pay as you go.`;
+}
+
+export function canMoveToFree(
+	overview: Pick<BillingOverview, "subscribed" | "plan" | "status">,
+): boolean {
+	return (
+		overview.plan.id === PAYG_PLAN_ID &&
+		(overview.status === "active" ||
+			(overview.status === "grace" && !overview.subscribed))
+	);
+}
 
 export type UsageRow = {
 	label: string;
