@@ -105,6 +105,12 @@ func New(cfg *config.Config) *gin.Engine {
 		panic(err)
 	}
 
+	deleter, err := storagesvc.NewDeleter(cfg, s3Clients.Internal)
+	if err != nil {
+		logger.Logger.Error("Failed to initialize storage deleter", "error", err)
+		panic(err)
+	}
+
 	healthHandler := handlers.NewHealthHandler(cfg, db, s3Clients.Internal)
 	r.GET("/health", healthHandler.HealthLive)
 	r.GET("/health/ready", healthHandler.HealthReady)
@@ -121,6 +127,7 @@ func New(cfg *config.Config) *gin.Engine {
 		Auth:        middleware.NewAuthMiddleware(cfg, db, sessionCache),
 		S3:          s3Clients.Internal,
 		S3Public:    s3Clients.Public,
+		Deleter:     deleter,
 		Credentials: credentialsSvc,
 	})
 
