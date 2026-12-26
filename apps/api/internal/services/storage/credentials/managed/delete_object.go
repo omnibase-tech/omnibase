@@ -21,7 +21,7 @@ func (p *Provider) DeleteObject(ctx context.Context, key string) error {
 	if err != nil {
 		return fmt.Errorf("%w: %w", DeleteObjectError, err)
 	}
-	resp, err := p.post(ctx, "/api/v1/storage/delete-object", payload)
+	resp, err := p.send(ctx, http.MethodPost, "/api/v1/storage/delete-object", "application/json", payload)
 	if err != nil {
 		return fmt.Errorf("%w: %w", DeleteObjectError, err)
 	}

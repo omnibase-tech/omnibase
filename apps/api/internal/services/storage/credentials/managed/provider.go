@@ -49,12 +49,12 @@ func New(cfg *config.ManagedHostingConfig) (*Provider, error) {
 	}, nil
 }
 
-func (p *Provider) post(ctx context.Context, path string, body []byte) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.baseURL+path, bytes.NewReader(body))
+func (p *Provider) send(ctx context.Context, method, path, contentType string, body []byte) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, method, p.baseURL+path, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Content-Type", contentType)
 	req.Header.Set("X-API-Key", p.branchKey)
 	req.Header.Set("X-Branch-Id", p.branchID)
 	return p.httpClient.Do(req)
@@ -70,7 +70,7 @@ type tempCredentialsResponse struct {
 func (p *Provider) Retrieve(ctx context.Context) (aws.Credentials, error) {
 	logger.Logger.Debug("storage.credentials.managed.mint", "branch_id", p.branchID)
 
-	resp, err := p.post(ctx, "/api/v1/storage/temp-credentials", nil)
+	resp, err := p.send(ctx, http.MethodPost, "/api/v1/storage/temp-credentials", "application/json", nil)
 	if err != nil {
 		return aws.Credentials{}, fmt.Errorf("%w: %w", MintError, err)
 	}

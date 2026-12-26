@@ -20,5 +20,6 @@ type Deps struct {
 	S3          *s3.Client
 	S3Public    *s3.Client
 	Deleter     storagesvc.Deleter
+	Rules       storagesvc.PermissionRules
 	Credentials *storagecredentials.Service
 }

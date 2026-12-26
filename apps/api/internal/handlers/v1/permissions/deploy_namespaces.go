@@ -8,14 +8,13 @@ import (
 	"io"
 	"strings"
 
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/danielgtaylor/huma/v2"
 
 	"api/internal/database/repository"
 	"api/internal/handlers"
 	"api/internal/logger"
 	permsvc "api/internal/services/permissions"
+	storagesvc "api/internal/services/storage"
 	namespaces "api/permissions"
 )
 
@@ -80,21 +79,15 @@ func (h *Handler) DeployNamespaces(ctx context.Context, in *DeployNamespacesInpu
 		return nil, huma.Error400BadRequest(fmt.Errorf("%w: %s", NamespacesIncompleteError, message).Error())
 	}
 
-	objectKey := "internal/permissions.ts"
-	if _, err := h.s3.PutObject(ctx, &s3.PutObjectInput{
-		Bucket:      aws.String(h.bucketName),
-		Key:         aws.String(objectKey),
-		Body:        strings.NewReader(permsvc.BuildNamespaceBundle(files)),
-		ContentType: aws.String("text/plain; charset=utf-8"),
-	}); err != nil {
-		logger.Logger.Error("S3 upload failed", "bucket", h.bucketName, "key", objectKey, "error", err)
+	if err := h.rules.PutPermissionRules(ctx, permsvc.BuildNamespaceBundle(files)); err != nil {
+		logger.Logger.Error("Failed to save permission rules", "error", err)
 		return nil, huma.Error500InternalServerError(fmt.Errorf("%w: %w", DeployNamespacesError, err).Error())
 	}
 
 	resp := DeployNamespacesResponse{
 		Message:     "Namespaces deployed successfully",
 		TenantID:    h.tenantID,
-		Path:        objectKey,
+		Path:        storagesvc.PermissionRulesKey,
 		ManagedMode: h.isManaged,
 	}
 
