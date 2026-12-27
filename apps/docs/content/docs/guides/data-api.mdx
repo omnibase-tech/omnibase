@@ -34,7 +34,7 @@ The proxy **strips client `Authorization`, `Cookie`, `apikey`, and session heade
 Minted tokens live for 60 seconds. `Prefer`, `Range`, `Accept-Profile`, and `Content-Profile` are forwarded.
 
 ```bash
-# Anonymous request (public rows only)
+# Anonymous request (only tables granted to anon_user)
 curl "http://localhost:8080/api/v1/rest/projects?select=id,name&limit=10"
 
 # Authenticated session
@@ -55,7 +55,7 @@ curl "http://localhost:8080/api/v1/rest/projects?select=id,name" \
 `anon_user` and `authenticated` are subject to RLS. `super_user` is the service role used for trusted backend work. See [Row-Level Security](/guides/postgresql/rls) for the role model and helper functions such as `auth.active_tenant_id()`.
 
 <Callout type="warn">
-Anonymous access still reaches the database as `anon_user`. If a table has no RLS enabled or no policy, do not assume it is private. Enable RLS and grant only the operations you intend.
+New tables in `public` are private: `anon_user` and `authenticated` get `42501` until you grant access. Once you grant access to a table without RLS, every row is readable, even without a session. Enable RLS before you grant, and grant only the operations you intend.
 </Callout>
 
 ---
