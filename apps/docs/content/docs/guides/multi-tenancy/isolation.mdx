@@ -227,9 +227,8 @@ Omnibase uses two PostgreSQL roles:
 CREATE ROLE anon_user NOLOGIN;
 CREATE ROLE super_user NOLOGIN;
 
--- anon_user has RLS enforced
-ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO anon_user;
+-- anon_user has RLS enforced and no access to new tables until you grant it
+GRANT SELECT, INSERT, UPDATE, DELETE ON projects TO anon_user;
 
 -- super_user bypasses RLS
 ALTER ROLE super_user SET row_security TO off;

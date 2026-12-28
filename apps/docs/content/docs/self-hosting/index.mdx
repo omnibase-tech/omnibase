@@ -258,6 +258,8 @@ The API, PostgREST, Kratos, and Keto are stateless enough to scale horizontally 
 5. Apply your own migrations with `omnibase db migrate push`.
 6. Check `/health/ready` and the logs.
 
+The upgrade that makes `public` tables private removes access from existing tables without RLS. See [Database Roles](/guides/postgresql/rls#database-roles) for what to grant again.
+
 The CLI version does not select service versions — the pinned API release does.
 
 ---
