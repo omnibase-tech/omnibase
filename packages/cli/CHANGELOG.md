@@ -1,3 +1,17 @@
+# [0.17.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.16.0...cli-v0.17.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* make db-migrate dependency on start up ([a096896](https://github.com/omnibase-tech/omnibase/commit/a0968965f35547208a8da0b9c9d3858340e5095d))
+
+
+### Features
+
+* add Next.js starter template and local managed Stripe workflow ([#334](https://github.com/omnibase-tech/omnibase/issues/334)) ([99710e3](https://github.com/omnibase-tech/omnibase/commit/99710e32331a55395b4a8f0d823075bca95a6af3))
+* implement mitosis component library ([#337](https://github.com/omnibase-tech/omnibase/issues/337)) ([5d0dbc0](https://github.com/omnibase-tech/omnibase/commit/5d0dbc0a10efbcbe58c25987ea1d55a2f88e430e))
+* log in to the CLI by creating an API key in the dashboard ([#325](https://github.com/omnibase-tech/omnibase/issues/325)) ([260a93a](https://github.com/omnibase-tech/omnibase/commit/260a93a72fa2b75b6106ae1415b896bf983f2a44)), closes [#313](https://github.com/omnibase-tech/omnibase/issues/313)
+
 # [0.16.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.15.0...cli-v0.16.0) (2026-12-15)
 
 
