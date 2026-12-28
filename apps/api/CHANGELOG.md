@@ -1,3 +1,13 @@
+# [0.29.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.28.0...api-v0.29.0) (2026-12-28)
+
+
+### Features
+
+* add Next.js starter template and local managed Stripe workflow ([#334](https://github.com/omnibase-tech/omnibase/issues/334)) ([99710e3](https://github.com/omnibase-tech/omnibase/commit/99710e32331a55395b4a8f0d823075bca95a6af3))
+* **dashboard:** add tenant billing for Free and pay as you go ([#338](https://github.com/omnibase-tech/omnibase/issues/338)) ([b38a0f4](https://github.com/omnibase-tech/omnibase/commit/b38a0f4e14584962752f971f099f5b5f94f22bc8))
+* **db:** make public tables private by default ([#354](https://github.com/omnibase-tech/omnibase/issues/354)) ([32001fa](https://github.com/omnibase-tech/omnibase/commit/32001fa43848fc9ce858b7588830fd5f5369857f))
+* register managed Stripe webhooks directly on the connected account ([#321](https://github.com/omnibase-tech/omnibase/issues/321)) ([6a8dabb](https://github.com/omnibase-tech/omnibase/commit/6a8dabb028475f6667568314e6459313eb1bac16)), closes [#318](https://github.com/omnibase-tech/omnibase/issues/318)
+
 # [0.28.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.27.0...api-v0.28.0) (2026-12-15)
 
 
