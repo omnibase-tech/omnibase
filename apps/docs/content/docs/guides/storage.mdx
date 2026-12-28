@@ -167,8 +167,10 @@ console.log(message); // "file deleted"
 ```
 
 <Callout type="warning">
-Deletion removes the file metadata from PostgreSQL, the file from S3, and all Keto permission tuples. This operation cannot be undone.
+Deletion removes the file from S3, then its metadata from PostgreSQL and all Keto permission tuples. This operation cannot be undone.
 </Callout>
+
+If the file cannot be removed from storage, the call fails with `500 Failed to delete file`. The file, its metadata, and its permission tuples stay in place, so you can retry the same call.
 
 ---
 

@@ -29,6 +29,7 @@ func SetUpStorageRoutes(router *gin.RouterGroup, api huma.API, d Deps) {
 		Perms:       perms,
 		S3:          d.S3,
 		S3Public:    d.S3Public,
+		Deleter:     d.Deleter,
 		BucketName:  cfg.S3Config.BucketName,
 		Credentials: d.Credentials,
 	})

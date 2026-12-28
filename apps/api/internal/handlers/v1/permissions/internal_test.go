@@ -3,29 +3,27 @@ package permissions
 import (
 	"context"
 	"errors"
-	"io"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 
-	"github.com/aws/aws-sdk-go-v2/service/s3"
-	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-type fakeObjectGetter struct {
-	body string
-	err  error
+type fakeRules struct {
+	rules string
+	found bool
+	err   error
 }
 
-func (f fakeObjectGetter) GetObject(_ context.Context, _ *s3.GetObjectInput, _ ...func(*s3.Options)) (*s3.GetObjectOutput, error) {
-	if f.err != nil {
-		return nil, f.err
-	}
-	return &s3.GetObjectOutput{Body: io.NopCloser(strings.NewReader(f.body))}, nil
+func (f fakeRules) GetPermissionRules(context.Context) (string, bool, error) {
+	return f.rules, f.found, f.err
+}
+
+func (f fakeRules) PutPermissionRules(context.Context, string) error {
+	return f.err
 }
 
 func serveBundle(t *testing.T, handler *InternalHandler) *httptest.ResponseRecorder {
@@ -39,7 +37,7 @@ func serveBundle(t *testing.T, handler *InternalHandler) *httptest.ResponseRecor
 }
 
 func TestServeBundleUsesDeployedBundleWhenPresent(t *testing.T) {
-	handler := NewInternal(fakeObjectGetter{body: "class Deployed implements Namespace {}"}, "bucket")
+	handler := NewInternal(fakeRules{rules: "class Deployed implements Namespace {}", found: true})
 
 	recorder := serveBundle(t, handler)
 
@@ -48,16 +46,7 @@ func TestServeBundleUsesDeployedBundleWhenPresent(t *testing.T) {
 }
 
 func TestServeBundleFallsBackToEmbeddedWhenDeployedBundleIsMissing(t *testing.T) {
-	handler := NewInternal(fakeObjectGetter{err: &s3types.NoSuchKey{}}, "bucket")
-
-	recorder := serveBundle(t, handler)
-
-	require.Equal(t, http.StatusOK, recorder.Code)
-	assert.Contains(t, recorder.Body.String(), "class Tenant implements Namespace")
-}
-
-func TestServeBundleUsesEmbeddedWhenS3IsNotConfigured(t *testing.T) {
-	handler := NewInternal(nil, "")
+	handler := NewInternal(fakeRules{})
 
 	recorder := serveBundle(t, handler)
 
@@ -66,7 +55,7 @@ func TestServeBundleUsesEmbeddedWhenS3IsNotConfigured(t *testing.T) {
 }
 
 func TestServeBundleFailsWhenDeployedBundleFetchFails(t *testing.T) {
-	handler := NewInternal(fakeObjectGetter{err: errors.New("s3 unavailable")}, "bucket")
+	handler := NewInternal(fakeRules{err: errors.New("unavailable")})
 
 	recorder := serveBundle(t, handler)
 

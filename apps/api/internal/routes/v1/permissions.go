@@ -21,12 +21,11 @@ func SetUpPermissionRoutes(router *gin.RouterGroup, api huma.API, d Deps) {
 	perms := permsvc.New(cfg.PermissionsConfig.ReadURL, cfg.PermissionsConfig.WriteURL)
 
 	handler := permissions.New(permissions.Deps{
-		Repo:       repo,
-		Perms:      perms,
-		S3:         d.S3,
-		BucketName: cfg.S3Config.BucketName,
-		TenantID:   cfg.ManagedHostingConfig.TenantID,
-		IsManaged:  cfg.ManagedHostingConfig.IsManaged,
+		Repo:      repo,
+		Perms:     perms,
+		Rules:     d.Rules,
+		TenantID:  cfg.ManagedHostingConfig.TenantID,
+		IsManaged: cfg.ManagedHostingConfig.IsManaged,
 	})
 
 	register(api, d.Auth, huma.Operation{

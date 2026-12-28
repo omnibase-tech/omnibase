@@ -198,6 +198,13 @@ omnibase domains add app.example.com
 
 `omnibase branch ensure <branch>` creates a branch if it doesn't exist and waits until it's ready, which makes per-PR preview environments a single step in CI. Projects, branches, deployments, logs, usage, and data are also managed from the [dashboard](https://dashboard.omnibase.tech).
 
+Each organization is on one plan, which covers all its projects:
+
+- **Free** — 2 branches in total: two projects, or one project with two branches. Usage has monthly limits and stops when they are reached.
+- **Pay as you go** — no monthly fee and no branch limit. Each branch is billed by the hour up to a monthly maximum, plus any usage above the included amounts.
+
+Creating a project doesn't go through checkout. Upgrade, see usage, open invoices, and move back to Free on the dashboard's **Billing** page.
+
 Omnibase's own dashboard, docs, and website are deployed this way: they are `[[deployments]]` in [`omnibase/omnibase.toml`](omnibase/omnibase.toml), shipped by [`deploy-apps.yml`](.github/workflows/deploy-apps.yml).
 
 ## Working with AI agents

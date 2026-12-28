@@ -105,6 +105,18 @@ func New(cfg *config.Config) *gin.Engine {
 		panic(err)
 	}
 
+	deleter, err := storagesvc.NewDeleter(cfg, s3Clients.Internal)
+	if err != nil {
+		logger.Logger.Error("Failed to initialize storage deleter", "error", err)
+		panic(err)
+	}
+
+	rules, err := storagesvc.NewPermissionRules(cfg, s3Clients.Internal)
+	if err != nil {
+		logger.Logger.Error("Failed to initialize permission rules", "error", err)
+		panic(err)
+	}
+
 	healthHandler := handlers.NewHealthHandler(cfg, db, s3Clients.Internal)
 	r.GET("/health", healthHandler.HealthLive)
 	r.GET("/health/ready", healthHandler.HealthReady)
@@ -121,6 +133,8 @@ func New(cfg *config.Config) *gin.Engine {
 		Auth:        middleware.NewAuthMiddleware(cfg, db, sessionCache),
 		S3:          s3Clients.Internal,
 		S3Public:    s3Clients.Public,
+		Deleter:     deleter,
+		Rules:       rules,
 		Credentials: credentialsSvc,
 	})
 
@@ -147,13 +161,19 @@ func NewInternal(cfg *config.Config) *gin.Engine {
 		panic(err)
 	}
 
+	rules, err := storagesvc.NewPermissionRules(cfg, s3Clients.Internal)
+	if err != nil {
+		logger.Logger.Error("Failed to initialize permission rules for internal server", "error", err)
+		panic(err)
+	}
+
 	r := gin.New()
 	r.RedirectTrailingSlash = false
 	r.RedirectFixedPath = false
 	r.Use(gin.Recovery())
 	r.Use(middleware.GinLogger())
 
-	handler := permissionshandler.NewInternal(s3Clients.Internal, cfg.S3Config.BucketName)
+	handler := permissionshandler.NewInternal(rules)
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "healthy"})
 	})

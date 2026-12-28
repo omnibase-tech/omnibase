@@ -5,8 +5,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -62,16 +60,14 @@ func (h *Handler) DeleteObject(ctx context.Context, in *DeleteObjectInput) (*Del
 		return nil, err
 	}
 
+	if err := h.deleter.DeleteObject(ctx, req.Path); err != nil {
+		logger.Logger.Error("Failed to delete stored file", "object_id", objectID, "error", err)
+		return nil, huma.Error500InternalServerError(DeleteObjectError.Error())
+	}
+
 	if err := h.repo.DeleteStorageObjectByID(ctx, row.ID); err != nil {
 		logger.Logger.Error("Failed to delete file metadata", "object_id", objectID, "error", err)
 		return nil, huma.Error500InternalServerError(fmt.Errorf("%w: %w", DeleteObjectError, err).Error())
-	}
-
-	if _, err := h.s3.DeleteObject(ctx, &s3.DeleteObjectInput{
-		Bucket: aws.String(h.bucketName),
-		Key:    aws.String(req.Path),
-	}); err != nil {
-		logger.Logger.Warn("S3 deletion failed", "bucket", h.bucketName, "key", req.Path, "error", err)
 	}
 
 	h.cleanupTuples(ctx, objectID)
