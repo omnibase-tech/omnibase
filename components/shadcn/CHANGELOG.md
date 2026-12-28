@@ -1,3 +1,12 @@
+# [0.12.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.11.0...shadcn-v0.12.0) (2026-12-28)
+
+
+### Features
+
+* add legal pages and consent checkboxes in auth forms ([#331](https://github.com/omnibase-tech/omnibase/issues/331)) ([1bc6ed5](https://github.com/omnibase-tech/omnibase/commit/1bc6ed5f12f61665c7200a539687414382474560))
+* add Next.js starter template and local managed Stripe workflow ([#334](https://github.com/omnibase-tech/omnibase/issues/334)) ([99710e3](https://github.com/omnibase-tech/omnibase/commit/99710e32331a55395b4a8f0d823075bca95a6af3))
+* log in to the CLI by creating an API key in the dashboard ([#325](https://github.com/omnibase-tech/omnibase/issues/325)) ([260a93a](https://github.com/omnibase-tech/omnibase/commit/260a93a72fa2b75b6106ae1415b896bf983f2a44)), closes [#313](https://github.com/omnibase-tech/omnibase/issues/313)
+
 # [0.11.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.10.2...shadcn-v0.11.0) (2026-12-15)
 
 
