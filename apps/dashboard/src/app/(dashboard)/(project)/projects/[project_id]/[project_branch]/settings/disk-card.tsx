@@ -14,15 +14,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { managedHostingRequest } from "@/lib/billing";
 import formatPrice from "@/lib/currency";
-import { diskMaxError, extraDiskCents, type ProjectDisk } from "@/lib/plans";
+import { type BranchDisk, diskMaxError, extraDiskCents } from "@/lib/plans";
 
 interface DiskCardProps {
-	projectId: string;
-	disk: ProjectDisk;
-	onChange: (disk: ProjectDisk) => void;
+	branchId: string;
+	disk: BranchDisk;
+	onChange: (disk: BranchDisk) => void;
 }
 
-export function DiskCard({ projectId, disk, onChange }: DiskCardProps) {
+export function DiskCard({ branchId, disk, onChange }: DiskCardProps) {
 	const [maxGb, setMaxGb] = useState(String(disk.max_gb));
 	const [saving, setSaving] = useState(false);
 	const error = diskMaxError(disk, maxGb);
@@ -31,8 +31,8 @@ export function DiskCard({ projectId, disk, onChange }: DiskCardProps) {
 	const save = async () => {
 		setSaving(true);
 		try {
-			const saved = await managedHostingRequest<ProjectDisk>(
-				`/projects/${projectId}/disk`,
+			const saved = await managedHostingRequest<BranchDisk>(
+				`/project_branches/${branchId}/disk`,
 				{ method: "PUT", body: { max_gb: Number(maxGb) } },
 			);
 			onChange(saved);

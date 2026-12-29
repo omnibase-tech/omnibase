@@ -2,6 +2,7 @@ import { type ComputeRate, managedHostingRequest } from "./billing";
 import formatPrice from "./currency";
 
 export const SHARED_PLAN_ID = "shared_tier";
+const SHARED_SIZE_ID = "postgres_shared";
 
 export type Region = {
 	id: string;
@@ -42,22 +43,15 @@ export type Plan = {
 
 export type PlansResponse = {
 	tiers: Plan[];
-	branch_rate: ComputeRate;
 };
 
-export type ProjectDisk = {
+export type BranchDisk = {
 	size_gb: number;
 	max_gb: number;
 	used_bytes: number | null;
 	included_gb: number;
 	largest_max_gb: number;
 	extra_gb_month_cents: number;
-};
-
-type ProjectSummary = {
-	id: string;
-	plan_id?: string | null;
-	postgres_id?: string | null;
 };
 
 export async function loadPlans(): Promise<PlansResponse> {
@@ -73,13 +67,8 @@ export async function loadPlans(): Promise<PlansResponse> {
 	};
 }
 
-export async function loadProjectSize(
-	projectId: string,
-): Promise<{ planId: string; sizeId: string } | null> {
-	const projects = await managedHostingRequest<ProjectSummary[]>("/projects");
-	const project = projects.find((p) => p.id === projectId);
-	if (!project?.plan_id || !project.postgres_id) return null;
-	return { planId: project.plan_id, sizeId: project.postgres_id };
+export function isPaidSize(sizeId: string | null | undefined): boolean {
+	return Boolean(sizeId) && sizeId !== SHARED_SIZE_ID;
 }
 
 export function isPaidPlan(planId: string | undefined): boolean {
@@ -111,11 +100,11 @@ export function sizeSummary(size: PlanSize): string {
 	].join(", ");
 }
 
-export function extraDiskCents(disk: ProjectDisk, sizeGb: number): number {
+export function extraDiskCents(disk: BranchDisk, sizeGb: number): number {
 	return Math.max(0, sizeGb - disk.included_gb) * disk.extra_gb_month_cents;
 }
 
-export function diskMaxError(disk: ProjectDisk, value: string): string | null {
+export function diskMaxError(disk: BranchDisk, value: string): string | null {
 	const gb = Number(value);
 	if (!Number.isInteger(gb)) return "Enter a whole number of GB.";
 	if (gb < disk.size_gb) {

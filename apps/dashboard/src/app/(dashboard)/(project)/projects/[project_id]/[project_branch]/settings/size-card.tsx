@@ -23,65 +23,66 @@ import {
 import { managedHostingRequest } from "@/lib/billing";
 import formatPrice from "@/lib/currency";
 import {
+	type BranchDisk,
 	isPaidPlan,
+	isPaidSize,
 	loadPlans,
-	loadProjectSize,
 	type Plan,
-	type ProjectDisk,
 } from "@/lib/plans";
 import { DiskCard } from "./disk-card";
 
-export function SizeCard({ projectId }: { projectId: string }) {
+interface SizeCardProps {
+	branchId: string;
+	sizeId?: string | null;
+}
+
+export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 	const [plans, setPlans] = useState<Plan[]>([]);
 	const [currentId, setCurrentId] = useState("");
 	const [selectedId, setSelectedId] = useState("");
-	const [disk, setDisk] = useState<ProjectDisk | null>(null);
+	const [disk, setDisk] = useState<BranchDisk | null>(null);
 	const [confirming, setConfirming] = useState(false);
 	const [saving, setSaving] = useState(false);
 
 	useEffect(() => {
 		let active = true;
 		async function load() {
-			const size = await loadProjectSize(projectId);
-			if (!size || !isPaidPlan(size.planId)) return;
-			const [{ tiers }, projectDisk] = await Promise.all([
+			if (!sizeId || !isPaidSize(sizeId)) return;
+			const [{ tiers }, branchDisk] = await Promise.all([
 				loadPlans(),
-				managedHostingRequest<ProjectDisk>(`/projects/${projectId}/disk`),
+				managedHostingRequest<BranchDisk>(`/project_branches/${branchId}/disk`),
 			]);
 			if (!active) return;
 			setPlans(tiers.filter((tier) => isPaidPlan(tier.id)));
-			setCurrentId(size.sizeId);
-			setSelectedId(size.sizeId);
-			setDisk(projectDisk);
+			setCurrentId(sizeId);
+			setSelectedId(sizeId);
+			setDisk(branchDisk);
 		}
 		load().catch((error) => {
 			if (active) {
 				toast.error(
 					error instanceof Error
 						? error.message
-						: "Failed to load the project size",
+						: "Failed to load the branch size",
 				);
 			}
 		});
 		return () => {
 			active = false;
 		};
-	}, [projectId]);
+	}, [branchId, sizeId]);
 
 	const sizes = plans.flatMap((plan) => plan.postgres);
 	const current = sizes.find((size) => size.id === currentId);
 	const selected = sizes.find((size) => size.id === selectedId);
-	const selectedPlan = plans.find((plan) =>
-		plan.postgres.some((size) => size.id === selectedId),
-	);
 
 	const changeSize = async () => {
-		if (!selected || !selectedPlan) return;
+		if (!selected) return;
 		setSaving(true);
 		try {
-			await managedHostingRequest(`/projects/${projectId}/size`, {
+			await managedHostingRequest(`/project_branches/${branchId}/size`, {
 				method: "PUT",
-				body: { plan_id: selectedPlan.id, postgres_id: selected.id },
+				body: { postgres_id: selected.id },
 			});
 			setCurrentId(selected.id);
 			setConfirming(false);
@@ -102,9 +103,7 @@ export function SizeCard({ projectId }: { projectId: string }) {
 			<Card>
 				<CardHeader>
 					<CardTitle>Size</CardTitle>
-					<CardDescription>
-						This project runs on {current.name}. Extra branches run on Shared.
-					</CardDescription>
+					<CardDescription>This branch runs on {current.name}.</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<SizePicker
@@ -126,9 +125,7 @@ export function SizeCard({ projectId }: { projectId: string }) {
 				</CardContent>
 			</Card>
 
-			{disk && (
-				<DiskCard projectId={projectId} disk={disk} onChange={setDisk} />
-			)}
+			{disk && <DiskCard branchId={branchId} disk={disk} onChange={setDisk} />}
 
 			<Dialog open={confirming} onOpenChange={setConfirming}>
 				<DialogContent>

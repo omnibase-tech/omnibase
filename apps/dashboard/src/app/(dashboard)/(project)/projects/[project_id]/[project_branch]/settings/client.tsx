@@ -84,7 +84,7 @@ export function SettingsClient({ project }: SettingsClientProps) {
 				{/* API Keys */}
 				<ApiKeysCard project={project} />
 
-				{isMain && <SizeCard projectId={project.project_id} />}
+				<SizeCard branchId={project.id} sizeId={project.postgres_id} />
 
 				{/* Danger Zone */}
 				<Card>

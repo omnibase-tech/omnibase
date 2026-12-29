@@ -294,6 +294,7 @@ export type Database = {
 					last_activity_at: string | null;
 					name: string;
 					namespace: string | null;
+					postgres_id: string | null;
 					project_id: string;
 					ses_config_set: string | null;
 					ses_tenant_id: string | null;
@@ -327,6 +328,7 @@ export type Database = {
 					last_activity_at?: string | null;
 					name: string;
 					namespace?: string | null;
+					postgres_id?: string | null;
 					project_id: string;
 					ses_config_set?: string | null;
 					ses_tenant_id?: string | null;
@@ -360,6 +362,7 @@ export type Database = {
 					last_activity_at?: string | null;
 					name?: string;
 					namespace?: string | null;
+					postgres_id?: string | null;
 					project_id?: string;
 					ses_config_set?: string | null;
 					ses_tenant_id?: string | null;

@@ -288,9 +288,14 @@ export function findPostgresById(
 	return (plan.postgres ?? []).find((postgres) => postgres.id === postgresId);
 }
 
+export function postgresIdForSize(size: string): string {
+	return `postgres_${size.toLowerCase().replace(/-/g, "_")}`;
+}
+
 async function branchNew(options: {
 	projectId?: string;
 	name?: string;
+	size: string;
 }): Promise<void> {
 	const root = findOmnibaseRoot();
 	const config = loadConfig(root);
@@ -309,6 +314,7 @@ async function branchNew(options: {
 		const response = await api.post("/api/v1/project_branches", {
 			project_id: projectId,
 			branch_name: branchName,
+			postgres_id: postgresIdForSize(options.size),
 		});
 
 		const data = response.data;
@@ -384,6 +390,7 @@ async function branchEnsure(
 	branchName: string,
 	options: {
 		projectId?: string;
+		size: string;
 		wait?: boolean;
 		timeout?: string;
 		healthTimeout?: string;
@@ -407,6 +414,7 @@ async function branchEnsure(
 		const response = await api.post("/api/v1/project_branches", {
 			project_id: projectId,
 			branch_name: branchName,
+			postgres_id: postgresIdForSize(options.size),
 		});
 		branch = {
 			id: response.data.branch_id,
@@ -581,15 +589,23 @@ export function addBranchCommands(program: Command): void {
 			"Provision a new branch (environment) for the project.\n\n" +
 				"The project ID comes from `--project-id` or the `project_id` in " +
 				"omnibase.toml, and is prompted for if neither is set.\n\n" +
+				"Branches run on Shared unless you pass `--size`. Scale and Dedicated " +
+				"need the pay as you go plan.\n\n" +
 				"After: provisioning starts asynchronously. Once complete, use the " +
 				"branch with `--env <branch>` on other commands.\n\n" +
 				"```bash\n" +
 				"omnibase branch new --name staging\n" +
 				"omnibase branch new --project-id proj_123 --name dev\n" +
+				"omnibase branch new --name staging --size dedicated_s\n" +
 				"```",
 		)
 		.option("--project-id <id>", "Project ID")
 		.option("--name <name>", "Branch name")
+		.option(
+			"--size <size>",
+			"Branch size: shared, scale_s, scale_m, scale_l, dedicated_s, dedicated_m, or dedicated_l",
+			"shared",
+		)
 		.action(async (cmdOptions) => {
 			try {
 				await branchNew(cmdOptions);
@@ -606,6 +622,8 @@ export function addBranchCommands(program: Command): void {
 				"API reports ready.\n\n" +
 				"An existing live branch with the same name is reused, so this is safe " +
 				"to run on every CI job.\n\n" +
+				"`--size` is only used when the branch is created. It doesn't change " +
+				"a branch that already exists.\n\n" +
 				"With `--json`, prints a single JSON object instead of log output. Use " +
 				"`--no-wait` to return as soon as provisioning starts.\n\n" +
 				"```bash\n" +
@@ -614,6 +632,11 @@ export function addBranchCommands(program: Command): void {
 				"```",
 		)
 		.option("--project-id <id>", "Project ID")
+		.option(
+			"--size <size>",
+			"Branch size: shared, scale_s, scale_m, scale_l, dedicated_s, dedicated_m, or dedicated_l",
+			"shared",
+		)
 		.option("--no-wait", "Return immediately after provisioning starts")
 		.option("--timeout <seconds>", "Provisioning timeout in seconds", "1800")
 		.option(

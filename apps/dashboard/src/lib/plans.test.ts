@@ -3,10 +3,11 @@
 import { expect, test } from "bun:test";
 import formatPrice from "./currency";
 import {
+	type BranchDisk,
 	diskMaxError,
 	extraDiskCents,
+	isPaidSize,
 	type Plan,
-	type ProjectDisk,
 	planPriceLabel,
 	sizeRate,
 	sizeSummary,
@@ -39,7 +40,7 @@ const size = (cents: number) => ({
 	rate: rate(cents),
 });
 
-const disk: ProjectDisk = {
+const disk: BranchDisk = {
 	size_gb: 30,
 	max_gb: 100,
 	used_bytes: null,
@@ -55,6 +56,13 @@ test("a tier shows its lowest price", () => {
 	expect(planPriceLabel(plan({ postgres: [size(1500)] }))).toBe(
 		"$15.00 / month",
 	);
+});
+
+test("only Scale and Dedicated branches have a size to change", () => {
+	expect(isPaidSize("postgres_dedicated_s")).toBe(true);
+	expect(isPaidSize("postgres_shared")).toBe(false);
+	expect(isPaidSize(null)).toBe(false);
+	expect(isPaidSize(undefined)).toBe(false);
 });
 
 test("sizes without a price use the tier's price", () => {
