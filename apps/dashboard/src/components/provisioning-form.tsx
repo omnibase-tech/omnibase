@@ -20,68 +20,18 @@ import {
 	managedHostingRequest,
 } from "@/lib/billing";
 import formatPrice from "@/lib/currency";
+import {
+	isPaidPlan,
+	loadPlans,
+	type Plan,
+	planPriceLabel,
+	sizeRate,
+} from "@/lib/plans";
 import { cn } from "@/lib/utils";
+import { SizePicker } from "./size-picker";
 import { CheckboxCard } from "./ui/checkbox-card";
 import { RadioChoiceCard } from "./ui/radio-choice-card";
 import { RadioGroup } from "./ui/radio-group";
-
-type Feature = {
-	feature_name: string;
-	value: string;
-};
-
-type Price = {
-	id: string;
-	amount: number;
-	currency: string;
-	interval: string;
-};
-
-type Region = {
-	id: string;
-	name: string;
-	country: string;
-	continent: string;
-	vultr?: { active: boolean; orderable: boolean };
-	contabo?: { active: boolean; orderable: boolean };
-};
-
-// Mirrors the Go `Postgres` struct.
-type PlanOption = {
-	id: string;
-	name: string;
-	description: string;
-	included: boolean;
-	prices: Price[];
-};
-
-type AvailabilityOption = {
-	name: string;
-	description: string;
-	included: boolean;
-	prices: Price[];
-};
-
-// Mirrors the Go `Tier` struct returned by /api/v1/projects/plans.
-type Plan = {
-	id: string;
-	name: string;
-	display_name: string;
-	description: string;
-	features: Feature[];
-	features_summary: string;
-	postgres: PlanOption[];
-	availability: AvailabilityOption[];
-	prices: Price[];
-	provider: string;
-	regions: Region[];
-	rate: ComputeRate | null;
-};
-
-type PlansResponse = {
-	tiers: Plan[];
-	branch_rate: ComputeRate;
-};
 
 type FormData = {
 	branch_name: string;
@@ -121,49 +71,6 @@ function SummaryRow({
 				{value}
 			</span>
 		</div>
-	);
-}
-
-function RateLabel({ rate }: { rate: ComputeRate }) {
-	return (
-		<span className="text-sm">{formatPrice(rate.monthly_cents)} / month</span>
-	);
-}
-
-interface OptionGroupProps {
-	idPrefix: string;
-	options: PlanOption[];
-	value: string;
-	onChange: (id: string) => void;
-}
-
-function OptionGroup({ idPrefix, options, value, onChange }: OptionGroupProps) {
-	return (
-		<RadioGroup
-			value={value}
-			onValueChange={onChange}
-			className="flex flex-col gap-2"
-		>
-			{options.map((option) => (
-				<RadioChoiceCard
-					key={option.id}
-					id={`${idPrefix}-${option.id}`}
-					value={option.id}
-					title={
-						<div className="flex justify-between w-full">
-							<span className="text-sm">{option.name}</span>
-							{option.included && <span className="text-sm">Included</span>}
-						</div>
-					}
-				>
-					<div className="flex flex-col gap-1">
-						<span className="text-xs text-muted-foreground">
-							{option.description}
-						</span>
-					</div>
-				</RadioChoiceCard>
-			))}
-		</RadioGroup>
 	);
 }
 
@@ -220,18 +127,8 @@ export function ProvisioningForm({
 	React.useEffect(() => {
 		async function fetchPlans() {
 			try {
-				const data =
-					await managedHostingRequest<PlansResponse>("/projects/plans");
-
-				// Go serializes nil slices as null, so normalize them here.
-				const tiers = (data.tiers ?? []).map((t) => ({
-					...t,
-					features: t.features ?? [],
-					postgres: t.postgres ?? [],
-					availability: t.availability ?? [],
-					regions: t.regions ?? [],
-				}));
-				setPlans(tiers);
+				const data = await loadPlans();
+				setPlans(data.tiers);
 				setBranchRate(data.branch_rate);
 			} catch (e) {
 				toast.error(
@@ -300,7 +197,11 @@ export function ProvisioningForm({
 		billing && onFreePlan
 			? Math.max(0, billing.plan.branch_limit - billing.branches_used)
 			: null;
-	const rate = isBranchMode ? branchRate : (selectedPlan?.rate ?? null);
+	const rate = isBranchMode
+		? branchRate
+		: sizeRate(selectedPlan, selectedPostgres);
+	const paidTier = !isBranchMode && isPaidPlan(selectedPlan?.id);
+	const needsUpgrade = onFreePlan && paidTier;
 
 	const selectPlan = (plan: Plan) => {
 		const region = plan.regions.some((r) => r.id === regionId)
@@ -434,8 +335,10 @@ export function ProvisioningForm({
 										title={
 											<div className="flex justify-between w-full">
 												<span className="text-sm">{plan.display_name}</span>
-												{plan.rate && !onFreePlan && (
-													<RateLabel rate={plan.rate} />
+												{(!onFreePlan || isPaidPlan(plan.id)) && (
+													<span className="text-sm">
+														{planPriceLabel(plan)}
+													</span>
 												)}
 											</div>
 										}
@@ -476,15 +379,24 @@ export function ProvisioningForm({
 							<div className="space-y-2">
 								<div className="flex items-center gap-2">
 									<Database className="h-5 w-5" />
-									<h3 className="text-base font-medium">Postgres</h3>
+									<h3 className="text-base font-medium">
+										{paidTier ? "Size" : "Postgres"}
+									</h3>
 								</div>
 
-								<OptionGroup
+								<SizePicker
 									idPrefix="postgres"
-									options={postgresOptions}
+									sizes={postgresOptions}
+									showPrices={paidTier}
 									value={postgresId}
 									onChange={(id) => setQuery({ postgres: id || null })}
 								/>
+								{paidTier && (
+									<p className="text-xs text-muted-foreground">
+										The disk grows by itself as your database fills up. Extra
+										branches run on Shared.
+									</p>
+								)}
 							</div>
 						)}
 
@@ -547,7 +459,7 @@ export function ProvisioningForm({
 									/>
 									{postgresOptions.length > 0 && (
 										<SummaryRow
-											label="Postgres"
+											label={paidTier ? "Size" : "Postgres"}
 											value={selectedPostgres?.name ?? "-"}
 										/>
 									)}
@@ -564,7 +476,7 @@ export function ProvisioningForm({
 
 						<div className="flex items-start justify-between">
 							<span className="text-sm">Cost</span>
-							{onFreePlan ? (
+							{onFreePlan && !paidTier ? (
 								<span className="text-sm font-medium">Free</span>
 							) : (
 								<div className="flex flex-col items-end">
@@ -581,11 +493,19 @@ export function ProvisioningForm({
 								</div>
 							)}
 						</div>
-						{(planLimit || branchesLeft === 0) && (
+						{isBranchMode && (
+							<p className="text-xs text-muted-foreground">
+								Extra branches run on Shared.
+							</p>
+						)}
+						{(planLimit || needsUpgrade || branchesLeft === 0) && (
 							<Alert>
 								<AlertTitle>Upgrade to continue</AlertTitle>
 								<AlertDescription>
 									{planLimit ??
+										(needsUpgrade
+											? `${selectedPlan?.display_name} projects need the pay as you go plan.`
+											: null) ??
 										`The Free plan includes ${billing?.plan.branch_limit} branches in total, and you are using all of them.`}{" "}
 									<Link href="/billing">Go to billing</Link>
 								</AlertDescription>
@@ -596,6 +516,7 @@ export function ProvisioningForm({
 								type="submit"
 								disabled={
 									submitting ||
+									needsUpgrade ||
 									(!isBranchMode && (!tierId || !postgresId || !regionId))
 								}
 								size="lg"

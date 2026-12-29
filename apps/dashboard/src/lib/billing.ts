@@ -89,6 +89,7 @@ const PLAN_LIMIT_CODES = new Set([
 	"branch_limit_reached",
 	"free_tenant_taken",
 	"billing_inactive",
+	"paid_plan_required",
 ]);
 
 export class ManagedHostingError extends Error {
@@ -107,7 +108,7 @@ export class ManagedHostingError extends Error {
 
 export async function managedHostingRequest<T>(
 	path: string,
-	init: { method?: "GET" | "POST"; body?: unknown } = {},
+	init: { method?: "GET" | "POST" | "PUT"; body?: unknown } = {},
 ): Promise<T> {
 	const baseUrl = process.env.NEXT_PUBLIC_MANAGED_HOSTING_API_URL;
 	if (!baseUrl) {
