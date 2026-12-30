@@ -394,7 +394,7 @@ function expandWebhookUrls(
 		throw new Error(
 			`Cannot resolve webhook URL for ${unresolved.join(
 				", ",
-			)}. Set the missing environment variable in omnibase/.env.local.`,
+			)}. Set the missing environment variable in omnibase/.env.${envName}.`,
 		);
 	}
 	return config;

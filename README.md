@@ -189,12 +189,14 @@ The Go client is at `github.com/omnibase-tech/omnibase/sdk/go` and exposes the s
 The same project deploys to [omnibase.tech](https://omnibase.tech). Each branch is an isolated environment with its own database, auth, storage bucket, email sending, and Stripe connection.
 
 ```bash
-omnibase auth login <api-key>
-omnibase branch new --name staging
-omnibase sync all --env staging
-omnibase workers deploy --env staging
-omnibase domains add app.example.com
+omnibase auth login
+omnibase init my-app --template nextjs
+cd my-app
+omnibase branch new
+omnibase sync
 ```
+
+`omnibase init` creates a project (or lets you pick one) and `omnibase branch new` creates its `main` branch, waits until it's ready, and saves its URLs and service key to the gitignored `omnibase/.env.main`. After that, `omnibase branch new --name staging` adds more branches.
 
 `omnibase branch ensure <branch>` creates a branch if it doesn't exist and waits until it's ready, which makes per-PR preview environments a single step in CI. Projects, branches, deployments, logs, usage, and data are also managed from the [dashboard](https://dashboard.omnibase.tech).
 

@@ -71,7 +71,7 @@ export interface ManagedProjectPrompts {
 export const defaultManagedProjectPrompts: ManagedProjectPrompts = {
 	chooseProject: async (projects) =>
 		(await select({
-			message: "Select project for local Stripe:",
+			message: "Select a project:",
 			choices: [
 				...projects.map((project) => ({
 					name: project.slug
@@ -80,7 +80,7 @@ export const defaultManagedProjectPrompts: ManagedProjectPrompts = {
 					value: project.id,
 				})),
 				{
-					name: "Create new local project",
+					name: "Create a new project",
 					value: CREATE_LOCAL_PROJECT_CHOICE,
 				},
 			],
@@ -335,10 +335,10 @@ function defaultProjectName(projectRoot: string): string {
 	return name && name !== "." && name !== path.sep ? name : "local-project";
 }
 
-async function resolveManagedProject(
+export async function resolveManagedProject(
 	projectRoot: string,
 	client: ManagedHostingClient,
-	options: PrepareManagedLocalStripeOptions,
+	options: Pick<PrepareManagedLocalStripeOptions, "interactive" | "prompts">,
 ): Promise<{ project: ManagedProject; created: boolean }> {
 	const config = loadConfig(projectRoot);
 	if (config.project_id) {
@@ -375,7 +375,7 @@ async function resolveManagedProject(
 	try {
 		response = await client.post("/api/v1/projects/local", { name });
 	} catch (error) {
-		throw managedError("Creating local project", error);
+		throw managedError("Creating project", error);
 	}
 	const created = unwrapManagedHostingData<{ project_id?: string }>(
 		response.data,

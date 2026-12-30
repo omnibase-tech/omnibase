@@ -46,3 +46,11 @@ export async function handleCommandError(error: unknown): Promise<never> {
 	logger.fail(await extractApiError(error));
 	process.exit(1);
 }
+
+export function isPromptCancelled(error: unknown): boolean {
+	return (
+		error instanceof Error &&
+		(error.name === "ExitPromptError" ||
+			error.message.includes("User force closed"))
+	);
+}

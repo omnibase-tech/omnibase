@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { stripUnresolvedOidcProviders } from "./config";
+import { dropManagedAuthSecrets, stripUnresolvedOidcProviders } from "./config";
 
 test("stripUnresolvedOidcProviders drops providers with unresolved credentials", () => {
 	const payload = {
@@ -55,4 +55,17 @@ test("stripUnresolvedOidcProviders removes providers when none remain", () => {
 	expect("providers" in payload.auth.selfservice.methods.oidc.config).toBe(
 		false,
 	);
+});
+
+test("dropManagedAuthSecrets keeps the rest of the auth settings", () => {
+	const payload = {
+		auth: {
+			secrets: { cookie: ["{COOKIE_SECRET}"], cipher: ["{CIPHER_SECRET}"] },
+			session: { lifespan: "24h" },
+		},
+	};
+
+	dropManagedAuthSecrets(payload);
+
+	expect(payload).toEqual({ auth: { session: { lifespan: "24h" } } } as never);
 });

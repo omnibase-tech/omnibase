@@ -72,6 +72,8 @@ omnibase init my-app --template nextjs --yes
 omnibase init --template nextjs --ref main
 ```
 
+If you are logged in with `omnibase auth login`, `init` also creates a project, or lets you pick one you already have, and saves its ID as `project_id`. To run the project in the cloud, use `omnibase branch new` and then `omnibase sync`.
+
 Options:
 - `[dir]` — target directory (defaults to the current directory)
 - `--template <name>` — start from a template; `nextjs` is the Next.js SaaS starter with auth, onboarding/workspaces, members, projects, uploads, and billing
@@ -84,7 +86,7 @@ Interactive `init` also asks for the local Stripe mode and writes `[local.stripe
 The heart of your project is `omnibase/omnibase.toml`. It declares which apps to deploy, the auth settings, and which service versions to use:
 
 ```toml
-project_id = "..." # set when you create a cloud project
+project_id = "..." # set by omnibase init when you are logged in
 
 [[deployments]]
 name = "api"

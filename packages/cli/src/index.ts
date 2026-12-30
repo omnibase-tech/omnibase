@@ -25,6 +25,8 @@ import {
 	type OmnibaseConfig,
 	setLocalStripeMode,
 } from "./utils/config";
+import { type ConnectedProject, connectProject } from "./utils/connect-project";
+import { getActiveProfile } from "./utils/credentials";
 import {
 	type DockerComposeOptions,
 	getComposeFiles,
@@ -32,11 +34,17 @@ import {
 	runDockerComposeCommand,
 	validateComposeFiles,
 } from "./utils/docker";
+import { ensureEnvFilesIgnored } from "./utils/env-ignore";
 import {
 	findOmnibaseRoot,
 	loadLocalEnvironment,
 	localApiIsReady,
 } from "./utils/environment";
+import {
+	extractApiError,
+	handleCommandError,
+	isPromptCancelled,
+} from "./utils/errors";
 import { installTemplate, selectTemplate } from "./utils/init-templates";
 import { ensureLocalEnvFile, upsertLocalEnvFile } from "./utils/local-env";
 import {
@@ -106,6 +114,22 @@ async function pinTemplateVersions(targetDir: string): Promise<string> {
 	const toml = fs.readFileSync(tomlPath, "utf-8");
 	fs.writeFileSync(tomlPath, pinVersionsInToml(toml, { api: apiVersion }));
 	return apiVersion;
+}
+
+async function connectInitProject(
+	targetDir: string,
+	interactive: boolean,
+): Promise<ConnectedProject | null> {
+	try {
+		return await connectProject(targetDir, { interactive });
+	} catch (error) {
+		logger.warn(
+			isPromptCancelled(error)
+				? "Skipped connecting a project"
+				: `Could not connect a project: ${await extractApiError(error)}`,
+		);
+		return null;
+	}
 }
 
 async function scaffoldPermissions(
@@ -211,6 +235,10 @@ program
 			"`--stripe-self-managed` skips that prompt. Self-managed mode can prompt " +
 			"for Stripe test keys and saves them to `omnibase/.env.local` (leave blank " +
 			"to skip).\n\n" +
+			"If you are logged in (`omnibase auth login`), `init` also creates a " +
+			"project, or lets you pick one you already have, and saves its ID as " +
+			"`project_id` in `omnibase.toml`. A new project only exists for local " +
+			"development until you run `omnibase branch new`.\n\n" +
 			"The generated `omnibase.toml` pins `api` to the latest published " +
 			"version. Auth, permissions, PostgREST, and Postgres resolve from that " +
 			"API release's platform requirements, so new projects don't pick up " +
@@ -222,8 +250,8 @@ program
 			"omnibase init my-app --template nextjs --yes\n" +
 			"omnibase init --template nextjs --ref main\n" +
 			"```\n\n" +
-			"After: edit `omnibase/omnibase.toml`, add secrets to " +
-			"`omnibase/.env.local`, then run `omnibase start`.",
+			"After: run `omnibase start` to work locally, or `omnibase branch new` " +
+			"and `omnibase sync` to run it in the cloud.",
 	)
 	.option("--template <name>", "Template to start from")
 	.option("--yes", "Accept defaults for non-interactive runs")
@@ -283,15 +311,20 @@ program
 			logger.start("Initializing omnibase project...");
 			if (selection) {
 				logger.update(`Downloading ${selection.name} template...`);
-				await installTemplate({
-					name: selection.name,
-					targetDir: currentDir,
-					ref: selection.ref,
-				});
+				try {
+					await installTemplate({
+						name: selection.name,
+						targetDir: currentDir,
+						ref: selection.ref,
+					});
+				} catch (error) {
+					await handleCommandError(error);
+				}
 			} else {
 				createTemplateFiles(currentDir);
 			}
 			ensureLocalEnvFile(currentDir);
+			ensureEnvFilesIgnored(currentDir);
 			let stripeKeysSaved = false;
 			if (stripeMode) {
 				setLocalStripeMode(currentDir, stripeMode);
@@ -320,16 +353,25 @@ program
 					`Stripe keys not configured (${stripeKeyPlan.missing.join(", ")}); add them to omnibase/.env.local or when running 'omnibase start'`,
 				);
 			}
+			const connected = await connectInitProject(
+				currentDir,
+				interactive && !cmdOptions.yes,
+			);
+			if (connected) {
+				logger.succeed(
+					connected.created
+						? `Created project ${connected.project.name}`
+						: `Connected to project ${connected.project.name}`,
+				);
+			}
 			logger.newline();
-			logger.log("Next steps:");
-			logger.log(
-				"  1. Edit omnibase/omnibase.toml with your project configuration",
-			);
-			logger.log("  2. Add secrets to omnibase/.env.local");
-			logger.log(
-				"  3. Edit omnibase/stripe/example.config.json with your Stripe products",
-			);
-			logger.log("  4. Run 'omnibase start' to begin development");
+			logger.log("To run it locally:");
+			logger.log("  omnibase start");
+			logger.newline();
+			logger.log("To run it in the cloud:");
+			if (!getActiveProfile()) logger.log("  omnibase auth login");
+			logger.log("  omnibase branch new");
+			logger.log("  omnibase sync");
 		},
 	);
 

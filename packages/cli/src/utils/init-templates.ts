@@ -126,7 +126,11 @@ export async function fetchTemplates(
 			},
 		);
 		if (!res.ok) {
-			throw new Error(`Failed to list templates (${res.status})`);
+			throw new Error(
+				res.status === 403 || res.status === 429
+					? "GitHub is limiting template lookups from your network. Try again later, or pass --ref main to skip the lookup."
+					: `Failed to list templates (${res.status})`,
+			);
 		}
 		const pageRefs = (await res.json()) as Array<{ ref?: string }>;
 		refs.push(...pageRefs);
