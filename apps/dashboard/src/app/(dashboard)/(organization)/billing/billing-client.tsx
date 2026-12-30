@@ -143,7 +143,7 @@ function CancelDialog({
 					<DialogTitle>Move to the Free plan?</DialogTitle>
 					<DialogDescription>
 						You will get one last invoice for usage so far. The Free plan
-						includes 2 branches in total and stops when its limits are reached.
+						includes 1 branch and stops when its limits are reached.
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
@@ -310,7 +310,7 @@ export function BillingClient() {
 					<CardDescription>
 						{onPayg
 							? "No monthly fee. Projects and branches are billed by the hour, plus any usage above the included amounts."
-							: `$0. Up to ${plan.branch_limit} branches in total: two projects, or one project with two branches.`}
+							: `$0. Includes ${plan.branch_limit} ${plan.branch_limit === 1 ? "branch" : "branches"}.`}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="flex flex-wrap items-center justify-between gap-4">
