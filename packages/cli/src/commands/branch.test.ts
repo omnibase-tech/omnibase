@@ -8,6 +8,7 @@ import {
 	isGoneBranchStatus,
 	isListedCloudBranch,
 	pickLiveBranch,
+	postgresIdForSize,
 } from "./branch";
 
 test("unwrapManagedHostingData accepts wrapped and raw responses", () => {
@@ -24,6 +25,12 @@ const branches = [
 	{ id: "2", name: "pr-1", slug: "def", status: "active" },
 	{ id: "3", name: "pr-2", slug: "ghi", status: "provisioning" },
 ];
+
+test("sizes map to their database size", () => {
+	expect(postgresIdForSize("shared")).toBe("postgres_shared");
+	expect(postgresIdForSize("dedicated_s")).toBe("postgres_dedicated_s");
+	expect(postgresIdForSize("Scale-M")).toBe("postgres_scale_m");
+});
 
 describe("branch selection", () => {
 	test("deleted and deleting branches are gone", () => {

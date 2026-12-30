@@ -13,75 +13,24 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
 	type BillingOverview,
-	type ComputeRate,
 	FREE_PLAN_ID,
 	formatHourlyRate,
 	ManagedHostingError,
 	managedHostingRequest,
 } from "@/lib/billing";
 import formatPrice from "@/lib/currency";
+import {
+	isPaidPlan,
+	loadPlans,
+	type Plan,
+	planPriceLabel,
+	sizeRate,
+} from "@/lib/plans";
 import { cn } from "@/lib/utils";
+import { SizePicker } from "./size-picker";
 import { CheckboxCard } from "./ui/checkbox-card";
 import { RadioChoiceCard } from "./ui/radio-choice-card";
 import { RadioGroup } from "./ui/radio-group";
-
-type Feature = {
-	feature_name: string;
-	value: string;
-};
-
-type Price = {
-	id: string;
-	amount: number;
-	currency: string;
-	interval: string;
-};
-
-type Region = {
-	id: string;
-	name: string;
-	country: string;
-	continent: string;
-	vultr?: { active: boolean; orderable: boolean };
-	contabo?: { active: boolean; orderable: boolean };
-};
-
-// Mirrors the Go `Postgres` struct.
-type PlanOption = {
-	id: string;
-	name: string;
-	description: string;
-	included: boolean;
-	prices: Price[];
-};
-
-type AvailabilityOption = {
-	name: string;
-	description: string;
-	included: boolean;
-	prices: Price[];
-};
-
-// Mirrors the Go `Tier` struct returned by /api/v1/projects/plans.
-type Plan = {
-	id: string;
-	name: string;
-	display_name: string;
-	description: string;
-	features: Feature[];
-	features_summary: string;
-	postgres: PlanOption[];
-	availability: AvailabilityOption[];
-	prices: Price[];
-	provider: string;
-	regions: Region[];
-	rate: ComputeRate | null;
-};
-
-type PlansResponse = {
-	tiers: Plan[];
-	branch_rate: ComputeRate;
-};
 
 type FormData = {
 	branch_name: string;
@@ -124,49 +73,6 @@ function SummaryRow({
 	);
 }
 
-function RateLabel({ rate }: { rate: ComputeRate }) {
-	return (
-		<span className="text-sm">{formatPrice(rate.monthly_cents)} / month</span>
-	);
-}
-
-interface OptionGroupProps {
-	idPrefix: string;
-	options: PlanOption[];
-	value: string;
-	onChange: (id: string) => void;
-}
-
-function OptionGroup({ idPrefix, options, value, onChange }: OptionGroupProps) {
-	return (
-		<RadioGroup
-			value={value}
-			onValueChange={onChange}
-			className="flex flex-col gap-2"
-		>
-			{options.map((option) => (
-				<RadioChoiceCard
-					key={option.id}
-					id={`${idPrefix}-${option.id}`}
-					value={option.id}
-					title={
-						<div className="flex justify-between w-full">
-							<span className="text-sm">{option.name}</span>
-							{option.included && <span className="text-sm">Included</span>}
-						</div>
-					}
-				>
-					<div className="flex flex-col gap-1">
-						<span className="text-xs text-muted-foreground">
-							{option.description}
-						</span>
-					</div>
-				</RadioChoiceCard>
-			))}
-		</RadioGroup>
-	);
-}
-
 function defaultPostgres(plan: Plan): string {
 	return (
 		plan.postgres.find((o) => o.included)?.id ?? plan.postgres[0]?.id ?? ""
@@ -184,7 +90,6 @@ export function ProvisioningForm({
 	const [loading, setLoading] = React.useState(true);
 	const [submitting, setSubmitting] = React.useState(false);
 	const [plans, setPlans] = React.useState<Plan[]>([]);
-	const [branchRate, setBranchRate] = React.useState<ComputeRate | null>(null);
 	const [billing, setBilling] = React.useState<BillingOverview | null>(null);
 	const [planLimit, setPlanLimit] = React.useState<string | null>(null);
 
@@ -220,19 +125,8 @@ export function ProvisioningForm({
 	React.useEffect(() => {
 		async function fetchPlans() {
 			try {
-				const data =
-					await managedHostingRequest<PlansResponse>("/projects/plans");
-
-				// Go serializes nil slices as null, so normalize them here.
-				const tiers = (data.tiers ?? []).map((t) => ({
-					...t,
-					features: t.features ?? [],
-					postgres: t.postgres ?? [],
-					availability: t.availability ?? [],
-					regions: t.regions ?? [],
-				}));
-				setPlans(tiers);
-				setBranchRate(data.branch_rate);
+				const data = await loadPlans();
+				setPlans(data.tiers);
 			} catch (e) {
 				toast.error(
 					`Failed to load plans${e instanceof Error ? `: ${e.message}` : ""}`,
@@ -300,7 +194,9 @@ export function ProvisioningForm({
 		billing && onFreePlan
 			? Math.max(0, billing.plan.branch_limit - billing.branches_used)
 			: null;
-	const rate = isBranchMode ? branchRate : (selectedPlan?.rate ?? null);
+	const rate = sizeRate(selectedPlan, selectedPostgres);
+	const paidTier = isPaidPlan(selectedPlan?.id);
+	const needsUpgrade = onFreePlan && paidTier;
 
 	const selectPlan = (plan: Plan) => {
 		const region = plan.regions.some((r) => r.id === regionId)
@@ -316,7 +212,7 @@ export function ProvisioningForm({
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
-		if (!isBranchMode && !selectedPlan) return;
+		if (!selectedPlan) return;
 		setSubmitting(true);
 		setPlanLimit(null);
 
@@ -325,12 +221,15 @@ export function ProvisioningForm({
 				if (!projectId) throw new Error("Missing project id");
 				await managedHostingRequest("/project_branches", {
 					method: "POST",
-					body: { project_id: projectId, branch_name: formData.branch_name },
+					body: {
+						project_id: projectId,
+						branch_name: formData.branch_name,
+						postgres_id: postgresId,
+					},
 				});
 				toast.success("Branch creation initiated!");
 				router.push(`/projects/${projectId}/${formData.branch_name}/dashboard`);
 			} else {
-				if (!selectedPlan) return;
 				if (!name.trim()) {
 					throw new Error("Project name is required");
 				}
@@ -411,109 +310,112 @@ export function ProvisioningForm({
 					</div>
 				</div>
 
+				<div className="space-y-4">
+					<div className="flex items-center gap-2">
+						<Server className="h-5 w-5" />
+						<h3 className="text-base font-medium">Tier</h3>
+					</div>
+					<RadioGroup
+						value={tierId}
+						onValueChange={(planId) => {
+							const plan = plans.find((p) => p.id === planId);
+							if (plan) selectPlan(plan);
+						}}
+						className="grid grid-cols-1 md:grid-cols-2 gap-2"
+					>
+						{plans.map((plan) => (
+							<RadioChoiceCard
+								key={plan.id}
+								id={`plan-${plan.id}`}
+								value={plan.id}
+								title={
+									<div className="flex justify-between w-full">
+										<span className="text-sm">{plan.display_name}</span>
+										{(!onFreePlan || isPaidPlan(plan.id)) && (
+											<span className="text-sm">{planPriceLabel(plan)}</span>
+										)}
+									</div>
+								}
+							>
+								<span className="text-xs text-muted-foreground mt-1">
+									{plan.features_summary}
+								</span>
+							</RadioChoiceCard>
+						))}
+					</RadioGroup>
+				</div>
+
 				{!isBranchMode && (
-					<>
-						<div className="space-y-4">
-							<div className="flex items-center gap-2">
-								<Server className="h-5 w-5" />
-								<h3 className="text-base font-medium">Tier</h3>
-							</div>
-							<RadioGroup
-								value={tierId}
-								onValueChange={(planId) => {
-									const plan = plans.find((p) => p.id === planId);
-									if (plan) selectPlan(plan);
-								}}
-								className="grid grid-cols-1 md:grid-cols-2 gap-2"
-							>
-								{plans.map((plan) => (
-									<RadioChoiceCard
-										key={plan.id}
-										id={`plan-${plan.id}`}
-										value={plan.id}
-										title={
-											<div className="flex justify-between w-full">
-												<span className="text-sm">{plan.display_name}</span>
-												{plan.rate && !onFreePlan && (
-													<RateLabel rate={plan.rate} />
-												)}
-											</div>
-										}
-									>
-										<span className="text-xs text-muted-foreground mt-1">
-											{plan.features_summary}
-										</span>
-									</RadioChoiceCard>
-								))}
-							</RadioGroup>
+					<div className="space-y-2">
+						<div className="flex items-center gap-2">
+							<Globe className="h-5 w-5" />
+							<h3 className="text-base font-medium">Region</h3>
 						</div>
 
-						{/* REGION */}
-						<div className="space-y-2">
-							<div className="flex items-center gap-2">
-								<Globe className="h-5 w-5" />
-								<h3 className="text-base font-medium">Region</h3>
-							</div>
+						<RadioGroup
+							value={regionId}
+							onValueChange={(value) => setQuery({ region: value || null })}
+							className="grid grid-cols-1 md:grid-cols-2 gap-2"
+						>
+							{availableRegions.map((region) => (
+								<RadioChoiceCard
+									key={region.id}
+									id={region.id}
+									title={region.name}
+									description={region.country}
+								/>
+							))}
+						</RadioGroup>
+					</div>
+				)}
 
-							<RadioGroup
-								value={regionId}
-								onValueChange={(value) => setQuery({ region: value || null })}
-								className="grid grid-cols-1 md:grid-cols-2 gap-2"
-							>
-								{availableRegions.map((region) => (
-									<RadioChoiceCard
-										key={region.id}
-										id={region.id}
-										title={region.name}
-										description={region.country}
-									/>
-								))}
-							</RadioGroup>
+				{postgresOptions.length > 0 && (
+					<div className="space-y-2">
+						<div className="flex items-center gap-2">
+							<Database className="h-5 w-5" />
+							<h3 className="text-base font-medium">
+								{paidTier ? "Size" : "Postgres"}
+							</h3>
 						</div>
 
-						{/* POSTGRES */}
-						{postgresOptions.length > 0 && (
-							<div className="space-y-2">
-								<div className="flex items-center gap-2">
-									<Database className="h-5 w-5" />
-									<h3 className="text-base font-medium">Postgres</h3>
-								</div>
-
-								<OptionGroup
-									idPrefix="postgres"
-									options={postgresOptions}
-									value={postgresId}
-									onChange={(id) => setQuery({ postgres: id || null })}
-								/>
-							</div>
+						<SizePicker
+							idPrefix="postgres"
+							sizes={postgresOptions}
+							showPrices={paidTier}
+							value={postgresId}
+							onChange={(id) => setQuery({ postgres: id || null })}
+						/>
+						{paidTier && (
+							<p className="text-xs text-muted-foreground">
+								The disk grows by itself as your database fills up.
+							</p>
 						)}
+					</div>
+				)}
 
-						{/* AVAILABILITY */}
-						{(selectedPlan?.availability?.length ?? 0) > 0 && (
-							<div className="space-y-2">
-								<div className="flex items-center gap-2">
-									<ShieldCheck className="h-5 w-5" />
-									<h3 className="text-base font-medium">Availability</h3>
+				{!isBranchMode && (selectedPlan?.availability?.length ?? 0) > 0 && (
+					<div className="space-y-2">
+						<div className="flex items-center gap-2">
+							<ShieldCheck className="h-5 w-5" />
+							<h3 className="text-base font-medium">Availability</h3>
+						</div>
+
+						<CheckboxCard
+							size="md"
+							id="availability-coming-soon"
+							title={
+								<div className="flex justify-between w-full">
+									<span className="text-sm">High availability</span>
+									<span className="text-xs text-muted-foreground">
+										Coming soon
+									</span>
 								</div>
-
-								<CheckboxCard
-									size="md"
-									id="availability-coming-soon"
-									title={
-										<div className="flex justify-between w-full">
-											<span className="text-sm">High availability</span>
-											<span className="text-xs text-muted-foreground">
-												Coming soon
-											</span>
-										</div>
-									}
-									description="Managed failover and automatic recovery are not available yet."
-									checked={availabilitySelected}
-									disabled
-								/>
-							</div>
-						)}
-					</>
+							}
+							description="Managed failover and automatic recovery are not available yet."
+							checked={availabilitySelected}
+							disabled
+						/>
+					</div>
 				)}
 			</div>
 			{/* Summary */}
@@ -531,27 +433,25 @@ export function ProvisioningForm({
 
 						<div className="flex flex-col gap-2">
 							<SummaryRow label="Plan" value={billing?.plan.name ?? "-"} />
+							<SummaryRow
+								label="Tier"
+								value={selectedPlan?.display_name ?? "-"}
+							/>
 							{!isBranchMode && (
-								<>
-									<SummaryRow
-										label="Tier"
-										value={selectedPlan?.display_name ?? "-"}
-									/>
-									<SummaryRow
-										label="Region"
-										value={
-											selectedRegion
-												? `${selectedRegion.name}, ${selectedRegion.country}`
-												: "-"
-										}
-									/>
-									{postgresOptions.length > 0 && (
-										<SummaryRow
-											label="Postgres"
-											value={selectedPostgres?.name ?? "-"}
-										/>
-									)}
-								</>
+								<SummaryRow
+									label="Region"
+									value={
+										selectedRegion
+											? `${selectedRegion.name}, ${selectedRegion.country}`
+											: "-"
+									}
+								/>
+							)}
+							{postgresOptions.length > 0 && (
+								<SummaryRow
+									label={paidTier ? "Size" : "Postgres"}
+									value={selectedPostgres?.name ?? "-"}
+								/>
 							)}
 							{branchesLeft !== null && (
 								<SummaryRow
@@ -564,7 +464,7 @@ export function ProvisioningForm({
 
 						<div className="flex items-start justify-between">
 							<span className="text-sm">Cost</span>
-							{onFreePlan ? (
+							{onFreePlan && !paidTier ? (
 								<span className="text-sm font-medium">Free</span>
 							) : (
 								<div className="flex flex-col items-end">
@@ -581,11 +481,14 @@ export function ProvisioningForm({
 								</div>
 							)}
 						</div>
-						{(planLimit || branchesLeft === 0) && (
+						{(planLimit || needsUpgrade || branchesLeft === 0) && (
 							<Alert>
 								<AlertTitle>Upgrade to continue</AlertTitle>
 								<AlertDescription>
 									{planLimit ??
+										(needsUpgrade
+											? `${selectedPlan?.display_name} needs the pay as you go plan.`
+											: null) ??
 										`The Free plan includes ${billing?.plan.branch_limit} branches in total, and you are using all of them.`}{" "}
 									<Link href="/billing">Go to billing</Link>
 								</AlertDescription>
@@ -596,7 +499,9 @@ export function ProvisioningForm({
 								type="submit"
 								disabled={
 									submitting ||
-									(!isBranchMode && (!tierId || !postgresId || !regionId))
+									needsUpgrade ||
+									!postgresId ||
+									(!isBranchMode && (!tierId || !regionId))
 								}
 								size="lg"
 								className="w-full"

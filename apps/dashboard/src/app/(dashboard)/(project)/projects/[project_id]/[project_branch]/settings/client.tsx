@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import type { Project } from "../dashboard/project-provisioning-dashboard";
 import { ApiKeysCard } from "./api-keys-card";
+import { SizeCard } from "./size-card";
 
 interface SettingsClientProps {
 	project: Project;
@@ -82,6 +83,8 @@ export function SettingsClient({ project }: SettingsClientProps) {
 
 				{/* API Keys */}
 				<ApiKeysCard project={project} />
+
+				<SizeCard branchId={project.id} sizeId={project.postgres_id} />
 
 				{/* Danger Zone */}
 				<Card>
