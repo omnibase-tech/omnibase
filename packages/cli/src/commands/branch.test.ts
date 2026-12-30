@@ -27,7 +27,7 @@ const branches = [
 ];
 
 test("sizes map to their database size", () => {
-	expect(postgresIdForSize("shared")).toBe("postgres_shared");
+	expect(postgresIdForSize("lite")).toBe("postgres_lite");
 	expect(postgresIdForSize("dedicated_s")).toBe("postgres_dedicated_s");
 	expect(postgresIdForSize("Scale-M")).toBe("postgres_scale_m");
 });
@@ -142,9 +142,9 @@ describe("buildBranchEnv", () => {
 describe("branch plan resolution", () => {
 	const plans = [
 		{
-			id: "shared_tier",
-			display_name: "Shared",
-			postgres: [{ id: "postgres_shared", name: "Shared" }],
+			id: "lite_tier",
+			display_name: "Lite",
+			postgres: [{ id: "postgres_lite", name: "Lite" }],
 			regions: [{ id: "eu", name: "European Union" }],
 		},
 		{
@@ -170,6 +170,6 @@ describe("branch plan resolution", () => {
 		expect(findPostgresById(plan, "scaled_postgres_xl")?.id).toBe(
 			"scaled_postgres_xl",
 		);
-		expect(findPostgresById(plan, "postgres_shared")).toBeUndefined();
+		expect(findPostgresById(plan, "postgres_lite")).toBeUndefined();
 	});
 });

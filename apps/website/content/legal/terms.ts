@@ -1,4 +1,4 @@
-export const termsEffectiveDate = "20 December 2026";
+export const termsEffectiveDate = "30 December 2026";
 
 export const terms = `
 These Terms are an agreement between you and **Phoenix Solutions Group Pty Ltd** (ACN 687 521 473, ABN 32 687 521 473) trading as **Omnibase** ("Omnibase", "we", "us"). They cover your use of the Omnibase dashboard, managed hosting, APIs, CLI and SDKs (the "Service"). If you accept these Terms on behalf of an organization, you confirm you have authority to bind it, and "you" means that organization.
@@ -25,7 +25,7 @@ The open-source Omnibase software you run yourself is licensed under its reposit
 
 3.1 We may offer a free plan with usage limits.
 
-3.2 Free projects with no activity for **30 days** may be deleted. Before that, we email warnings at about 14, 21 and 29 days of inactivity. Deleted projects and their data cannot be recovered.
+3.2 Free projects with no activity for **14 days** may be deleted. Before that, we email warnings at about 7 and 13 days of inactivity. Deleted projects and their data cannot be recovered.
 
 ## 4. Fees and billing
 

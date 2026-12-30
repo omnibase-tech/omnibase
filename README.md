@@ -200,7 +200,7 @@ omnibase domains add app.example.com
 
 Each organization is on one plan, which covers all its projects:
 
-- **Free** — 2 branches in total: two projects, or one project with two branches. Usage has monthly limits and stops when they are reached.
+- **Free** — includes 1 branch. Usage has monthly limits and stops when they are reached.
 - **Pay as you go** — no monthly fee and no branch limit. Each branch is billed by the hour up to a monthly maximum, plus any usage above the included amounts.
 
 Creating a project doesn't go through checkout. Upgrade, see usage, open invoices, and move back to Free on the dashboard's **Billing** page.

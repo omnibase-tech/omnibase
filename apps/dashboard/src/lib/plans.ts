@@ -1,8 +1,8 @@
 import { type ComputeRate, managedHostingRequest } from "./billing";
 import formatPrice from "./currency";
 
-export const SHARED_PLAN_ID = "shared_tier";
-const SHARED_SIZE_ID = "postgres_shared";
+export const LITE_PLAN_ID = "lite_tier";
+const LITE_SIZE_ID = "postgres_lite";
 
 export type Region = {
 	id: string;
@@ -68,11 +68,11 @@ export async function loadPlans(): Promise<PlansResponse> {
 }
 
 export function isPaidSize(sizeId: string | null | undefined): boolean {
-	return Boolean(sizeId) && sizeId !== SHARED_SIZE_ID;
+	return Boolean(sizeId) && sizeId !== LITE_SIZE_ID;
 }
 
 export function isPaidPlan(planId: string | undefined): boolean {
-	return planId !== undefined && planId !== SHARED_PLAN_ID;
+	return planId !== undefined && planId !== LITE_PLAN_ID;
 }
 
 export function sizeRate(

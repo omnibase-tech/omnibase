@@ -589,7 +589,7 @@ export function addBranchCommands(program: Command): void {
 			"Provision a new branch (environment) for the project.\n\n" +
 				"The project ID comes from `--project-id` or the `project_id` in " +
 				"omnibase.toml, and is prompted for if neither is set.\n\n" +
-				"Branches run on Shared unless you pass `--size`. Scale and Dedicated " +
+				"Branches run on Lite unless you pass `--size`. Scale and Dedicated " +
 				"need the pay as you go plan.\n\n" +
 				"After: provisioning starts asynchronously. Once complete, use the " +
 				"branch with `--env <branch>` on other commands.\n\n" +
@@ -603,8 +603,8 @@ export function addBranchCommands(program: Command): void {
 		.option("--name <name>", "Branch name")
 		.option(
 			"--size <size>",
-			"Branch size: shared, scale_s, scale_m, scale_l, dedicated_s, dedicated_m, or dedicated_l",
-			"shared",
+			"Branch size: lite, scale_s, scale_m, scale_l, dedicated_s, dedicated_m, or dedicated_l",
+			"lite",
 		)
 		.action(async (cmdOptions) => {
 			try {
@@ -634,8 +634,8 @@ export function addBranchCommands(program: Command): void {
 		.option("--project-id <id>", "Project ID")
 		.option(
 			"--size <size>",
-			"Branch size: shared, scale_s, scale_m, scale_l, dedicated_s, dedicated_m, or dedicated_l",
-			"shared",
+			"Branch size: lite, scale_s, scale_m, scale_l, dedicated_s, dedicated_m, or dedicated_l",
+			"lite",
 		)
 		.option("--no-wait", "Return immediately after provisioning starts")
 		.option("--timeout <seconds>", "Provisioning timeout in seconds", "1800")

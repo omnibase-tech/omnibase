@@ -1,4 +1,4 @@
-export const privacyEffectiveDate = "20 December 2026";
+export const privacyEffectiveDate = "30 December 2026";
 
 export const privacy = `
 This policy explains how **Phoenix Solutions Group Pty Ltd** (ACN 687 521 473) trading as **Omnibase** ("Omnibase", "we", "us") handles personal data about people who visit omnibase.tech and people who sign up for and use the Omnibase dashboard and Service.
@@ -47,7 +47,7 @@ We may add analytics, such as Google Analytics, to understand how people use the
 ## 5. Retention
 
 - **Account data:** kept while your account is active and deleted when you delete your account.
-- **Projects:** deleted immediately when you delete them. Free projects are deleted after 30 days of inactivity, with warnings beforehand.
+- **Projects:** deleted immediately when you delete them. Free projects are deleted after 14 days of inactivity, with warnings beforehand.
 - **Application logs:** about 7 days. **Metrics:** about 90 days. **Database backups:** about 7 days.
 - **Billing records:** 5 years, as Australian tax law requires.
 

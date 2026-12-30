@@ -53,23 +53,21 @@ test("a tier shows its lowest price", () => {
 	expect(planPriceLabel(plan({ postgres: [size(7900), size(3900)] }))).toBe(
 		"From $39.00 / month",
 	);
-	expect(planPriceLabel(plan({ postgres: [size(1500)] }))).toBe(
-		"$15.00 / month",
-	);
+	expect(planPriceLabel(plan({ postgres: [size(500)] }))).toBe("$5.00 / month");
 });
 
 test("only Scale and Dedicated branches have a size to change", () => {
 	expect(isPaidSize("postgres_dedicated_s")).toBe(true);
-	expect(isPaidSize("postgres_shared")).toBe(false);
+	expect(isPaidSize("postgres_lite")).toBe(false);
 	expect(isPaidSize(null)).toBe(false);
 	expect(isPaidSize(undefined)).toBe(false);
 });
 
 test("sizes without a price use the tier's price", () => {
-	const shared = plan({ rate: rate(1500) });
+	const lite = plan({ rate: rate(500) });
 	const included = { ...size(0), rate: undefined };
-	expect(sizeRate(shared, included)?.monthly_cents).toBe(1500);
-	expect(sizeRate(shared, size(3900))?.monthly_cents).toBe(3900);
+	expect(sizeRate(lite, included)?.monthly_cents).toBe(500);
+	expect(sizeRate(lite, size(3900))?.monthly_cents).toBe(3900);
 });
 
 test("a size lists what it includes", () => {
