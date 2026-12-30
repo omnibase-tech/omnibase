@@ -34,7 +34,7 @@ const plans = [
 		description:
 			"Managed hosting for trying things out. Usage stops at the limit, so you never get a bill.",
 		features: [
-			"2 branches: two projects, or one with a second branch",
+			"1 project with 1 branch",
 			"50k worker requests and 1 GB of storage a month",
 			"100 emails a month",
 			"Community support on Discord",
@@ -51,10 +51,10 @@ const plans = [
 		description:
 			"No monthly fee. Branches are billed by the hour, so you only pay for what you run.",
 		features: [
-			"Every branch $0.0223 an hour, $15 a month at most",
+			"Lite branches $0.0074 an hour, $5 a month at most",
 			"Each project comes with a main branch, and extra branches cost the same",
 			"250k worker requests, 5 GB of storage and 1,000 emails included each month",
-			"Email support within 2 business days",
+			"Scale and Dedicated branches from $39 a month, with email support",
 		],
 		cta: "Get Started",
 		ctaHref: process.env.NEXT_PUBLIC_DASHBOARD_URL || "",
