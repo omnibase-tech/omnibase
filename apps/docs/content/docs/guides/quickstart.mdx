@@ -72,6 +72,19 @@ omnibase init my-app --template nextjs --yes
 omnibase init --template nextjs --ref main
 ```
 
+If you are logged in with `omnibase auth login`, `init` also creates a project, or lets you pick one you already have, and saves its ID as `project_id`. With `--yes` it creates a new one without asking. If you are logged out or the API can't be reached, `init` still finishes without a project.
+
+To run the project in the cloud:
+
+```bash
+omnibase branch new
+omnibase sync
+bun install
+omnibase workers deploy
+```
+
+The first cloud branch is always called `main`; after that, add more with `omnibase branch new --name staging`. The command waits until the branch is ready (`--no-wait` skips that) and saves its URLs and service key to the gitignored `omnibase/.env.main`, keeping any values you added.
+
 Options:
 - `[dir]` — target directory (defaults to the current directory)
 - `--template <name>` — start from a template; `nextjs` is the Next.js SaaS starter with auth, onboarding/workspaces, members, projects, uploads, and billing
@@ -84,15 +97,17 @@ Interactive `init` also asks for the local Stripe mode and writes `[local.stripe
 The heart of your project is `omnibase/omnibase.toml`. It declares which apps to deploy, the auth settings, and which service versions to use:
 
 ```toml
-project_id = "..." # set when you create a cloud project
+project_id = "..." # set by omnibase init when you are logged in
 
 [[deployments]]
-name = "api"
-path = "../apps/api"        # any dir with a wrangler.toml for workers deploy
+name = "web"
+path = "../apps/web"        # any dir with a wrangler.toml for workers deploy
+port = 3000
+auth = true                 # this app has your sign-in pages
 
 [auth.selfservice]
-default_browser_return_url = "http://127.0.0.1:3000"
-allowed_return_urls = ["http://127.0.0.1:3000", "http://localhost:3000"]
+default_browser_return_url = "{AUTH_WEBSITE_URL}"   # worked out from the app above
+allowed_return_urls = ["{AUTH_WEBSITE_URL}", "http://localhost:3000"]
 ```
 
 <Cards>

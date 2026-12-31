@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { createManagedHostingClient } from "../utils/api-client";
 import { authEnvFromConfig } from "../utils/auth-env";
+import { withAuthWebsiteUrl } from "../utils/auth-website";
 import {
 	assertValidVersions,
 	cloudConfigOf,
@@ -49,6 +50,11 @@ export function stripUnresolvedOidcProviders(
 	return dropped;
 }
 
+export function dropManagedAuthSecrets(payload: Record<string, unknown>): void {
+	const auth = payload.auth as Record<string, unknown> | undefined;
+	if (auth) delete auth.secrets;
+}
+
 export async function pushEnvConfig(envFlag?: string): Promise<void> {
 	const root = findOmnibaseRoot();
 	const env = await resolveEnvironment(envFlag);
@@ -80,7 +86,10 @@ export async function pushEnvConfig(envFlag?: string): Promise<void> {
 		);
 	}
 
-	const secrets = loadSecretsMap(root, env.name);
+	const secrets = withAuthWebsiteUrl(config, loadSecretsMap(root, env.name), {
+		envName: env.name,
+		apiUrl: env.omnibaseApiUrl,
+	});
 
 	const resolved = interpolateValue(config, secrets) as OmnibaseConfig;
 	if (resolved.versions) {
@@ -93,6 +102,7 @@ export async function pushEnvConfig(envFlag?: string): Promise<void> {
 			`Skipping OIDC provider(s) with unresolved credentials: ${droppedOidc.join(", ")}`,
 		);
 	}
+	dropManagedAuthSecrets(payload);
 	const auth = payload.auth as Record<string, unknown> | undefined;
 	delete payload.auth;
 	if (auth) {
@@ -180,6 +190,8 @@ export function addConfigCommands(program: Command): void {
 				"branch, interpolating `{VAR}` references first.\n\n" +
 				"Everything except `[local]`, `project_id`, and `deployments` is sent; " +
 				"managed hosting applies what it understands and reports the rest. " +
+				"`[auth.secrets]` is only for local development, because every cloud " +
+				"branch has its own. " +
 				"`[local]` stays on this machine — that is where Stripe lives, since " +
 				"managed hosting owns Stripe env via the Connect account it provisions " +
 				"per branch. `[versions]` keys are validated before push.\n\n" +

@@ -8,6 +8,7 @@ import {
 	isGoneBranchStatus,
 	isListedCloudBranch,
 	pickLiveBranch,
+	planNewBranch,
 	postgresIdForSize,
 } from "./branch";
 
@@ -51,6 +52,42 @@ describe("branch selection", () => {
 	});
 });
 
+describe("planNewBranch", () => {
+	const local = {
+		id: "l",
+		name: "local-abc",
+		status: "active",
+		type: "local",
+	};
+	const main = { id: "m", name: "main", status: "active", type: "deployed" };
+
+	test("the first cloud branch is main, even with a local branch", () => {
+		expect(planNewBranch([])).toEqual({ name: "main" });
+		expect(planNewBranch([local])).toEqual({ name: "main" });
+		expect(planNewBranch([local], "main")).toEqual({ name: "main" });
+	});
+
+	test("another name is refused until main exists", () => {
+		expect(() => planNewBranch([local], "staging")).toThrow(
+			"always called 'main'",
+		);
+	});
+
+	test("a main that is still starting is picked up again", () => {
+		const starting = { ...main, status: "provisioning" };
+		expect(planNewBranch([starting])).toEqual({
+			name: "main",
+			existing: starting,
+		});
+		expect(planNewBranch([starting], "staging")).toEqual({ name: "staging" });
+	});
+
+	test("once main exists the name is yours", () => {
+		expect(planNewBranch([main])).toEqual({ name: undefined });
+		expect(planNewBranch([main], "staging")).toEqual({ name: "staging" });
+	});
+});
+
 describe("listed cloud branches", () => {
 	test("only active non-local branches are listed", () => {
 		expect(
@@ -91,8 +128,8 @@ describe("buildBranchEnv", () => {
 			postgrestUrl: "https://my-project-abc.omnibase-projects.app/api/v1/rest",
 			serviceKey: "svc_key",
 			managedHostingUrl: "https://api.omnibase.tech",
-			workerDomain: "omnibase-workers.app",
 			cookieDomain: ".omnibase.tech",
+			websiteUrl: "https://my-project-abc-dashboard.omnibase-workers.app",
 		});
 
 		expect(env.OMNIBASE_API_URL).toBe(
@@ -111,22 +148,23 @@ describe("buildBranchEnv", () => {
 		expect(env.OMNIBASE_COOKIE_DOMAIN).toBe(".omnibase.tech");
 	});
 
-	test("derives the cookie domain from the worker domain", () => {
+	test("keeps the session cookie on the app's own address by default", () => {
 		const env = buildBranchEnv({
 			apiUrl: "https://my-project-abc.omnibase-projects.app",
 			serviceKey: "svc_key",
 			managedHostingUrl: "https://api.omnibase.tech",
+			websiteUrl: "https://my-project-abc-web.omnibase-workers.app",
 		});
 
-		expect(env.OMNIBASE_COOKIE_DOMAIN).toBe(".omnibase-workers.app");
+		expect(env.OMNIBASE_COOKIE_DOMAIN).toBe("");
 	});
 
-	test("an explicit dashboard URL overrides the derived worker URL", () => {
+	test("uses the website URL for every website setting", () => {
 		const env = buildBranchEnv({
 			apiUrl: "https://my-project-abc.omnibase-projects.app",
 			serviceKey: "svc_key",
 			managedHostingUrl: "https://api.omnibase.tech",
-			dashboardUrl: "https://dashboard.preview.example.com/",
+			websiteUrl: "https://dashboard.preview.example.com/",
 		});
 
 		expect(env.WEBSITE_URL).toBe("https://dashboard.preview.example.com");

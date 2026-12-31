@@ -8,6 +8,7 @@ import {
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { withAuthWebsiteUrl } from "./auth-website";
 import {
 	assertValidVersions,
 	interpolateValue,
@@ -201,7 +202,9 @@ export function buildEffectiveEnvFile(
 		? fs.readFileSync(envPath, "utf-8")
 		: "";
 
-	const secrets = loadSecretsMap(root, envName);
+	const secrets = withAuthWebsiteUrl(config, loadSecretsMap(root, envName), {
+		envName: envName || "local",
+	});
 	const resolved = interpolateValue(config, secrets) as OmnibaseConfig;
 	const derived = localEnvFromConfig(resolved, root);
 	const merged = { ...derived, ...envOverrides };

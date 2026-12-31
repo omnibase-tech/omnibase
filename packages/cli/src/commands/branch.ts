@@ -4,13 +4,20 @@ import { input } from "@inquirer/prompts";
 import axios from "axios";
 import type { Command } from "commander";
 import { createProfileClient } from "../utils/api-client";
-import { loadConfig } from "../utils/config";
+import {
+	assertAuthWebsite,
+	requireAuthWebsiteUrl,
+} from "../utils/auth-website";
+import { loadConfig, loadSecretsMap } from "../utils/config";
+import { connectProject } from "../utils/connect-project";
 import { getActiveProfile } from "../utils/credentials";
+import { ensureEnvFilesIgnored } from "../utils/env-ignore";
 import {
 	findOmnibaseRoot,
 	getAvailableEnvironments,
 } from "../utils/environment";
 import { formatHttpError, handleCommandError } from "../utils/errors";
+import { upsertEnvFile } from "../utils/local-env";
 import { logger } from "../utils/logger";
 
 interface BranchSummary {
@@ -29,6 +36,10 @@ interface BranchDetail extends BranchSummary {
 }
 
 type ProfileClient = ReturnType<typeof createProfileClient>;
+
+const MAIN_BRANCH_NAME = "main";
+
+const STARTING_BRANCH_STATUSES = new Set(["pending", "provisioning"]);
 
 const GONE_BRANCH_STATUSES = new Set(["deleted", "deleting"]);
 
@@ -83,8 +94,11 @@ function resolveProjectId(projectIdFlag?: string): string {
 async function listProjectBranches(
 	api: ProfileClient,
 	projectId: string,
+	options: { all?: boolean } = {},
 ): Promise<BranchSummary[]> {
-	const response = await api.get(`/api/v1/projects/${projectId}/branches`);
+	const response = await api.get(
+		`/api/v1/projects/${projectId}/branches${options.all ? "?all=true" : ""}`,
+	);
 	return Array.isArray(response.data) ? response.data : [];
 }
 
@@ -213,45 +227,74 @@ export interface BranchEnvInput {
 	serviceKey: string;
 	managedHostingUrl: string;
 	postgrestUrl?: string | null;
-	workerDomain?: string;
 	cookieDomain?: string;
-	dashboardUrl?: string;
+	websiteUrl: string;
 }
 
 export function buildBranchEnv(input: BranchEnvInput): Record<string, string> {
 	const apiUrl = input.apiUrl.replace(/\/+$/, "");
-	const hostname = new URL(apiUrl).hostname;
-	const composedSlug = hostname.split(".")[0];
-	if (!composedSlug) {
-		throw new Error(`Could not derive a branch slug from ${input.apiUrl}`);
-	}
-
-	const workerDomain = (input.workerDomain ?? "omnibase-workers.app").replace(
-		/^\.+/,
-		"",
-	);
-	const cookieDomain = input.cookieDomain ?? `.${workerDomain}`;
-	const dashboardUrl = (
-		input.dashboardUrl ?? `https://${composedSlug}-dashboard.${workerDomain}`
-	).replace(/\/+$/, "");
+	const websiteUrl = input.websiteUrl.replace(/\/+$/, "");
 	const postgrestUrl = (input.postgrestUrl ?? `${apiUrl}/api/v1/rest`).replace(
 		/\/+$/,
 		"",
 	);
 
 	return {
-		NEXT_PUBLIC_WEBSITE_URL: dashboardUrl,
-		WEBSITE_URL: dashboardUrl,
-		ALLOWED_RETURN_URLS: dashboardUrl,
-		NEXT_PUBLIC_OMNIBASE_WORKER_URL: dashboardUrl,
+		NEXT_PUBLIC_WEBSITE_URL: websiteUrl,
+		WEBSITE_URL: websiteUrl,
+		ALLOWED_RETURN_URLS: websiteUrl,
+		NEXT_PUBLIC_OMNIBASE_WORKER_URL: websiteUrl,
 		OMNIBASE_API_URL: apiUrl,
 		NEXT_PUBLIC_OMNIBASE_API_URL: apiUrl,
 		OMNIBASE_POSTGREST_URL: postgrestUrl,
 		OMNIBASE_SERVICE_KEY: input.serviceKey,
 		MANAGED_HOSTING_API_URL: input.managedHostingUrl,
 		NEXT_PUBLIC_MANAGED_HOSTING_API_URL: input.managedHostingUrl,
-		OMNIBASE_COOKIE_DOMAIN: cookieDomain,
+		OMNIBASE_COOKIE_DOMAIN: input.cookieDomain ?? "",
 	};
+}
+
+async function resolveBranchEnv(
+	api: ProfileClient,
+	detail: BranchDetail,
+	options: {
+		workerDomain?: string;
+		cookieDomain?: string;
+		dashboardUrl?: string;
+	} = {},
+): Promise<Record<string, string>> {
+	if (!detail.api_url) {
+		throw new Error(`Branch '${detail.name}' has no API URL yet`);
+	}
+	const serviceKey = await getApiServiceKey(api, detail.id);
+	const profile = getActiveProfile();
+	const managedHostingUrl =
+		profile?.managed_hosting_url ?? process.env.MANAGED_HOSTING_API_URL;
+	if (!managedHostingUrl) {
+		throw new Error(
+			"No managed hosting URL configured. Run 'omnibase auth login' or set MANAGED_HOSTING_API_URL.",
+		);
+	}
+
+	const root = findOmnibaseRoot();
+	const workerDomain =
+		options.workerDomain ?? process.env.OMNIBASE_WORKER_DOMAIN;
+	const websiteUrl =
+		options.dashboardUrl ??
+		requireAuthWebsiteUrl(loadConfig(root), loadSecretsMap(root, detail.name), {
+			envName: detail.name,
+			apiUrl: detail.api_url,
+			workerDomain,
+		});
+
+	return buildBranchEnv({
+		apiUrl: detail.api_url,
+		postgrestUrl: detail.postgrest_url,
+		serviceKey,
+		managedHostingUrl,
+		cookieDomain: options.cookieDomain ?? process.env.OMNIBASE_COOKIE_DOMAIN,
+		websiteUrl,
+	});
 }
 
 type ManagedPlanPostgres = {
@@ -292,45 +335,126 @@ export function postgresIdForSize(size: string): string {
 	return `postgres_${size.toLowerCase().replace(/-/g, "_")}`;
 }
 
+export interface NewBranchPlan {
+	name?: string;
+	existing?: BranchSummary;
+}
+
+export function planNewBranch(
+	branches: BranchSummary[],
+	requested?: string,
+): NewBranchPlan {
+	const cloud = branches.filter((branch) => branch.type !== "local");
+	const main = findLiveBranchByName(cloud, MAIN_BRANCH_NAME);
+	if (!main) {
+		if (requested && requested !== MAIN_BRANCH_NAME) {
+			throw new Error(
+				`This project has no cloud branch yet, and the first one is always called '${MAIN_BRANCH_NAME}'. ` +
+					`Run 'omnibase branch new' first, then create '${requested}'.`,
+			);
+		}
+		return { name: MAIN_BRANCH_NAME };
+	}
+	if (
+		STARTING_BRANCH_STATUSES.has(main.status) &&
+		(!requested || requested === MAIN_BRANCH_NAME)
+	) {
+		return { name: MAIN_BRANCH_NAME, existing: main };
+	}
+	return { name: requested };
+}
+
+async function resolveNewBranchProject(
+	root: string,
+	projectIdFlag: string | undefined,
+	interactive: boolean,
+): Promise<string> {
+	if (projectIdFlag) return projectIdFlag;
+	const connected = await connectProject(root, { interactive });
+	if (!connected) {
+		throw new Error("Not logged in. Run 'omnibase auth login' first.");
+	}
+	if (connected.created) {
+		logger.succeed(`Created project ${connected.project.name}`);
+	}
+	return connected.project.id;
+}
+
 async function branchNew(options: {
 	projectId?: string;
 	name?: string;
 	size: string;
+	wait?: boolean;
+	timeout?: string;
+	healthTimeout?: string;
 }): Promise<void> {
 	const root = findOmnibaseRoot();
-	const config = loadConfig(root);
 	const api = createProfileClient();
+	const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+	const timeoutMs = parseSeconds(options.timeout, 1800) * 1000;
+	const healthTimeoutMs = parseSeconds(options.healthTimeout, 600) * 1000;
+	if (options.wait !== false) {
+		const envName = options.name ?? MAIN_BRANCH_NAME;
+		assertAuthWebsite(loadConfig(root), loadSecretsMap(root, envName), envName);
+	}
 
-	const projectId =
-		options.projectId ??
-		config.project_id ??
-		(await input({ message: "Project ID:" }));
+	const projectId = await resolveNewBranchProject(
+		root,
+		options.projectId,
+		interactive,
+	);
+	const plan = planNewBranch(
+		await listProjectBranches(api, projectId, { all: true }),
+		options.name,
+	);
+	if (!plan.name && !interactive) {
+		throw new Error("Pass a branch name with --name.");
+	}
 	const branchName =
-		options.name ?? (await input({ message: "Branch name:", default: "dev" }));
+		plan.name ?? (await input({ message: "Branch name:", default: "dev" }));
 
-	logger.start(`Creating branch '${branchName}'...`);
-
-	try {
+	let branchId = plan.existing?.id;
+	if (branchId) {
+		logger.info(`Branch '${branchName}' is already being created`);
+	} else {
+		logger.start(`Creating branch '${branchName}'...`);
 		const response = await api.post("/api/v1/project_branches", {
 			project_id: projectId,
 			branch_name: branchName,
 			postgres_id: postgresIdForSize(options.size),
 		});
-
-		const data = response.data;
-		logger.succeed(`Branch '${branchName}' provisioning started`);
-		logger.log(`   Branch ID: ${data.branch_id}`);
-		logger.log(`   Status: ${data.status}`);
-		logger.log("");
-		logger.log("Next steps:");
-		logger.log(
-			`   Use --env ${branchName} with any command once provisioning completes:`,
-		);
-		logger.log(`   omnibase workers deploy --env ${branchName}`);
-		logger.log(`   omnibase migrate push --env ${branchName}`);
-	} catch (error) {
-		throw new Error(formatHttpError(error));
+		const createdId: string = response.data.branch_id;
+		branchId = createdId;
+		logger.succeed(`Creating branch '${branchName}' (${createdId})`);
 	}
+
+	if (options.wait === false) {
+		logger.newline();
+		logger.log("Next steps, once it is ready:");
+		logger.log(
+			`  omnibase branch env ${branchName} --output omnibase/.env.${branchName}`,
+		);
+		logger.log("  omnibase sync");
+		return;
+	}
+
+	logger.info("Waiting for it to be ready. This can take a few minutes.");
+	const detail = await waitForBranchActive(api, branchId, timeoutMs, false);
+	if (!detail.api_url) {
+		throw new Error(`Branch ${detail.name} is active but has no API URL`);
+	}
+	await waitForBranchHealthy(detail.api_url, healthTimeoutMs, false);
+
+	const envPath = path.join(root, "omnibase", `.env.${detail.name}`);
+	ensureEnvFilesIgnored(root);
+	fs.mkdirSync(path.dirname(envPath), { recursive: true });
+	upsertEnvFile(envPath, await resolveBranchEnv(api, detail), { env: {} });
+	logger.succeed(`Saved its settings to ${path.relative(root, envPath)}`);
+
+	logger.newline();
+	logger.log("Next steps:");
+	logger.log("  omnibase sync");
+	logger.log("  omnibase workers deploy");
 }
 
 async function branchList(projectIdFlag?: string): Promise<void> {
@@ -493,25 +617,7 @@ async function branchEnv(
 		throw new Error(`Branch '${branchRef}' has no API URL yet`);
 	}
 
-	const serviceKey = await getApiServiceKey(api, branch.id);
-	const profile = getActiveProfile();
-	const managedHostingUrl =
-		profile?.managed_hosting_url ?? process.env.MANAGED_HOSTING_API_URL;
-	if (!managedHostingUrl) {
-		throw new Error(
-			"No managed hosting URL configured. Run 'omnibase auth login' or set MANAGED_HOSTING_API_URL.",
-		);
-	}
-
-	const env = buildBranchEnv({
-		apiUrl: detail.api_url,
-		postgrestUrl: detail.postgrest_url,
-		serviceKey,
-		managedHostingUrl,
-		workerDomain: options.workerDomain ?? process.env.OMNIBASE_WORKER_DOMAIN,
-		cookieDomain: options.cookieDomain ?? process.env.OMNIBASE_COOKIE_DOMAIN,
-		dashboardUrl: options.dashboardUrl,
-	});
+	const env = await resolveBranchEnv(api, detail, options);
 	const content = `${Object.entries(env)
 		.map(([key, value]) => `${key}=${value}`)
 		.join("\n")}\n`;
@@ -588,12 +694,19 @@ export function addBranchCommands(program: Command): void {
 		.description(
 			"Provision a new branch (environment) for the project.\n\n" +
 				"The project ID comes from `--project-id` or the `project_id` in " +
-				"omnibase.toml, and is prompted for if neither is set.\n\n" +
+				"omnibase.toml. If neither is set, you can create a project or pick one " +
+				"you already have.\n\n" +
+				"A project's first cloud branch is always called `main`, so `--name` " +
+				"isn't needed for it.\n\n" +
 				"Branches run on Lite unless you pass `--size`. Scale and Dedicated " +
 				"need the pay as you go plan.\n\n" +
-				"After: provisioning starts asynchronously. Once complete, use the " +
-				"branch with `--env <branch>` on other commands.\n\n" +
+				"The command waits until the branch is ready, then saves its URLs and " +
+				"service key to the gitignored `omnibase/.env.<branch>` file. Use " +
+				"`--no-wait` to return as soon as it starts.\n\n" +
+				"After: run `omnibase sync`, and use `--env <branch>` to choose the " +
+				"branch on other commands.\n\n" +
 				"```bash\n" +
+				"omnibase branch new\n" +
 				"omnibase branch new --name staging\n" +
 				"omnibase branch new --project-id proj_123 --name dev\n" +
 				"omnibase branch new --name staging --size dedicated_s\n" +
@@ -605,6 +718,13 @@ export function addBranchCommands(program: Command): void {
 			"--size <size>",
 			"Branch size: lite, scale_s, scale_m, scale_l, dedicated_s, dedicated_m, or dedicated_l",
 			"lite",
+		)
+		.option("--no-wait", "Return immediately after provisioning starts")
+		.option("--timeout <seconds>", "Provisioning timeout in seconds", "1800")
+		.option(
+			"--health-timeout <seconds>",
+			"Health check timeout in seconds",
+			"600",
 		)
 		.action(async (cmdOptions) => {
 			try {
@@ -657,8 +777,10 @@ export function addBranchCommands(program: Command): void {
 		.command("env <branch>")
 		.summary("Export branch URLs and keys as environment variables")
 		.description(
-			"Resolve a branch's API URL, PostgREST URL, service key, and dashboard " +
-				"worker URL, then write them as dotenv content.\n\n" +
+			"Resolve a branch's API URL, PostgREST URL, service key, and website " +
+				"URL, then write them as dotenv content. The website URL comes from " +
+				"`AUTH_WEBSITE_URL` if you set it, or from the `[[deployments]]` entry " +
+				"with `auth = true`. `--dashboard-url` overrides both.\n\n" +
 				"Use `--output` to write a gitignored `omnibase/.env.<branch>` file " +
 				"before `omnibase sync` or `omnibase workers deploy`.\n\n" +
 				"```bash\n" +
@@ -672,7 +794,10 @@ export function addBranchCommands(program: Command): void {
 			"Workers domain",
 			"omnibase-workers.app",
 		)
-		.option("--cookie-domain <domain>", "Cookie domain")
+		.option(
+			"--cookie-domain <domain>",
+			"Share the session cookie with every subdomain of a domain you own",
+		)
 		.option("--dashboard-url <url>", "Override the dashboard URL")
 		.option("--output <path>", "Write dotenv output to a file")
 		.action(async (branchRef, cmdOptions) => {
