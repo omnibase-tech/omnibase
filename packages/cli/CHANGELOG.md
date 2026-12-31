@@ -1,3 +1,10 @@
+## [0.18.2](https://github.com/omnibase-tech/omnibase/compare/cli-v0.18.1...cli-v0.18.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **cli:** stop init failing when GitHub limits lookups ([#364](https://github.com/omnibase-tech/omnibase/issues/364)) ([b8c1de1](https://github.com/omnibase-tech/omnibase/commit/b8c1de1774792d89bfd41f8a0f25e72419047ed7))
+
 ## [0.18.1](https://github.com/omnibase-tech/omnibase/compare/cli-v0.18.0...cli-v0.18.1) (2026-12-31)
 
 
