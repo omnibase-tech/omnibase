@@ -11,6 +11,9 @@ import {
 	resolveEffectiveVersions,
 } from "./platform-requirements";
 
+const gitRefs = (tags: string[]) =>
+	tags.map((tag) => `003e${"0".repeat(40)} refs/tags/${tag}`).join("\n");
+
 describe("resolveEffectiveVersions", () => {
 	test("uses the API requirements when the user only pins api", () => {
 		expect(
@@ -112,25 +115,14 @@ describe("fetchLatestApiVersion", () => {
 	test("picks the newest api tag", async () => {
 		const fakeFetch = async () =>
 			new Response(
-				JSON.stringify([
-					{ ref: "refs/tags/api-v0.10.0" },
-					{ ref: "refs/tags/api-v0.25.2" },
-					{ ref: "refs/tags/api-v0.25.1" },
-					{ ref: "refs/tags/cli-v9.9.9" },
-				]),
+				gitRefs(["api-v0.10.0", "api-v0.25.2", "api-v0.25.1", "cli-v9.9.9"]),
 			);
 		expect(await fetchLatestApiVersion(fakeFetch)).toBe("0.25.2");
 	});
 
 	test("ignores non-semver api tags", async () => {
 		const fakeFetch = async () =>
-			new Response(
-				JSON.stringify([
-					{ ref: "refs/tags/api-vlatest" },
-					{ ref: "refs/tags/api-v0.1.0-rc.1" },
-					{ ref: "refs/tags/api-v0.1.0" },
-				]),
-			);
+			new Response(gitRefs(["api-vlatest", "api-v0.1.0-rc.1", "api-v0.1.0"]));
 		expect(await fetchLatestApiVersion(fakeFetch)).toBe("0.1.0");
 	});
 
@@ -156,8 +148,7 @@ describe("resolveApiVersion", () => {
 	});
 
 	test("resolves latest to the newest api tag", async () => {
-		const fakeFetch = async () =>
-			new Response(JSON.stringify([{ ref: "refs/tags/api-v0.25.2" }]));
+		const fakeFetch = async () => new Response(gitRefs(["api-v0.25.2"]));
 		expect(await resolveApiVersion("latest", fakeFetch)).toBe("0.25.2");
 	});
 

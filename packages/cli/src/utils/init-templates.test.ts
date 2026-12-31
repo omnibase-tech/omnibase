@@ -19,6 +19,9 @@ import {
 	selectTemplate,
 } from "./init-templates";
 
+const gitRefs = (tags: string[]) =>
+	tags.map((tag) => `003e${"0".repeat(40)} refs/tags/${tag}`).join("\n");
+
 describe("template tag parsing", () => {
 	test("parses template tags with hyphenated template names", () => {
 		expect(parseTemplateTag("template-next-js-v1.2.3")).toEqual({
@@ -57,12 +60,9 @@ describe("fetchTemplates", () => {
 		const requested: string[] = [];
 		const fakeFetch = async (url: string) => {
 			requested.push(url);
-			if (url.includes("/git/matching-refs/tags/template-")) {
+			if (url.includes("/info/refs")) {
 				return new Response(
-					JSON.stringify([
-						{ ref: "refs/tags/template-nextjs-v0.1.0" },
-						{ ref: "refs/tags/template-nextjs-v0.2.0" },
-					]),
+					gitRefs(["template-nextjs-v0.1.0", "template-nextjs-v0.2.0"]),
 				);
 			}
 			if (url.includes("raw.githubusercontent.com")) {
@@ -93,10 +93,8 @@ describe("fetchTemplates", () => {
 
 	test("falls back to formatted tag names when metadata is unavailable", async () => {
 		const fakeFetch = async (url: string) => {
-			if (url.includes("/git/matching-refs/")) {
-				return new Response(
-					JSON.stringify([{ ref: "refs/tags/template-next-js-v1.0.0" }]),
-				);
+			if (url.includes("/info/refs")) {
+				return new Response(gitRefs(["template-next-js-v1.0.0"]));
 			}
 			return new Response("missing", { status: 404 });
 		};
@@ -189,12 +187,9 @@ describe("downloadTemplateArchive", () => {
 	test("downloads the latest release asset for a template", async () => {
 		let archiveUrl = "";
 		const fakeFetch = async (url: string) => {
-			if (url.includes("/git/matching-refs/")) {
+			if (url.includes("/info/refs")) {
 				return new Response(
-					JSON.stringify([
-						{ ref: "refs/tags/template-nextjs-v0.9.0" },
-						{ ref: "refs/tags/template-nextjs-v0.10.0" },
-					]),
+					gitRefs(["template-nextjs-v0.9.0", "template-nextjs-v0.10.0"]),
 				);
 			}
 			if (url.includes("raw.githubusercontent.com")) {
@@ -236,7 +231,7 @@ describe("downloadTemplateArchive", () => {
 
 	test("errors for an unknown template", async () => {
 		const fakeFetch = async (url: string) => {
-			if (url.includes("/git/matching-refs/")) return new Response("[]");
+			if (url.includes("/info/refs")) return new Response("");
 			throw new Error("unexpected");
 		};
 		await expect(

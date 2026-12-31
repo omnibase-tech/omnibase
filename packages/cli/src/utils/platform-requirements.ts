@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { fetchGitTags } from "./git-tags";
 import { logger } from "./logger";
 import { latestSemverTag } from "./versions";
 
@@ -38,8 +39,7 @@ export interface ResolvedPlatform {
 
 export const GITHUB_REPO = "omnibase-tech/omnibase";
 export const PLATFORM_REQUIREMENTS_PATH = "apps/api/requirements/platform.json";
-const API_TAGS_PATH = "git/matching-refs/tags/api-v";
-const API_TAG = /^refs\/tags\/api-v(.+)$/;
+const API_TAG_PREFIX = "api-v";
 
 export const DEFAULT_PLATFORM_REQUIREMENTS: PlatformRequirements = {
 	services: {
@@ -62,19 +62,8 @@ export async function fetchLatestApiVersion(
 	fetchFn: typeof fetch = fetch,
 ): Promise<string | null> {
 	try {
-		const res = await fetchFn(
-			`https://api.github.com/repos/${GITHUB_REPO}/${API_TAGS_PATH}`,
-			{
-				headers: { Accept: "application/vnd.github+json" },
-				signal: AbortSignal.timeout(10_000),
-			},
-		);
-		if (!res.ok) return null;
-
-		const refs = (await res.json()) as Array<{ ref?: string }>;
-		const versions = refs
-			.map((entry) => API_TAG.exec(entry.ref ?? "")?.[1])
-			.filter((version): version is string => Boolean(version));
+		const tags = await fetchGitTags(GITHUB_REPO, API_TAG_PREFIX, fetchFn);
+		const versions = tags.map((tag) => tag.slice(API_TAG_PREFIX.length));
 		return latestSemverTag(versions);
 	} catch {
 		return null;

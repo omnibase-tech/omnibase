@@ -31,6 +31,8 @@ const API_PATHS = "/api/v1/permissions/requirements";
 const REPOSITORY = "omnibase-tech/omnibase";
 const PERMISSIONS_SOURCE = "apps/api/permissions";
 
+export const BASE_NAMESPACE_FILES = ["storage.ts", "tenants.ts", "types.ts"];
+
 type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
 export function permissionsDir(root: string): string {
@@ -47,41 +49,25 @@ export async function fetchBaseNamespaceFiles(
 	fetchFn: FetchFn = fetch,
 ): Promise<NamespaceFile[]> {
 	const ref = permissionsGitRef(apiVersion);
-	const listUrl = `https://api.github.com/repos/${REPOSITORY}/contents/${PERMISSIONS_SOURCE}?ref=${encodeURIComponent(ref)}`;
-
-	const listRes = await fetchFn(listUrl, {
-		headers: { Accept: "application/vnd.github+json" },
-		signal: AbortSignal.timeout(10_000),
-	});
-	if (!listRes.ok) {
-		throw new Error(`Failed to list permission namespaces (${listRes.status})`);
-	}
-
-	const entries = (await listRes.json()) as Array<{
-		name: string;
-		type: string;
-		download_url: string | null;
-	}>;
-	if (!Array.isArray(entries)) {
-		throw new Error("Permission namespace listing was not a directory");
-	}
-
-	const files = entries.filter(
-		(entry) => entry.type === "file" && entry.name.endsWith(".ts"),
-	);
-
-	return Promise.all(
-		files.map(async (entry) => {
-			const url =
-				entry.download_url ??
-				`https://raw.githubusercontent.com/${REPOSITORY}/${ref}/${PERMISSIONS_SOURCE}/${entry.name}`;
-			const res = await fetchFn(url, { signal: AbortSignal.timeout(10_000) });
+	const files = await Promise.all(
+		BASE_NAMESPACE_FILES.map(async (name) => {
+			const res = await fetchFn(
+				`https://raw.githubusercontent.com/${REPOSITORY}/${ref}/${PERMISSIONS_SOURCE}/${name}`,
+				{ signal: AbortSignal.timeout(10_000) },
+			);
+			if (res.status === 404) return null;
 			if (!res.ok) {
-				throw new Error(`Failed to download ${entry.name} (${res.status})`);
+				throw new Error(`Failed to download ${name} (${res.status})`);
 			}
-			return { name: entry.name, contents: await res.text() };
+			return { name, contents: await res.text() };
 		}),
 	);
+
+	const found = files.filter((file) => file !== null);
+	if (found.length === 0) {
+		throw new Error(`No permission namespaces found for api ${apiVersion}`);
+	}
+	return found;
 }
 
 export async function fetchPermissionRequirements(
