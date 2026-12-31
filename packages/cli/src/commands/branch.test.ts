@@ -10,6 +10,7 @@ import {
 	findSize,
 	isGoneBranchStatus,
 	isListedCloudBranch,
+	moveProgress,
 	parseDiskMax,
 	pickLiveBranch,
 	planNewBranch,
@@ -238,6 +239,23 @@ describe("branch size and disk", () => {
 
 	test("an unknown size lists the real ones", () => {
 		expect(() => findSize(plans, "huge")).toThrow("scale_s");
+	});
+
+	test("a move is done once the branch has its new size", () => {
+		const target = "postgres_scale_s";
+		const lite = { postgres_id: "postgres_lite" };
+		expect(
+			moveProgress({ ...lite, moving_to_postgres_id: target }, target),
+		).toBe("moving");
+		expect(
+			moveProgress(
+				{ postgres_id: target, moving_to_postgres_id: target },
+				target,
+			),
+		).toBe("done");
+		expect(moveProgress({ ...lite, moving_to_postgres_id: null }, target)).toBe(
+			"undone",
+		);
 	});
 
 	test("the disk maximum must be whole GB", () => {

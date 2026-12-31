@@ -28,8 +28,22 @@ import {
 	isPaidSize,
 	loadPlans,
 	type Plan,
+	type PlanSize,
 } from "@/lib/plans";
 import { DiskCard } from "./disk-card";
+
+const MOVE_CHECK_MS = 5000;
+
+type BranchSize = {
+	postgres_id: string | null;
+	moving_to_postgres_id?: string | null;
+};
+
+function loadDisk(branchId: string, sizeId: string) {
+	return isPaidSize(sizeId)
+		? managedHostingRequest<BranchDisk>(`/project_branches/${branchId}/disk`)
+		: null;
+}
 
 interface SizeCardProps {
 	branchId: string;
@@ -40,6 +54,7 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 	const [plans, setPlans] = useState<Plan[]>([]);
 	const [currentId, setCurrentId] = useState("");
 	const [selectedId, setSelectedId] = useState("");
+	const [movingToId, setMovingToId] = useState<string | null>(null);
 	const [disk, setDisk] = useState<BranchDisk | null>(null);
 	const [confirming, setConfirming] = useState(false);
 	const [saving, setSaving] = useState(false);
@@ -47,15 +62,17 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 	useEffect(() => {
 		let active = true;
 		async function load() {
-			if (!sizeId || !isPaidSize(sizeId)) return;
-			const [{ tiers }, branchDisk] = await Promise.all([
+			if (!sizeId) return;
+			const [{ tiers }, branch, branchDisk] = await Promise.all([
 				loadPlans(),
-				managedHostingRequest<BranchDisk>(`/project_branches/${branchId}/disk`),
+				managedHostingRequest<BranchSize>(`/project_branches/${branchId}`),
+				loadDisk(branchId, sizeId),
 			]);
 			if (!active) return;
-			setPlans(tiers.filter((tier) => isPaidPlan(tier.id)));
+			setPlans(tiers);
 			setCurrentId(sizeId);
 			setSelectedId(sizeId);
+			setMovingToId(branch.moving_to_postgres_id ?? null);
 			setDisk(branchDisk);
 		}
 		load().catch((error) => {
@@ -72,19 +89,52 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 		};
 	}, [branchId, sizeId]);
 
-	const sizes = plans.flatMap((plan) => plan.postgres);
-	const current = sizes.find((size) => size.id === currentId);
-	const selected = sizes.find((size) => size.id === selectedId);
+	useEffect(() => {
+		if (!movingToId) return;
+		const timer = setInterval(async () => {
+			try {
+				const branch = await managedHostingRequest<BranchSize>(
+					`/project_branches/${branchId}`,
+				);
+				if (branch.postgres_id === movingToId) {
+					setDisk(await loadDisk(branchId, movingToId));
+					setCurrentId(movingToId);
+					setSelectedId(movingToId);
+					setMovingToId(null);
+					toast.success("The branch has moved to its new size");
+				} else if (!branch.moving_to_postgres_id) {
+					setMovingToId(null);
+					toast.error(
+						"The branch couldn't be moved. It still runs on Lite with all its data.",
+					);
+				}
+			} catch (error) {
+				console.warn("Failed to check the move", error);
+			}
+		}, MOVE_CHECK_MS);
+		return () => clearInterval(timer);
+	}, [branchId, movingToId]);
+
+	const findSize = (id: string | null): PlanSize | undefined =>
+		plans.flatMap((plan) => plan.postgres).find((size) => size.id === id);
+	const sizes = plans
+		.filter((plan) => isPaidPlan(plan.id))
+		.flatMap((plan) => plan.postgres);
+	const current = findSize(currentId);
+	const selected = findSize(selectedId);
+	const movingTo = findSize(movingToId);
+	const fromLite = !isPaidSize(currentId);
 
 	const changeSize = async () => {
 		if (!selected) return;
 		setSaving(true);
 		try {
-			await managedHostingRequest(`/project_branches/${branchId}/size`, {
-				method: "PUT",
-				body: { postgres_id: selected.id },
-			});
-			setCurrentId(selected.id);
+			const { moving } = await managedHostingRequest<{ moving?: boolean }>(
+				`/project_branches/${branchId}/size`,
+				{ method: "PUT", body: { postgres_id: selected.id } },
+			);
+			if (moving) setMovingToId(selected.id);
+			else setCurrentId(selected.id);
 			setConfirming(false);
 			toast.success(`Changing to ${selected.name}`);
 		} catch (error) {
@@ -103,7 +153,11 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 			<Card>
 				<CardHeader>
 					<CardTitle>Size</CardTitle>
-					<CardDescription>This branch runs on {current.name}.</CardDescription>
+					<CardDescription>
+						{movingTo
+							? `Moving from ${current.name} to ${movingTo.name}. This takes a few minutes, and you can leave this page.`
+							: `This branch runs on ${current.name}.`}
+					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<SizePicker
@@ -117,9 +171,12 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 					<div className="flex justify-end">
 						<Button
 							onClick={() => setConfirming(true)}
-							disabled={!selected || selectedId === currentId}
+							disabled={
+								!selected || selectedId === currentId || Boolean(movingToId)
+							}
 						>
-							Change size
+							{movingToId && <Loader2 className="h-4 w-4 animate-spin" />}
+							{movingToId ? "Moving" : "Change size"}
 						</Button>
 					</div>
 				</CardContent>
@@ -138,8 +195,10 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 								{selected?.rate && formatPrice(selected.rate.monthly_cents)}
 							</strong>{" "}
 							a month. You pay by the hour, so {current.name} is billed until
-							now. Your database will restart and be unavailable for a short
-							time. Your data and disk stay as they are.
+							the change.{" "}
+							{fromLite
+								? "Your database moves to a bigger disk with all its data, which takes a few minutes. It's unavailable for a few seconds at the end, and its connection details stay the same."
+								: "Your database will restart and be unavailable for a short time. Your data and disk stay as they are."}
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>
