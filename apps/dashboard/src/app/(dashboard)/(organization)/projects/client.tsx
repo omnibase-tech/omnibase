@@ -2,6 +2,8 @@
 
 import { FolderKanban, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { ProjectIcon } from "@/components/project-icon";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
 	Table,
@@ -11,11 +13,18 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import {
+	cloudBranches,
+	type ProjectBranch,
+	projectHref,
+} from "@/lib/project-branches";
 import type { Database } from "@/types/omnibase";
 
 type Project = Database["public"]["Tables"]["projects"]["Row"];
 interface ProjectsClientProps {
-	projects: Pick<Project, "id" | "name" | "created_at">[];
+	projects: (Pick<Project, "id" | "name" | "created_at"> & {
+		project_branches: ProjectBranch[];
+	})[];
 }
 
 export function ProjectsClient({ projects }: ProjectsClientProps) {
@@ -71,38 +80,54 @@ export function ProjectsClient({ projects }: ProjectsClientProps) {
 								</TableRow>
 							</TableHeader>
 							<TableBody>
-								{projects.map((project) => (
-									<TableRow
-										key={project.id}
-										className="cursor-pointer hover:bg-muted/50"
-										onClick={() =>
-											router.push(`/projects/${project.id}/main/dashboard`)
-										}
-									>
-										<TableCell className="font-medium">
-											<div className="flex items-center gap-3">
-												<div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10">
-													<FolderKanban className="h-4 w-4 text-primary" />
+								{projects.map((project) => {
+									const inCloud =
+										cloudBranches(project.project_branches).length > 0;
+									const href = projectHref(
+										project.id,
+										project.project_branches,
+									);
+									return (
+										<TableRow
+											key={project.id}
+											className="cursor-pointer hover:bg-muted/50"
+											onClick={() => router.push(href)}
+										>
+											<TableCell className="font-medium">
+												<div className="flex items-center gap-3">
+													<div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10">
+														<ProjectIcon
+															cloud={inCloud}
+															className={
+																inCloud
+																	? "h-4 w-4 text-primary"
+																	: "h-4 w-4 text-muted-foreground"
+															}
+														/>
+													</div>
+													{project.name}
+													{!inCloud && (
+														<Badge variant="secondary">Local only</Badge>
+													)}
 												</div>
-												{project.name}
-											</div>
-										</TableCell>
+											</TableCell>
 
-										<TableCell className="text-muted-foreground">
-											{formatDate(project.created_at)}
-										</TableCell>
-										<TableCell className="text-right">
-											<Button
-												onClick={(e) => {
-													e.stopPropagation();
-													router.push(`/projects/${project.id}/main/dashboard`);
-												}}
-											>
-												View →
-											</Button>
-										</TableCell>
-									</TableRow>
-								))}
+											<TableCell className="text-muted-foreground">
+												{formatDate(project.created_at)}
+											</TableCell>
+											<TableCell className="text-right">
+												<Button
+													onClick={(e) => {
+														e.stopPropagation();
+														router.push(href);
+													}}
+												>
+													View →
+												</Button>
+											</TableCell>
+										</TableRow>
+									);
+								})}
 							</TableBody>
 						</Table>
 					</div>

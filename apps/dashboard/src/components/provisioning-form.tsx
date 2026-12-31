@@ -40,6 +40,7 @@ interface ProvisioningFormProps {
 	mode: "project" | "branch";
 	projectId?: string;
 	projectName?: string;
+	firstBranch?: boolean;
 }
 
 function SummaryRow({
@@ -83,6 +84,7 @@ export function ProvisioningForm({
 	mode,
 	projectId,
 	projectName,
+	firstBranch = false,
 }: ProvisioningFormProps) {
 	const router = useRouter();
 	const pathname = usePathname();
@@ -96,7 +98,7 @@ export function ProvisioningForm({
 	const isBranchMode = mode === "branch";
 
 	const [formData, setFormData] = React.useState<FormData>({
-		branch_name: "",
+		branch_name: firstBranch ? "main" : "",
 	});
 
 	const name = searchParams.get("name") ?? "";
@@ -289,10 +291,13 @@ export function ProvisioningForm({
 									onChange={(e) =>
 										setFormData({ ...formData, branch_name: e.target.value })
 									}
+									readOnly={firstBranch}
 									required
 								/>
 								<p className="text-xs text-muted-foreground">
-									Parent project: {projectName}
+									{firstBranch
+										? "A project's first branch is always called main."
+										: `Parent project: ${projectName}`}
 								</p>
 							</div>
 						) : (

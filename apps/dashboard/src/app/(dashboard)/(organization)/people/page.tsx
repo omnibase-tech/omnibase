@@ -49,7 +49,9 @@ export default async function Page() {
 	const roles = await client.listRoles();
 	const definitions = await client.listRoleDefinitions({ subject: "User" });
 
-	const projects = await getAllProjects();
+	const projects = (await getAllProjects())?.filter(
+		(project) => project.in_cloud,
+	);
 
 	return (
 		<div className="max-w-3xl my-4 md:my-8 mx-auto">

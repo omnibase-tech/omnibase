@@ -1,8 +1,9 @@
 "use client";
 
-import { FolderGit2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { projectHasActiveBranch } from "@/app/(dashboard)/(project)/projects/[project_id]/[project_branch]/new-branch/actions";
+import { ProjectIcon } from "@/components/project-icon";
 import {
 	Select,
 	SelectContent,
@@ -16,6 +17,7 @@ export interface ProjectOption {
 	id: string;
 	name: string;
 	tenant_id?: string;
+	in_cloud?: boolean;
 }
 
 interface ProjectDropdownProps {
@@ -43,6 +45,12 @@ export function ProjectDropdown({
 		}
 
 		if (newProjectId === projectId) return;
+
+		const target = projects.find((project) => project.id === newProjectId);
+		if (target?.in_cloud === false) {
+			router.push(`/projects/${newProjectId}`);
+			return;
+		}
 
 		// Keep the current branch only if the target project has an active branch with the same name; otherwise fall back to main.
 		const keepBranch: boolean =
@@ -76,7 +84,10 @@ export function ProjectDropdown({
 				)}
 			>
 				<div className="flex items-center gap-2 w-full">
-					<FolderGit2 className="h-4 w-4 text-muted-foreground shrink-0" />
+					<ProjectIcon
+						cloud
+						className="h-4 w-4 text-muted-foreground shrink-0"
+					/>
 					<SelectValue className="truncate">{currentProject}</SelectValue>
 				</div>
 			</SelectTrigger>
@@ -85,7 +96,10 @@ export function ProjectDropdown({
 					projects.map((project) => (
 						<SelectItem key={project.id} value={project.id}>
 							<div className="flex items-center gap-2">
-								<FolderGit2 className="h-4 w-4" />
+								<ProjectIcon
+									cloud={project.in_cloud !== false}
+									className="h-4 w-4"
+								/>
 								<span>{project.name}</span>
 							</div>
 						</SelectItem>
@@ -93,7 +107,7 @@ export function ProjectDropdown({
 				) : (
 					<SelectItem value={projectId}>
 						<div className="flex items-center gap-2">
-							<FolderGit2 className="h-4 w-4" />
+							<ProjectIcon cloud className="h-4 w-4" />
 							<span>{currentProject}</span>
 						</div>
 					</SelectItem>

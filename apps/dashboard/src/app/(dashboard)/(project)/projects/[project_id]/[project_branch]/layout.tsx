@@ -31,7 +31,10 @@ export default async function ProjectLayout({
 	const project = await getProjectBranch(project_id, project_branch);
 
 	if (!project) {
-		redirect("/projects/new");
+		redirect("/projects");
+	}
+	if (project.type === "local") {
+		redirect(`/projects/${project_id}`);
 	}
 
 	const branches = await getProjectBranches(project_id);
