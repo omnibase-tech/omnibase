@@ -1,3 +1,10 @@
+# [0.20.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.19.0...cli-v0.20.0) (2026-12-31)
+
+
+### Features
+
+* move Lite branches to Scale and Dedicated ([#371](https://github.com/omnibase-tech/omnibase/issues/371)) ([da85010](https://github.com/omnibase-tech/omnibase/commit/da85010c982744700d4b3c42830e7dbed8dcf4be))
+
 # [0.19.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.18.3...cli-v0.19.0) (2026-12-31)
 
 
