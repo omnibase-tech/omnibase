@@ -228,6 +228,8 @@ Manage what you already have from the CLI too:
 
 Your API key needs the matching permission for each. `--yes` skips the questions in scripts. Scale and Dedicated need the pay as you go plan, and you can move a branch between them and Lite with its data. A branch that moves back to Lite (`omnibase branch resize main lite`) keeps its disk size, and you pay for disk above 1 GB.
 
+Database disks grow by themselves as they fill up, on Lite too, and stop at the maximum you set with `omnibase branch disk --max`. On the Free plan the disk stays at 1 GB.
+
 Each organization is on one plan, which covers all its projects:
 
 - **Free** — includes 1 branch. Usage has monthly limits and stops when they are reached.
