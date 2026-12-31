@@ -85,7 +85,7 @@ OMNIBASE_API_URL = "{OMNIBASE_API_URL}"
 </Tabs>
 
 <Callout type="info">
-Unresolved `{VAR}` references are left literal and the CLI warns, so a typo'd key shows up at deploy time rather than silently failing later.
+If a `{VAR}` has no value, the CLI stops before it builds, syncs or deploys anything and lists what is missing.
 </Callout>
 
 ## Secrets

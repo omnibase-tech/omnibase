@@ -193,7 +193,7 @@ Values resolve per key, first non-empty wins:
 `process.env` → `omnibase/.env.<branch>` (from `--env` or the interactive picker) → the literal `{VAR}` left in place.
 </Callout>
 
-`{VAR}` references in `omnibase.toml` are interpolated from these sources. Unresolved references are left literal and the CLI warns. Secrets belong in `.env.*` files. In a deployment's wrangler `[vars]`, use a `{VAR}` placeholder, never the real value.
+`{VAR}` references in `omnibase.toml` are interpolated from these sources. If a reference has no value, `omnibase sync`, `omnibase workers deploy` and `omnibase start` stop and list what is missing. Secrets belong in `.env.*` files. In a deployment's wrangler `[vars]`, use a `{VAR}` placeholder, never the real value.
 
 ## What Goes to the Cloud
 

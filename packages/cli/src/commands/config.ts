@@ -10,49 +10,43 @@ import {
 	loadSecretsMap,
 	type OmnibaseConfig,
 } from "../utils/config";
-import { findOmnibaseRoot, resolveEnvironment } from "../utils/environment";
+import {
+	type EnvironmentConfig,
+	findOmnibaseRoot,
+	resolveEnvironment,
+} from "../utils/environment";
 import { formatHttpError, handleCommandError } from "../utils/errors";
 import { logger } from "../utils/logger";
-
-export function stripUnresolvedOidcProviders(
-	payload: Record<string, unknown>,
-): string[] {
-	const auth = payload.auth as Record<string, unknown> | undefined;
-	const selfservice = auth?.selfservice as Record<string, unknown> | undefined;
-	const methods = selfservice?.methods as Record<string, unknown> | undefined;
-	const oidc = methods?.oidc as Record<string, unknown> | undefined;
-	const config = oidc?.config as Record<string, unknown> | undefined;
-	const providers = config?.providers as
-		| Array<Record<string, unknown>>
-		| undefined;
-	if (!config || !Array.isArray(providers)) return [];
-
-	const dropped: string[] = [];
-	const remaining = providers.filter((provider) => {
-		const unresolved = ["client_id", "client_secret"].some((key) => {
-			const value = provider[key];
-			return (
-				typeof value === "string" && /\{[A-Za-z_][A-Za-z0-9_]*\}/.test(value)
-			);
-		});
-		if (unresolved) {
-			dropped.push(String(provider.provider ?? provider.id ?? "unknown"));
-			return false;
-		}
-		return true;
-	});
-
-	if (remaining.length === 0) {
-		delete config.providers;
-	} else {
-		config.providers = remaining;
-	}
-	return dropped;
-}
+import {
+	assertPlaceholdersFilled,
+	dropDisabledOidcProviders,
+	findUnfilledPlaceholders,
+} from "../utils/placeholders";
 
 export function dropManagedAuthSecrets(payload: Record<string, unknown>): void {
 	const auth = payload.auth as Record<string, unknown> | undefined;
 	if (auth) delete auth.secrets;
+}
+
+export function resolveCloudConfig(
+	root: string,
+	env: EnvironmentConfig,
+): Record<string, unknown> {
+	const config = loadConfig(root);
+	const secrets = withAuthWebsiteUrl(config, loadSecretsMap(root, env.name), {
+		envName: env.name,
+		apiUrl: env.omnibaseApiUrl,
+	});
+	const payload = cloudConfigOf(
+		interpolateValue(config, secrets) as OmnibaseConfig,
+	);
+	dropDisabledOidcProviders(payload);
+	dropManagedAuthSecrets(payload);
+	assertPlaceholdersFilled(
+		findUnfilledPlaceholders(payload, "omnibase.toml"),
+		env.name,
+	);
+	return payload;
 }
 
 export async function pushEnvConfig(envFlag?: string): Promise<void> {
@@ -86,23 +80,10 @@ export async function pushEnvConfig(envFlag?: string): Promise<void> {
 		);
 	}
 
-	const secrets = withAuthWebsiteUrl(config, loadSecretsMap(root, env.name), {
-		envName: env.name,
-		apiUrl: env.omnibaseApiUrl,
-	});
-
-	const resolved = interpolateValue(config, secrets) as OmnibaseConfig;
-	if (resolved.versions) {
-		assertValidVersions(resolved.versions);
+	const payload = resolveCloudConfig(root, env);
+	if (payload.versions) {
+		assertValidVersions(payload.versions as Record<string, string>);
 	}
-	const payload = cloudConfigOf(resolved);
-	const droppedOidc = stripUnresolvedOidcProviders(payload);
-	if (droppedOidc.length > 0) {
-		logger.warn(
-			`Skipping OIDC provider(s) with unresolved credentials: ${droppedOidc.join(", ")}`,
-		);
-	}
-	dropManagedAuthSecrets(payload);
 	const auth = payload.auth as Record<string, unknown> | undefined;
 	delete payload.auth;
 	if (auth) {
@@ -115,18 +96,6 @@ export async function pushEnvConfig(envFlag?: string): Promise<void> {
 	if (sections.length === 0) {
 		logger.info("Nothing to push: omnibase.toml has no cloud config sections.");
 		return;
-	}
-
-	const unresolved = [
-		...new Set(
-			JSON.stringify(payload).match(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g) ?? [],
-		),
-	];
-	if (unresolved.length > 0) {
-		logger.warn(
-			`Unresolved ${unresolved.join(", ")} left literal. ` +
-				`Set them in process.env or omnibase/.env.${env.name}.`,
-		);
 	}
 
 	logger.start(
@@ -173,11 +142,12 @@ export function addConfigCommands(program: Command): void {
 				"per branch/environment (`.env.local` for local dev).\n\n" +
 				"Resolution order, per key, first non-empty wins:\n" +
 				"`process.env` → `omnibase/.env.<branch>` (from `--env` or the " +
-				"interactive picker) → the literal `{VAR}` left in place.\n\n" +
+				"interactive picker).\n\n" +
 				"This drives `workers deploy` (wrangler build env + packaged " +
 				"`[vars]`), `config push` (interpolation of the cloud config " +
 				"sections), and `omnibase start` (control-plane env + dev-server spawns).\n\n" +
-				"Caveats: unresolved `{VAR}` values are left literal and the CLI warns; " +
+				"If a `{VAR}` has no value, the command stops before anything is sent and " +
+				"lists what is missing. Caveats: " +
 				"secrets belong in `omnibase/.env.<branch>`, with only a `{VAR}` placeholder " +
 				"in `[vars]`.",
 		);
@@ -199,7 +169,7 @@ export function addConfigCommands(program: Command): void {
 				"configured, and the branch must be provisioned. Pushing to `local` is " +
 				"not supported.\n\n" +
 				"After: the branch reports which sections were applied and which were " +
-				"ignored. Unresolved `{VAR}` values are warned about and left literal.\n\n" +
+				"ignored. If a `{VAR}` has no value, nothing is pushed.\n\n" +
 				"See the env resolution model on the [`config`](/cli/config) page.\n\n" +
 				"```bash\n" +
 				"omnibase config push --env dev\n" +

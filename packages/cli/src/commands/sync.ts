@@ -2,12 +2,16 @@ import { checkbox } from "@inquirer/prompts";
 import type { Command } from "commander";
 import { DatabaseMigrationService } from "../services/db/migrate";
 import { getCommandContextWithEnv } from "../utils/context";
-import { selectEnvironment } from "../utils/environment";
+import {
+	type EnvironmentConfig,
+	findOmnibaseRoot,
+	selectEnvironment,
+} from "../utils/environment";
 import { logger } from "../utils/logger";
-import { pushEnvConfig } from "./config";
+import { pushEnvConfig, resolveCloudConfig } from "./config";
 import { pushEmailTemplates } from "./email";
 import { pushPermissions } from "./permissions";
-import { pushStripeConfig } from "./stripe";
+import { assertStripeConfigFilled, pushStripeConfig } from "./stripe";
 
 interface SyncService {
 	name: string;
@@ -15,6 +19,7 @@ interface SyncService {
 	description: string;
 	push: (envOverride?: string, mode?: string) => Promise<void>;
 	cloudOnly?: boolean;
+	check?: (env: EnvironmentConfig) => void;
 }
 
 const SERVICES: SyncService[] = [
@@ -45,15 +50,34 @@ const SERVICES: SyncService[] = [
 		label: "Stripe",
 		description: "Stripe product/price configuration",
 		push: pushStripeConfig,
+		check: (env) => assertStripeConfigFilled(env.name),
 	},
 	{
 		name: "config",
 		label: "Config",
 		description: "Environment configuration (cloud only)",
 		push: pushEnvConfig,
+		check: (env) => {
+			resolveCloudConfig(findOmnibaseRoot(), env);
+		},
 		cloudOnly: true,
 	},
 ];
+
+function checkServices(services: string[], env: EnvironmentConfig): void {
+	const problems: string[] = [];
+	for (const service of SERVICES) {
+		if (!service.check || !services.includes(service.name)) continue;
+		try {
+			service.check(env);
+		} catch (error) {
+			problems.push(error instanceof Error ? error.message : String(error));
+		}
+	}
+	if (problems.length > 0) {
+		throw new Error(`${problems.join("\n")}\nNothing was synced.`);
+	}
+}
 
 async function runSync(
 	services: string[],
@@ -122,6 +146,8 @@ export function addSyncCommands(program: Command): void {
 				"services (all pre-checked). Pass service names directly, or `all` to " +
 				"sync every service available for the environment. Cloud-only services " +
 				"are filtered out for the local environment.\n\n" +
+				"Every `{VAR}` in the selected config is checked first. If one has no " +
+				"value, nothing is synced.\n\n" +
 				"After: a per-service summary reports what synced and what failed.\n\n" +
 				"```bash\n" +
 				"omnibase sync\n" +
@@ -191,6 +217,7 @@ export function addSyncCommands(program: Command): void {
 					}
 				}
 
+				checkServices(selectedServices, ctx.env);
 				await runSync(selectedServices, ctx.env.name, ctx.mode);
 			} catch (error) {
 				if (
