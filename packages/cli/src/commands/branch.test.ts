@@ -3,6 +3,7 @@ import { unwrapManagedHostingData } from "../utils/api-client";
 import {
 	buildBranchEnv,
 	describeDisk,
+	describeLiteMove,
 	describeSize,
 	findLiveBranchByName,
 	findPlanById,
@@ -280,5 +281,24 @@ describe("branch size and disk", () => {
 			"Maximum: 50 GB (up to 500 GB)",
 			"Extra disk: $0.25 per GB a month",
 		]);
+	});
+
+	test("moving to Lite shows the price with the disk", () => {
+		const lite = {
+			id: "postgres_lite",
+			name: "Lite",
+			rate: { hourly_cents: 0.744, monthly_cents: 500 },
+		} as Parameters<typeof describeLiteMove>[1];
+		const disk = {
+			size_gb: 10,
+			max_gb: 100,
+			included_gb: 10,
+			largest_max_gb: 1000,
+			extra_gb_month_cents: 12.5,
+		};
+		expect(describeLiteMove("main", lite, disk)).toContain("$6.13 a month");
+		expect(describeLiteMove("main", lite, { ...disk, size_gb: 1 })).toContain(
+			"$5.00 a month",
+		);
 	});
 });

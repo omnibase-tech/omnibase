@@ -357,6 +357,28 @@ export function describeSize(size: ManagedPlanPostgres): string {
 	return `${size.name} (about $${Number.isInteger(monthly) ? monthly : monthly.toFixed(2)} a month)`;
 }
 
+const LITE_DISK_GB = 1;
+
+export function liteMonthlyCents(
+	lite: ManagedPlanPostgres,
+	disk: BranchDisk,
+): number {
+	const extraGb = Math.max(0, disk.size_gb - LITE_DISK_GB);
+	return (lite.rate?.monthly_cents ?? 0) + extraGb * disk.extra_gb_month_cents;
+}
+
+export function describeLiteMove(
+	branchName: string,
+	lite: ManagedPlanPostgres,
+	disk: BranchDisk,
+): string {
+	const price = (liteMonthlyCents(lite, disk) / 100).toFixed(2);
+	return (
+		`${branchName} keeps its ${disk.size_gb} GB disk, and Lite includes ${LITE_DISK_GB} GB, ` +
+		`so it costs about $${price} a month. The disk doesn't grow on Lite, and the database allows fewer connections and sleeps when it isn't used.`
+	);
+}
+
 export function findSize(
 	plans: ManagedPlan[],
 	size: string,
@@ -388,6 +410,7 @@ async function waitForMove(
 	api: ProfileClient,
 	branch: BranchSummary,
 	target: ManagedPlanPostgres,
+	from = "its previous size",
 ): Promise<void> {
 	logger.start(
 		`Moving ${branch.name} to ${target.name}. This takes a few minutes, and carries on if you stop this command...`,
@@ -404,7 +427,7 @@ async function waitForMove(
 		}
 		if (progress === "undone") {
 			throw new Error(
-				`${branch.name} couldn't be moved to ${target.name}. It still runs on Lite with all its data. Try again later.`,
+				`${branch.name} couldn't be moved to ${target.name}. It still runs on ${from} with all its data. Try again later.`,
 			);
 		}
 		await sleep(5_000);
@@ -765,9 +788,6 @@ async function branchResize(
 		logger.succeed(`${branch.name} is already ${target.name}`);
 		return;
 	}
-	if (target.id === LITE_SIZE_ID) {
-		throw new Error("Moving back to Lite isn't supported yet.");
-	}
 	const detail = await getBranchDetail(api, branch.id);
 	if (detail.moving_to_postgres_id === target.id) {
 		await waitForMove(api, branch, target);
@@ -777,13 +797,22 @@ async function branchResize(
 		.flatMap((plan) => plan.postgres ?? [])
 		.find((entry) => entry.id === branch.postgres_id);
 
+	let targetLabel = describeSize(target);
+	if (target.id === LITE_SIZE_ID) {
+		const { data: disk } = await api.get<BranchDisk>(
+			`/api/v1/project_branches/${branch.id}/disk`,
+		);
+		logger.log(describeLiteMove(branch.name, target, disk));
+		targetLabel = `${target.name} (about $${(liteMonthlyCents(target, disk) / 100).toFixed(2)} a month)`;
+	}
+
 	if (!options.yes) {
 		if (!process.stdin.isTTY || !process.stdout.isTTY) {
 			throw new Error("Pass --yes to change a branch's size without a prompt.");
 		}
 		const from = current ? ` from ${describeSize(current)}` : "";
 		const accepted = await confirm({
-			message: `Change ${branch.name}${from} to ${describeSize(target)}? Its database is unavailable for a few seconds.`,
+			message: `Change ${branch.name}${from} to ${targetLabel}? Its database is unavailable for a few seconds.`,
 			default: false,
 		});
 		if (!accepted) {
@@ -797,7 +826,7 @@ async function branchResize(
 		postgres_id: target.id,
 	});
 	if (changed.data?.moving) {
-		await waitForMove(api, branch, target);
+		await waitForMove(api, branch, target, current?.name);
 		return;
 	}
 	logger.succeed(
@@ -1028,16 +1057,19 @@ export function addBranchCommands(program: Command): void {
 		.description(
 			"Move a branch to a different size. You're shown the price and asked to " +
 				"confirm. `--yes` skips that, which scripts need.\n\n" +
-				"Sizes are `scale_s`, `scale_m`, `scale_l`, `dedicated_s`, " +
+				"Sizes are `lite`, `scale_s`, `scale_m`, `scale_l`, `dedicated_s`, " +
 				"`dedicated_m`, and `dedicated_l`. The database is unavailable for a " +
-				"few seconds. A Lite branch moves to a bigger disk first, which takes a " +
-				"few minutes, and keeps its data and connection details. Moving back to " +
-				"`lite` isn't supported yet.\n\n" +
+				"few seconds.\n\n" +
+				"Moving to or from `lite` copies the database to a new disk first, which " +
+				"takes a few minutes, and keeps its data and connection details. A " +
+				"branch that moves to `lite` keeps its disk size, and you pay for disk " +
+				"above 1 GB. The disk doesn't grow while the branch is on Lite.\n\n" +
 				"Scale and Dedicated need the pay as you go plan, and your API key " +
 				"needs the Update Branch Plan permission.\n\n" +
 				"```bash\n" +
 				"omnibase branch resize main scale_m\n" +
 				"omnibase branch resize staging dedicated_s --yes\n" +
+				"omnibase branch resize staging lite\n" +
 				"```",
 		)
 		.option("--project-id <id>", "Project ID")
