@@ -250,8 +250,8 @@ program
 			"omnibase init my-app --template nextjs --yes\n" +
 			"omnibase init --template nextjs --ref main\n" +
 			"```\n\n" +
-			"After: run `omnibase start` to work locally, or `omnibase branch new` " +
-			"and `omnibase sync` to run it in the cloud.",
+			"After: run `omnibase start` to work locally, or `omnibase branch new`, " +
+			"`omnibase sync`, and `omnibase workers deploy` to run it in the cloud.",
 	)
 	.option("--template <name>", "Template to start from")
 	.option("--yes", "Accept defaults for non-interactive runs")
@@ -372,6 +372,10 @@ program
 			if (!getActiveProfile()) logger.log("  omnibase auth login");
 			logger.log("  omnibase branch new");
 			logger.log("  omnibase sync");
+			if (fs.existsSync(path.join(currentDir, "package.json"))) {
+				logger.log("  bun install");
+			}
+			logger.log("  omnibase workers deploy");
 		},
 	);
 

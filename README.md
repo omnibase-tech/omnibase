@@ -194,11 +194,13 @@ omnibase init my-app --template nextjs
 cd my-app
 omnibase branch new
 omnibase sync
+bun install
+omnibase workers deploy
 ```
 
 `omnibase init` creates a project (or lets you pick one) and `omnibase branch new` creates its `main` branch, waits until it's ready, and saves its URLs and service key to the gitignored `omnibase/.env.main`. After that, `omnibase branch new --name staging` adds more branches.
 
-Deploy your apps with `omnibase workers deploy --env <branch>` and add your own domain with `omnibase domains add app.example.com`.
+Add your own domain with `omnibase domains add app.example.com`.
 
 `omnibase branch ensure <branch>` creates a branch if it doesn't exist and waits until it's ready, which makes per-PR preview environments a single step in CI. Projects, branches, deployments, logs, usage, and data are also managed from the [dashboard](https://dashboard.omnibase.tech).
 

@@ -452,8 +452,9 @@ async function branchNew(options: {
 	logger.succeed(`Saved its settings to ${path.relative(root, envPath)}`);
 
 	logger.newline();
-	logger.log("Next step:");
+	logger.log("Next steps:");
 	logger.log("  omnibase sync");
+	logger.log("  omnibase workers deploy");
 }
 
 async function branchList(projectIdFlag?: string): Promise<void> {
