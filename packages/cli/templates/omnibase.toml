@@ -4,19 +4,20 @@
 [[deployments]]
 name = "default"
 path = "workers"
+auth = true
 
 [auth.selfservice]
-default_browser_return_url = "http://127.0.0.1:3000"
+default_browser_return_url = "{AUTH_WEBSITE_URL}"
 allowed_return_urls = [
-  "http://127.0.0.1:3000",
+  "{AUTH_WEBSITE_URL}",
   "http://localhost:3000",
 ]
 
 [auth.selfservice.flows.login]
-ui_url = "http://127.0.0.1:3000/auth/login"
+ui_url = "{AUTH_WEBSITE_URL}/auth/login"
 
 [auth.selfservice.flows.registration]
-ui_url = "http://127.0.0.1:3000/auth/registration"
+ui_url = "{AUTH_WEBSITE_URL}/auth/registration"
 
 [auth.selfservice.flows.registration.after.password]
 hooks = [{ hook = "session" }]
@@ -25,16 +26,16 @@ hooks = [{ hook = "session" }]
 hooks = [{ hook = "session" }]
 
 [auth.selfservice.flows.settings]
-ui_url = "http://127.0.0.1:3000/auth/settings"
+ui_url = "{AUTH_WEBSITE_URL}/auth/settings"
 
 [auth.selfservice.flows.recovery]
-ui_url = "http://127.0.0.1:3000/auth/recovery"
+ui_url = "{AUTH_WEBSITE_URL}/auth/recovery"
 
 [auth.selfservice.flows.verification]
-ui_url = "http://127.0.0.1:3000/auth/verification"
+ui_url = "{AUTH_WEBSITE_URL}/auth/verification"
 
 [auth.selfservice.flows.error]
-ui_url = "http://127.0.0.1:3000/auth/error"
+ui_url = "{AUTH_WEBSITE_URL}/auth/error"
 
 [auth.selfservice.methods.password]
 enabled = true

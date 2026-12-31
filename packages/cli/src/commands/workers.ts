@@ -11,6 +11,7 @@ import {
 	createManagedHostingClient,
 	unwrapManagedHostingData,
 } from "../utils/api-client";
+import { withAuthWebsiteUrl } from "../utils/auth-website";
 import {
 	type DeploymentConfig,
 	interpolateValue,
@@ -67,7 +68,11 @@ async function deployWorkers(
 	}
 
 	const deployments = getDeployments(root);
-	const secrets = loadSecretsMap(root, env.name);
+	const secrets = withAuthWebsiteUrl(
+		loadConfig(root),
+		loadSecretsMap(root, env.name),
+		{ envName: env.name, apiUrl: env.omnibaseApiUrl },
+	);
 	let targets: DeploymentConfig[];
 
 	if (nameFlag) {

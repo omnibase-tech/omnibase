@@ -89,12 +89,14 @@ The heart of your project is `omnibase/omnibase.toml`. It declares which apps to
 project_id = "..." # set by omnibase init when you are logged in
 
 [[deployments]]
-name = "api"
-path = "../apps/api"        # any dir with a wrangler.toml for workers deploy
+name = "web"
+path = "../apps/web"        # any dir with a wrangler.toml for workers deploy
+port = 3000
+auth = true                 # this app has your sign-in pages
 
 [auth.selfservice]
-default_browser_return_url = "http://127.0.0.1:3000"
-allowed_return_urls = ["http://127.0.0.1:3000", "http://localhost:3000"]
+default_browser_return_url = "{AUTH_WEBSITE_URL}"   # worked out from the app above
+allowed_return_urls = ["{AUTH_WEBSITE_URL}", "http://localhost:3000"]
 ```
 
 <Cards>

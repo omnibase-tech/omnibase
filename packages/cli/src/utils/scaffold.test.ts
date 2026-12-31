@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as TOML from "smol-toml";
 import { authEnvFromConfig } from "./auth-env";
-import { interpolateValue } from "./config";
+import { withAuthWebsiteUrl } from "./auth-website";
+import { interpolateValue, loadConfig } from "./config";
 
 const templatesDir = join(__dirname, "..", "..", "templates");
 
@@ -50,13 +50,18 @@ describe("project scaffold", () => {
 		const root = mkdtempSync(join(tmpdir(), "omni-scaffold-"));
 		try {
 			cpSync(templatesDir, join(root, "omnibase"), { recursive: true });
-			const parsed = TOML.parse(
-				await Bun.file(join(root, "omnibase", "omnibase.toml")).text(),
-			) as Record<string, unknown>;
-			const config = interpolateValue(parsed, {
-				COOKIE_SECRET: "0123456789abcdef",
-				CIPHER_SECRET: "0123456789abcdef0123456789abcdef",
-			}) as { auth?: Record<string, unknown> };
+			const parsed = loadConfig(root);
+			const config = interpolateValue(
+				parsed,
+				withAuthWebsiteUrl(
+					parsed,
+					{
+						COOKIE_SECRET: "0123456789abcdef",
+						CIPHER_SECRET: "0123456789abcdef0123456789abcdef",
+					},
+					{ envName: "local" },
+				),
+			) as { auth?: Record<string, unknown> };
 
 			const env = authEnvFromConfig(config.auth ?? {}, { projectRoot: root });
 			expect(env.IDENTITY_SCHEMAS).toStartWith(

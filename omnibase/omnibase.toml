@@ -4,6 +4,7 @@ project_id = "7ad972f9-facf-4ec3-a178-94d846ce2008"
 name = "dashboard"
 path = "../apps/dashboard"
 port = 3000
+auth = true
 
 [[deployments]]
 name = "docs"

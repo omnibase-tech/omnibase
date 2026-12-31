@@ -4,12 +4,14 @@ import { parse as dotenvParse } from "dotenv";
 import * as TOML from "smol-toml";
 import { writeFileAtomic } from "./atomic-file";
 import { authEnvFromConfig } from "./auth-env";
+import { withAuthWebsiteUrl } from "./auth-website";
 import { logger } from "./logger";
 
 export interface DeploymentConfig {
 	name: string;
 	path?: string;
 	port?: number;
+	auth?: boolean;
 }
 
 export type AuthConfig = Record<string, unknown>;
@@ -270,6 +272,7 @@ export function loadConfig(projectRoot: string): OmnibaseConfig {
 				name: String(d.name ?? ""),
 				path: d.path as string | undefined,
 				port: d.port as number | undefined,
+				...(d.auth === true ? { auth: true } : {}),
 			})),
 			auth: parsed.auth as AuthConfig | undefined,
 			postgrest: parsed.postgrest as PostgrestConfig | undefined,
@@ -411,7 +414,11 @@ export function getResolvedConfig(
 	envName?: string,
 ): OmnibaseConfig {
 	const config = loadConfig(projectRoot);
-	const secrets = loadSecretsMap(projectRoot, envName);
+	const secrets = withAuthWebsiteUrl(
+		config,
+		loadSecretsMap(projectRoot, envName),
+		{ envName: envName || "local" },
+	);
 	return interpolateValue(config, secrets) as OmnibaseConfig;
 }
 

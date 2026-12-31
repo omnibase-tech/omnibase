@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { createManagedHostingClient } from "../utils/api-client";
 import { authEnvFromConfig } from "../utils/auth-env";
+import { withAuthWebsiteUrl } from "../utils/auth-website";
 import {
 	assertValidVersions,
 	cloudConfigOf,
@@ -85,7 +86,10 @@ export async function pushEnvConfig(envFlag?: string): Promise<void> {
 		);
 	}
 
-	const secrets = loadSecretsMap(root, env.name);
+	const secrets = withAuthWebsiteUrl(config, loadSecretsMap(root, env.name), {
+		envName: env.name,
+		apiUrl: env.omnibaseApiUrl,
+	});
 
 	const resolved = interpolateValue(config, secrets) as OmnibaseConfig;
 	if (resolved.versions) {

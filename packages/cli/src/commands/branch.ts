@@ -4,7 +4,12 @@ import { input } from "@inquirer/prompts";
 import axios from "axios";
 import type { Command } from "commander";
 import { createProfileClient } from "../utils/api-client";
-import { loadConfig } from "../utils/config";
+import {
+	assertAuthWebsite,
+	DEFAULT_WORKER_DOMAIN,
+	requireAuthWebsiteUrl,
+} from "../utils/auth-website";
+import { loadConfig, loadSecretsMap } from "../utils/config";
 import { connectProject } from "../utils/connect-project";
 import { getActiveProfile } from "../utils/credentials";
 import { ensureEnvFilesIgnored } from "../utils/env-ignore";
@@ -225,37 +230,27 @@ export interface BranchEnvInput {
 	postgrestUrl?: string | null;
 	workerDomain?: string;
 	cookieDomain?: string;
-	dashboardUrl?: string;
-	deploymentName?: string;
+	websiteUrl: string;
 }
 
 export function buildBranchEnv(input: BranchEnvInput): Record<string, string> {
 	const apiUrl = input.apiUrl.replace(/\/+$/, "");
-	const hostname = new URL(apiUrl).hostname;
-	const composedSlug = hostname.split(".")[0];
-	if (!composedSlug) {
-		throw new Error(`Could not derive a branch slug from ${input.apiUrl}`);
-	}
-
-	const workerDomain = (input.workerDomain ?? "omnibase-workers.app").replace(
+	const workerDomain = (input.workerDomain ?? DEFAULT_WORKER_DOMAIN).replace(
 		/^\.+/,
 		"",
 	);
 	const cookieDomain = input.cookieDomain ?? `.${workerDomain}`;
-	const dashboardUrl = (
-		input.dashboardUrl ??
-		`https://${composedSlug}-${input.deploymentName ?? "dashboard"}.${workerDomain}`
-	).replace(/\/+$/, "");
+	const websiteUrl = input.websiteUrl.replace(/\/+$/, "");
 	const postgrestUrl = (input.postgrestUrl ?? `${apiUrl}/api/v1/rest`).replace(
 		/\/+$/,
 		"",
 	);
 
 	return {
-		NEXT_PUBLIC_WEBSITE_URL: dashboardUrl,
-		WEBSITE_URL: dashboardUrl,
-		ALLOWED_RETURN_URLS: dashboardUrl,
-		NEXT_PUBLIC_OMNIBASE_WORKER_URL: dashboardUrl,
+		NEXT_PUBLIC_WEBSITE_URL: websiteUrl,
+		WEBSITE_URL: websiteUrl,
+		ALLOWED_RETURN_URLS: websiteUrl,
+		NEXT_PUBLIC_OMNIBASE_WORKER_URL: websiteUrl,
 		OMNIBASE_API_URL: apiUrl,
 		NEXT_PUBLIC_OMNIBASE_API_URL: apiUrl,
 		OMNIBASE_POSTGREST_URL: postgrestUrl,
@@ -288,15 +283,25 @@ async function resolveBranchEnv(
 		);
 	}
 
+	const root = findOmnibaseRoot();
+	const workerDomain =
+		options.workerDomain ?? process.env.OMNIBASE_WORKER_DOMAIN;
+	const websiteUrl =
+		options.dashboardUrl ??
+		requireAuthWebsiteUrl(loadConfig(root), loadSecretsMap(root, detail.name), {
+			envName: detail.name,
+			apiUrl: detail.api_url,
+			workerDomain,
+		});
+
 	return buildBranchEnv({
 		apiUrl: detail.api_url,
 		postgrestUrl: detail.postgrest_url,
 		serviceKey,
 		managedHostingUrl,
-		workerDomain: options.workerDomain ?? process.env.OMNIBASE_WORKER_DOMAIN,
+		workerDomain,
 		cookieDomain: options.cookieDomain ?? process.env.OMNIBASE_COOKIE_DOMAIN,
-		dashboardUrl: options.dashboardUrl,
-		deploymentName: loadConfig(findOmnibaseRoot()).deployments?.[0]?.name,
+		websiteUrl,
 	});
 }
 
@@ -396,6 +401,10 @@ async function branchNew(options: {
 	const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
 	const timeoutMs = parseSeconds(options.timeout, 1800) * 1000;
 	const healthTimeoutMs = parseSeconds(options.healthTimeout, 600) * 1000;
+	if (options.wait !== false) {
+		const envName = options.name ?? MAIN_BRANCH_NAME;
+		assertAuthWebsite(loadConfig(root), loadSecretsMap(root, envName), envName);
+	}
 
 	const projectId = await resolveNewBranchProject(
 		root,
@@ -776,8 +785,9 @@ export function addBranchCommands(program: Command): void {
 		.summary("Export branch URLs and keys as environment variables")
 		.description(
 			"Resolve a branch's API URL, PostgREST URL, service key, and website " +
-				"URL, then write them as dotenv content. The website URL is the first " +
-				"`[[deployments]]` entry's address unless you pass `--dashboard-url`.\n\n" +
+				"URL, then write them as dotenv content. The website URL comes from " +
+				"`AUTH_WEBSITE_URL` if you set it, or from the `[[deployments]]` entry " +
+				"with `auth = true`. `--dashboard-url` overrides both.\n\n" +
 				"Use `--output` to write a gitignored `omnibase/.env.<branch>` file " +
 				"before `omnibase sync` or `omnibase workers deploy`.\n\n" +
 				"```bash\n" +

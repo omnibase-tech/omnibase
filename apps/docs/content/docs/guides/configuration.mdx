@@ -22,14 +22,16 @@ project_id = "69df45c1-2580-4781-915f-b6ecdc792683"
 [[deployments]]
 name = "dashboard"
 path = "../apps/dashboard"
+port = 3000
+auth = true
 
 [[deployments]]
 name = "api"
 path = "../apps/api"
 
 [auth.selfservice]
-default_browser_return_url = "{WEBSITE_URL}"
-allowed_return_urls = ["{WEBSITE_URL}", "http://localhost:3000"]
+default_browser_return_url = "{AUTH_WEBSITE_URL}"
+allowed_return_urls = ["{AUTH_WEBSITE_URL}", "http://localhost:3000"]
 
 [auth.secrets]
 cookie = ["{COOKIE_SECRET}"]
@@ -77,8 +79,12 @@ The apps you're building with `omnibase workers deploy`. Each entry points at a 
 
 - **`name`** — a label used in CLI output and cloud deploy naming
 - **`path`** — directory relative to `omnibase/`
+- **`auth`** — set to `true` on the one app that has your sign-in pages. It's never assumed, even with a single deployment
+- **`port`** — the app's local port, used for its local URL when `auth = true` (default `3000`)
 
-`omnibase start` starts only the control-plane containers and exits after readiness; it does not spawn `bun run dev` for deployments. Run each app separately with its own dev command. `[[deployments]]` is used by `omnibase workers deploy` (and `deployments.port` is no longer read by the CLI).
+`{AUTH_WEBSITE_URL}` is that app's URL: `http://127.0.0.1:<port>` locally, and its deployed address on a cloud branch. To use a different URL, such as your own domain, set `AUTH_WEBSITE_URL` in the process environment or `omnibase/.env.<env>`. Those win over `omnibase.toml`.
+
+`omnibase start` starts only the control-plane containers and exits after readiness; it does not spawn `bun run dev` for deployments. Run each app separately with its own dev command. `[[deployments]]` is used by `omnibase workers deploy`.
 
 ### `[auth]`
 

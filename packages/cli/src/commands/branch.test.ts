@@ -130,6 +130,7 @@ describe("buildBranchEnv", () => {
 			managedHostingUrl: "https://api.omnibase.tech",
 			workerDomain: "omnibase-workers.app",
 			cookieDomain: ".omnibase.tech",
+			websiteUrl: "https://my-project-abc-dashboard.omnibase-workers.app",
 		});
 
 		expect(env.OMNIBASE_API_URL).toBe(
@@ -153,30 +154,18 @@ describe("buildBranchEnv", () => {
 			apiUrl: "https://my-project-abc.omnibase-projects.app",
 			serviceKey: "svc_key",
 			managedHostingUrl: "https://api.omnibase.tech",
+			websiteUrl: "https://my-project-abc-web.omnibase-workers.app",
 		});
 
 		expect(env.OMNIBASE_COOKIE_DOMAIN).toBe(".omnibase-workers.app");
 	});
 
-	test("the website URL uses the deployment's name", () => {
+	test("uses the website URL for every website setting", () => {
 		const env = buildBranchEnv({
 			apiUrl: "https://my-project-abc.omnibase-projects.app",
 			serviceKey: "svc_key",
 			managedHostingUrl: "https://api.omnibase.tech",
-			deploymentName: "web",
-		});
-
-		expect(env.NEXT_PUBLIC_WEBSITE_URL).toBe(
-			"https://my-project-abc-web.omnibase-workers.app",
-		);
-	});
-
-	test("an explicit dashboard URL overrides the derived worker URL", () => {
-		const env = buildBranchEnv({
-			apiUrl: "https://my-project-abc.omnibase-projects.app",
-			serviceKey: "svc_key",
-			managedHostingUrl: "https://api.omnibase.tech",
-			dashboardUrl: "https://dashboard.preview.example.com/",
+			websiteUrl: "https://dashboard.preview.example.com/",
 		});
 
 		expect(env.WEBSITE_URL).toBe("https://dashboard.preview.example.com");
