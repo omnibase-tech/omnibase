@@ -427,9 +427,9 @@ export function addWorkersCommands(program: Command): void {
 				"Environment variables: `{VAR}` references in the wrangler `[vars]` " +
 				"resolve from the branch env file. See the env resolution model on the " +
 				"[`config`](/cli/config) page.\n\n" +
-				"Caveats: values in `[vars]` are visible in the deployed worker — put " +
-				"secrets in `wrangler secret` or the managed-hosting secrets API, not in " +
-				"`[vars]`. Unresolved `{VAR}` values are left literal and the CLI warns. " +
+				"Secrets: put the value in `omnibase/.env.<branch>` and only a `{VAR}` " +
+				"placeholder in `[vars]`, so it never reaches your repository.\n\n" +
+				"Caveats: unresolved `{VAR}` values are left literal and the CLI warns. " +
 				"Managed hosting does not support Cloudflare cron triggers or queues " +
 				"yet; deploys fail before upload when the wrangler config declares " +
 				"`triggers.crons` or `queues`.\n\n" +

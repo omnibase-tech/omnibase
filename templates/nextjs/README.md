@@ -23,9 +23,9 @@ omnibase sync
 omnibase workers deploy
 ```
 
-The app is built with [OpenNext](https://opennext.js.org/cloudflare) and runs on Cloudflare Workers. `wrangler.jsonc` lists the settings it gets, filled in from `omnibase/.env.<branch>`. They are visible in the deployed worker, so don't add secrets there.
+The app is built with [OpenNext](https://opennext.js.org/cloudflare) and runs on Cloudflare Workers. `wrangler.jsonc` lists the settings it gets as `{NAME}` placeholders, which `workers deploy` fills in from `omnibase/.env.<branch>`. Keep real values, including secrets, in that gitignored file and only placeholders in `wrangler.jsonc`.
 
-Checkout, the billing portal, and the Stripe webhook also need `OMNIBASE_SERVICE_KEY` and `STRIPE_WEBHOOK_SECRET`. Those are secrets, so they aren't set in a deployed app yet.
+`branch new` saves `OMNIBASE_SERVICE_KEY` for you. For Stripe webhooks, add the `STRIPE_WEBHOOK_SECRET` that `omnibase sync` prints and deploy again.
 
 ## Key files
 

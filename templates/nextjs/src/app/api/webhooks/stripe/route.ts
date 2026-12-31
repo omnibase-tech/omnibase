@@ -44,7 +44,7 @@ function verifyStripeSignature(
 
 export async function POST(request: Request) {
 	const secret = process.env.STRIPE_WEBHOOK_SECRET;
-	if (!secret) {
+	if (!secret?.startsWith("whsec_")) {
 		return NextResponse.json(
 			{ error: "STRIPE_WEBHOOK_SECRET is not configured" },
 			{ status: 500 },
