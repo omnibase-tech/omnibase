@@ -14,6 +14,19 @@ bun run dev
 
 `omnibase start` preflights and starts the local Omnibase control plane, then exits. Run `bun run dev` separately to start the Next.js dev server on `http://localhost:3000`.
 
+## Deploy
+
+```bash
+omnibase auth login
+omnibase branch new
+omnibase sync
+omnibase workers deploy
+```
+
+The app is built with [OpenNext](https://opennext.js.org/cloudflare) and runs on Cloudflare Workers. `wrangler.jsonc` lists the settings it gets, filled in from `omnibase/.env.<branch>`. They are visible in the deployed worker, so don't add secrets there.
+
+Checkout, the billing portal, and the Stripe webhook also need `OMNIBASE_SERVICE_KEY` and `STRIPE_WEBHOOK_SECRET`. Those are secrets, so they aren't set in a deployed app yet.
+
 ## Key files
 
 - `src/lib/server.ts` — session-scoped Omnibase and PostgREST clients for server components and actions
