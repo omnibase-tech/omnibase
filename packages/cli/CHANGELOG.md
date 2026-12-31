@@ -1,3 +1,10 @@
+## [0.18.1](https://github.com/omnibase-tech/omnibase/compare/cli-v0.18.0...cli-v0.18.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **template-nextjs:** make sign-up and Stripe work in a deployed app ([#362](https://github.com/omnibase-tech/omnibase/issues/362)) ([de4f796](https://github.com/omnibase-tech/omnibase/commit/de4f7969e5c3d025e5ca042b90adeec50afd73b9))
+
 # [0.18.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.17.0...cli-v0.18.0) (2026-12-31)
 
 
