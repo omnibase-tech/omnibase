@@ -12,7 +12,7 @@ export function CTASection() {
 					</h2>
 
 					<p className="mt-4 max-w-xl text-lg text-muted-foreground">
-						Get set up in less than 5 minutes and start building what matters.
+						Get set up in minutes and start building what matters.
 					</p>
 
 					<div className="mt-10 flex flex-col gap-4 sm:flex-row">
@@ -26,9 +26,9 @@ export function CTASection() {
 							</Link>
 						</Button>
 						<Button size="lg" variant="outline" asChild>
-							<Link href="https://docs.omnibase.tech">
+							<Link href="https://docs.omnibase.tech/guides/quickstart">
 								<BookOpen className="mr-2 h-4 w-4" />
-								Read the Docs
+								Read the Quickstart
 							</Link>
 						</Button>
 					</div>

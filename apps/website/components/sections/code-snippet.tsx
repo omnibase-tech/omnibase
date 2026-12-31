@@ -2,47 +2,62 @@ import { CodeBlock } from "@/components/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const codeExamples = {
+	deploy: {
+		language: "bash",
+		code: `npm i -g @omnibase/cli
+
+omnibase auth login
+omnibase init my-app --template nextjs
+cd my-app && bun install
+
+# Create your backend, then set it up
+omnibase branch new
+omnibase --env main sync all
+
+# Put your app online
+omnibase --env main workers deploy`,
+	},
 	tenant: {
 		language: "typescript",
-		code: `import { Configuration, AuthApi, TenantsApi } from '@omnibase/sdk';
+		code: `import { Configuration, createClient } from '@omnibase/sdk';
 
-const config = new Configuration({
-  basePath: 'https://api.omnibase.tech',
-  headers: { 'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY },
+const omnibase = createClient(
+  new Configuration({
+    basePath: process.env.OMNIBASE_API_URL,
+    headers: { 'X-Session-Token': sessionToken },
+  }),
+);
+
+// Create a tenant, with its own Stripe customer
+const { tenant } = await omnibase.tenants.createTenant({
+  name: 'Acme Corporation',
+  type: 'organization',
+  billingEmail: 'billing@acme.com',
 });
 
-// Create a tenant (organization)
-const tenantsApi = new TenantsApi(config);
-const { data } = await tenantsApi.createTenant({
-  createTenantRequest: {
-    name: 'Acme Corporation',
-    billingEmail: 'billing@acme.com',
-  },
-});
-
-console.log('Tenant:', data.data.tenant.id);
-console.log('Stripe Customer:', data.data.tenant.stripe_customer_id);`,
+// Work in it, then invite the team
+await omnibase.tenants.switchActiveTenant({ tenantId: tenant.id });
+await omnibase.tenants.invites.createInvite({
+  email: 'teammate@acme.com',
+  role: 'member',
+  inviteUrl: 'https://app.acme.com/accept-invite',
+});`,
 	},
 	permission: {
 		language: "typescript",
-		code: `import { Configuration, PermissionsApi } from '@omnibase/sdk';
-
-const permissionsApi = new PermissionsApi(config);
-
-// Check if user can write to a project
-const { data } = await permissionsApi.checkPermission({
-  checkPermissionRequest: {
-    namespace: 'Project',
-    object: projectId,
-    relation: 'write',
-    subjectId: userId,
-    subjectNamespace: 'User',
-  },
+		code: `// Can this user edit this project?
+const { allowed } = await omnibase.permissions.checkPermission({
+  namespace: 'Project',
+  object: projectId,
+  relation: 'edit_project',
+  subjectSet: { namespace: 'User', object: userId },
 });
 
-if (data.data.allowed) {
-  // User can write to this project
-}`,
+// Give a tenant its own role
+await omnibase.tenants.roles.createRole({
+  roleName: 'team_lead',
+  permissions: ['tenant#can_view_users', 'tenant#can_invite_user'],
+});`,
 	},
 	stripe: {
 		language: "json",
@@ -78,15 +93,17 @@ export function CodeSnippetSection() {
 						Developer-friendly by design
 					</h2>
 					<p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-						With our intuitive UI, comprehensive SDKs, and powerful APIs, you
-						can focus on growing your business while we handle the
-						infrastructure.
+						Go from an empty folder to a live app in a few commands. Then build
+						on one typed SDK for auth, tenants, permissions and billing.
 					</p>
 				</div>
 
 				<div className="mt-12 mx-auto max-w-3xl">
-					<Tabs defaultValue="tenant" className="w-full ">
-						<TabsList className="grid w-full grid-cols-3 ">
+					<Tabs defaultValue="deploy" className="w-full ">
+						<TabsList className="grid w-full grid-cols-2 h-auto! sm:grid-cols-4">
+							<TabsTrigger value="deploy" className="cursor-pointer">
+								Quickstart
+							</TabsTrigger>
 							<TabsTrigger value="tenant" className="cursor-pointer">
 								Multi-Tenancy
 							</TabsTrigger>

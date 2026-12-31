@@ -90,9 +90,10 @@ export default function SupabaseComparisonPage() {
 								<CardContent>
 									<p className="text-sm">
 										First-class tenant context switching. When users switch
-										tenants, they get a new JWT with the active tenant ID. RLS
-										policies use the built-in auth.active_tenant_id() helper.
-										RBAC/ReBAC via Ory Keto for fine-grained permissions.
+										tenants, their next request already uses the new one, with
+										no new login. RLS policies use the built-in
+										auth.active_tenant_id() helper. RBAC/ReBAC via Ory Keto for
+										fine-grained permissions.
 									</p>
 								</CardContent>
 							</Card>
@@ -151,8 +152,8 @@ export default function SupabaseComparisonPage() {
 								<CardContent>
 									<p className="text-sm">
 										Declarative Stripe config in JSON. Define products and
-										prices in code, push with CLI. Webhooks handled
-										automatically. Two-way sync.
+										prices in code, push with CLI. Webhooks are created from the
+										same config, and changes made in Stripe can be pulled back.
 									</p>
 								</CardContent>
 							</Card>
@@ -214,7 +215,7 @@ export default function SupabaseComparisonPage() {
 					</p>
 					<div className="flex flex-col sm:flex-row gap-4 justify-center">
 						<Button size="lg" asChild>
-							<Link href="https://docs.omnibase.tech/quickstart">
+							<Link href="https://docs.omnibase.tech/guides/quickstart">
 								Get Started
 							</Link>
 						</Button>
