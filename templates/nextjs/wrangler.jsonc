@@ -3,7 +3,7 @@
 	"main": ".open-next/worker.js",
 	"name": "web",
 	"compatibility_date": "2026-09-21",
-	"compatibility_flags": ["nodejs_compat"],
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	"build": {
 		"command": "bun run build:cloudflare"
 	},
@@ -17,6 +17,8 @@
 	"vars": {
 		"NEXT_PUBLIC_WEBSITE_URL": "{NEXT_PUBLIC_WEBSITE_URL}",
 		"NEXT_PUBLIC_OMNIBASE_API_URL": "{NEXT_PUBLIC_OMNIBASE_API_URL}",
-		"OMNIBASE_API_URL": "{OMNIBASE_API_URL}"
+		"OMNIBASE_API_URL": "{OMNIBASE_API_URL}",
+		"OMNIBASE_SERVICE_KEY": "{OMNIBASE_SERVICE_KEY}",
+		"STRIPE_WEBHOOK_SECRET": "{STRIPE_WEBHOOK_SECRET}"
 	}
 }

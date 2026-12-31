@@ -178,8 +178,8 @@ export function addConfigCommands(program: Command): void {
 				"`[vars]`), `config push` (interpolation of the cloud config " +
 				"sections), and `omnibase start` (control-plane env + dev-server spawns).\n\n" +
 				"Caveats: unresolved `{VAR}` values are left literal and the CLI warns; " +
-				"secrets belong in the managed-hosting secrets API or `wrangler secret`, " +
-				"never in `[vars]` (vars are visible in the deployed worker).",
+				"secrets belong in `omnibase/.env.<branch>`, with only a `{VAR}` placeholder " +
+				"in `[vars]`.",
 		);
 
 	config
