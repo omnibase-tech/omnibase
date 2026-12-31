@@ -193,7 +193,7 @@ Values resolve per key, first non-empty wins:
 `process.env` → `omnibase/.env.<branch>` (from `--env` or the interactive picker) → the literal `{VAR}` left in place.
 </Callout>
 
-`{VAR}` references in `omnibase.toml` are interpolated from these sources. Unresolved references are left literal and the CLI warns. Secrets belong in `.env.*` files or `wrangler secret` — never in `[[deployments]]` wrangler `[vars]`, which are visible in the deployed worker.
+`{VAR}` references in `omnibase.toml` are interpolated from these sources. Unresolved references are left literal and the CLI warns. Secrets belong in `.env.*` files — never in `[[deployments]]` wrangler `[vars]`, which are visible in the deployed worker.
 
 ## What Goes to the Cloud
 

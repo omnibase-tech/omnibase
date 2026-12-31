@@ -29,7 +29,7 @@ module.exports = {
 			{
 				prepareCmd:
 					// biome-ignore lint/suspicious/noTemplateCurlyInString: semantic-release expands this placeholder
-					"node -e \"const fs=require('node:fs');const p='template.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));j.version='${nextRelease.version}';fs.writeFileSync(p,JSON.stringify(j,null,2)+'\\n');\" && tar -czf ../../template-nextjs.tar.gz --exclude=nextjs/.releaserc.cjs --exclude=nextjs/CHANGELOG.md --exclude=nextjs/node_modules --exclude=nextjs/.next --exclude=nextjs/.env --exclude=nextjs/.env.local --exclude=nextjs/next-env.d.ts --exclude='nextjs/*.tsbuildinfo' --exclude=nextjs/omnibase/db/policies/generated -C .. nextjs",
+					"node -e \"const fs=require('node:fs');const p='template.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));j.version='${nextRelease.version}';fs.writeFileSync(p,JSON.stringify(j,null,2)+'\\n');\" && tar -czf ../../template-nextjs.tar.gz --exclude=nextjs/.releaserc.cjs --exclude=nextjs/CHANGELOG.md --exclude=nextjs/node_modules --exclude=nextjs/.next --exclude=nextjs/.open-next --exclude=nextjs/.wrangler --exclude=nextjs/.bundle --exclude=nextjs/.env --exclude=nextjs/.env.local --exclude=nextjs/next-env.d.ts --exclude='nextjs/*.tsbuildinfo' --exclude=nextjs/omnibase/db/policies/generated -C .. nextjs",
 			},
 		],
 		[

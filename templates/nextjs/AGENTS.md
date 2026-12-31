@@ -18,9 +18,12 @@ bun run dev
 bun run typecheck
 bun run build
 omnibase start
+omnibase workers deploy
 ```
 
 Run `omnibase start` for the local control plane, then `bun run dev` for the Next.js app.
+
+`omnibase workers deploy` runs `bun run build:cloudflare` (OpenNext) and deploys the app to the branch. `wrangler.jsonc` takes its values from `omnibase/.env.<branch>`; they are visible in the deployed worker, so never add secrets there.
 
 ## Conventions
 
