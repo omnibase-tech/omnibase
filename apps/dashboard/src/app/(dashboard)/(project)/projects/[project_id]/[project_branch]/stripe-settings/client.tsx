@@ -10,8 +10,10 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { WebhooksCard } from "./webhooks-card";
 
 interface StripeSettingsClientProps {
+	branchId: string;
 	stripeAccountId: string;
 	stripeEnvironment?: string | null;
 	isOnboarded: boolean;
@@ -52,6 +54,7 @@ function DashboardLinkCard({
 }
 
 export function StripeSettingsClient({
+	branchId,
 	stripeAccountId,
 	stripeEnvironment,
 	isOnboarded,
@@ -131,6 +134,8 @@ export function StripeSettingsClient({
 					</div>
 				</CardContent>
 			</Card>
+
+			<WebhooksCard branchId={branchId} />
 		</div>
 	);
 }

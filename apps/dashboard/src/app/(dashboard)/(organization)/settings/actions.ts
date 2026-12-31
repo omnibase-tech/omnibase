@@ -8,7 +8,7 @@ if (!MANAGED_HOSTING_API_URL) {
 	throw new Error("MANAGED_HOSTING_API_URL is not set");
 }
 
-interface APIKey {
+export interface APIKey {
 	id: string;
 	name: string;
 	key_prefix: string;
@@ -16,6 +16,7 @@ interface APIKey {
 	last_used_at?: string;
 	expires_at?: string;
 	is_active: boolean;
+	permissions?: Permission[] | null;
 }
 
 interface CreateAPIKeyResponse {

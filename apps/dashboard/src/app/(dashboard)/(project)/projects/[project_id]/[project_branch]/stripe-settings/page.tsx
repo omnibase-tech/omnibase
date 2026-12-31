@@ -69,12 +69,14 @@ export default async function StripeSettingsPage({
 							Stripe Account Settings
 						</h1>
 						<p className="text-muted-foreground">
-							Manage your branding, custom domains, and customer email settings.
+							Manage your webhooks, branding, custom domains, and customer
+							emails.
 						</p>
 					</div>
 				</div>
 
 				<StripeSettingsClient
+					branchId={project.id}
 					stripeAccountId={project.stripe_account_id || ""}
 					stripeEnvironment={project.stripe_environment}
 					isOnboarded={!onboardingRequired}
