@@ -34,11 +34,16 @@ interface BranchDetail extends BranchSummary {
 	project_id: string;
 	postgrest_url?: string;
 	error_message?: string;
+	moving_to_postgres_id?: string | null;
 }
 
 type ProfileClient = ReturnType<typeof createProfileClient>;
 
 const MAIN_BRANCH_NAME = "main";
+
+const LITE_SIZE_ID = "postgres_lite";
+
+const MOVE_TIMEOUT_MS = 40 * 60 * 1000;
 
 const STARTING_BRANCH_STATUSES = new Set(["pending", "provisioning"]);
 
@@ -366,6 +371,47 @@ export function findSize(
 		);
 	}
 	return match;
+}
+
+export function moveProgress(
+	branch: {
+		postgres_id?: string | null;
+		moving_to_postgres_id?: string | null;
+	},
+	targetId: string,
+): "moving" | "done" | "undone" {
+	if (branch.postgres_id === targetId) return "done";
+	return branch.moving_to_postgres_id ? "moving" : "undone";
+}
+
+async function waitForMove(
+	api: ProfileClient,
+	branch: BranchSummary,
+	target: ManagedPlanPostgres,
+): Promise<void> {
+	logger.start(
+		`Moving ${branch.name} to ${target.name}. This takes a few minutes, and carries on if you stop this command...`,
+	);
+	const deadline = Date.now() + MOVE_TIMEOUT_MS;
+	while (Date.now() < deadline) {
+		const progress = moveProgress(
+			await getBranchDetail(api, branch.id),
+			target.id,
+		);
+		if (progress === "done") {
+			logger.succeed(`${branch.name} now runs on ${target.name}`);
+			return;
+		}
+		if (progress === "undone") {
+			throw new Error(
+				`${branch.name} couldn't be moved to ${target.name}. It still runs on Lite with all its data. Try again later.`,
+			);
+		}
+		await sleep(5_000);
+	}
+	throw new Error(
+		`${branch.name} is still moving to ${target.name}. Run the same command again later to check on it.`,
+	);
 }
 
 export function parseDiskMax(value: string): number {
@@ -719,6 +765,14 @@ async function branchResize(
 		logger.succeed(`${branch.name} is already ${target.name}`);
 		return;
 	}
+	if (target.id === LITE_SIZE_ID) {
+		throw new Error("Moving back to Lite isn't supported yet.");
+	}
+	const detail = await getBranchDetail(api, branch.id);
+	if (detail.moving_to_postgres_id === target.id) {
+		await waitForMove(api, branch, target);
+		return;
+	}
 	const current = plans
 		.flatMap((plan) => plan.postgres ?? [])
 		.find((entry) => entry.id === branch.postgres_id);
@@ -729,7 +783,7 @@ async function branchResize(
 		}
 		const from = current ? ` from ${describeSize(current)}` : "";
 		const accepted = await confirm({
-			message: `Change ${branch.name}${from} to ${describeSize(target)}? Its database restarts.`,
+			message: `Change ${branch.name}${from} to ${describeSize(target)}? Its database is unavailable for a few seconds.`,
 			default: false,
 		});
 		if (!accepted) {
@@ -739,9 +793,13 @@ async function branchResize(
 	}
 
 	logger.start(`Changing ${branch.name} to ${target.name}...`);
-	await api.put(`/api/v1/project_branches/${branch.id}/size`, {
+	const changed = await api.put(`/api/v1/project_branches/${branch.id}/size`, {
 		postgres_id: target.id,
 	});
+	if (changed.data?.moving) {
+		await waitForMove(api, branch, target);
+		return;
+	}
 	logger.succeed(
 		`Changing ${branch.name} to ${target.name}. Its database restarts in the background.`,
 	);
@@ -971,8 +1029,10 @@ export function addBranchCommands(program: Command): void {
 			"Move a branch to a different size. You're shown the price and asked to " +
 				"confirm. `--yes` skips that, which scripts need.\n\n" +
 				"Sizes are `scale_s`, `scale_m`, `scale_l`, `dedicated_s`, " +
-				"`dedicated_m`, and `dedicated_l`. The database restarts, so expect a " +
-				"short interruption. Moving to or from `lite` isn't supported yet.\n\n" +
+				"`dedicated_m`, and `dedicated_l`. The database is unavailable for a " +
+				"few seconds. A Lite branch moves to a bigger disk first, which takes a " +
+				"few minutes, and keeps its data and connection details. Moving back to " +
+				"`lite` isn't supported yet.\n\n" +
 				"Scale and Dedicated need the pay as you go plan, and your API key " +
 				"needs the Update Branch Plan permission.\n\n" +
 				"```bash\n" +

@@ -218,15 +218,15 @@ Add your own domain with `omnibase domains add app.example.com`.
 
 Manage what you already have from the CLI too:
 
-| Command                               | What it does                                                               |
-| ------------------------------------- | -------------------------------------------------------------------------- |
-| `omnibase project list`               | Lists your projects, and whether each is in the cloud or local only        |
-| `omnibase project rm my-app`          | Deletes a project and everything in it, after you type its slug            |
-| `omnibase branch resize main scale_m` | Changes a branch's size. Shows the price first, then restarts the database |
-| `omnibase branch disk main --max 50`  | Shows a branch's disk, or sets the most it can grow to                     |
-| `omnibase stripe onboard`             | Gets the link to finish setting up Stripe, which checkout needs            |
+| Command                               | What it does                                                        |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `omnibase project list`               | Lists your projects, and whether each is in the cloud or local only |
+| `omnibase project rm my-app`          | Deletes a project and everything in it, after you type its slug     |
+| `omnibase branch resize main scale_m` | Changes a branch's size, after showing the price                    |
+| `omnibase branch disk main --max 50`  | Shows a branch's disk, or sets the most it can grow to              |
+| `omnibase stripe onboard`             | Gets the link to finish setting up Stripe, which checkout needs     |
 
-Your API key needs the matching permission for each. `--yes` skips the questions in scripts. Scale and Dedicated need the pay as you go plan, and moving to or from Lite isn't supported yet.
+Your API key needs the matching permission for each. `--yes` skips the questions in scripts. Scale and Dedicated need the pay as you go plan, and you can move a Lite branch up to them with its data. Moving back to Lite isn't supported yet.
 
 Each organization is on one plan, which covers all its projects:
 
