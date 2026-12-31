@@ -72,7 +72,18 @@ omnibase init my-app --template nextjs --yes
 omnibase init --template nextjs --ref main
 ```
 
-If you are logged in with `omnibase auth login`, `init` also creates a project, or lets you pick one you already have, and saves its ID as `project_id`. To run the project in the cloud, use `omnibase branch new` and then `omnibase sync`.
+If you are logged in with `omnibase auth login`, `init` also creates a project, or lets you pick one you already have, and saves its ID as `project_id`. With `--yes` it creates a new one without asking. If you are logged out or the API can't be reached, `init` still finishes without a project.
+
+To run the project in the cloud:
+
+```bash
+omnibase branch new
+omnibase sync
+bun install
+omnibase workers deploy
+```
+
+The first cloud branch is always called `main`; after that, add more with `omnibase branch new --name staging`. The command waits until the branch is ready (`--no-wait` skips that) and saves its URLs and service key to the gitignored `omnibase/.env.main`, keeping any values you added.
 
 Options:
 - `[dir]` — target directory (defaults to the current directory)

@@ -71,13 +71,13 @@ api = "0.25.2"
 
 ### `project_id`
 
-Your Omnibase Cloud project ID, created when you set up managed hosting. Not needed for purely local development.
+Your Omnibase Cloud project ID. `omnibase init` sets it when you are logged in, from a new project or one you pick. Not needed for purely local development.
 
 ### `[[deployments]]`
 
 The apps you're building with `omnibase workers deploy`. Each entry points at a directory containing a Cloudflare Wrangler app (a `wrangler.toml`/`wrangler.jsonc`) — the same app you'd deploy to the edge. The app is not started by `omnibase start`; run it locally with its own dev command.
 
-- **`name`** — a label used in CLI output and cloud deploy naming
+- **`name`** — a label used in CLI output and in the app's deployed address
 - **`path`** — directory relative to `omnibase/`
 - **`auth`** — set to `true` on the one app that has your sign-in pages. It's never assumed, even with a single deployment
 - **`port`** — the app's local port, used for its local URL when `auth = true` (default `3000`)
@@ -106,7 +106,7 @@ The settings every project needs:
 - **`selfservice.flows.*.ui_url`** — the UI routes for login, registration, settings, recovery, verification, and error flows
 - **`selfservice.methods.password`** / **`selfservice.methods.code`** — enable password and email code flows
 - **`identity.schemas`** — the identity schema, usually `file://auth/identity.schema.json`
-- **`secrets.cookie`** / **`secrets.cipher`** — secrets used to sign session cookies and encrypt data
+- **`secrets.cookie`** / **`secrets.cipher`** — secrets used to sign session cookies and encrypt data. Local and self-hosted only: every cloud branch has its own, so these are never pushed
 - **`log.level`** — Kratos log level (`trace`, `debug`, `info`, `warn`, `error`)
 
 New projects and the Next.js template add registration session hooks so registration attaches a session immediately (and can still return a verification continuation):
@@ -185,7 +185,7 @@ omnibase/
 └── .env.<branch>      # per-environment overrides, gitignored
 ```
 
-For example `omnibase/.env.local` for local dev, `omnibase/.env.staging` for staging, or `omnibase/.env.<branch_name>` for a cloud branch. Select one with `omnibase --env <name>`.
+For example `omnibase/.env.local` for local dev, `omnibase/.env.staging` for staging, or `omnibase/.env.<branch_name>` for a cloud branch. Select one with `omnibase --env <name>`. `omnibase branch new` writes the cloud branch's file for you, and both it and `omnibase init` make sure Git ignores these files.
 
 <Callout type="info">
 Values resolve per key, first non-empty wins:
@@ -197,4 +197,4 @@ Values resolve per key, first non-empty wins:
 
 ## What Goes to the Cloud
 
-When you run `omnibase config push`, everything is sent **except** `project_id`, `[[deployments]]`, and `[local]` — those stay local. Managed hosting applies the sections it understands (`[auth]`, `[versions]`, `[env]`, etc.) and reports the rest.
+When you run `omnibase config push`, everything is sent **except** `project_id`, `[[deployments]]`, `[auth.secrets]`, and `[local]` — those stay local. Managed hosting applies the sections it understands (`[auth]`, `[versions]`, `[env]`, etc.) and reports the rest.

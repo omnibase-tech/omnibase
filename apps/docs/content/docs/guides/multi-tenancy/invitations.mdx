@@ -191,7 +191,7 @@ Matching is by **origin only** — scheme plus host. `https://app.example.com/in
 If the resolved allowlist is empty, invite creation fails with `400 Invite URL is not allowed`. This is common when `WEBSITE_URL` is unset in a non-local environment. Set `INVITE_ALLOWED_ORIGINS` explicitly for production.
 </Callout>
 
-`WEBSITE_URL` is also the value used by `[auth.selfservice]` in `omnibase.toml` for auth redirects. Keep it aligned with the origin users actually visit, or set `INVITE_ALLOWED_ORIGINS` separately when invites are accepted on a different host.
+On a cloud branch, `WEBSITE_URL` comes from `selfservice.default_browser_return_url` in `omnibase.toml` when you run `omnibase sync`. Keep it aligned with the origin users actually visit, or set `INVITE_ALLOWED_ORIGINS` separately when invites are accepted on a different host.
 
 ---
 
