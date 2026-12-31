@@ -197,7 +197,9 @@ For platforms using Stripe Connect, set `connect: true` to receive events from c
 
 ## Webhook Secrets
 
-After configuring webhooks, retrieve the signing secrets:
+For a cloud branch with one webhook, `omnibase sync` and `omnibase stripe push` save its signing secret as `STRIPE_WEBHOOK_SECRET` in `omnibase/.env.<branch>` when the webhook is created or the secret is missing. Run `omnibase workers deploy` afterwards so your app gets it. With several webhooks, the secrets are printed for you to save.
+
+You can also retrieve the signing secrets yourself:
 
 ### CLI
 

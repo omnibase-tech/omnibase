@@ -640,8 +640,10 @@ export function addStripeCommands(program: Command): void {
 				// biome-ignore lint/suspicious/noTemplateCurlyInString: semantic-release expands this placeholder
 				"`${VAR}` references in webhook URLs are expanded from the local env " +
 				"before upload. The response reports every created/updated/archived " +
-				"product, price, meter, coupon, promotion code, and webhook. When new " +
-				"webhooks are created their signing secrets are printed — save them.\n\n" +
+				"product, price, meter, coupon, promotion code, and webhook. On a cloud " +
+				"branch with one webhook, its signing secret is saved as " +
+				"`STRIPE_WEBHOOK_SECRET` in `omnibase/.env.<branch>`. Otherwise the " +
+				"secrets of new webhooks are printed — save them.\n\n" +
 				"Before: `omnibase/stripe/` must contain at least one `*.config.json` " +
 				"and the Stripe env (e.g. `STRIPE_SECRET_KEY`) must be configured for " +
 				"the environment.\n\n" +

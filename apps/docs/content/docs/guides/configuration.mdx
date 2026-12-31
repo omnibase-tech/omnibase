@@ -130,6 +130,8 @@ Enables social login. One provider block per provider:
 - **`mapper_url`** — a Jsonnet mapper, typically `file://auth/oidc/<provider>.jsonnet`
 - **`scope`** — the scopes to request
 
+Providers are only used when `[auth.selfservice.methods.oidc]` has `enabled = true`. If it does and a `client_id` or `client_secret` has no value, the CLI stops and tells you which one is missing.
+
 ### `[postgrest]`
 
 PostgREST settings for the local control plane and self-hosted deployments.
@@ -190,10 +192,10 @@ For example `omnibase/.env.local` for local dev, `omnibase/.env.staging` for sta
 <Callout type="info">
 Values resolve per key, first non-empty wins:
 
-`process.env` → `omnibase/.env.<branch>` (from `--env` or the interactive picker) → the literal `{VAR}` left in place.
+`process.env` → `omnibase/.env.<branch>` (from `--env` or the interactive picker).
 </Callout>
 
-`{VAR}` references in `omnibase.toml` are interpolated from these sources. If a reference has no value, `omnibase sync`, `omnibase workers deploy` and `omnibase start` stop and list what is missing. Secrets belong in `.env.*` files. In a deployment's wrangler `[vars]`, use a `{VAR}` placeholder, never the real value.
+`{VAR}` references in `omnibase.toml` are interpolated from these sources. If a reference has no value, `omnibase sync`, `omnibase config push`, `omnibase workers deploy` and `omnibase start` stop and list what is missing. Secrets belong in `.env.*` files. In a deployment's wrangler `[vars]`, use a `{VAR}` placeholder, never the real value.
 
 ## What Goes to the Cloud
 

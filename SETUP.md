@@ -90,12 +90,12 @@ OMNIBASE_COOKIE_DOMAIN=localhost
 # STRIPE_PUBLISHABLE_KEY=
 # STRIPE_WEBHOOK_SECRET=
 
-# --- Optional: Google sign-in ---
-# omnibase/omnibase.toml already declares a Google OIDC provider expecting
-# these. Leave blank and Google sign-in just won't work; everything else
-# (email/password auth, etc.) is unaffected.
-# GOOGLE_CLIENT_ID=
-# GOOGLE_CLIENT_SECRET=
+# --- Google sign-in ---
+# omnibase/omnibase.toml turns on Google sign-in, so `start` needs both of
+# these. Without real keys, keep the values below: Google sign-in won't work,
+# but everything else (email/password auth, etc.) will.
+GOOGLE_CLIENT_ID=not-set
+GOOGLE_CLIENT_SECRET=not-set
 ```
 
 ## 4. Start everything
