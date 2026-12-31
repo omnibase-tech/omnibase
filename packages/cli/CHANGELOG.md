@@ -1,3 +1,12 @@
+# [0.18.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.17.0...cli-v0.18.0) (2026-12-31)
+
+
+### Features
+
+* call the smallest size Lite ([#359](https://github.com/omnibase-tech/omnibase/issues/359)) ([bd9dd2e](https://github.com/omnibase-tech/omnibase/commit/bd9dd2e934d78195a446f6c6be564cdd3a42af39))
+* create a project from init and a working branch from branch new ([#360](https://github.com/omnibase-tech/omnibase/issues/360)) ([6627ffa](https://github.com/omnibase-tech/omnibase/commit/6627ffa5b314d8a761a300ea0febdd6b8c7af0e2))
+* pick a size for each project and branch ([#356](https://github.com/omnibase-tech/omnibase/issues/356)) ([1336268](https://github.com/omnibase-tech/omnibase/commit/1336268309f12b5358d2551964848ed11463fe5e))
+
 # [0.17.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.16.0...cli-v0.17.0) (2026-12-28)
 
 

@@ -1,6 +1,6 @@
 {
 	"name": "@omnibase/cli",
-	"version": "0.17.0",
+	"version": "0.18.0",
 	"description": "Omnibase CLI - Manage Docker Compose services and environment configuration",
 	"repository": {
 		"type": "git",
