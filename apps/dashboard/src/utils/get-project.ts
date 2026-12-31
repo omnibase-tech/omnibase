@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cloudBranches } from "@/lib/project-branches";
 import { createServerClient } from "@/lib/server";
 
 function withUrls<T extends { host: string | null }>(branch: T) {
@@ -81,13 +82,31 @@ export const getAllProjectBranches = cache(async () => {
 	}));
 });
 
+export const getProjectWithBranches = cache(async (projectId: string) => {
+	const db = await createServerClient();
+	const { data, error } = await db
+		.from("projects")
+		.select(
+			"id, name, project_branches(id, name, type, status, stripe_account_id)",
+		)
+		.eq("id", projectId)
+		.maybeSingle();
+
+	if (error) {
+		console.warn(error);
+		return null;
+	}
+	if (!data) return null;
+
+	const { project_branches: branches, ...project } = data;
+	return { ...project, branches };
+});
+
 export const getAllProjects = cache(async () => {
 	const db = await createServerClient();
 	const { data, error } = await db
 		.from("projects")
-		.select("id, name, tenant_id, project_branches!inner(status, type)")
-		.eq("project_branches.status", "active")
-		.eq("project_branches.type", "deployed")
+		.select("id, name, tenant_id, project_branches(name, status, type)")
 		.order("name");
 
 	if (error) {
@@ -95,14 +114,8 @@ export const getAllProjects = cache(async () => {
 		return null;
 	}
 
-	const seen = new Set<string>();
-	const projects: { id: string; name: string; tenant_id: string }[] = [];
-
-	for (const { id, name, tenant_id } of data) {
-		if (seen.has(id)) continue;
-		seen.add(id);
-		projects.push({ id, name, tenant_id });
-	}
-
-	return projects;
+	return data.map(({ project_branches: branches, ...project }) => ({
+		...project,
+		in_cloud: cloudBranches(branches).length > 0,
+	}));
 });

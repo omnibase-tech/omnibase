@@ -7,7 +7,7 @@ export default async function ProjectsPage() {
 
 		const { data: projects, error } = await db
 			.from("projects")
-			.select("id, name, created_at")
+			.select("id, name, created_at, project_branches(name, type, status)")
 			.order("created_at", { ascending: false });
 
 		if (error) {
