@@ -1,3 +1,10 @@
+## [0.29.2](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.1...api-v0.29.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **api:** sign storage requests with the current secret after a renewal ([#374](https://github.com/omnibase-tech/omnibase/issues/374)) ([5199db5](https://github.com/omnibase-tech/omnibase/commit/5199db59204ac27ee4365de66c0879a7d366ff0b))
+
 ## [0.29.1](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.0...api-v0.29.1) (2026-12-31)
 
 
