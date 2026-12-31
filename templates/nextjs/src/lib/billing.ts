@@ -68,7 +68,8 @@ export async function createCheckoutSession(
 	});
 
 	if (!response.ok) {
-		throw new Error(`Failed to start checkout (${response.status})`);
+		console.error("Checkout failed", response.status, await response.text());
+		redirect("/billing?checkout=unavailable");
 	}
 
 	const session = (await response.json()) as { url?: string };
