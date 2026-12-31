@@ -17,6 +17,7 @@ type bootstrapConfig struct {
 	AuthenticatorUser     string
 	AuthenticatorPassword string
 	AppRole               string
+	UnchangedPasswords    map[string]bool
 }
 
 func bootstrapConfigFromEnv() bootstrapConfig {
@@ -38,6 +39,11 @@ func bootstrapDatabase(ctx context.Context, dsn string, cfg bootstrapConfig) err
 	}
 	defer conn.Close(ctx)
 
+	cfg.UnchangedPasswords, err = unchangedPasswords(ctx, conn, cfg)
+	if err != nil {
+		return fmt.Errorf("check database passwords: %w", err)
+	}
+
 	for _, statement := range bootstrapStatements(cfg) {
 		if _, err := conn.Exec(ctx, statement); err != nil {
 			return fmt.Errorf("bootstrap database roles: %w", err)
@@ -48,12 +54,12 @@ func bootstrapDatabase(ctx context.Context, dsn string, cfg bootstrapConfig) err
 
 func bootstrapStatements(cfg bootstrapConfig) []string {
 	statements := []string{
-		ensureLoginRole(cfg.AuthUser, cfg.AuthPassword, "auth"),
+		ensureLoginRole(cfg.AuthUser, cfg.AuthPassword, "auth", cfg.UnchangedPasswords[cfg.AuthUser]),
 		schemaGrants(cfg.AuthUser, "auth"),
 		authPermissionsReadGrants(cfg.AuthUser),
 	}
 	statements = append(statements,
-		ensureLoginRole(cfg.PermUser, cfg.PermPassword, "permissions"),
+		ensureLoginRole(cfg.PermUser, cfg.PermPassword, "permissions", cfg.UnchangedPasswords[cfg.PermUser]),
 		schemaGrants(cfg.PermUser, "permissions"),
 	)
 	if cfg.AppRole != "" {
@@ -64,14 +70,14 @@ func bootstrapStatements(cfg bootstrapConfig) []string {
 	}
 	if cfg.AuthenticatorUser != "" {
 		statements = append(statements,
-			ensureAuthenticatorRole(cfg.AuthenticatorUser, cfg.AuthenticatorPassword),
+			ensureAuthenticatorRole(cfg.AuthenticatorUser, cfg.AuthenticatorPassword, cfg.UnchangedPasswords[cfg.AuthenticatorUser]),
 			authenticatorGrants(cfg.AuthenticatorUser),
 		)
 	}
 	return statements
 }
 
-func ensureLoginRole(user, password, schema string) string {
+func ensureLoginRole(user, password, schema string, passwordUnchanged bool) string {
 	tag := dollarTag(user, password, schema)
 	role := quoteIdent(user)
 	return fmt.Sprintf(`
@@ -79,14 +85,14 @@ DO %[1]s BEGIN
   IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = %[2]s) THEN
     CREATE ROLE %[3]s WITH LOGIN PASSWORD %[4]s;
   ELSE
-    ALTER ROLE %[3]s WITH LOGIN PASSWORD %[4]s;
+    ALTER ROLE %[3]s WITH LOGIN%[6]s;
   END IF;
 END %[1]s;
 ALTER ROLE %[3]s SET search_path = %[5]s, public;`,
-		tag, quoteLiteral(user), role, quoteLiteral(password), quoteIdent(schema))
+		tag, quoteLiteral(user), role, quoteLiteral(password), quoteIdent(schema), passwordChange(password, passwordUnchanged))
 }
 
-func ensureAuthenticatorRole(user, password string) string {
+func ensureAuthenticatorRole(user, password string, passwordUnchanged bool) string {
 	tag := dollarTag(user, password)
 	role := quoteIdent(user)
 	return fmt.Sprintf(`
@@ -94,10 +100,17 @@ DO %[1]s BEGIN
   IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = %[2]s) THEN
     CREATE ROLE %[3]s WITH LOGIN NOINHERIT NOBYPASSRLS PASSWORD %[4]s;
   ELSE
-    ALTER ROLE %[3]s WITH LOGIN NOINHERIT NOBYPASSRLS PASSWORD %[4]s;
+    ALTER ROLE %[3]s WITH LOGIN NOINHERIT NOBYPASSRLS%[5]s;
   END IF;
 END %[1]s;`,
-		tag, quoteLiteral(user), role, quoteLiteral(password))
+		tag, quoteLiteral(user), role, quoteLiteral(password), passwordChange(password, passwordUnchanged))
+}
+
+func passwordChange(password string, unchanged bool) string {
+	if unchanged {
+		return ""
+	}
+	return " PASSWORD " + quoteLiteral(password)
 }
 
 func schemaGrants(role, schema string) string {
