@@ -55,12 +55,36 @@ func TestBootstrapQuotesLiteralsAndIdentifiers(t *testing.T) {
 	require.Equal(t, "'pa''ss'", quoteLiteral("pa'ss"))
 	require.Equal(t, `"weird name"`, quoteIdent("weird name"))
 
-	sql := ensureLoginRole("weird name", "pa'ss", "auth")
+	sql := ensureLoginRole("weird name", "pa'ss", "auth", false)
 	require.Contains(t, sql, `CREATE ROLE "weird name" WITH LOGIN PASSWORD 'pa''ss'`)
 }
 
 func TestBootstrapDollarTagAvoidsEmbeddedValue(t *testing.T) {
-	sql := ensureLoginRole("auth", "$omnibase$", "auth")
+	sql := ensureLoginRole("auth", "$omnibase$", "auth", false)
 	require.Contains(t, sql, "DO $omnibase1$ BEGIN")
 	require.NotContains(t, sql, "DO $omnibase$ BEGIN")
+}
+
+func TestBootstrapLeavesUnchangedPasswordsAlone(t *testing.T) {
+	statements := func(unchanged map[string]bool) string {
+		return strings.Join(bootstrapStatements(bootstrapConfig{
+			AuthUser:              "auth",
+			AuthPassword:          "a",
+			PermUser:              "perm",
+			PermPassword:          "p",
+			AuthenticatorUser:     "authenticator",
+			AuthenticatorPassword: "s",
+			UnchangedPasswords:    unchanged,
+		}), "\n")
+	}
+
+	changed := statements(nil)
+	require.Contains(t, changed, `ALTER ROLE "auth" WITH LOGIN PASSWORD 'a';`)
+	require.Contains(t, changed, `ALTER ROLE "perm" WITH LOGIN PASSWORD 'p';`)
+	require.Contains(t, changed, `ALTER ROLE "authenticator" WITH LOGIN NOINHERIT NOBYPASSRLS PASSWORD 's';`)
+
+	kept := statements(map[string]bool{"auth": true, "authenticator": true})
+	require.Contains(t, kept, `ALTER ROLE "auth" WITH LOGIN;`)
+	require.Contains(t, kept, `ALTER ROLE "perm" WITH LOGIN PASSWORD 'p';`)
+	require.Contains(t, kept, `ALTER ROLE "authenticator" WITH LOGIN NOINHERIT NOBYPASSRLS;`)
 }
