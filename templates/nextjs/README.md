@@ -33,6 +33,7 @@ Checkout, the billing portal, and the Stripe webhook also need `OMNIBASE_SERVICE
 - `src/lib/client.ts` — browser SDK configuration
 - `src/app/auth/` — auth flow pages using `@omnibase/shadcn` forms and the Omnibase API auth routes
 - `src/app/(app)/` — authenticated workspace UI using `@omnibase/shadcn` components
+- `wrangler.jsonc` and `open-next.config.ts` — Cloudflare Workers build, run by `bun run build:cloudflare`
 - `omnibase/` — Prisma schema, RLS policies, permission namespaces, Stripe config, and project config
 - `scripts/seed.ts` — seed a demo project for a workspace
 

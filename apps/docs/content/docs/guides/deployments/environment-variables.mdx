@@ -90,9 +90,8 @@ Unresolved `{VAR}` references are left literal and the CLI warns, so a typo'd ke
 
 ## Secrets
 
-Never put secrets in `[vars]`. Values in `[vars]` are visible in the deployed worker (they're embedded in the worker's environment). For API keys, signing secrets, and tokens use either:
+Never put secrets in `[vars]`. Values in `[vars]` are visible in the deployed worker (they're embedded in the worker's environment).
 
-- **`wrangler secret`** — stored as a Worker secret at deploy time
-- **The managed-hosting secrets API** — secrets injected into the branch environment
+Deployed workers can't be given secrets yet, so features that need an API key or signing secret at runtime don't work in a deployed app. In the Next.js template that is checkout, the billing portal, and the Stripe webhook, which use `OMNIBASE_SERVICE_KEY` and `STRIPE_WEBHOOK_SECRET`. They work locally.
 
-`omnibase/.env.*` files are gitignored, so local secrets like Stripe keys stay off-disk-committed, but anything needed at runtime in the deployed worker should still go through `wrangler secret`.
+`omnibase/.env.*` files are gitignored, so local secrets like Stripe keys stay out of your repository.
