@@ -70,7 +70,8 @@ services:
       - app-network
     depends_on:
       db-migrate:
-        condition: service_started
+        condition: service_completed_successfully
+        required: false
   auth:
     depends_on:
       - auth-migrate
@@ -289,7 +290,8 @@ services:
       - app-network
     depends_on:
       db-migrate:
-        condition: service_started
+        condition: service_completed_successfully
+        required: false
       rest-api:
         condition: service_started
 

@@ -42,6 +42,18 @@ export default async function BillingPage({
 					</AlertDescription>
 				</Alert>
 			)}
+			{params.checkout === "unavailable" && (
+				<Alert variant="warning">
+					<AlertDescription>
+						Checkout isn&apos;t available right now. If this is your app, finish
+						setting up its Stripe account in the{" "}
+						<a href="https://dashboard.omnibase.tech" className="underline">
+							Omnibase dashboard
+						</a>
+						.
+					</AlertDescription>
+				</Alert>
+			)}
 			{params.limit === "reached" && (
 				<Alert variant="warning">
 					<AlertDescription>
