@@ -320,6 +320,12 @@ export async function resolveEnvironment(
 		choices.push({ name: "local", value: "local" });
 	}
 
+	if (!process.stdin.isTTY || !process.stdout.isTTY) {
+		throw new Error(
+			`Pass the environment with --env. Available: ${choices.map((choice) => choice.name).join(", ")}`,
+		);
+	}
+
 	const selectedValue = await select({
 		message: "Select environment:",
 		choices,

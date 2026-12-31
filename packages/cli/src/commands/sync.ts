@@ -171,6 +171,11 @@ export function addSyncCommands(program: Command): void {
 				let selectedServices: string[];
 
 				if (services.length === 0) {
+					if (!process.stdin.isTTY || !process.stdout.isTTY) {
+						throw new Error(
+							"Pass the services to sync, like `omnibase sync all`.",
+						);
+					}
 					// Interactive mode
 					const choices = availableServices.map((s) => ({
 						name: `${s.label} - ${s.description}`,
@@ -225,7 +230,7 @@ export function addSyncCommands(program: Command): void {
 					error.message.includes("User force closed")
 				) {
 					logger.warn("Sync cancelled");
-					return;
+					process.exit(1);
 				}
 				logger.fail(error instanceof Error ? error.message : String(error));
 				process.exit(1);
