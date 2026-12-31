@@ -253,6 +253,12 @@ describe("branch size and disk", () => {
 				{ postgres_id: target, moving_to_postgres_id: target },
 				target,
 			),
+		).toBe("finishing");
+		expect(
+			moveProgress(
+				{ postgres_id: target, moving_to_postgres_id: null },
+				target,
+			),
 		).toBe("done");
 		expect(moveProgress({ ...lite, moving_to_postgres_id: null }, target)).toBe(
 			"undone",

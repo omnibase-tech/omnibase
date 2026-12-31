@@ -401,9 +401,10 @@ export function moveProgress(
 		moving_to_postgres_id?: string | null;
 	},
 	targetId: string,
-): "moving" | "done" | "undone" {
-	if (branch.postgres_id === targetId) return "done";
-	return branch.moving_to_postgres_id ? "moving" : "undone";
+): "moving" | "finishing" | "done" | "undone" {
+	const open = Boolean(branch.moving_to_postgres_id);
+	if (branch.postgres_id === targetId) return open ? "finishing" : "done";
+	return open ? "moving" : "undone";
 }
 
 async function waitForMove(
@@ -416,14 +417,23 @@ async function waitForMove(
 		`Moving ${branch.name} to ${target.name}. This takes a few minutes, and carries on if you stop this command...`,
 	);
 	const deadline = Date.now() + MOVE_TIMEOUT_MS;
+	let progress: ReturnType<typeof moveProgress> = "moving";
 	while (Date.now() < deadline) {
-		const progress = moveProgress(
-			await getBranchDetail(api, branch.id),
-			target.id,
-		);
+		const previous = progress;
+		progress = moveProgress(await getBranchDetail(api, branch.id), target.id);
 		if (progress === "done") {
-			logger.succeed(`${branch.name} now runs on ${target.name}`);
+			logger.succeed(
+				previous === "finishing"
+					? "Removed the old database"
+					: `${branch.name} now runs on ${target.name}`,
+			);
 			return;
+		}
+		if (progress === "finishing" && previous !== "finishing") {
+			logger.succeed(`${branch.name} now runs on ${target.name}`);
+			logger.start(
+				"Removing the old database. You can change the size again after this...",
+			);
 		}
 		if (progress === "undone") {
 			throw new Error(
@@ -431,6 +441,12 @@ async function waitForMove(
 			);
 		}
 		await sleep(5_000);
+	}
+	if (progress === "finishing") {
+		logger.succeed(
+			"The old database is still being removed. You can change the size again once it's gone",
+		);
+		return;
 	}
 	throw new Error(
 		`${branch.name} is still moving to ${target.name}. Run the same command again later to check on it.`,
