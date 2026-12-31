@@ -5,7 +5,10 @@ import { Separator } from "@/components/ui/separator";
 const footerLinks = {
 	Product: [
 		{ href: "https://docs.omnibase.tech", label: "Documentation" },
-		{ href: "https://docs.omnibase.tech/quickstart", label: "Quickstart" },
+		{
+			href: "https://docs.omnibase.tech/guides/quickstart",
+			label: "Quickstart",
+		},
 		{ href: "https://docs.omnibase.tech/self-hosting", label: "Self-Hosting" },
 		{ href: "https://docs.omnibase.tech/roadmap", label: "Roadmap" },
 	],

@@ -6,133 +6,154 @@ const useCases = [
 		key: "React",
 		logo: "/icons/react.svg",
 		language: "js",
-		code: `import { createClient } from '@supabase/supabase-js'
+		code: `import {
+  Configuration,
+  createClient,
+} from '@omnibase/sdk'
+import { useEffect, useState } from 'react'
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_ANON_KEY
+const omnibase = createClient(
+  new Configuration({
+    basePath: import.meta.env.VITE_OMNIBASE_API_URL,
+  })
 )
 
-export default function App() {
-  const [todos, setTodos] = useState([])
+export default function Pricing() {
+  const [plans, setPlans] = useState([])
 
   useEffect(() => {
-    supabase.from('todos').select('*')
-      .then(({ data }) => setTodos(data))
+    omnibase.stripe.getStripeConfig()
+      .then(({ config }) => setPlans(config.products))
   }, [])
 
-  return <TodoList items={todos} />
+  return <PlanList items={plans} />
 }`,
 	},
 	{
 		key: "Next",
 		logo: "/icons/next.svg",
 		language: "js",
+		code: `import {
+  Configuration,
+  createClient,
+} from '@omnibase/sdk'
 
-		code: `import { createClient } from '@supabase/supabase-js'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const omnibase = createClient(
+  new Configuration({
+    basePath: process.env.OMNIBASE_API_URL,
+  })
 )
 
 export default async function Page() {
-  const { data: todos } = await supabase
-    .from('todos')
-    .select('*')
+  const { config } = await omnibase.stripe.getStripeConfig()
 
-  return <TodoList items={todos} />
+  return <PlanList items={config.products} />
 }`,
 	},
 	{
 		key: "Svelte",
 		logo: "/icons/svelte.svg",
 		language: "js",
-
 		code: `<script>
-  import { createClient } from '@supabase/supabase-js'
+  import {
+    Configuration,
+    createClient,
+  } from '@omnibase/sdk'
+  import { env } from '$env/dynamic/public'
 
-  const supabase = createClient(
-    PUBLIC_SUPABASE_URL,
-    PUBLIC_SUPABASE_ANON_KEY
+  const omnibase = createClient(
+    new Configuration({
+      basePath: env.PUBLIC_OMNIBASE_API_URL,
+    })
   )
 
-  let todos = []
+  const plans = omnibase.stripe.getStripeConfig()
+    .then(({ config }) => config.products)
+</script>
 
-  async function loadTodos() {
-    const { data } = await supabase
-      .from('todos').select('*')
-    todos = data
-  }
-</script>`,
+{#await plans then items}
+  <PlanList {items} />
+{/await}`,
 	},
 	{
 		key: "Vanilla",
 		logo: "/icons/javascript.svg",
 		language: "js",
+		code: `import {
+  Configuration,
+  createClient,
+} from '@omnibase/sdk'
 
-		code: `import { createClient } from '@supabase/supabase-js'
-
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_ANON_KEY
+const omnibase = createClient(
+  new Configuration({
+    basePath: import.meta.env.VITE_OMNIBASE_API_URL,
+  })
 )
 
-export default function App() {
-  const [todos, setTodos] = useState([])
+const { config } = await omnibase.stripe.getStripeConfig()
 
-  useEffect(() => {
-    supabase.from('todos').select('*')
-      .then(({ data }) => setTodos(data))
-  }, [])
-
-  return <TodoList items={todos} />
+for (const product of config.products) {
+  const item = document.createElement('li')
+  item.textContent = product.name
+  document.querySelector('#plans').append(item)
 }`,
 	},
 	{
 		key: "Vue",
 		logo: "/icons/vue.svg",
 		language: "js",
-
 		code: `<script setup>
-import { createClient } from '@supabase/supabase-js'
+import {
+  Configuration,
+  createClient,
+} from '@omnibase/sdk'
 import { ref, onMounted } from 'vue'
 
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY
+const omnibase = createClient(
+  new Configuration({
+    basePath: import.meta.env.VITE_OMNIBASE_API_URL,
+  })
 )
 
-const todos = ref([])
+const plans = ref([])
 
 onMounted(async () => {
-  const { data } = await supabase
-    .from('todos').select('*')
-  todos.value = data
+  const { config } = await omnibase.stripe.getStripeConfig()
+  plans.value = config.products
 })
-</script>`,
+</script>
+
+<template>
+  <PlanList :items="plans" />
+</template>`,
 	},
 	{
 		key: "Nuxt",
 		logo: "/icons/nuxt.svg",
 		language: "js",
-
 		code: `<script setup>
-const supabase = useSupabaseClient()
+import {
+  Configuration,
+  createClient,
+} from '@omnibase/sdk'
 
-const { data: todos } = await useAsyncData(
-  'todos',
+const omnibase = createClient(
+  new Configuration({
+    basePath: useRuntimeConfig().public.omnibaseApiUrl,
+  })
+)
+
+const { data: plans } = await useAsyncData(
+  'plans',
   async () => {
-    const { data } = await supabase
-      .from('todos')
-      .select('*')
-    return data
+    const { config } = await omnibase.stripe.getStripeConfig()
+    return config.products
   }
 )
 </script>
 
 <template>
-  <TodoList :items="todos" />
+  <PlanList :items="plans" />
 </template>`,
 	},
 ];
@@ -147,6 +168,10 @@ export function UseCaseSection() {
 							Use Omnibase with <br />
 							<span className="text-muted-foreground">your framework</span>
 						</h2>
+						<p className="mt-4 text-lg text-muted-foreground text-center sm:text-left">
+							The same SDK works everywhere. Here it shows the plans from your
+							Stripe config on a pricing page.
+						</p>
 					</div>
 
 					<div className="flex flex-col items-center gap-8">

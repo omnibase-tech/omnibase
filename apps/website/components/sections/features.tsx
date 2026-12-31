@@ -42,7 +42,7 @@ const features = [
 		icon: Lock,
 		title: "Authentication",
 		description:
-			"Secure logins and sign ups powered by Ory Kratos. Social logins, magic links, MFA. All configured, no code needed.",
+			"Secure logins and sign ups powered by Ory Kratos. Passwords, email codes, social logins and MFA, all turned on from one config file.",
 		href: "https://docs.omnibase.tech/guides/authentication",
 		content: <Authentication />,
 	},
@@ -58,7 +58,7 @@ const features = [
 		icon: Users,
 		title: "Self-Hosting",
 		description:
-			"Use our free managed hosting or run Omnibase on your own infrastructure. Go live in minutes.",
+			"Run the whole platform on your own infrastructure with Docker, or let us host it for you.",
 		href: "https://docs.omnibase.tech/self-hosting",
 		content: <Hosting />,
 	},
@@ -66,7 +66,7 @@ const features = [
 		icon: Building2,
 		title: "Multi-Tenancy",
 		description:
-			"First-class tenant context switching with JWTs. RLS policies use auth.active_tenant_id(). Custom roles per organization.",
+			"Every request knows its tenant, and row-level security keeps their data apart. Invites, members and custom roles per organization.",
 		href: "https://docs.omnibase.tech/guides/multi-tenancy",
 		content: <MultiTenancy />,
 	},

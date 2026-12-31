@@ -79,15 +79,17 @@ The API is the single entry point. It authenticates the request (session token, 
 
 ## Quickstart
 
-You need [Docker](https://docs.docker.com/get-docker/) with Compose v2 and [Bun](https://bun.sh).
+You need [Bun](https://bun.sh), and [Docker](https://docs.docker.com/get-docker/) with Compose v2 to run it locally.
 
 ```bash
 npm i -g @omnibase/cli
+omnibase auth login
 
-mkdir my-app && cd my-app
-omnibase init --template nextjs
+omnibase init my-app --template nextjs
+cd my-app && bun install
+
 omnibase start
-bun install
+omnibase --env local sync all
 bun run dev
 ```
 
@@ -107,13 +109,17 @@ bun run dev
   RustFS console:          http://localhost:9001
 ```
 
-Then push your project config (migrations, permissions, email templates, Stripe products) into the running stack:
+`omnibase sync` pushes your project config (migrations, permissions, email templates, Stripe products) into the running stack.
+
+To put it online, create a cloud branch, sync it, and deploy the app:
 
 ```bash
-omnibase sync all
+omnibase branch new
+omnibase --env main sync all
+omnibase --env main workers deploy
 ```
 
-The [quickstart guide](https://docs.omnibase.tech/guides/quickstart) continues from here with users, tenants, and billing.
+The [quickstart guide](https://docs.omnibase.tech/guides/quickstart) goes through each step.
 
 ## Your backend as code
 
@@ -135,14 +141,19 @@ An RLS policy, for example, compiles to SQL migrations:
 import { definePolicy } from "@omnibase/cli/db/policies";
 import type { Prisma } from "./generated";
 
-definePolicy<Prisma.Projects>("projects", {
+definePolicy<Prisma.ProjectWhereInput>("projects", {
 	select: {
-		anon: { published: true },
-		auth: (a) => ({ tenant_id: a.tenantId }),
+		anon: { using: { published: true } },
+		auth: { using: (a) => ({ tenant_id: a.tenantId }) },
 	},
-	insert: { anon: false, auth: (a) => ({ tenant_id: a.tenantId }) },
-	update: { anon: false, auth: (a) => ({ tenant_id: a.tenantId }) },
-	delete: { anon: false, auth: true },
+	insert: {
+		anon: { check: false },
+		auth: { check: (a) => ({ tenant_id: a.tenantId }) },
+	},
+	delete: {
+		anon: { using: false },
+		auth: { using: (a) => ({ tenant_id: a.tenantId }) },
+	},
 });
 ```
 
@@ -164,6 +175,7 @@ const omnibase = createClient(
 
 const { tenant } = await omnibase.tenants.createTenant({
 	name: "Acme Inc.",
+	type: "organization",
 	billingEmail: "billing@acme.com",
 });
 

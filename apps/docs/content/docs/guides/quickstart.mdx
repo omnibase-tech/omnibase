@@ -1,310 +1,95 @@
 ---
 title: Quickstart
-description: Go from zero to a working app with auth, multi-tenancy, and Stripe billing in 15 minutes
+description: Go from an empty folder to a live app with sign-up, teams, a database, and Stripe billing
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Card, Cards } from 'fumadocs-ui/components/card';
-import { Rocket, Settings, Play, RefreshCcw, Code, CreditCard } from 'lucide-react';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Boxes, Code, CreditCard, Database, Settings, Users } from 'lucide-react';
 
 # Quickstart
 
-This guide walks you through setting up Omnibase locally, creating your first user and tenant, and configuring Stripe billing. By the end, you'll have a working backend with authentication, multi-tenancy, and payments.
+You'll start with an empty folder and finish with a live Next.js app that has sign-up, workspaces, a database, and Stripe billing.
 
-**Time:** ~15 minutes
-**Prerequisites:** Docker, Bun (or Node.js 18+)
+You need:
 
----
+- [Bun](https://bun.sh)
+- An Omnibase account. It's free, with no card needed. You can create one when you log in below.
+- [Docker](https://docs.docker.com/get-docker/), only to run it on your own machine
 
-## 1. Install the CLI
+## The short version
+
+This puts the app online:
 
 ```bash
 npm i -g @omnibase/cli
+
+omnibase auth login
+omnibase init my-app --template nextjs
+cd my-app && bun install
+
+omnibase branch new
+omnibase --env main sync all
+omnibase --env main workers deploy
 ```
 
-Verify the installation:
+The last command prints your app's address. The rest of this page goes through it step by step, including changing your plans and running it locally first.
+
+## Step by step
+
+<Steps>
+<Step>
+### Install the CLI and log in
 
 ```bash
-omnibase --version
+npm i -g @omnibase/cli
+omnibase auth login
 ```
 
-<Cards>
-  <Card href="/cli" title="CLI Reference" icon={<Rocket />}>
-    Every `omnibase` command, option, and environment override
-  </Card>
-</Cards>
+`auth login` opens the dashboard to create an API key. Paste the key into the terminal and you're logged in. Do this first, so the next step can create your project.
+</Step>
 
----
-
-## 2. Initialize Your Project
-
-Create a new directory and initialize Omnibase:
+<Step>
+### Create your app
 
 ```bash
-mkdir my-app && cd my-app
-omnibase init
+omnibase init my-app --template nextjs
+cd my-app
+bun install
 ```
 
-This creates an `omnibase/` directory with:
+`init` asks how to use Stripe on your machine. Pick **Omnibase Cloud**, which gives you a test account without needing any Stripe keys. It then creates a project for you, or lets you pick one you already have.
+
+Everything about your backend is now a file in `omnibase/`:
 
 ```
 my-app/
+├── src/                     # The Next.js app
+├── wrangler.jsonc           # How the app runs in the cloud
 └── omnibase/
-    ├── omnibase.toml        # Project config: deployments, auth, versions
-    ├── .env.local           # Local env vars & secrets (gitignored)
-    ├── auth/                # Kratos identity schema + OIDC mappers
-    ├── db/                  # Prisma schema + RLS policies
-    ├── email/               # Kratos courier + HTML email templates
-    ├── permissions/         # RBAC namespaces
-    ├── stripe/              # Stripe product/price config (*.config.json)
-    └── workers/             # Sample worker for the empty scaffold
+    ├── omnibase.toml        # Project ID, apps to deploy, auth settings
+    ├── .env.local           # Local settings and secrets, ignored by Git
+    ├── auth/                # What you store about each user
+    ├── db/                  # Tables, migrations, and access rules
+    ├── email/               # Email templates
+    ├── permissions/         # What each role can do
+    └── stripe/              # Plans, prices, and webhooks
 ```
+</Step>
 
-<Callout type="info">
-The empty scaffold includes a sample `omnibase/workers/` Cloudflare Worker. Starter templates such as `nextjs` bring their own app files and layout instead. `omnibase start` does not start app dev servers; run your app separately with its own dev command (for example `bun run dev`).
-</Callout>
+<Step>
+### Set your plans and prices
 
-`omnibase init` can scaffold an empty project or a published starter template. Use the interactive picker, or pass `--template`:
+Your plans live in `omnibase/stripe/subscriptions.config.json`. The template comes with Free and Pro at $29 a month, so you can skip this step and come back to it.
 
-```bash
-omnibase init                          # interactive template + Stripe mode picker
-omnibase init my-app --template nextjs --yes
-omnibase init --template nextjs --ref main
-```
-
-If you are logged in with `omnibase auth login`, `init` also creates a project, or lets you pick one you already have, and saves its ID as `project_id`. With `--yes` it creates a new one without asking. If you are logged out or the API can't be reached, `init` still finishes without a project.
-
-To run the project in the cloud:
-
-```bash
-omnibase branch new
-omnibase sync
-bun install
-omnibase workers deploy
-```
-
-The first cloud branch is always called `main`; after that, add more with `omnibase branch new --name staging`. The command waits until the branch is ready (`--no-wait` skips that) and saves its URLs and service key to the gitignored `omnibase/.env.main`, keeping any values you added.
-
-Options:
-- `[dir]` — target directory (defaults to the current directory)
-- `--template <name>` — start from a template; `nextjs` is the Next.js SaaS starter with auth, onboarding/workspaces, members, projects, uploads, and billing
-- `--ref <ref>` — use a template from a branch/commit (for unreleased changes)
-- `--yes` — accept defaults for non-interactive runs
-- `--stripe-self-managed` — choose self-managed local Stripe instead of cloud mode
-
-Interactive `init` also asks for the local Stripe mode and writes `[local.stripe].mode = "cloud"` or `"self-managed"` to `omnibase.toml`.
-
-The heart of your project is `omnibase/omnibase.toml`. It declares which apps to deploy, the auth settings, and which service versions to use:
-
-```toml
-project_id = "..." # set by omnibase init when you are logged in
-
-[[deployments]]
-name = "web"
-path = "../apps/web"        # any dir with a wrangler.toml for workers deploy
-port = 3000
-auth = true                 # this app has your sign-in pages
-
-[auth.selfservice]
-default_browser_return_url = "{AUTH_WEBSITE_URL}"   # worked out from the app above
-allowed_return_urls = ["{AUTH_WEBSITE_URL}", "http://localhost:3000"]
-```
-
-<Cards>
-  <Card href="/guides/configuration" title="Project Configuration" icon={<Settings />}>
-    Every section of `omnibase.toml`: deployments, auth, OIDC, local, and version pinning
-  </Card>
-</Cards>
-
----
-
-## 3. Configure Environment
-
-Local secrets and environment variables live in `omnibase/.env.local`:
-
-```bash
-# Required
-OMNIBASE_API_URL=http://localhost:8080
-OMNIBASE_SERVICE_KEY=VERY_SECRET_KEY
-
-# Auth Configuration
-WEBSITE_URL=http://127.0.0.1:3000
-COOKIE_SECRET=change-this-to-a-secure-random-string
-CIPHER_SECRET=32-character-secret-for-encryption
-
-# Stripe (self-managed mode only; cloud mode uses the managed sandbox)
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_PUBLISHABLE_KEY=pk_test_...
-```
-
-<Callout type="info">
-For other environments (a branch, staging, prod) create a matching file — `omnibase/.env.<environment>` or `omnibase/.env.<branch_name>` — and select it with `omnibase --env <name>`. These files are gitignored. Values resolve in order: `process.env` → `omnibase/.env.<env>`.
-</Callout>
-
-<Cards>
-  <Card href="/guides/configuration" title="Environment Files" icon={<Settings />}>
-    Where secrets live, per-environment files, and the resolution order
-  </Card>
-</Cards>
-
----
-
-## 4. Start Services
-
-Start the control plane:
-
-```bash
-omnibase start
-```
-
-`omnibase start` pulls the pinned images, starts the control-plane containers detached with Docker Compose, waits for `/health/ready`, prints the summary, and exits. It does not stream logs or spawn your app dev servers; run your app separately (for example `bun run dev` in the template/project directory).
-
-The control plane includes Postgres + PgBouncer, the REST API, Auth (Kratos), Permissions (Keto), PostgREST, Mailpit (email), RustFS (S3-compatible storage), and Adminer.
-
-| Service | URL |
-|---------|-----|
-| REST API | `http://localhost:8080` |
-| Auth (Kratos) | `http://127.0.0.1:4433` |
-| PostgREST | `http://localhost:8001` |
-| Adminer (DB UI) | `http://localhost:8081` |
-| RustFS console (storage) | `http://localhost:9001` |
-| Mailpit (email UI) | `http://localhost:8025` |
-| Your app | your own dev server (for example `http://localhost:3000`) |
-
-Wait for the health check to pass:
-
-```bash
-curl http://localhost:8080/health/ready
-# {"status":"ready","ready":true,"services":{"database":{"ready":true,"latency_ms":3},"auth":{"ready":true,"latency_ms":9},"permissions":{"ready":true,"latency_ms":7},"postgrest":{"ready":true,"latency_ms":5},"storage":{"ready":true,"latency_ms":12}}}
-```
-
-<Cards>
-  <Card href="/cli/start" title="`omnibase start` Reference" icon={<Play />}>
-    Options like `--build`, detached mode, and `--verbose`
-  </Card>
-</Cards>
-
----
-
-## 5. Sync Configuration
-
-Push your local configurations to the running services:
-
-```bash
-omnibase sync all
-```
-
-This syncs:
-- **Permissions** — RBAC namespaces to Keto
-- **Database** — SQL migration files
-- **Email** — HTML email templates
-- **Stripe** — product/price configuration
-
-(The `env` service is cloud-only and is skipped locally.)
-
-<Cards>
-  <Card href="/cli/sync" title="`omnibase sync` Reference" icon={<RefreshCcw />}>
-    Selecting individual services and syncing to cloud environments
-  </Card>
-</Cards>
-
----
-
-## 6. Create Your First User and Tenant
-
-Omnibase ships **typed SDKs generated from the OpenAPI spec** in several languages, so you can use whichever fits your stack:
-
-- **JavaScript / TypeScript** — `@omnibase/sdk`
-- **Go** — `github.com/omnibase-tech/omnibase/sdk/go`
-- **UI components** — `@omnibase/shadcn`
-
-Every SDK exposes the same API surface. For this demo we'll use the JavaScript SDK:
-
-```bash
-npm install @omnibase/sdk
-# or
-bun add @omnibase/sdk
-```
-
-Create a user and tenant programmatically:
-
-```typescript
-import { Configuration, createClient } from '@omnibase/sdk';
-
-const baseConfig = {
-  basePath: process.env.OMNIBASE_API_URL ?? 'http://localhost:8080',
-  apiKey: (name: string) =>
-    name === 'X-Service-Key' ? process.env.OMNIBASE_SERVICE_KEY! : '',
-};
-
-const admin = createClient(new Configuration(baseConfig));
-
-// Create a user
-const user = await admin.auth.createUser({
-  email: 'admin@example.com',
-  password: 'secure-password-123',
-  name: { first: 'Admin', last: 'User' },
-});
-
-console.log('User created:', user.id);
-
-// The service key needs X-User-Id to act on behalf of the user.
-const forUser = createClient(
-  new Configuration({
-    ...baseConfig,
-    headers: { 'X-User-Id': user.id },
-  }),
-);
-
-// Create a tenant (organization). The creator becomes the tenant owner.
-const { tenant } = await forUser.tenants.createTenant({
-  name: 'Acme Corporation',
-  billingEmail: 'billing@acme.com',
-  type: 'organization',
-});
-
-console.log('Tenant created:', tenant.id);
-console.log('Stripe Customer:', tenant.stripeCustomerId);
-```
-
-<Callout type="info">
-Passing `billing_email` creates a Stripe customer and returns it as `stripe_customer_id` (SDK: `stripeCustomerId`). Tenant creation returns only the tenant. Subsequent requests identify the user with `X-User-Id` (and `X-Tenant-Id` where a route requires it).
-</Callout>
-
-<Cards>
-  <Card href="/api" title="API & SDK Reference" icon={<Code />}>
-    REST endpoints and generated JS and Go SDKs
-  </Card>
-</Cards>
-
----
-
-## 7. Configure Stripe Products
-
-Create a billing configuration as a `*.config.json` file in `omnibase/stripe/` (any name works, e.g. `products.config.json`). The `$schema` points at the running API so your editor gives you typed validation and autocomplete:
-
-```json
+```json title="omnibase/stripe/subscriptions.config.json"
 {
-  "$schema": "http://localhost:8080/api/v1/stripe/schema",
   "version": "1.0.0",
   "products": [
     {
-      "id": "free_plan",
-      "name": "Free",
-      "description": "Get started for free",
-      "type": "service",
-      "prices": [
-        {
-          "id": "free_monthly",
-          "amount": 0,
-          "currency": "usd",
-          "interval": "month"
-        }
-      ]
-    },
-    {
-      "id": "pro_plan",
-      "name": "Professional",
+      "id": "pro",
+      "name": "Pro",
       "description": "For growing teams",
       "type": "service",
       "prices": [
@@ -312,13 +97,8 @@ Create a billing configuration as a `*.config.json` file in `omnibase/stripe/` (
           "id": "pro_monthly",
           "amount": 2900,
           "currency": "usd",
-          "interval": "month"
-        },
-        {
-          "id": "pro_yearly",
-          "amount": 29000,
-          "currency": "usd",
-          "interval": "year"
+          "interval": "month",
+          "public": true
         }
       ]
     }
@@ -326,129 +106,150 @@ Create a billing configuration as a `*.config.json` file in `omnibase/stripe/` (
 }
 ```
 
-<Callout type="info">
-The schema is served by the API at `/api/v1/stripe/schema`, so start services (`omnibase start`) before your editor tries to fetch it. If you don't want editor validation, drop the `$schema` line.
-</Callout>
+Amounts are in cents. The template's pricing page reads its text from `src/lib/plans.ts`, so change both, and keep the price IDs the same in each.
 
-Push to Stripe:
+Omnibase creates the products and prices in Stripe when you sync, in the next step.
+</Step>
+
+<Step>
+### Run it locally
+
+Make sure Docker is running, then:
 
 ```bash
-omnibase stripe push
+omnibase start
+omnibase --env local sync all
+bun run dev
 ```
 
-You'll see output like:
+`start` runs the backend on your machine, `sync` sets up your tables, permissions, emails, and plans, and `bun run dev` starts the app.
 
+Open [localhost:3000](http://localhost:3000) and sign up. Emails don't leave your machine. Read them at [localhost:8025](http://localhost:8025), including the sign-up code.
+
+| What | Address |
+|------|---------|
+| Your app | `http://localhost:3000` |
+| API | `http://localhost:8080` |
+| Emails | `http://localhost:8025` |
+| Database viewer | `http://localhost:8081` |
+| Files | `http://localhost:9001` |
+
+Stop the backend with `omnibase stop`. Your data is kept.
+</Step>
+
+<Step>
+### Put it online
+
+```bash
+omnibase branch new
+omnibase --env main sync all
+omnibase --env main workers deploy
 ```
-✔ Successfully loaded config
-✔ Configuration uploaded successfully!
 
-Products created: 2
-   - Free (free_plan)
-   - Professional (pro_plan)
-Prices created: 3
-   - free_monthly (product: free_plan)
-   - pro_monthly (product: pro_plan)
-   - pro_yearly (product: pro_plan)
+- **`branch new`** creates your backend in the cloud and waits until it's ready, usually a minute or two. The first branch is always called `main`. Its addresses and service key are saved to `omnibase/.env.main`, which Git ignores.
+- **`sync`** sets up your tables, permissions, emails, plans, and auth settings on it. It also saves the Stripe webhook secret to `omnibase/.env.main`, so run it before the first deploy.
+- **`workers deploy`** builds the app and prints its address.
+
+Open the address and sign up. That's your app, live.
+
+<Callout type="info">
+To take real payments, finish setting up the project's Stripe account in the [dashboard](https://dashboard.omnibase.tech).
+</Callout>
+</Step>
+
+<Step>
+### Ship a change
+
+After changing something in `omnibase/`, sync it. After changing the app, deploy it.
+
+```bash
+omnibase --env main sync all
+omnibase --env main workers deploy
 ```
 
-<Cards>
-  <Card href="/guides/stripe/configuration" title="Stripe Configuration" icon={<CreditCard />}>
-    Version control, metered billing, webhooks, and the config schema
-  </Card>
-</Cards>
+Without `--env`, the CLI asks which environment to use.
 
----
+If a setting has no value, both commands stop before changing anything and list what's missing. Add it to `omnibase/.env.main` and run the command again.
+</Step>
+</Steps>
 
-## 8. Create a Checkout Session
+## Use the SDK
 
-Now create a checkout session through the Stripe proxy:
+The template already has the SDK set up in `src/lib/server.ts`. In any other app, install it:
+
+```bash
+bun add @omnibase/sdk
+```
+
+Every part of Omnibase hangs off one client:
 
 ```typescript
-const params = new URLSearchParams({
-  customer: tenant.id,
-  mode: 'subscription',
-  'line_items[0][price]': 'pro_monthly',
-  'line_items[0][quantity]': '1',
-  success_url: 'http://localhost:3000/success',
-  cancel_url: 'http://localhost:3000/pricing',
-});
+import { Configuration, createClient } from '@omnibase/sdk';
 
-const response = await fetch(
-  `${process.env.OMNIBASE_API_URL}/stripe/v1/checkout/sessions`,
-  {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
-    },
-    body: params,
-  },
+const omnibase = createClient(
+  new Configuration({
+    basePath: process.env.OMNIBASE_API_URL,
+    headers: { 'X-Session-Token': sessionToken },
+  }),
 );
 
-if (!response.ok) {
-  throw new Error(await response.text());
-}
+const { tenant } = await omnibase.tenants.createTenant({
+  name: 'Acme Corporation',
+  type: 'organization',
+  billingEmail: 'billing@acme.com',
+});
 
-const session = await response.json();
-console.log('Checkout URL:', session.url);
+await omnibase.tenants.switchActiveTenant({ tenantId: tenant.id });
+
+const { allowed } = await omnibase.permissions.checkPermission({
+  namespace: 'Tenant',
+  object: tenant.id,
+  relation: 'can_invite_user',
+  subjectSet: { namespace: 'User', object: userId },
+});
 ```
 
----
+`sessionToken` is the signed-in user's token, which you get when they [log in](/guides/authentication). There's a [Go SDK](/api) too.
 
-## Next Steps
+## Start without the template
 
-You now have a working Omnibase setup with:
-- User authentication via Ory Kratos
-- Multi-tenant organization support
-- Stripe billing integration
+To add Omnibase to an app you already have, run `omnibase init` in its folder and pick the empty project. Then tell Omnibase where the app is, in `omnibase/omnibase.toml`:
 
-**Continue learning:**
-
-- [Project Configuration](/guides/configuration) — `omnibase.toml` and environment files
-- [Multi-Tenancy Guide](/guides/multi-tenancy) — Deep dive into tenant isolation, invitations, and RBAC
-- [Stripe Guide](/guides/stripe) — Configuration, proxy, metering, and webhooks
-- [Self-Hosting Guide](/self-hosting) — Production deployment options
-- [API Reference](/api) — Complete API documentation
-
----
-
-## Stopping Services
-
-When you're done developing:
-
-```bash
-omnibase stop
+```toml
+[[deployments]]
+name = "web"
+path = ".."     # the folder with your wrangler config, from omnibase/
+port = 3000
+auth = true     # this app has your sign-in pages
 ```
 
-This shuts down the control-plane containers while preserving your data. App dev servers you started separately (such as `bun run dev`) are not managed by `omnibase stop` and should be stopped in their own terminal.
+The rest of the steps are the same. See [Deployments](/guides/deployments) for what the app needs to run in the cloud.
 
----
+## If something goes wrong
 
-## Troubleshooting
+- **`start` fails:** check that Docker is running with `docker info`, then run `omnibase stop` and `omnibase start` again.
+- **`sync` can't find `main`:** run `omnibase branch list` to see your branches.
+- **`init` didn't create a project:** you weren't logged in. Run `omnibase auth login`, and `branch new` will create one.
 
-### Services won't start
+## Next steps
 
-Check Docker is running:
-```bash
-docker info
-```
-
-### Health check fails
-
-List running containers and inspect the API logs (containers are prefixed with `omnibase-<your-project-dir>`):
-
-```bash
-docker ps
-docker logs omnibase-my-app-rest-api-1
-```
-
-Or restart the stack with the CLI:
-
-```bash
-omnibase stop
-omnibase start
-```
-
-### Stripe push fails
-
-Verify your Stripe keys in `omnibase/.env.local` and ensure you're using test mode keys (`sk_test_...`).
+<Cards>
+  <Card href="/guides/database" title="Database" icon={<Database />}>
+    Add tables, access rules, and migrations
+  </Card>
+  <Card href="/guides/multi-tenancy" title="Multi-Tenancy" icon={<Users />}>
+    Tenants, invitations, and members
+  </Card>
+  <Card href="/guides/stripe" title="Stripe" icon={<CreditCard />}>
+    Checkout, usage billing, and webhooks
+  </Card>
+  <Card href="/guides/deployments" title="Deployments" icon={<Boxes />}>
+    Deploy any app that runs on Cloudflare Workers
+  </Card>
+  <Card href="/guides/configuration" title="Configuration" icon={<Settings />}>
+    Everything in `omnibase.toml` and the environment files
+  </Card>
+  <Card href="/api" title="API and SDKs" icon={<Code />}>
+    Every endpoint, with JavaScript and Go examples
+  </Card>
+</Cards>
