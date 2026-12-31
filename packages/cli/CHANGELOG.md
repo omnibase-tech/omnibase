@@ -1,3 +1,15 @@
+# [0.19.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.18.3...cli-v0.19.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* make local sign-up reliable and explain when checkout isn't ready ([#368](https://github.com/omnibase-tech/omnibase/issues/368)) ([d101621](https://github.com/omnibase-tech/omnibase/commit/d10162195689c6f98d1895cdf29c8600d417044a))
+
+
+### Features
+
+* **cli:** manage projects, branch sizes and disks ([#369](https://github.com/omnibase-tech/omnibase/issues/369)) ([6f26cc7](https://github.com/omnibase-tech/omnibase/commit/6f26cc704d20e22718e259c42b8b04777cc1e3b2))
+
 ## [0.18.3](https://github.com/omnibase-tech/omnibase/compare/cli-v0.18.2...cli-v0.18.3) (2026-12-31)
 
 
