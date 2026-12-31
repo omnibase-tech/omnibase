@@ -258,6 +258,23 @@ The proxy replaces the tenant UUID with the tenant's Stripe customer ID and reso
 </Step>
 </Steps>
 
+## Stripe on a cloud branch
+
+Every cloud branch gets its own Stripe account, so you don't need any Stripe keys.
+
+- **`main`** takes real payments. Checkout doesn't work until its account is set up.
+- **Other branches** use Stripe's test mode and need no setup.
+
+Get the setup link for `main` with:
+
+```bash
+omnibase stripe onboard
+```
+
+The link expires after a few minutes. Run the command again for a new one, or open the project's Stripe page in the [dashboard](https://dashboard.omnibase.tech). Your API key needs the View Stripe Onboarding Link permission.
+
+Until then, checkout calls fail. The Next.js template sends people back to `/billing` with a message saying checkout isn't available yet.
+
 ## What's Next?
 
 <Cards>
