@@ -18,8 +18,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createAPIKey, type Permission } from "./actions";
+import { createAPIKey } from "./actions";
 import { allTenantPermissionKeys } from "./all-permissions";
+import { permissionsFromKeys } from "./key-permissions";
 
 interface NamespaceMapEntry {
 	id: string;
@@ -32,27 +33,6 @@ interface CreateAPIKeyDialogProps {
 	onCreated?: () => void | Promise<void>;
 	defaultOpen?: boolean;
 	defaultAllPermissions?: boolean;
-}
-
-function parsePermissionString(perm: string): {
-	namespace: string;
-	relation: string;
-	objectId: string;
-} {
-	const hashIndex = perm.indexOf("#");
-	if (hashIndex === -1) return { namespace: "", relation: "", objectId: "" };
-
-	const beforeHash = perm.substring(0, hashIndex);
-	const relation = perm.substring(hashIndex + 1);
-	const colonIndex = beforeHash.indexOf(":");
-
-	if (colonIndex === -1)
-		return { namespace: beforeHash, relation, objectId: "" };
-	return {
-		namespace: beforeHash.substring(0, colonIndex),
-		relation,
-		objectId: beforeHash.substring(colonIndex + 1),
-	};
 }
 
 export function CreateAPIKeyDialog({
@@ -80,29 +60,6 @@ export function CreateAPIKeyDialog({
 		return out;
 	}, [namespaceMap]);
 
-	// Restore original namespace casing (tree emits lower-cased) so the API's
-	// case-sensitive namespace matching works.
-	const originalNamespace = useMemo(() => {
-		const map = new Map<string, string>();
-		for (const d of definitions)
-			map.set(d.namespace.toLowerCase(), d.namespace);
-		return map;
-	}, [definitions]);
-
-	const buildPermissions = (): Permission[] => {
-		return selectedPermissions
-			.map((perm) => parsePermissionString(perm))
-			.filter((p) => p.namespace && p.relation)
-			.map((p) => {
-				const namespace = originalNamespace.get(p.namespace) ?? p.namespace;
-				const permission: Permission = { namespace, relation: p.relation };
-				if (namespace.toLowerCase() !== "tenant" && p.objectId) {
-					permission.object = p.objectId;
-				}
-				return permission;
-			});
-	};
-
 	const resetState = () => {
 		setKeyName("");
 		setSelectedPermissions([]);
@@ -127,7 +84,7 @@ export function CreateAPIKeyDialog({
 			return;
 		}
 
-		const permissions = buildPermissions();
+		const permissions = permissionsFromKeys(selectedPermissions, definitions);
 		if (permissions.length === 0) {
 			toast.error("Please add at least one permission");
 			return;

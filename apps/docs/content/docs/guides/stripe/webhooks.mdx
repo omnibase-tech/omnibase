@@ -201,6 +201,12 @@ For a cloud branch with one webhook, `omnibase sync` and `omnibase stripe push` 
 
 You can also retrieve the signing secrets yourself:
 
+### Dashboard
+
+Open the branch's **Stripe** page in the [dashboard](https://dashboard.omnibase.tech). It lists the branch's webhooks, and you can reveal and copy each signing secret. Showing a secret needs the View API Service Key permission.
+
+The page also has an event log with the last 100 events sent to your webhooks in the past 7 days, and whether your app accepted them. A `400` usually means your app has the wrong signing secret.
+
 ### CLI
 
 ```bash

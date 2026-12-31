@@ -1,7 +1,7 @@
 "use client";
 
 import type { NamespaceDefinitionResponse } from "@omnibase/sdk";
-import { Copy, MoreHorizontal, Trash } from "lucide-react";
+import { Copy, MoreHorizontal, ShieldCheck, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -26,18 +26,9 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { listAPIKeys, revokeAPIKey } from "./actions";
+import { type APIKey, listAPIKeys, revokeAPIKey } from "./actions";
 import { CreateAPIKeyDialog } from "./create-api-key-dialog";
-
-interface APIKey {
-	id: string;
-	name: string;
-	key_prefix: string;
-	created_at: string;
-	last_used_at?: string;
-	expires_at?: string;
-	is_active: boolean;
-}
+import { EditPermissionsDialog } from "./edit-permissions-dialog";
 
 interface NamespaceMapEntry {
 	id: string;
@@ -62,6 +53,7 @@ export function APIKeysSection({
 	selectAllPermissions = false,
 }: APIKeysSectionProps) {
 	const [apiKeys, setApiKeys] = useState<APIKey[]>(initialKeys ?? []);
+	const [editing, setEditing] = useState<APIKey | null>(null);
 	const [canViewKeys, setCanViewKeys] = useState(hasPermission);
 
 	const refreshKeys = async () => {
@@ -177,12 +169,16 @@ export function APIKeysSection({
 									</TableCell>
 									<TableCell className="text-right">
 										{key.is_active && (
-											<DropdownMenu>
+											<DropdownMenu modal={false}>
 												<DropdownMenuTrigger className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 w-8 p-0">
 													<span className="sr-only">Open menu</span>
 													<MoreHorizontal className="h-4 w-4" />
 												</DropdownMenuTrigger>
 												<DropdownMenuContent align="end">
+													<DropdownMenuItem onClick={() => setEditing(key)}>
+														<ShieldCheck className="mr-2 h-4 w-4" />
+														Edit permissions
+													</DropdownMenuItem>
 													<DropdownMenuItem
 														onClick={() => {
 															navigator.clipboard.writeText(key.id);
@@ -207,6 +203,14 @@ export function APIKeysSection({
 							))}
 						</TableBody>
 					</Table>
+				)}
+				{editing && (
+					<EditPermissionsDialog
+						apiKey={editing}
+						definitions={definitions}
+						onClose={() => setEditing(null)}
+						onSaved={refreshKeys}
+					/>
 				)}
 			</CardContent>
 		</Card>
