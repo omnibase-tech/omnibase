@@ -11,6 +11,8 @@ import * as path from "node:path";
 import { withAuthWebsiteUrl } from "./auth-website";
 import {
 	assertValidVersions,
+	cloudConfigOf,
+	getResolvedConfig,
 	interpolateValue,
 	loadConfig,
 	loadSecretsMap,
@@ -23,6 +25,11 @@ import {
 	getProjectName,
 } from "./environment";
 import { logger } from "./logger";
+import {
+	assertPlaceholdersFilled,
+	dropDisabledOidcProviders,
+	findUnfilledPlaceholders,
+} from "./placeholders";
 import { imageForVersion } from "./versions";
 
 const VERSION_COMPOSE_SERVICES: Record<string, string[]> = {
@@ -235,6 +242,18 @@ interface DockerComposeInvocation {
 	env: NodeJS.ProcessEnv;
 }
 
+export function assertLocalConfigFilled(
+	projectRoot: string,
+	envName: string,
+): void {
+	const config = cloudConfigOf(getResolvedConfig(projectRoot, envName));
+	dropDisabledOidcProviders(config);
+	assertPlaceholdersFilled(
+		findUnfilledPlaceholders(config, "omnibase.toml"),
+		envName || "local",
+	);
+}
+
 /**
  * Build the `docker compose` arguments, cwd and env for a command with the
  * correct compose files and environment
@@ -266,6 +285,9 @@ function buildDockerComposeInvocation(
 	}
 
 	const envOverrides = options.envOverrides ?? {};
+	if (command.startsWith("up")) {
+		assertLocalConfigFilled(projectRoot, options.envConfig.name);
+	}
 	const envPath = buildEffectiveEnvFile(options.envConfig.name, envOverrides);
 	const env: NodeJS.ProcessEnv = {
 		...process.env,

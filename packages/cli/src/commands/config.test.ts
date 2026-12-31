@@ -1,59 +1,61 @@
 import { expect, test } from "bun:test";
-import { dropManagedAuthSecrets, stripUnresolvedOidcProviders } from "./config";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { dropManagedAuthSecrets, resolveCloudConfig } from "./config";
 
-test("stripUnresolvedOidcProviders drops providers with unresolved credentials", () => {
-	const payload = {
-		auth: {
-			selfservice: {
-				default_browser_return_url: "https://example.com",
-				methods: {
-					oidc: {
-						config: {
-							providers: [
-								{
-									provider: "google",
-									client_id: "{GOOGLE_CLIENT_ID}",
-									client_secret: "{GOOGLE_CLIENT_SECRET}",
-								},
-								{
-									provider: "github",
-									client_id: "gh",
-									client_secret: "secret",
-								},
-							],
-						},
-					},
-				},
-			},
-		},
-	};
+function withProject(
+	toml: string,
+	branchEnv: string,
+	run: (root: string) => void,
+): void {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), "omnibase-config-"));
+	try {
+		fs.mkdirSync(path.join(root, "omnibase"));
+		fs.writeFileSync(path.join(root, "omnibase", "omnibase.toml"), toml);
+		fs.writeFileSync(path.join(root, "omnibase", ".env.unit"), branchEnv);
+		run(root);
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+}
 
-	expect(stripUnresolvedOidcProviders(payload)).toEqual(["google"]);
-	expect(payload.auth.selfservice.methods.oidc.config.providers).toEqual([
-		{ provider: "github", client_id: "gh", client_secret: "secret" },
-	]);
+const unitEnv = { name: "unit", omnibaseApiUrl: "https://a-b.example.com" };
+
+const googleToml = (enabled: boolean) => `
+project_id = "p"
+
+[auth.secrets]
+cookie = ["{UNIT_COOKIE}"]
+
+[auth.selfservice.flows.login]
+ui_url = "{UNIT_WEBSITE_URL}/auth/login"
+
+[auth.selfservice.methods.oidc]
+enabled = ${enabled}
+
+[[auth.selfservice.methods.oidc.config.providers]]
+id = "google"
+client_id = "{UNIT_GOOGLE_ID}"
+`;
+
+test("resolveCloudConfig lists every setting with no value", () => {
+	withProject(googleToml(true), "", (root) => {
+		expect(() => resolveCloudConfig(root, unitEnv)).toThrow(
+			/UNIT_WEBSITE_URL[\s\S]*UNIT_GOOGLE_ID[\s\S]*omnibase\/\.env\.unit/,
+		);
+	});
 });
 
-test("stripUnresolvedOidcProviders removes providers when none remain", () => {
-	const payload = {
-		auth: {
-			selfservice: {
-				methods: {
-					oidc: {
-						config: {
-							providers: [
-								{ provider: "google", client_id: "{GOOGLE_CLIENT_ID}" },
-							],
-						},
-					},
-				},
-			},
+test("resolveCloudConfig ignores a provider that is turned off and secrets the branch owns", () => {
+	withProject(
+		googleToml(false),
+		"UNIT_WEBSITE_URL=https://app.example.com\n",
+		(root) => {
+			const config = JSON.stringify(resolveCloudConfig(root, unitEnv));
+			expect(config).toContain("https://app.example.com/auth/login");
+			expect(config).not.toContain("UNIT_");
 		},
-	};
-
-	expect(stripUnresolvedOidcProviders(payload)).toEqual(["google"]);
-	expect("providers" in payload.auth.selfservice.methods.oidc.config).toBe(
-		false,
 	);
 });
 

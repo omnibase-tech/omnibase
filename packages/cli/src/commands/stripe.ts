@@ -20,6 +20,7 @@ import type { Command } from "commander";
 import { createOmnibaseSDKConfig } from "../utils/api-client";
 import { loadConfig, loadSecretsMap, localStripeModeOf } from "../utils/config";
 import { findOmnibaseRoot, selectEnvironment } from "../utils/environment";
+import { upsertEnvFile } from "../utils/local-env";
 import { logger } from "../utils/logger";
 import { ensureLocalWebhookSecret } from "../utils/managed-local-stripe";
 
@@ -102,11 +103,7 @@ function expandEnvVars(
 /**
  * Log configuration changes from the API response
  */
-async function logConfigChanges(
-	changes: ConfigChanges | undefined,
-	sdkConfig: Configuration,
-	envName: string,
-): Promise<void> {
+function logConfigChanges(changes: ConfigChanges | undefined): void {
 	if (!changes) return;
 
 	let hasChanges = false;
@@ -221,34 +218,6 @@ async function logConfigChanges(
 		for (const w of changes.webhooks.created) {
 			logger.log(`   - ${w.url}`);
 		}
-
-		// Fetch and display webhook secrets for newly created webhooks
-		logger.newline();
-		logger.start("Retrieving webhook secrets...");
-		try {
-			const stripeApi = new StripeApi(sdkConfig);
-			const secretResponse = await stripeApi.listWebhooks();
-			const webhooks = secretResponse.webhooks || [];
-			const localSecret = localManagedWebhookSecret(envName);
-			logger.succeed("Webhook secrets retrieved");
-			logger.newline();
-			if (localSecret?.created) {
-				logger.warn(
-					"Updated STRIPE_WEBHOOK_SECRET in omnibase/.env.local; restart `omnibase start` and your app dev server",
-				);
-			}
-			logger.warn("IMPORTANT: Save these webhook secrets!");
-			for (const webhook of webhooks) {
-				logger.log(`  ${webhook.url}:`);
-				logger.log(
-					`    STRIPE_WEBHOOK_SECRET=${localSecret?.secret ?? webhook.secret}`,
-				);
-			}
-		} catch {
-			logger.warn(
-				"Could not retrieve webhook secrets. Run `omni stripe webhook secret` to get them.",
-			);
-		}
 	}
 	if (changes.webhooks?.updated?.length) {
 		hasChanges = true;
@@ -260,6 +229,67 @@ async function logConfigChanges(
 
 	if (!hasChanges) {
 		logger.log("No changes detected");
+	}
+}
+
+export function saveWebhookSecret(
+	projectRoot: string,
+	envName: string,
+	webhooks: Pick<ListStripeWebhooksRow, "secret">[],
+): boolean {
+	const secret = webhooks.length === 1 ? webhooks[0].secret : undefined;
+	if (!secret) return false;
+	upsertEnvFile(
+		path.join(projectRoot, "omnibase", `.env.${envName}`),
+		{ STRIPE_WEBHOOK_SECRET: secret },
+		{ env: {} },
+	);
+	return true;
+}
+
+async function handleWebhookSecrets(
+	sdkConfig: Configuration,
+	envName: string,
+	configured: boolean,
+	created: boolean,
+): Promise<void> {
+	const projectRoot = findOmnibaseRoot();
+	const isLocal = envName === "local";
+	const current = loadSecretsMap(projectRoot, envName).STRIPE_WEBHOOK_SECRET;
+	const missing = !isLocal && configured && !current?.trim();
+	if (!created && !missing) return;
+
+	logger.newline();
+	logger.start("Retrieving webhook secrets...");
+	try {
+		const response = await new StripeApi(sdkConfig).listWebhooks();
+		const webhooks = response.webhooks || [];
+		logger.succeed("Webhook secrets retrieved");
+
+		if (!isLocal && saveWebhookSecret(projectRoot, envName, webhooks)) {
+			logger.succeed(
+				`Saved STRIPE_WEBHOOK_SECRET to omnibase/.env.${envName}. Deploy your workers to use it.`,
+			);
+			return;
+		}
+
+		const localSecret = localManagedWebhookSecret(envName);
+		if (localSecret?.created) {
+			logger.warn(
+				"Updated STRIPE_WEBHOOK_SECRET in omnibase/.env.local; restart `omnibase start` and your app dev server",
+			);
+		}
+		logger.warn("IMPORTANT: Save these webhook secrets!");
+		for (const webhook of webhooks) {
+			logger.log(`  ${webhook.url}:`);
+			logger.log(
+				`    STRIPE_WEBHOOK_SECRET=${localSecret?.secret ?? webhook.secret}`,
+			);
+		}
+	} catch {
+		logger.warn(
+			"Could not retrieve webhook secrets. Run `omnibase stripe webhook secret` to get them.",
+		);
 	}
 }
 
@@ -400,6 +430,10 @@ function expandWebhookUrls(
 	return config;
 }
 
+export function assertStripeConfigFilled(envName: string): void {
+	expandWebhookUrls(loadStripeConfig(), envName);
+}
+
 /**
  * Push Stripe configuration to API (exported for sync command)
  */
@@ -422,7 +456,13 @@ export async function pushStripeConfig(envOverride?: string): Promise<void> {
 
 		logger.succeed("Stripe configuration uploaded successfully");
 		logger.newline();
-		await logConfigChanges(response.changes, sdkConfig, envConfig.name);
+		logConfigChanges(response.changes);
+		await handleWebhookSecrets(
+			sdkConfig,
+			envConfig.name,
+			(config.webhooks?.length ?? 0) > 0,
+			(response.changes?.webhooks?.created?.length ?? 0) > 0,
+		);
 	} catch (error) {
 		throw new Error(
 			`Stripe upload failed: ${await extractErrorMessage(error)}`,
@@ -600,8 +640,10 @@ export function addStripeCommands(program: Command): void {
 				// biome-ignore lint/suspicious/noTemplateCurlyInString: semantic-release expands this placeholder
 				"`${VAR}` references in webhook URLs are expanded from the local env " +
 				"before upload. The response reports every created/updated/archived " +
-				"product, price, meter, coupon, promotion code, and webhook. When new " +
-				"webhooks are created their signing secrets are printed — save them.\n\n" +
+				"product, price, meter, coupon, promotion code, and webhook. On a cloud " +
+				"branch with one webhook, its signing secret is saved as " +
+				"`STRIPE_WEBHOOK_SECRET` in `omnibase/.env.<branch>`. Otherwise the " +
+				"secrets of new webhooks are printed — save them.\n\n" +
 				"Before: `omnibase/stripe/` must contain at least one `*.config.json` " +
 				"and the Stripe env (e.g. `STRIPE_SECRET_KEY`) must be configured for " +
 				"the environment.\n\n" +
@@ -632,7 +674,13 @@ export function addStripeCommands(program: Command): void {
 
 					logger.succeed("Configuration uploaded successfully!");
 					logger.newline();
-					await logConfigChanges(response.changes, sdkConfig, envConfig.name);
+					logConfigChanges(response.changes);
+					await handleWebhookSecrets(
+						sdkConfig,
+						envConfig.name,
+						(config.webhooks?.length ?? 0) > 0,
+						(response.changes?.webhooks?.created?.length ?? 0) > 0,
+					);
 				} catch (error) {
 					const errorMsg = await extractErrorMessage(error);
 					logger.fail(`Upload failed: ${errorMsg}`);

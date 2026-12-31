@@ -388,6 +388,8 @@ program
 			"and waits for the API's `/health/ready` endpoint (2 minute timeout). " +
 			"Once ready, prints a summary of the service URLs. Stop services with " +
 			"`omnibase stop`.\n\n" +
+			"If a `{VAR}` in omnibase.toml has no value, nothing is started and the " +
+			"missing values are listed.\n\n" +
 			"Deployments configured under `[[deployments]]` are not started by this " +
 			"command.\n\n" +
 			"Image versions: `api` is pinned under `[versions]` in omnibase.toml. " +

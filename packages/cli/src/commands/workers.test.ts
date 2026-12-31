@@ -3,7 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import JSZip from "jszip";
-import { assertWorkerDeploySupported, packageWorkerBundle } from "./workers";
+import {
+	assertWorkerDeploySupported,
+	assertWranglerConfigFilled,
+	packageWorkerBundle,
+} from "./workers";
 
 function makeWorkersDir(root: string): string {
 	const workersDir = join(root, "omnibase", "workers");
@@ -119,5 +123,28 @@ test("assertWorkerDeploySupported accepts a plain worker", async () => {
 		).resolves.toBeUndefined();
 	} finally {
 		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test("assertWranglerConfigFilled refuses a var with no value", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "omnibase-wrangler-"));
+	try {
+		writeFileSync(
+			join(dir, "wrangler.jsonc"),
+			JSON.stringify({
+				vars: { KEY: "{UNIT_KEY}", EMPTY: "{UNIT_EMPTY}", TEXT: "Hi {name}" },
+			}),
+		);
+		const check = (secrets: Record<string, string>) =>
+			assertWranglerConfigFilled(dir, secrets, { name: "web" }, "main");
+
+		await expect(check({ UNIT_EMPTY: "" })).rejects.toThrow(
+			"UNIT_KEY (used in the 'web' wrangler config vars KEY)",
+		);
+		await expect(
+			check({ UNIT_EMPTY: "", UNIT_KEY: "set" }),
+		).resolves.toBeUndefined();
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
 	}
 });

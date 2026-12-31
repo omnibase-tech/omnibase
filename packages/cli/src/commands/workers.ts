@@ -25,6 +25,10 @@ import {
 } from "../utils/environment";
 import { formatHttpError, handleCommandError } from "../utils/errors";
 import { logger } from "../utils/logger";
+import {
+	assertPlaceholdersFilled,
+	findUnfilledPlaceholders,
+} from "../utils/placeholders";
 
 function getDeployments(root: string): DeploymentConfig[] {
 	const config = loadConfig(root);
@@ -102,6 +106,7 @@ async function deployWorkers(
 		const workersDir = path.join(root, "omnibase", dep.path ?? dep.name);
 		if (!fs.existsSync(workersDir)) continue;
 		await assertWorkerDeploySupported(workersDir, dep.name);
+		await assertWranglerConfigFilled(workersDir, secrets, dep, env.name);
 	}
 
 	for (const dep of targets) {
@@ -149,6 +154,25 @@ async function deployWorkers(
 	if (failures.length > 0) {
 		throw new Error(`Failed to deploy: ${failures.join(", ")}`);
 	}
+}
+
+export async function assertWranglerConfigFilled(
+	workersDir: string,
+	secrets: Record<string, string>,
+	deployment: Pick<DeploymentConfig, "name">,
+	envName: string,
+): Promise<void> {
+	const config = interpolateValue(
+		await loadWranglerConfig(workersDir),
+		secrets,
+	);
+	assertPlaceholdersFilled(
+		findUnfilledPlaceholders(
+			config,
+			`the '${deployment.name}' wrangler config`,
+		),
+		envName,
+	);
 }
 
 export async function packageWorkerBundle(
@@ -429,7 +453,7 @@ export function addWorkersCommands(program: Command): void {
 				"[`config`](/cli/config) page.\n\n" +
 				"Secrets: put the value in `omnibase/.env.<branch>` and only a `{VAR}` " +
 				"placeholder in `[vars]`, so it never reaches your repository.\n\n" +
-				"Caveats: unresolved `{VAR}` values are left literal and the CLI warns. " +
+				"If a `{VAR}` has no value, nothing is built or deployed. " +
 				"Managed hosting does not support Cloudflare cron triggers or queues " +
 				"yet; deploys fail before upload when the wrangler config declares " +
 				"`triggers.crons` or `queues`.\n\n" +
