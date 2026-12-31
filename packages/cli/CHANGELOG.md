@@ -1,3 +1,10 @@
+# [0.21.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.20.0...cli-v0.21.0) (2026-12-31)
+
+
+### Features
+
+* move branches back to Lite from the CLI and dashboard ([#373](https://github.com/omnibase-tech/omnibase/issues/373)) ([7f584fa](https://github.com/omnibase-tech/omnibase/commit/7f584fa1e45eeccbad7939aadfc7dc8e81264ba6))
+
 # [0.20.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.19.0...cli-v0.20.0) (2026-12-31)
 
 
