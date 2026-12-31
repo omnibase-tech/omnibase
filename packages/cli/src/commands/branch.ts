@@ -476,6 +476,17 @@ export function describeDisk(disk: BranchDisk): string[] {
 	];
 }
 
+export function newBranchSteps(root: string): string[] {
+	const needsInstall =
+		fs.existsSync(path.join(root, "package.json")) &&
+		!fs.existsSync(path.join(root, "node_modules"));
+	return [
+		"  omnibase sync",
+		...(needsInstall ? ["  bun install"] : []),
+		"  omnibase workers deploy",
+	];
+}
+
 export interface NewBranchPlan {
 	name?: string;
 	existing?: BranchSummary;
@@ -584,7 +595,6 @@ async function branchNew(options: {
 	if (!detail.api_url) {
 		throw new Error(`Branch ${detail.name} is active but has no API URL`);
 	}
-	await waitForBranchHealthy(detail.api_url, healthTimeoutMs, false);
 
 	const envPath = path.join(root, "omnibase", `.env.${detail.name}`);
 	ensureEnvFilesIgnored(root);
@@ -592,10 +602,17 @@ async function branchNew(options: {
 	upsertEnvFile(envPath, await resolveBranchEnv(api, detail), { env: {} });
 	logger.succeed(`Saved its settings to ${path.relative(root, envPath)}`);
 
+	await waitForBranchHealthy(detail.api_url, healthTimeoutMs, false).catch(
+		() => {
+			throw new Error(
+				`${detail.name} is created, but it hasn't started yet. Wait until ${detail.api_url}/health/ready opens, then run:\n${newBranchSteps(root).join("\n")}`,
+			);
+		},
+	);
+
 	logger.newline();
 	logger.log("Next steps:");
-	logger.log("  omnibase sync");
-	logger.log("  omnibase workers deploy");
+	for (const step of newBranchSteps(root)) logger.log(step);
 }
 
 async function branchList(projectIdFlag?: string): Promise<void> {
@@ -936,8 +953,9 @@ export function addBranchCommands(program: Command): void {
 				"isn't needed for it.\n\n" +
 				"Branches run on Lite unless you pass `--size`. Scale and Dedicated " +
 				"need the pay as you go plan.\n\n" +
-				"The command waits until the branch is ready, then saves its URLs and " +
-				"service key to the gitignored `omnibase/.env.<branch>` file. Use " +
+				"The command saves the branch's URLs and service key to the gitignored " +
+				"`omnibase/.env.<branch>` file, then waits until it answers. If that " +
+				"takes too long, the file is kept and it says what to run next. Use " +
 				"`--no-wait` to return as soon as it starts.\n\n" +
 				"After: run `omnibase sync`, and use `--env <branch>` to choose the " +
 				"branch on other commands.\n\n" +

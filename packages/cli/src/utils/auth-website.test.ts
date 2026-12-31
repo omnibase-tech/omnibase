@@ -27,7 +27,7 @@ describe("auth website", () => {
 			requireAuthWebsiteUrl(config, {}, { ...branch, workerDomain: ".x.dev" }),
 		).toBe("https://my-project-abc-web.x.dev");
 		expect(requireAuthWebsiteUrl(config, {}, { envName: "local" })).toBe(
-			"http://127.0.0.1:4000",
+			"http://localhost:4000",
 		);
 	});
 

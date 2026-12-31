@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { unwrapManagedHostingData } from "../utils/api-client";
 import {
 	buildBranchEnv,
@@ -12,6 +15,7 @@ import {
 	isGoneBranchStatus,
 	isListedCloudBranch,
 	moveProgress,
+	newBranchSteps,
 	parseDiskMax,
 	pickLiveBranch,
 	planNewBranch,
@@ -55,6 +59,22 @@ describe("branch selection", () => {
 		expect(pickLiveBranch(branches, "pr-1")?.id).toBe("2");
 		expect(pickLiveBranch(branches, "def")?.id).toBe("2");
 		expect(pickLiveBranch(branches, "3")?.id).toBe("3");
+	});
+});
+
+describe("newBranchSteps", () => {
+	test("includes bun install until the app's packages are installed", () => {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(), "omnibase-steps-"));
+		expect(newBranchSteps(root).join()).not.toContain("bun install");
+		fs.writeFileSync(path.join(root, "package.json"), "{}");
+		expect(newBranchSteps(root)).toEqual([
+			"  omnibase sync",
+			"  bun install",
+			"  omnibase workers deploy",
+		]);
+		fs.mkdirSync(path.join(root, "node_modules"));
+		expect(newBranchSteps(root).join()).not.toContain("bun install");
+		fs.rmSync(root, { recursive: true });
 	});
 });
 

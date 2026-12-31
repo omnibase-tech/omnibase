@@ -12,7 +12,7 @@ export default async function LoginPage({
 }) {
 	const returnTo = safeReturnTo((await searchParams).return_to);
 	const websiteUrl =
-		process.env.NEXT_PUBLIC_WEBSITE_URL ?? "http://127.0.0.1:3000";
+		process.env.NEXT_PUBLIC_WEBSITE_URL ?? "http://localhost:3000";
 	const omnibase = await createClient();
 	const flow = await omnibase.auth.createAuthFlow({
 		type: "login",

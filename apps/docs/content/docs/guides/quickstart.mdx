@@ -167,7 +167,7 @@ omnibase --env main sync all
 omnibase --env main workers deploy
 ```
 
-Without `--env`, the CLI asks which environment to use.
+Without `--env`, the CLI asks which environment to use. Scripts and CI have to pass it.
 
 If a setting has no value, both commands stop before changing anything and list what's missing. Add it to `omnibase/.env.main` and run the command again.
 </Step>
@@ -229,6 +229,7 @@ The rest of the steps are the same. See [Deployments](/guides/deployments) for w
 
 - **`start` fails:** check that Docker is running with `docker info`, then run `omnibase stop` and `omnibase start` again.
 - **`sync` can't find `main`:** run `omnibase branch list` to see your branches.
+- **`branch new` timed out:** the branch is still starting, and its settings are already in `omnibase/.env.main`. Wait until the address it prints opens, then run the commands it lists.
 - **`init` didn't create a project:** you weren't logged in. Run `omnibase auth login`, and `branch new` will create one.
 
 ## Next steps

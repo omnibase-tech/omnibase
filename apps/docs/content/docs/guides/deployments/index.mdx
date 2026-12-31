@@ -58,7 +58,7 @@ omnibase workers deploy
 
 This builds, packages, and uploads one or more deployments to managed hosting:
 
-1. Resolve the target environment — the one you selected interactively or passed with `--env`.
+1. Resolve the target environment — the one you picked, or passed with `--env`. Scripts and CI have to pass `--env`.
 2. Load the resolved variables for that branch from `omnibase/.env.<env>` (falling back through the normal resolution order).
 3. Run `bunx wrangler deploy --dry-run --outdir .bundle` in each deployment directory with those variables exported.
 4. Package the output into a self-contained bundle and upload it; managed hosting deploys it to the edge and returns the live URL.
