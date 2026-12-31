@@ -1,11 +1,14 @@
 package main
 
 import (
+	"context"
 	"os"
 
 	"api/internal/config"
+	"api/internal/database"
 	"api/internal/logger"
 	"api/internal/server"
+	"api/internal/services/auth_cleanup"
 )
 
 func main() {
@@ -27,6 +30,12 @@ func main() {
 			logger.Logger.Error("Failed to start internal server", "port", cfg.InternalPort, "error", err)
 		}
 	}()
+
+	if pool, err := database.GetPool(cfg.Database); err != nil {
+		logger.Logger.Error("Old auth records will not be deleted", "error", err)
+	} else {
+		go auth_cleanup.New(auth_cleanup.Deps{Database: pool, Keep: cfg.AuthConfig.CleanupKeep}).Run(context.Background())
+	}
 
 	logger.Logger.Info("Starting HTTP server", "port", cfg.Port)
 	if err := publicServer.Run(":" + cfg.Port); err != nil {

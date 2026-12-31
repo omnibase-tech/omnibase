@@ -110,6 +110,7 @@ type StripeConfig struct {
 type AuthConfig struct {
 	AuthURL      string
 	AuthAdminURL string
+	CleanupKeep  time.Duration
 }
 
 type SessionCacheConfig struct {
@@ -172,6 +173,7 @@ func New() *Config {
 		AuthConfig: AuthConfig{
 			AuthURL:      os.Getenv("AUTH_URL"),
 			AuthAdminURL: os.Getenv("AUTH_ADMIN_URL"),
+			CleanupKeep:  getDurationEnv("AUTH_CLEANUP_KEEP", 24*time.Hour),
 		},
 		SessionCacheConfig: SessionCacheConfig{
 			TTL:        getDurationEnv("SESSION_CACHE_TTL", 30*time.Second),
