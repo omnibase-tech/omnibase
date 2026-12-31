@@ -90,6 +90,14 @@ func NewTooManyRequestsResponse(ctx *gin.Context, message string) {
 	ctx.JSON(http.StatusTooManyRequests, ErrorResponse{Error: message})
 }
 
+func NewServiceUnavailableResponse(ctx *gin.Context, message string) {
+	if message == "" {
+		message = "Service Unavailable"
+	}
+	logger.Logger.Error("Service unavailable", "status", http.StatusServiceUnavailable, "path", ctx.Request.URL.Path, "message", message)
+	ctx.JSON(http.StatusServiceUnavailable, ErrorResponse{Error: message})
+}
+
 // HandleStripeError processes Stripe errors and returns appropriate HTTP responses.
 // Returns true if the error was handled, false otherwise.
 func HandleStripeError(ctx *gin.Context, err error) bool {

@@ -8,6 +8,7 @@ import (
 	"api/internal/services/sessioncache"
 	"context"
 	"crypto/subtle"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -53,6 +54,8 @@ func NewAuthMiddleware(cfg *config.Config, db *gorm.DB, cache *sessioncache.Cach
 	return middleware
 }
 
+var errSessionCheckUnavailable = errors.New("session check unavailable")
+
 // validateSessionWithToken validates an opaque Kratos session token (ory_st_...)
 // by forwarding it to Kratos whoami with the X-Session-Token header
 func (m *AuthMiddleware) validateSessionWithToken(ctx context.Context, sessionToken string) (*kratos.Session, error) {
@@ -66,6 +69,9 @@ func (m *AuthMiddleware) validateSessionWithToken(ctx context.Context, sessionTo
 			logger.Logger.Error("Error validating session token", "error", err, "http_status", res.StatusCode)
 		} else {
 			logger.Logger.Error("Error validating session token", "error", err, "http_status", "no_response")
+		}
+		if res == nil || res.StatusCode == http.StatusTooManyRequests || res.StatusCode >= http.StatusInternalServerError {
+			return nil, fmt.Errorf("%w: %w", errSessionCheckUnavailable, err)
 		}
 		return nil, fmt.Errorf("invalid or expired session: %w", err)
 	}
@@ -333,6 +339,11 @@ func (m *AuthMiddleware) authenticateSession(c *gin.Context, sessionToken string
 	session, err := m.resolveSession(c.Request.Context(), c.Request, sessionToken)
 	if err != nil {
 		logger.Logger.Error("Session validation failed", "error", err)
+		if errors.Is(err, errSessionCheckUnavailable) {
+			handlers.NewServiceUnavailableResponse(c, "Could not check your session. Try again shortly.")
+			c.Abort()
+			return
+		}
 		handlers.NewUnauthorizedResponse(c, "Invalid or expired session")
 		c.Abort()
 		return

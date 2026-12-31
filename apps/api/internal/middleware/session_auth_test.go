@@ -135,3 +135,37 @@ func TestRequireAuth_SessionTokenHeaderWinsOverCookie(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, code)
 	require.Equal(t, "ory_st_header", gotToken)
 }
+
+func TestRequireAuth_SessionCheckFailures(t *testing.T) {
+	for name, test := range map[string]struct {
+		kratosStatus int
+		want         int
+	}{
+		"invalid session":       {http.StatusUnauthorized, http.StatusUnauthorized},
+		"needs a second factor": {http.StatusForbidden, http.StatusUnauthorized},
+		"auth is failing":       {http.StatusBadGateway, http.StatusServiceUnavailable},
+		"auth is overloaded":    {http.StatusTooManyRequests, http.StatusServiceUnavailable},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := &AuthMiddleware{kratosClient: newTestKratosClient(t, func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(test.kratosStatus)
+			})}
+
+			code, principal := runSessionAuth(t, m, map[string]string{"X-Session-Token": "ory_st_token"})
+
+			require.Equal(t, test.want, code)
+			require.Nil(t, principal)
+		})
+	}
+}
+
+func TestRequireAuth_ReturnsUnavailableWhenAuthIsUnreachable(t *testing.T) {
+	cfg := kratos.NewConfiguration()
+	cfg.Servers = []kratos.ServerConfiguration{{URL: "http://127.0.0.1:1"}}
+	m := &AuthMiddleware{kratosClient: kratos.NewAPIClient(cfg)}
+
+	code, principal := runSessionAuth(t, m, map[string]string{"X-Session-Token": "ory_st_token"})
+
+	require.Equal(t, http.StatusServiceUnavailable, code)
+	require.Nil(t, principal)
+}
