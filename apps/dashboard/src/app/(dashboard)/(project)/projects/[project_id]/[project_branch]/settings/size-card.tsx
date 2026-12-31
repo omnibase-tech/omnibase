@@ -24,11 +24,11 @@ import { managedHostingRequest } from "@/lib/billing";
 import formatPrice from "@/lib/currency";
 import {
 	type BranchDisk,
-	isPaidPlan,
 	isPaidSize,
 	loadPlans,
 	type Plan,
 	type PlanSize,
+	sizeCents,
 } from "@/lib/plans";
 import { DiskCard } from "./disk-card";
 
@@ -40,9 +40,10 @@ type BranchSize = {
 };
 
 function loadDisk(branchId: string, sizeId: string) {
-	return isPaidSize(sizeId)
-		? managedHostingRequest<BranchDisk>(`/project_branches/${branchId}/disk`)
-		: null;
+	const disk = managedHostingRequest<BranchDisk>(
+		`/project_branches/${branchId}/disk`,
+	);
+	return isPaidSize(sizeId) ? disk : disk.catch(() => null);
 }
 
 interface SizeCardProps {
@@ -105,7 +106,7 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 				} else if (!branch.moving_to_postgres_id) {
 					setMovingToId(null);
 					toast.error(
-						"The branch couldn't be moved. It still runs on Lite with all its data.",
+						"The branch couldn't be moved. It still runs on its previous size with all its data.",
 					);
 				}
 			} catch (error) {
@@ -117,13 +118,16 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 
 	const findSize = (id: string | null): PlanSize | undefined =>
 		plans.flatMap((plan) => plan.postgres).find((size) => size.id === id);
-	const sizes = plans
-		.filter((plan) => isPaidPlan(plan.id))
-		.flatMap((plan) => plan.postgres);
+	const sizes = plans.flatMap((plan) => plan.postgres);
 	const current = findSize(currentId);
 	const selected = findSize(selectedId);
 	const movingTo = findSize(movingToId);
-	const fromLite = !isPaidSize(currentId);
+	const toLite = !isPaidSize(selectedId);
+	const changesDisk = toLite || !isPaidSize(currentId);
+	const price = (size: PlanSize | undefined) => {
+		const cents = sizeCents(size, disk);
+		return cents === null ? null : formatPrice(cents);
+	};
 
 	const changeSize = async () => {
 		if (!selected) return;
@@ -182,23 +186,29 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 				</CardContent>
 			</Card>
 
-			{disk && <DiskCard branchId={branchId} disk={disk} onChange={setDisk} />}
+			{disk && (
+				<DiskCard
+					branchId={branchId}
+					disk={disk}
+					fixed={!isPaidSize(currentId)}
+					onChange={setDisk}
+				/>
+			)}
 
 			<Dialog open={confirming} onOpenChange={setConfirming}>
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle>Change to {selected?.name}</DialogTitle>
 						<DialogDescription>
-							The price changes from{" "}
-							{current.rate && formatPrice(current.rate.monthly_cents)} to{" "}
-							<strong>
-								{selected?.rate && formatPrice(selected.rate.monthly_cents)}
-							</strong>{" "}
-							a month. You pay by the hour, so {current.name} is billed until
-							the change.{" "}
-							{fromLite
-								? "Your database moves to a bigger disk with all its data, which takes a few minutes. It's unavailable for a few seconds at the end, and its connection details stay the same."
+							The price changes from {price(current)} to{" "}
+							<strong>{price(selected)}</strong> a month. You pay by the hour,
+							so {current.name} is billed until the change.{" "}
+							{changesDisk
+								? "Your database moves to a new disk with all its data, which takes a few minutes. It's unavailable for a few seconds at the end, and its connection details stay the same."
 								: "Your database will restart and be unavailable for a short time. Your data and disk stay as they are."}
+							{toLite &&
+								disk &&
+								` The disk stays at ${disk.size_gb} GB and doesn't grow on Lite, and the database allows fewer connections and sleeps when it isn't used.`}
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>

@@ -226,7 +226,7 @@ Manage what you already have from the CLI too:
 | `omnibase branch disk main --max 50`  | Shows a branch's disk, or sets the most it can grow to              |
 | `omnibase stripe onboard`             | Gets the link to finish setting up Stripe, which checkout needs     |
 
-Your API key needs the matching permission for each. `--yes` skips the questions in scripts. Scale and Dedicated need the pay as you go plan, and you can move a Lite branch up to them with its data. Moving back to Lite isn't supported yet.
+Your API key needs the matching permission for each. `--yes` skips the questions in scripts. Scale and Dedicated need the pay as you go plan, and you can move a branch between them and Lite with its data. A branch that moves back to Lite (`omnibase branch resize main lite`) keeps its disk size, and you pay for disk above 1 GB.
 
 Each organization is on one plan, which covers all its projects:
 

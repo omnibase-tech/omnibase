@@ -3,6 +3,8 @@ import formatPrice from "./currency";
 
 export const LITE_PLAN_ID = "lite_tier";
 const LITE_SIZE_ID = "postgres_lite";
+const LITE_DISK_GB = 1;
+const PAID_DISK_GB = 10;
 
 export type Region = {
 	id: string;
@@ -102,6 +104,19 @@ export function sizeSummary(size: PlanSize): string {
 
 export function extraDiskCents(disk: BranchDisk, sizeGb: number): number {
 	return Math.max(0, sizeGb - disk.included_gb) * disk.extra_gb_month_cents;
+}
+
+export function sizeCents(
+	size: PlanSize | undefined,
+	disk: BranchDisk | null,
+): number | null {
+	if (!size?.rate) return null;
+	if (!disk) return size.rate.monthly_cents;
+	const includedGb = isPaidSize(size.id) ? PAID_DISK_GB : LITE_DISK_GB;
+	return (
+		size.rate.monthly_cents +
+		extraDiskCents({ ...disk, included_gb: includedGb }, disk.size_gb)
+	);
 }
 
 export function diskMaxError(disk: BranchDisk, value: string): string | null {

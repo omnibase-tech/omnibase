@@ -19,10 +19,11 @@ import { type BranchDisk, diskMaxError, extraDiskCents } from "@/lib/plans";
 interface DiskCardProps {
 	branchId: string;
 	disk: BranchDisk;
+	fixed: boolean;
 	onChange: (disk: BranchDisk) => void;
 }
 
-export function DiskCard({ branchId, disk, onChange }: DiskCardProps) {
+export function DiskCard({ branchId, disk, fixed, onChange }: DiskCardProps) {
 	const [maxGb, setMaxGb] = useState(String(disk.max_gb));
 	const [saving, setSaving] = useState(false);
 	const error = diskMaxError(disk, maxGb);
@@ -50,8 +51,10 @@ export function DiskCard({ branchId, disk, onChange }: DiskCardProps) {
 			<CardHeader>
 				<CardTitle>Database disk</CardTitle>
 				<CardDescription>
-					The disk grows by itself when it is 80% full. {disk.included_gb} GB is
-					included, and more costs{" "}
+					{fixed
+						? "Disks on Lite don't grow. Move to Scale or Dedicated for one that does."
+						: "The disk grows by itself when it is 80% full."}{" "}
+					{disk.included_gb} GB is included, and more costs{" "}
 					{formatPrice(disk.extra_gb_month_cents, {
 						maximumFractionDigits: 3,
 					})}{" "}
@@ -69,33 +72,35 @@ export function DiskCard({ branchId, disk, onChange }: DiskCardProps) {
 						{formatPrice(extraDiskCents(disk, disk.size_gb))} / month extra
 					</span>
 				</div>
-				<div className="space-y-2">
-					<Label htmlFor="disk-max">Maximum size (GB)</Label>
-					<div className="flex gap-2">
-						<Input
-							id="disk-max"
-							type="number"
-							min={disk.size_gb}
-							max={disk.largest_max_gb}
-							value={maxGb}
-							onChange={(e) => setMaxGb(e.target.value)}
-							aria-invalid={error !== null}
-							aria-describedby="disk-max-help"
-						/>
-						<Button
-							onClick={save}
-							disabled={
-								saving || error !== null || Number(maxGb) === disk.max_gb
-							}
-						>
-							Save
-						</Button>
+				{!fixed && (
+					<div className="space-y-2">
+						<Label htmlFor="disk-max">Maximum size (GB)</Label>
+						<div className="flex gap-2">
+							<Input
+								id="disk-max"
+								type="number"
+								min={disk.size_gb}
+								max={disk.largest_max_gb}
+								value={maxGb}
+								onChange={(e) => setMaxGb(e.target.value)}
+								aria-invalid={error !== null}
+								aria-describedby="disk-max-help"
+							/>
+							<Button
+								onClick={save}
+								disabled={
+									saving || error !== null || Number(maxGb) === disk.max_gb
+								}
+							>
+								Save
+							</Button>
+						</div>
+						<p id="disk-max-help" className="text-xs text-muted-foreground">
+							{error ??
+								`At the maximum, extra disk would cost ${formatPrice(extraDiskCents(disk, Number(maxGb)))} a month. Disks can't be made smaller once they grow.`}
+						</p>
 					</div>
-					<p id="disk-max-help" className="text-xs text-muted-foreground">
-						{error ??
-							`At the maximum, extra disk would cost ${formatPrice(extraDiskCents(disk, Number(maxGb)))} a month. Disks can't be made smaller once they grow.`}
-					</p>
-				</div>
+				)}
 			</CardContent>
 		</Card>
 	);

@@ -9,6 +9,7 @@ import {
 	isPaidSize,
 	type Plan,
 	planPriceLabel,
+	sizeCents,
 	sizeRate,
 	sizeSummary,
 } from "./plans";
@@ -104,4 +105,14 @@ test("the disk maximum stays between the disk and the limit", () => {
 	expect(diskMaxError(disk, "1001")).toContain("1000 GB");
 	expect(diskMaxError(disk, "30.5")).toContain("whole number");
 	expect(diskMaxError(disk, "")).not.toBeNull();
+});
+
+test("a branch keeps its disk when it changes size", () => {
+	const lite = { ...size(500), id: "postgres_lite" };
+	const scale = { ...size(3900), id: "postgres_scale_s" };
+	const tenGb = { ...disk, size_gb: 10 };
+	expect(sizeCents(lite, tenGb)).toBe(500 + 9 * 12.5);
+	expect(sizeCents(scale, { ...tenGb, included_gb: 1 })).toBe(3900);
+	expect(sizeCents(lite, null)).toBe(500);
+	expect(sizeCents(undefined, tenGb)).toBeNull();
 });
