@@ -1,3 +1,10 @@
+## [0.18.3](https://github.com/omnibase-tech/omnibase/compare/cli-v0.18.2...cli-v0.18.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **cli:** stop when a config value is missing instead of sending the placeholder ([#366](https://github.com/omnibase-tech/omnibase/issues/366)) ([3face31](https://github.com/omnibase-tech/omnibase/commit/3face3183eee1d2cd46e8ab748888dd37aad86eb))
+
 ## [0.18.2](https://github.com/omnibase-tech/omnibase/compare/cli-v0.18.1...cli-v0.18.2) (2026-12-31)
 
 
