@@ -19,13 +19,13 @@ import { type BranchDisk, diskMaxError, extraDiskCents } from "@/lib/plans";
 interface DiskCardProps {
 	branchId: string;
 	disk: BranchDisk;
-	fixed: boolean;
 	onChange: (disk: BranchDisk) => void;
 }
 
-export function DiskCard({ branchId, disk, fixed, onChange }: DiskCardProps) {
+export function DiskCard({ branchId, disk, onChange }: DiskCardProps) {
 	const [maxGb, setMaxGb] = useState(String(disk.max_gb));
 	const [saving, setSaving] = useState(false);
+	const fixed = disk.largest_max_gb <= disk.size_gb;
 	const error = diskMaxError(disk, maxGb);
 	const usedGb = disk.used_bytes === null ? null : disk.used_bytes / 1024 ** 3;
 
@@ -52,7 +52,7 @@ export function DiskCard({ branchId, disk, fixed, onChange }: DiskCardProps) {
 				<CardTitle>Database disk</CardTitle>
 				<CardDescription>
 					{fixed
-						? "Disks on Lite don't grow. Move to Scale or Dedicated for one that does."
+						? "Disks on the Free plan don't grow. Move your organization to pay as you go for one that does."
 						: "The disk grows by itself when it is 80% full."}{" "}
 					{disk.included_gb} GB is included, and more costs{" "}
 					{formatPrice(disk.extra_gb_month_cents, {

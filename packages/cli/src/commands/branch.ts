@@ -375,7 +375,7 @@ export function describeLiteMove(
 	const price = (liteMonthlyCents(lite, disk) / 100).toFixed(2);
 	return (
 		`${branchName} keeps its ${disk.size_gb} GB disk, and Lite includes ${LITE_DISK_GB} GB, ` +
-		`so it costs about $${price} a month. The disk doesn't grow on Lite, and the database allows fewer connections and sleeps when it isn't used.`
+		`so it costs about $${price} a month. The database allows fewer connections and sleeps when it isn't used.`
 	);
 }
 
@@ -469,7 +469,9 @@ export function describeDisk(disk: BranchDisk): string[] {
 	return [
 		`Used: ${used}`,
 		`Size: ${disk.size_gb} GB (${disk.included_gb} GB included)`,
-		`Maximum: ${disk.max_gb} GB (up to ${disk.largest_max_gb} GB)`,
+		disk.largest_max_gb > disk.size_gb
+			? `Maximum: ${disk.max_gb} GB (up to ${disk.largest_max_gb} GB)`
+			: "Maximum: doesn't grow on the Free plan",
 		`Extra disk: $${(disk.extra_gb_month_cents / 100).toFixed(2)} per GB a month`,
 	];
 }
@@ -1079,7 +1081,7 @@ export function addBranchCommands(program: Command): void {
 				"Moving to or from `lite` copies the database to a new disk first, which " +
 				"takes a few minutes, and keeps its data and connection details. A " +
 				"branch that moves to `lite` keeps its disk size, and you pay for disk " +
-				"above 1 GB. The disk doesn't grow while the branch is on Lite.\n\n" +
+				"above 1 GB.\n\n" +
 				"Scale and Dedicated need the pay as you go plan, and your API key " +
 				"needs the Update Branch Plan permission.\n\n" +
 				"```bash\n" +
@@ -1104,9 +1106,9 @@ export function addBranchCommands(program: Command): void {
 		.description(
 			"Show how much disk a branch's database uses, and how far it can " +
 				"grow.\n\n" +
-				"Scale and Dedicated disks grow by themselves as they fill up, and you " +
+				"Disks grow by themselves as they fill up, and you " +
 				"pay for what's above the included size. Use `--max` to set the most " +
-				"they can grow to. Lite disks have a fixed size.\n\n" +
+				"they can grow to. Disks on the Free plan stay the same size.\n\n" +
 				"```bash\n" +
 				"omnibase branch disk main\n" +
 				"omnibase branch disk main --max 50\n" +

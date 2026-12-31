@@ -271,6 +271,19 @@ describe("branch size and disk", () => {
 		expect(() => parseDiskMax("lots")).toThrow();
 	});
 
+	test("says when a disk can't grow", () => {
+		expect(
+			describeDisk({
+				size_gb: 1,
+				max_gb: 1,
+				used_bytes: null,
+				included_gb: 1,
+				largest_max_gb: 1,
+				extra_gb_month_cents: 12.5,
+			}),
+		).toContain("Maximum: doesn't grow on the Free plan");
+	});
+
 	test("the disk shows its use and limits", () => {
 		expect(
 			describeDisk({

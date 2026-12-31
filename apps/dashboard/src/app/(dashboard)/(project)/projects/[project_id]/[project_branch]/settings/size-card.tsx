@@ -186,14 +186,7 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 				</CardContent>
 			</Card>
 
-			{disk && (
-				<DiskCard
-					branchId={branchId}
-					disk={disk}
-					fixed={!isPaidSize(currentId)}
-					onChange={setDisk}
-				/>
-			)}
+			{disk && <DiskCard branchId={branchId} disk={disk} onChange={setDisk} />}
 
 			<Dialog open={confirming} onOpenChange={setConfirming}>
 				<DialogContent>
@@ -208,7 +201,7 @@ export function SizeCard({ branchId, sizeId }: SizeCardProps) {
 								: "Your database will restart and be unavailable for a short time. Your data and disk stay as they are."}
 							{toLite &&
 								disk &&
-								` The disk stays at ${disk.size_gb} GB and doesn't grow on Lite, and the database allows fewer connections and sleeps when it isn't used.`}
+								` The disk stays at ${disk.size_gb} GB, and the database allows fewer connections and sleeps when it isn't used.`}
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>
