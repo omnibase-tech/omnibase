@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import * as tar from "tar";
+import { fetchGitTags } from "./git-tags";
 import { logger } from "./logger";
 
 export const TEMPLATE_REPOSITORY = "omnibase-tech/omnibase";
@@ -116,31 +117,7 @@ async function fetchTemplateMetadata(
 export async function fetchTemplates(
 	fetchFn: FetchFn = fetch,
 ): Promise<TemplateInfo[]> {
-	const refs: Array<{ ref?: string }> = [];
-	for (let page = 1; page <= 20; page++) {
-		const res = await fetchFn(
-			`https://api.github.com/repos/${TEMPLATE_REPOSITORY}/git/matching-refs/tags/template-?per_page=100&page=${page}`,
-			{
-				headers: { Accept: "application/vnd.github+json" },
-				signal: AbortSignal.timeout(10_000),
-			},
-		);
-		if (!res.ok) {
-			throw new Error(
-				res.status === 403 || res.status === 429
-					? "GitHub is limiting template lookups from your network. Try again later, or pass --ref main to skip the lookup."
-					: `Failed to list templates (${res.status})`,
-			);
-		}
-		const pageRefs = (await res.json()) as Array<{ ref?: string }>;
-		refs.push(...pageRefs);
-		if (pageRefs.length < 100) break;
-	}
-
-	const tags = refs
-		.map((entry) => entry.ref?.replace(/^refs\/tags\//, ""))
-		.filter((tag): tag is string => Boolean(tag));
-
+	const tags = await fetchGitTags(TEMPLATE_REPOSITORY, "template-", fetchFn);
 	const latest = latestTemplateTags(tags);
 	const templates = await Promise.all(
 		[...latest.entries()].map(async ([name, { tag, version }]) => {

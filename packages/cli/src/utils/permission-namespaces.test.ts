@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
@@ -10,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	applyNamespaceFix,
+	BASE_NAMESPACE_FILES,
 	compareNamespaceSource,
 	fetchBaseNamespaceFiles,
 	fixNamespaceSource,
@@ -173,55 +175,37 @@ describe("permissionsGitRef", () => {
 });
 
 describe("fetchBaseNamespaceFiles", () => {
-	test("downloads every .ts file at the API tag", async () => {
-		const requested: string[] = [];
-		const fakeFetch = async (url: string) => {
-			requested.push(url);
+	test("knows every namespace file the API ships", () => {
+		const shipped = readdirSync(
+			join(import.meta.dir, "../../../../apps/api/permissions"),
+		)
+			.filter((name) => name.endsWith(".ts"))
+			.sort();
+		expect(BASE_NAMESPACE_FILES).toEqual(shipped);
+	});
 
-			if (url.startsWith("https://api.github.com/")) {
-				return new Response(
-					JSON.stringify([
-						{
-							name: "tenants.ts",
-							type: "file",
-							download_url: "https://raw.example/tenants.ts",
-						},
-						{
-							name: "embed.go",
-							type: "file",
-							download_url: "https://raw.example/embed.go",
-						},
-						{ name: "types.ts", type: "file", download_url: null },
-					]),
-				);
-			}
-			if (url === "https://raw.example/tenants.ts") {
-				return new Response("tenant source");
-			}
-			if (
-				url ===
-				"https://raw.githubusercontent.com/omnibase-tech/omnibase/api-v0.25.2/apps/api/permissions/types.ts"
-			) {
-				return new Response("types source");
-			}
+	test("downloads the files at the API tag and skips ones it doesn't have", async () => {
+		const base =
+			"https://raw.githubusercontent.com/omnibase-tech/omnibase/api-v0.25.2/apps/api/permissions";
+		const files = await fetchBaseNamespaceFiles("0.25.2", async (url) => {
+			if (url === `${base}/tenants.ts`) return new Response("tenant source");
+			if (url === `${base}/types.ts`) return new Response("types source");
 			return new Response("not found", { status: 404 });
-		};
-
-		const files = await fetchBaseNamespaceFiles("0.25.2", fakeFetch);
+		});
 
 		expect(files).toEqual([
 			{ name: "tenants.ts", contents: "tenant source" },
 			{ name: "types.ts", contents: "types source" },
 		]);
-		expect(requested[0]).toContain("ref=api-v0.25.2");
 	});
 
-	test("fails when the tag listing is unavailable", async () => {
-		const fakeFetch = async () => new Response("missing", { status: 404 });
-
-		await expect(fetchBaseNamespaceFiles("9.9.9", fakeFetch)).rejects.toThrow(
-			"Failed to list permission namespaces (404)",
-		);
+	test("fails when the API version has no namespace files", async () => {
+		await expect(
+			fetchBaseNamespaceFiles(
+				"9.9.9",
+				async () => new Response("missing", { status: 404 }),
+			),
+		).rejects.toThrow("No permission namespaces found for api 9.9.9");
 	});
 });
 

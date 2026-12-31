@@ -157,7 +157,7 @@ async function scaffoldPermissions(
 		}
 	} catch {
 		logger.warn(
-			`Could not fetch base permissions for api ${apiVersion}; run 'omnibase start' then 'omnibase permissions fix' to add them`,
+			`Could not fetch base permissions for api ${apiVersion}; run 'omnibase permissions fix' once your project or branch is running`,
 		);
 	}
 }
