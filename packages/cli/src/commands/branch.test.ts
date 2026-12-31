@@ -2,11 +2,15 @@ import { describe, expect, test } from "bun:test";
 import { unwrapManagedHostingData } from "../utils/api-client";
 import {
 	buildBranchEnv,
+	describeDisk,
+	describeSize,
 	findLiveBranchByName,
 	findPlanById,
 	findPostgresById,
+	findSize,
 	isGoneBranchStatus,
 	isListedCloudBranch,
+	parseDiskMax,
 	pickLiveBranch,
 	planNewBranch,
 	postgresIdForSize,
@@ -209,5 +213,54 @@ describe("branch plan resolution", () => {
 			"scaled_postgres_xl",
 		);
 		expect(findPostgresById(plan, "postgres_lite")).toBeUndefined();
+	});
+});
+
+describe("branch size and disk", () => {
+	const plans = [
+		{
+			id: "scale_tier",
+			postgres: [
+				{
+					id: "postgres_scale_s",
+					name: "Scale S",
+					rate: { hourly_cents: 5.804, monthly_cents: 3900 },
+				},
+			],
+		},
+	];
+
+	test("a size shows its price", () => {
+		expect(describeSize(findSize(plans, "scale-s"))).toBe(
+			"Scale S (about $39 a month)",
+		);
+	});
+
+	test("an unknown size lists the real ones", () => {
+		expect(() => findSize(plans, "huge")).toThrow("scale_s");
+	});
+
+	test("the disk maximum must be whole GB", () => {
+		expect(parseDiskMax("50")).toBe(50);
+		expect(() => parseDiskMax("1.5")).toThrow();
+		expect(() => parseDiskMax("lots")).toThrow();
+	});
+
+	test("the disk shows its use and limits", () => {
+		expect(
+			describeDisk({
+				size_gb: 10,
+				max_gb: 50,
+				used_bytes: 1024 ** 3,
+				included_gb: 10,
+				largest_max_gb: 500,
+				extra_gb_month_cents: 25,
+			}),
+		).toEqual([
+			"Used: 1.00 GB",
+			"Size: 10 GB (10 GB included)",
+			"Maximum: 50 GB (up to 500 GB)",
+			"Extra disk: $0.25 per GB a month",
+		]);
 	});
 });

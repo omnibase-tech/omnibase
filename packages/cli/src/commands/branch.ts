@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { input } from "@inquirer/prompts";
+import { confirm, input } from "@inquirer/prompts";
 import axios from "axios";
 import type { Command } from "commander";
 import { createProfileClient } from "../utils/api-client";
@@ -26,6 +26,7 @@ interface BranchSummary {
 	slug?: string;
 	status: string;
 	type?: string;
+	postgres_id?: string | null;
 	api_url?: string;
 }
 
@@ -302,6 +303,7 @@ type ManagedPlanPostgres = {
 	name: string;
 	description?: string;
 	included?: boolean;
+	rate?: { hourly_cents: number; monthly_cents: number } | null;
 };
 
 type ManagedPlanRegion = {
@@ -333,6 +335,58 @@ export function findPostgresById(
 
 export function postgresIdForSize(size: string): string {
 	return `postgres_${size.toLowerCase().replace(/-/g, "_")}`;
+}
+
+export interface BranchDisk {
+	size_gb: number;
+	max_gb: number;
+	used_bytes?: number | null;
+	included_gb: number;
+	largest_max_gb: number;
+	extra_gb_month_cents: number;
+}
+
+export function describeSize(size: ManagedPlanPostgres): string {
+	if (!size.rate) return size.name;
+	const monthly = size.rate.monthly_cents / 100;
+	return `${size.name} (about $${Number.isInteger(monthly) ? monthly : monthly.toFixed(2)} a month)`;
+}
+
+export function findSize(
+	plans: ManagedPlan[],
+	size: string,
+): ManagedPlanPostgres {
+	const sizes = plans.flatMap((plan) => plan.postgres ?? []);
+	const match = sizes.find((entry) => entry.id === postgresIdForSize(size));
+	if (!match) {
+		throw new Error(
+			`Size '${size}' doesn't exist. Use one of: ${sizes
+				.map((entry) => entry.id.replace(/^postgres_/, ""))
+				.join(", ")}`,
+		);
+	}
+	return match;
+}
+
+export function parseDiskMax(value: string): number {
+	const size = Number(value);
+	if (!Number.isInteger(size) || size <= 0) {
+		throw new Error("--max must be a whole number of GB, like 50.");
+	}
+	return size;
+}
+
+export function describeDisk(disk: BranchDisk): string[] {
+	const used =
+		disk.used_bytes == null
+			? "not measured yet"
+			: `${(disk.used_bytes / 1024 ** 3).toFixed(2)} GB`;
+	return [
+		`Used: ${used}`,
+		`Size: ${disk.size_gb} GB (${disk.included_gb} GB included)`,
+		`Maximum: ${disk.max_gb} GB (up to ${disk.largest_max_gb} GB)`,
+		`Extra disk: $${(disk.extra_gb_month_cents / 100).toFixed(2)} per GB a month`,
+	];
 }
 
 export interface NewBranchPlan {
@@ -634,6 +688,83 @@ async function branchEnv(
 	logger.log(content.trimEnd());
 }
 
+export async function resolveCloudBranch(
+	api: ProfileClient,
+	branchRef: string,
+	projectIdFlag?: string,
+): Promise<BranchSummary> {
+	const projectId = resolveProjectId(projectIdFlag);
+	const branches = (await listProjectBranches(api, projectId)).filter(
+		(branch) => branch.type !== "local",
+	);
+	const branch = pickLiveBranch(branches, branchRef);
+	if (!branch || isGoneBranchStatus(branch.status)) {
+		throw new Error(`Branch '${branchRef}' not found in project ${projectId}`);
+	}
+	return branch;
+}
+
+async function branchResize(
+	branchRef: string,
+	size: string,
+	options: { projectId?: string; yes?: boolean },
+): Promise<void> {
+	const api = createProfileClient();
+	const branch = await resolveCloudBranch(api, branchRef, options.projectId);
+	const response = await api.get("/api/v1/projects/plans");
+	const plans: ManagedPlan[] = response.data?.tiers ?? [];
+	const target = findSize(plans, size);
+
+	if (branch.postgres_id === target.id) {
+		logger.succeed(`${branch.name} is already ${target.name}`);
+		return;
+	}
+	const current = plans
+		.flatMap((plan) => plan.postgres ?? [])
+		.find((entry) => entry.id === branch.postgres_id);
+
+	if (!options.yes) {
+		if (!process.stdin.isTTY || !process.stdout.isTTY) {
+			throw new Error("Pass --yes to change a branch's size without a prompt.");
+		}
+		const from = current ? ` from ${describeSize(current)}` : "";
+		const accepted = await confirm({
+			message: `Change ${branch.name}${from} to ${describeSize(target)}? Its database restarts.`,
+			default: false,
+		});
+		if (!accepted) {
+			logger.log("Nothing was changed.");
+			return;
+		}
+	}
+
+	logger.start(`Changing ${branch.name} to ${target.name}...`);
+	await api.put(`/api/v1/project_branches/${branch.id}/size`, {
+		postgres_id: target.id,
+	});
+	logger.succeed(
+		`Changing ${branch.name} to ${target.name}. Its database restarts in the background.`,
+	);
+}
+
+async function branchDisk(
+	branchRef: string,
+	options: { projectId?: string; max?: string },
+): Promise<void> {
+	const max = options.max === undefined ? undefined : parseDiskMax(options.max);
+	const api = createProfileClient();
+	const branch = await resolveCloudBranch(api, branchRef, options.projectId);
+	const url = `/api/v1/project_branches/${branch.id}/disk`;
+	const response =
+		max === undefined
+			? await api.get<BranchDisk>(url)
+			: await api.put<BranchDisk>(url, { max_gb: max });
+	if (max !== undefined) {
+		logger.succeed(`${branch.name} can now grow to ${response.data.max_gb} GB`);
+	}
+	for (const line of describeDisk(response.data)) logger.log(line);
+}
+
 async function branchDelete(
 	branchRef: string,
 	projectIdFlag?: string,
@@ -828,6 +959,56 @@ export function addBranchCommands(program: Command): void {
 		.action(async (cmdOptions) => {
 			try {
 				await branchList(cmdOptions.projectId);
+			} catch (error) {
+				await handleCommandError(error);
+			}
+		});
+
+	branch
+		.command("resize <branch> <size>")
+		.summary("Change a branch's size")
+		.description(
+			"Move a branch to a different size. You're shown the price and asked to " +
+				"confirm. `--yes` skips that, which scripts need.\n\n" +
+				"Sizes are `scale_s`, `scale_m`, `scale_l`, `dedicated_s`, " +
+				"`dedicated_m`, and `dedicated_l`. The database restarts, so expect a " +
+				"short interruption. Moving to or from `lite` isn't supported yet.\n\n" +
+				"Scale and Dedicated need the pay as you go plan, and your API key " +
+				"needs the Update Branch Plan permission.\n\n" +
+				"```bash\n" +
+				"omnibase branch resize main scale_m\n" +
+				"omnibase branch resize staging dedicated_s --yes\n" +
+				"```",
+		)
+		.option("--project-id <id>", "Project ID")
+		.option("--yes", "Change the size without asking")
+		.action(async (branchRef, size, cmdOptions) => {
+			try {
+				await branchResize(branchRef, size, cmdOptions);
+			} catch (error) {
+				await handleCommandError(error);
+			}
+		});
+
+	branch
+		.command("disk <branch>")
+		.summary("Show or limit a branch's database disk")
+		.description(
+			"Show how much disk a branch's database uses, and how far it can " +
+				"grow.\n\n" +
+				"Scale and Dedicated disks grow by themselves as they fill up, and you " +
+				"pay for what's above the included size. Use `--max` to set the most " +
+				"they can grow to. Lite disks have a fixed size.\n\n" +
+				"```bash\n" +
+				"omnibase branch disk main\n" +
+				"omnibase branch disk main --max 50\n" +
+				"```",
+		)
+		.option("--project-id <id>", "Project ID")
+		.option("--max <gb>", "The most the disk can grow to, in GB")
+		.action(async (branchRef, cmdOptions) => {
+			try {
+				await branchDisk(branchRef, cmdOptions);
 			} catch (error) {
 				await handleCommandError(error);
 			}

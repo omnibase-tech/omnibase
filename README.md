@@ -79,7 +79,7 @@ The API is the single entry point. It authenticates the request (session token, 
 
 ## Quickstart
 
-You need [Bun](https://bun.sh), and [Docker](https://docs.docker.com/get-docker/) with Compose v2 to run it locally.
+You need [Bun](https://bun.sh), and [Docker](https://docs.docker.com/get-docker/) with Compose v2.20 or newer to run it locally.
 
 ```bash
 npm i -g @omnibase/cli

@@ -9,7 +9,7 @@ for auth and `oryd/keto` for permissions, and the CLI straight from
 ## 1. Prerequisites
 
 - [Bun](https://bun.sh)
-- Docker Desktop (or a compatible engine) with Compose v2
+- Docker Desktop (or a compatible engine) with Compose v2.20 or newer
 - From the repo root: `bun install`
 
 Go isn't required on your host — in `--mode dev` (below) `apps/api` builds and

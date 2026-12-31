@@ -44,3 +44,5 @@ Projects are stored in Postgres and queried through PostgREST with the signed-in
 ## Billing
 
 Plans are defined in `omnibase/stripe/subscriptions.config.json` and the webhook endpoint in `omnibase/stripe/webhooks.config.json`; all `omnibase/stripe/*.config.json` files are merged when syncing. The pricing page starts checkout through the Omnibase Stripe proxy; the customer portal link is also proxied.
+
+On a cloud branch, checkout works once the project's Stripe account is set up. Until then, checkout sends people back to `/billing` with a message saying it isn't available yet. Run `omnibase stripe onboard` to get the setup link.
