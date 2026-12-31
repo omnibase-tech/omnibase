@@ -128,7 +128,6 @@ describe("buildBranchEnv", () => {
 			postgrestUrl: "https://my-project-abc.omnibase-projects.app/api/v1/rest",
 			serviceKey: "svc_key",
 			managedHostingUrl: "https://api.omnibase.tech",
-			workerDomain: "omnibase-workers.app",
 			cookieDomain: ".omnibase.tech",
 			websiteUrl: "https://my-project-abc-dashboard.omnibase-workers.app",
 		});
@@ -149,7 +148,7 @@ describe("buildBranchEnv", () => {
 		expect(env.OMNIBASE_COOKIE_DOMAIN).toBe(".omnibase.tech");
 	});
 
-	test("derives the cookie domain from the worker domain", () => {
+	test("keeps the session cookie on the app's own address by default", () => {
 		const env = buildBranchEnv({
 			apiUrl: "https://my-project-abc.omnibase-projects.app",
 			serviceKey: "svc_key",
@@ -157,7 +156,7 @@ describe("buildBranchEnv", () => {
 			websiteUrl: "https://my-project-abc-web.omnibase-workers.app",
 		});
 
-		expect(env.OMNIBASE_COOKIE_DOMAIN).toBe(".omnibase-workers.app");
+		expect(env.OMNIBASE_COOKIE_DOMAIN).toBe("");
 	});
 
 	test("uses the website URL for every website setting", () => {

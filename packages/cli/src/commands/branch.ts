@@ -6,7 +6,6 @@ import type { Command } from "commander";
 import { createProfileClient } from "../utils/api-client";
 import {
 	assertAuthWebsite,
-	DEFAULT_WORKER_DOMAIN,
 	requireAuthWebsiteUrl,
 } from "../utils/auth-website";
 import { loadConfig, loadSecretsMap } from "../utils/config";
@@ -228,18 +227,12 @@ export interface BranchEnvInput {
 	serviceKey: string;
 	managedHostingUrl: string;
 	postgrestUrl?: string | null;
-	workerDomain?: string;
 	cookieDomain?: string;
 	websiteUrl: string;
 }
 
 export function buildBranchEnv(input: BranchEnvInput): Record<string, string> {
 	const apiUrl = input.apiUrl.replace(/\/+$/, "");
-	const workerDomain = (input.workerDomain ?? DEFAULT_WORKER_DOMAIN).replace(
-		/^\.+/,
-		"",
-	);
-	const cookieDomain = input.cookieDomain ?? `.${workerDomain}`;
 	const websiteUrl = input.websiteUrl.replace(/\/+$/, "");
 	const postgrestUrl = (input.postgrestUrl ?? `${apiUrl}/api/v1/rest`).replace(
 		/\/+$/,
@@ -257,7 +250,7 @@ export function buildBranchEnv(input: BranchEnvInput): Record<string, string> {
 		OMNIBASE_SERVICE_KEY: input.serviceKey,
 		MANAGED_HOSTING_API_URL: input.managedHostingUrl,
 		NEXT_PUBLIC_MANAGED_HOSTING_API_URL: input.managedHostingUrl,
-		OMNIBASE_COOKIE_DOMAIN: cookieDomain,
+		OMNIBASE_COOKIE_DOMAIN: input.cookieDomain ?? "",
 	};
 }
 
@@ -299,7 +292,6 @@ async function resolveBranchEnv(
 		postgrestUrl: detail.postgrest_url,
 		serviceKey,
 		managedHostingUrl,
-		workerDomain,
 		cookieDomain: options.cookieDomain ?? process.env.OMNIBASE_COOKIE_DOMAIN,
 		websiteUrl,
 	});
@@ -801,7 +793,10 @@ export function addBranchCommands(program: Command): void {
 			"Workers domain",
 			"omnibase-workers.app",
 		)
-		.option("--cookie-domain <domain>", "Cookie domain")
+		.option(
+			"--cookie-domain <domain>",
+			"Share the session cookie with every subdomain of a domain you own",
+		)
 		.option("--dashboard-url <url>", "Override the dashboard URL")
 		.option("--output <path>", "Write dotenv output to a file")
 		.action(async (branchRef, cmdOptions) => {
