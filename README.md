@@ -210,7 +210,7 @@ bun install
 omnibase workers deploy
 ```
 
-`omnibase init` creates a project (or lets you pick one) and `omnibase branch new` creates its `main` branch, waits until it's ready, and saves its URLs and service key to the gitignored `omnibase/.env.main`. After that, `omnibase branch new --name staging` adds more branches.
+`omnibase init` creates a project (or lets you pick one) and `omnibase branch new` creates its `main` branch, saves its URLs and service key to the gitignored `omnibase/.env.main`, and waits until it's ready. After that, `omnibase branch new --name staging` adds more branches.
 
 Add your own domain with `omnibase domains add app.example.com`.
 

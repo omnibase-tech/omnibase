@@ -18,13 +18,15 @@ bun run dev
 bun run typecheck
 bun run build
 omnibase start
-omnibase sync
-omnibase workers deploy
+omnibase --env <branch> sync all
+omnibase --env <branch> workers deploy
 ```
 
 Run `omnibase start` for the local control plane, then `bun run dev` for the Next.js app.
 
-`omnibase workers deploy` runs `bun run build:cloudflare` (OpenNext) and deploys the app to the branch. `wrangler.jsonc` lists settings as `{NAME}` placeholders, filled in from `omnibase/.env.<branch>` on deploy. If one has no value, the deploy stops and lists it. Run `omnibase sync` first, because it saves `STRIPE_WEBHOOK_SECRET` there. Put secrets in that file, never in `wrangler.jsonc`.
+Always pass `--env` and the services to sync. Without them the CLI asks, which only works in a terminal. Use `--env local` for the local stack.
+
+`omnibase workers deploy` runs `bun run build:cloudflare` (OpenNext) and deploys the app to the branch. `wrangler.jsonc` lists settings as `{NAME}` placeholders, filled in from `omnibase/.env.<branch>` on deploy. If one has no value, the deploy stops and lists it. Run `omnibase sync all` first, because it saves `STRIPE_WEBHOOK_SECRET` there. Put secrets in that file, never in `wrangler.jsonc`.
 
 ## Conventions
 

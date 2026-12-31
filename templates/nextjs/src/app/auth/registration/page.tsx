@@ -14,7 +14,7 @@ export default async function RegisterPage({
 	const { flow: flowId, return_to } = await searchParams;
 	const returnTo = safeReturnTo(return_to);
 	const websiteUrl =
-		process.env.NEXT_PUBLIC_WEBSITE_URL ?? "http://127.0.0.1:3000";
+		process.env.NEXT_PUBLIC_WEBSITE_URL ?? "http://localhost:3000";
 
 	let flow: AuthFlow;
 	try {

@@ -429,7 +429,7 @@ export function addWorkersCommands(program: Command): void {
 			"Build, package, and upload one or more Workers deployments for the " +
 				"selected cloud branch.\n\n" +
 				"End-to-end flow:\n" +
-				"1. Resolve the target environment (`--env` or interactive picker).\n" +
+				"1. Resolve the target environment (`--env`, or the picker in a terminal).\n" +
 				"2. Load the resolved secrets for that branch (see env resolution below).\n" +
 				"3. Run `bunx wrangler deploy --dry-run --outdir .bundle` in the " +
 				"   deployment directory with the resolved env exported. If the wrangler " +

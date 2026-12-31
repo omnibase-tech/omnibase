@@ -32,6 +32,7 @@ The app is built with [OpenNext](https://opennext.js.org/cloudflare) and runs on
 - `src/lib/server.ts` — session-scoped Omnibase and PostgREST clients for server components and actions
 - `src/lib/client.ts` — browser SDK configuration
 - `src/app/auth/` — auth flow pages using `@omnibase/shadcn` forms and the Omnibase API auth routes
+- `src/app/error.tsx` — the "Try again" page people see when a page fails to load, for example while the API is down
 - `src/app/(app)/` — authenticated workspace UI using `@omnibase/shadcn` components
 - `wrangler.jsonc` and `open-next.config.ts` — Cloudflare Workers build, run by `bun run build:cloudflare`
 - `omnibase/` — Prisma schema, RLS policies, permission namespaces, Stripe config, and project config

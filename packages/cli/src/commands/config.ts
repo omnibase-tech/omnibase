@@ -142,7 +142,7 @@ export function addConfigCommands(program: Command): void {
 				"per branch/environment (`.env.local` for local dev).\n\n" +
 				"Resolution order, per key, first non-empty wins:\n" +
 				"`process.env` → `omnibase/.env.<branch>` (from `--env` or the " +
-				"interactive picker).\n\n" +
+				"interactive picker, which needs a terminal).\n\n" +
 				"This drives `workers deploy` (wrangler build env + packaged " +
 				"`[vars]`), `config push` (interpolation of the cloud config " +
 				"sections), and `omnibase start` (control-plane env + dev-server spawns).\n\n" +

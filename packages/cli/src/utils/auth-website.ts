@@ -51,7 +51,7 @@ export function resolveAuthWebsiteUrl(
 	const deployment = authDeploymentOf(config);
 	if (!deployment) return undefined;
 	if (options.envName === "local") {
-		return `http://127.0.0.1:${deployment.port ?? LOCAL_WEBSITE_PORT}`;
+		return `http://localhost:${deployment.port ?? LOCAL_WEBSITE_PORT}`;
 	}
 	const apiUrl = options.apiUrl || secrets.OMNIBASE_API_URL;
 	if (!apiUrl) return undefined;

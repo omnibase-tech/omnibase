@@ -73,7 +73,7 @@ describe("project scaffold", () => {
 			expect(env.SELFSERVICE_METHODS_PASSWORD_ENABLED).toBe("true");
 			expect(env.SELFSERVICE_METHODS_CODE_ENABLED).toBe("true");
 			expect(env.SELFSERVICE_FLOWS_LOGIN_UI_URL).toBe(
-				"http://127.0.0.1:3000/auth/login",
+				"http://localhost:3000/auth/login",
 			);
 		} finally {
 			rmSync(root, { recursive: true, force: true });

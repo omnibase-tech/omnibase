@@ -142,9 +142,10 @@ export function addSyncCommands(program: Command): void {
 				"Available services: `permissions` (Ory Keto namespaces), `db` (SQL " +
 				"migration files), `email` (HTML templates), `stripe` (product/price " +
 				"config), and `config` (environment config, cloud only).\n\n" +
-				"With no arguments an interactive multi-select shows the available " +
+				"With no arguments, in a terminal, a multi-select shows the available " +
 				"services (all pre-checked). Pass service names directly, or `all` to " +
-				"sync every service available for the environment. Cloud-only services " +
+				"sync every service available for the environment. Scripts and CI have " +
+				"to pass the services and `--env`. Cloud-only services " +
 				"are filtered out for the local environment.\n\n" +
 				"Every `{VAR}` in the selected config is checked first. If one has no " +
 				"value, nothing is synced.\n\n" +

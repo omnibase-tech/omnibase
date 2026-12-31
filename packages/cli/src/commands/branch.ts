@@ -951,8 +951,9 @@ export function addBranchCommands(program: Command): void {
 				"isn't needed for it.\n\n" +
 				"Branches run on Lite unless you pass `--size`. Scale and Dedicated " +
 				"need the pay as you go plan.\n\n" +
-				"The command waits until the branch is ready, then saves its URLs and " +
-				"service key to the gitignored `omnibase/.env.<branch>` file. Use " +
+				"The command saves the branch's URLs and service key to the gitignored " +
+				"`omnibase/.env.<branch>` file, then waits until it answers. If that " +
+				"takes too long, the file is kept and it says what to run next. Use " +
 				"`--no-wait` to return as soon as it starts.\n\n" +
 				"After: run `omnibase sync`, and use `--env <branch>` to choose the " +
 				"branch on other commands.\n\n" +
