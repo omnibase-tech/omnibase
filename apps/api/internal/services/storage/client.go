@@ -32,12 +32,14 @@ func NewClients(ctx context.Context, cfg *config.Config, creds *credentials.Serv
 	}
 
 	internal := s3.NewFromConfig(awsCfg, func(o *s3.Options) {
+		o.HTTPSignerV4 = freshKeySigner{}
 		if cfg.S3Config.Endpoint != "" {
 			o.BaseEndpoint = aws.String(cfg.S3Config.Endpoint)
 		}
 		o.UsePathStyle = cfg.S3Config.ForcePathStyle
 	})
 	public := s3.NewFromConfig(awsCfg, func(o *s3.Options) {
+		o.HTTPSignerV4 = freshKeySigner{}
 		if cfg.S3Config.PublicEndpoint != "" {
 			o.BaseEndpoint = aws.String(cfg.S3Config.PublicEndpoint)
 		}
