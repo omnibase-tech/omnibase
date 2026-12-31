@@ -1,3 +1,10 @@
+## [0.29.1](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.0...api-v0.29.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **api:** stop signing users out when auth is unavailable ([#365](https://github.com/omnibase-tech/omnibase/issues/365)) ([1a7a0bc](https://github.com/omnibase-tech/omnibase/commit/1a7a0bc9194c0ae1e8eed58e42018350c4f36727))
+
 # [0.29.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.28.0...api-v0.29.0) (2026-12-28)
 
 
