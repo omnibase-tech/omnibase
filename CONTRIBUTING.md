@@ -7,7 +7,7 @@ and website dev servers), follow [SETUP.md](SETUP.md).
 ## Prerequisites
 
 - [Bun](https://bun.sh)
-- [Docker](https://docs.docker.com/get-docker/) with Compose v2 (for the full stack)
+- [Docker](https://docs.docker.com/get-docker/) with Compose v2.20 or newer (for the full stack)
 
 ## Install dependencies
 

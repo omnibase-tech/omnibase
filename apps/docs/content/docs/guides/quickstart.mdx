@@ -16,7 +16,7 @@ You need:
 
 - [Bun](https://bun.sh)
 - An Omnibase account. It's free, with no card needed. You can create one when you log in below.
-- [Docker](https://docs.docker.com/get-docker/), only to run it on your own machine
+- [Docker](https://docs.docker.com/get-docker/) with Compose v2.20 or newer, only to run it on your own machine
 
 ## The short version
 
@@ -153,7 +153,7 @@ omnibase --env main workers deploy
 Open the address and sign up. That's your app, live.
 
 <Callout type="info">
-To take real payments, finish setting up the project's Stripe account in the [dashboard](https://dashboard.omnibase.tech).
+Checkout works once the project's Stripe account is set up. Run `omnibase stripe onboard` to get the setup link, or open the project in the [dashboard](https://dashboard.omnibase.tech).
 </Callout>
 </Step>
 

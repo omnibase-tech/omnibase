@@ -17,12 +17,40 @@ import {
 	type WebhookEndpointConfig,
 } from "@omnibase/sdk";
 import type { Command } from "commander";
-import { createOmnibaseSDKConfig } from "../utils/api-client";
+import {
+	createOmnibaseSDKConfig,
+	createProfileClient,
+} from "../utils/api-client";
 import { loadConfig, loadSecretsMap, localStripeModeOf } from "../utils/config";
 import { findOmnibaseRoot, selectEnvironment } from "../utils/environment";
+import { handleCommandError } from "../utils/errors";
 import { upsertEnvFile } from "../utils/local-env";
 import { logger } from "../utils/logger";
 import { ensureLocalWebhookSecret } from "../utils/managed-local-stripe";
+import { resolveCloudBranch } from "./branch";
+
+async function stripeOnboard(
+	branchRef: string,
+	options: { projectId?: string },
+): Promise<void> {
+	const api = createProfileClient();
+	const branch = await resolveCloudBranch(api, branchRef, options.projectId);
+	const response = await api.get<{
+		onboarding_required: boolean;
+		url?: string | null;
+	}>(`/api/v1/project_branches/${branch.id}/stripe-onboarding-link`);
+
+	if (!response.data.onboarding_required) {
+		logger.succeed(`Stripe is ready on ${branch.name}`);
+		return;
+	}
+	if (!response.data.url) {
+		throw new Error("Stripe didn't return a setup link. Try again.");
+	}
+	logger.log("Open this link to finish setting up Stripe:");
+	logger.log(`  ${response.data.url}`);
+	logger.log("It expires in a few minutes. Run this again for a new one.");
+}
 
 async function extractErrorMessage(error: unknown): Promise<string> {
 	if (error instanceof ResponseError) {
@@ -882,6 +910,28 @@ export function addStripeCommands(program: Command): void {
 				const errorMsg = await extractErrorMessage(error);
 				logger.fail(`Failed to pull configuration: ${errorMsg}`);
 				process.exit(1);
+			}
+		});
+
+	stripe
+		.command("onboard [branch]")
+		.summary("Get the link to finish setting up Stripe")
+		.description(
+			"Print the link that finishes setting up a cloud branch's Stripe " +
+				"account. Checkout doesn't work until this is done.\n\n" +
+				"Only the `main` branch takes real payments, so it's the default. " +
+				"Other branches use Stripe's test mode and need no setup.\n\n" +
+				"Your API key needs the View Stripe Onboarding Link permission.\n\n" +
+				"```bash\n" +
+				"omnibase stripe onboard\n" +
+				"```",
+		)
+		.option("--project-id <id>", "Project ID")
+		.action(async (branchRef, options) => {
+			try {
+				await stripeOnboard(branchRef ?? "main", options);
+			} catch (error) {
+				await handleCommandError(error);
 			}
 		});
 
