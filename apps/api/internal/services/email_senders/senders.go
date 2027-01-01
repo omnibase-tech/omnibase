@@ -165,7 +165,7 @@ func (s *Service) removeSender(ctx context.Context, sender repository.EmailSende
 	if s.backend != nil {
 		if err := s.backend.DeleteSender(ctx, backend.SenderArgs{
 			SenderID: sender.ID, SESTenantName: text(sender.SesTenantName),
-		}); err != nil {
+		}); err != nil && !errors.Is(err, backend.SenderNotFoundError) {
 			return err
 		}
 	}

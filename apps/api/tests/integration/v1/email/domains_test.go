@@ -115,8 +115,11 @@ func TestEmailDomains(t *testing.T) {
 	assert.Equal(t, backend.StatusPending, domain.Status, "SES alone doesn't prove which tenant owns it")
 
 	dns.add(domain.Records)
-	domain, err = service.CheckDomain(t.Context(), owner, domain.ID)
+	now = now.Add(time.Minute)
+	listed, err := service.ListDomains(t.Context(), owner)
 	require.NoError(t, err)
+	require.Len(t, listed, 1)
+	domain = &listed[0]
 	assert.Equal(t, backend.StatusVerified, domain.Status)
 	assert.NotNil(t, domain.VerifiedAt)
 	for _, record := range domain.Records {

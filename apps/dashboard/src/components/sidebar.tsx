@@ -8,6 +8,7 @@ import {
 	FolderKanban,
 	Globe,
 	House,
+	Mail,
 	PanelLeft,
 	Rocket,
 	ScrollText,
@@ -114,6 +115,11 @@ export const getProjectNavigationItems = (
 		title: "Stripe",
 		href: `/projects/${projectId}/${projectBranch}/stripe-settings`,
 		icon: CreditCard,
+	},
+	{
+		title: "Email",
+		href: `/projects/${projectId}/${projectBranch}/email`,
+		icon: Mail,
 	},
 	{
 		title: "Logs",

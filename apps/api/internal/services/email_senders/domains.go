@@ -7,6 +7,7 @@ import (
 	"errors"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -22,6 +23,8 @@ const (
 	maxDomainLength  = 200
 	pendingFreshness = 15 * time.Second
 	settledFreshness = 10 * time.Minute
+
+	refreshConcurrency = 5
 )
 
 var domainPattern = regexp.MustCompile(`^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])$`)
@@ -41,6 +44,7 @@ func (s *Service) ListDomains(ctx context.Context, scope Scope) ([]EmailDomain, 
 	if err != nil {
 		return nil, storeError(err)
 	}
+	s.freshenAll(ctx, rows)
 	domains := make([]EmailDomain, 0, len(rows))
 	for _, row := range rows {
 		domain, err := toDomain(row)
@@ -101,11 +105,27 @@ func (s *Service) GetDomain(ctx context.Context, scope Scope, id uuid.UUID) (*Em
 	if err != nil {
 		return nil, err
 	}
-	freshness := settledFreshness
+	return toDomain(s.freshDomain(ctx, row, freshnessFor(row)))
+}
+
+func freshnessFor(row repository.EmailDomain) time.Duration {
 	if row.Status == backend.StatusPending {
-		freshness = pendingFreshness
+		return pendingFreshness
 	}
-	return toDomain(s.freshDomain(ctx, row, freshness))
+	return settledFreshness
+}
+
+func (s *Service) freshenAll(ctx context.Context, rows []repository.EmailDomain) {
+	slots := make(chan struct{}, refreshConcurrency)
+	var wait sync.WaitGroup
+	for i := range rows {
+		wait.Go(func() {
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			rows[i] = s.freshDomain(ctx, rows[i], freshnessFor(rows[i]))
+		})
+	}
+	wait.Wait()
 }
 
 func (s *Service) CheckDomain(ctx context.Context, scope Scope, id uuid.UUID) (*EmailDomain, error) {
@@ -156,7 +176,7 @@ func (s *Service) removeDomain(ctx context.Context, row repository.EmailDomain) 
 			return storeError(err)
 		}
 	}
-	if err := s.backend.DeleteDomain(ctx, *domainRef(&row)); err != nil {
+	if err := s.backend.DeleteDomain(ctx, *domainRef(&row)); err != nil && !errors.Is(err, backend.DomainNotFoundError) {
 		return err
 	}
 	if err := s.repo.DeleteEmailDomain(ctx, row.ID); err != nil {
