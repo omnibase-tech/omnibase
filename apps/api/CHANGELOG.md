@@ -1,3 +1,11 @@
+## [0.29.3](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.2...api-v0.29.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **api:** accept the first data request after an app wakes up ([#382](https://github.com/omnibase-tech/omnibase/issues/382)) ([7d83896](https://github.com/omnibase-tech/omnibase/commit/7d83896388ab651056e02577a4e58662aff02c68))
+* **api:** keep database passwords that haven't changed ([#375](https://github.com/omnibase-tech/omnibase/issues/375)) ([1497028](https://github.com/omnibase-tech/omnibase/commit/149702802e9321094a965c87b457c7ba6acb7858))
+
 ## [0.29.2](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.1...api-v0.29.2) (2026-12-31)
 
 
