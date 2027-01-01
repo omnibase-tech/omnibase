@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,12 @@ import { createServerClient } from "@/lib/server";
 import { protectedRoute } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspace";
 
-export default async function NewProjectPage() {
+export default async function NewProjectPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ error?: string }>;
+}) {
+	const { error } = await searchParams;
 	const workspace = await getActiveWorkspace();
 	if (!workspace) redirect("/onboarding");
 	const plan = await getWorkspacePlan(workspace.id);
@@ -30,7 +36,14 @@ export default async function NewProjectPage() {
 						Projects are stored in Postgres and protected by RLS policies.
 					</CardDescription>
 				</CardHeader>
-				<CardContent>
+				<CardContent className="space-y-4">
+					{error === "forbidden" && (
+						<Alert variant="destructive">
+							<AlertDescription>
+								Only owners and admins can create projects.
+							</AlertDescription>
+						</Alert>
+					)}
 					<form
 						action={async (formData) => {
 							"use server";
@@ -62,6 +75,7 @@ export default async function NewProjectPage() {
 								})
 								.select("id")
 								.single();
+							if (error?.code === "42501") redirect("/projects/new?error=forbidden");
 							if (error) throw new Error(error.message);
 							redirect(`/projects/${data.id}`);
 						}}

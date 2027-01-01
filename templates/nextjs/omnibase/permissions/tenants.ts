@@ -1,0 +1,197 @@
+import type { Context, Namespace } from "./types";
+
+export class User implements Namespace {}
+
+export class Tenant implements Namespace {
+	related: {
+		/**
+		 * @group Tenant Administration
+		 * @displayName Delete Tenant
+		 * @role owner
+		 */
+		can_delete_tenant: User[];
+
+		/**
+		 * @group User Management
+		 * @displayName Invite Users
+		 * @role owner
+		 * @role admin
+		 */
+		can_invite_user: User[];
+
+		/**
+		 * @group User Management
+		 * @subGroup Role Assignment
+		 * @displayName Update User Roles
+		 * @role owner
+		 * @role admin
+		 */
+		can_update_user_role: User[];
+
+		/**
+		 * @group User Management
+		 * @subGroup Role Assignment
+		 * @displayName Promote to Owner
+		 * @role owner
+		 */
+		can_update_user_role_to_owner: User[];
+
+		/**
+		 * @group User Management
+		 * @subGroup Role Assignment
+		 * @displayName Demote Owner
+		 * @role owner
+		 */
+		can_remove_owner_role: User[];
+
+		/**
+		 * @group User Management
+		 * @displayName Remove Users
+		 * @role owner
+		 * @role admin
+		 */
+		can_remove_user: User[];
+
+		/**
+		 * @group User Management
+		 * @displayName View Users
+		 * @role owner
+		 * @role admin
+		 * @role member
+		 */
+		can_view_users: User[];
+
+		/**
+		 * @group Roles & Permissions
+		 * @displayName Create Roles
+		 * @role owner
+		 * @role admin
+		 */
+		can_create_roles: User[];
+
+		/**
+		 * @group Roles & Permissions
+		 * @displayName Update Roles
+		 * @role owner
+		 * @role admin
+		 */
+		can_update_roles: User[];
+
+		/**
+		 * @group Roles & Permissions
+		 * @displayName Delete Roles
+		 * @role owner
+		 * @role admin
+		 */
+		can_delete_roles: User[];
+
+		/**
+		 * @group Email
+		 * @displayName Send Emails
+		 * @role owner
+		 * @role admin
+		 */
+		can_send_email: User[];
+
+		/**
+		 * @group Email
+		 * @displayName Manage Email Templates
+		 * @role owner
+		 * @role admin
+		 */
+		can_manage_email_templates: User[];
+
+		/**
+		 * @group Billing
+		 * @displayName Manage Billing
+		 * @role owner
+		 */
+		can_manage_billing: User[];
+
+		/**
+		 * @group Projects
+		 * @displayName View Projects
+		 * @role owner
+		 * @role admin
+		 * @role member
+		 */
+		can_view_project: User[];
+
+		/**
+		 * @group Projects
+		 * @displayName Create Projects
+		 * @role owner
+		 * @role admin
+		 */
+		can_create_project: User[];
+
+		/**
+		 * @group Projects
+		 * @displayName Update Projects
+		 * @role owner
+		 * @role admin
+		 */
+		can_update_project: User[];
+
+		/**
+		 * @group Projects
+		 * @displayName Delete Projects
+		 * @role owner
+		 * @role admin
+		 */
+		can_delete_project: User[];
+	};
+
+	permits = {
+		invite_user: (ctx: Context): boolean =>
+			this.related.can_invite_user.includes(ctx.subject),
+
+		delete_tenant: (ctx: Context): boolean =>
+			this.related.can_delete_tenant.includes(ctx.subject),
+
+		remove_user: (ctx: Context): boolean =>
+			this.related.can_remove_user.includes(ctx.subject),
+
+		update_user_role: (ctx: Context): boolean =>
+			this.related.can_update_user_role.includes(ctx.subject),
+
+		update_user_role_to_owner: (ctx: Context): boolean =>
+			this.related.can_update_user_role_to_owner.includes(ctx.subject),
+
+		remove_owner_role: (ctx: Context): boolean =>
+			this.related.can_remove_owner_role.includes(ctx.subject),
+
+		view_users: (ctx: Context): boolean =>
+			this.related.can_view_users.includes(ctx.subject),
+
+		create_roles: (ctx: Context): boolean =>
+			this.related.can_create_roles.includes(ctx.subject),
+
+		update_roles: (ctx: Context): boolean =>
+			this.related.can_update_roles.includes(ctx.subject),
+
+		delete_roles: (ctx: Context): boolean =>
+			this.related.can_delete_roles.includes(ctx.subject),
+
+		send_email: (ctx: Context): boolean =>
+			this.related.can_send_email.includes(ctx.subject),
+
+		manage_email_templates: (ctx: Context): boolean =>
+			this.related.can_manage_email_templates.includes(ctx.subject),
+
+		manage_billing: (ctx: Context): boolean =>
+			this.related.can_manage_billing.includes(ctx.subject),
+
+		view_project: (ctx: Context): boolean =>
+			this.related.can_view_project.includes(ctx.subject),
+
+		create_project: (ctx: Context): boolean =>
+			this.related.can_create_project.includes(ctx.subject),
+
+		update_project: (ctx: Context): boolean =>
+			this.related.can_update_project.includes(ctx.subject),
+
+		delete_project: (ctx: Context): boolean =>
+			this.related.can_delete_project.includes(ctx.subject),
+	};
+}
