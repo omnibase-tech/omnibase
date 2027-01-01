@@ -25,14 +25,14 @@ An app with a wrangler config that builds to a JavaScript Worker:
 
 | Supported | Not supported yet |
 | --- | --- |
-| JavaScript and TypeScript code, including Wasm modules | KV, D1, R2 bindings and Hyperdrive |
+| JavaScript and TypeScript code, including Wasm you import in it | KV, D1, R2 bindings and Hyperdrive |
 | Static assets | Durable Objects and Workflows |
 | `[vars]`, filled in from your env files | Queues and Cron Triggers |
 | `compatibility_date` and `compatibility_flags` | Workers AI, Vectorize and Browser Rendering |
 | | Service bindings, Containers, Images and Email Workers |
 | | `assets.run_worker_first` |
 
-If your wrangler config uses something that isn't supported, the deploy stops and tells you what to remove.
+Other Cloudflare bindings aren't supported either, including the older `wasm_modules`, `text_blobs` and `data_blobs`. If your wrangler config uses something that isn't supported, the deploy stops and tells you what to remove.
 
 You often don't need those bindings, because Omnibase comes with its own:
 
@@ -131,4 +131,4 @@ omnibase workers deploy --env main --all
 
 ## Workers
 
-For Hono-based edge functions, cron jobs, and queues on top of the sample worker, see the [Workers guide](/guides/workers).
+To build an API with Hono on top of the sample worker, see the [Workers guide](/guides/workers).

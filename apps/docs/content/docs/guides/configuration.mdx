@@ -75,7 +75,7 @@ Your Omnibase Cloud project ID. `omnibase init` sets it when you are logged in, 
 
 ### `[[deployments]]`
 
-The apps you're building with `omnibase workers deploy`. Each entry points at a directory containing a Cloudflare Wrangler app (a `wrangler.toml`/`wrangler.jsonc`) — the same app you'd deploy to the edge. The app is not started by `omnibase start`; run it locally with its own dev command.
+The apps you're building with `omnibase workers deploy`. Each entry points at a directory containing a Cloudflare Wrangler app (a `wrangler.toml`/`wrangler.jsonc`). Deploys stop if it uses a Cloudflare feature we don't support, such as KV or D1. See [what's supported](/guides/deployments#whats-supported). The app is not started by `omnibase start`; run it locally with its own dev command.
 
 - **`name`** — a label used in CLI output and in the app's deployed address
 - **`path`** — directory relative to `omnibase/`

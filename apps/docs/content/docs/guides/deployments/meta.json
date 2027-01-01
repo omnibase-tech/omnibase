@@ -1,5 +1,5 @@
 {
 	"title": "Deployments",
-	"description": "Deploy any Cloudflare Workers app and manage its variables",
+	"description": "Host your app on Cloudflare Workers and manage its variables",
 	"pages": ["index", "environment-variables"]
 }
