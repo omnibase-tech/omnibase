@@ -12,7 +12,7 @@ import { Zap, Clock, Layers } from 'lucide-react';
 Omnibase Workers provide serverless compute on [Cloudflare Workers](https://workers.cloudflare.com/) using the [Hono](https://hono.dev/) web framework. Build globally distributed APIs, background jobs, and scheduled tasks that run at the edge.
 
 <Callout type="info">
-A Worker is one kind of [deployment](/guides/deployments) — anything `wrangler` can deploy works, from Hono edge functions to Next.js apps compiled with OpenNext. See the [Deployments guide](/guides/deployments) for how apps are declared in `omnibase.toml`, run locally, and ship to the edge.
+A Worker is one kind of [deployment](/guides/deployments) — you can also host Next.js apps, Vite frontends and other JavaScript or TypeScript apps. KV, D1, Durable Objects and other Cloudflare bindings aren't supported yet. See the [Deployments guide](/guides/deployments) for what works and how to put an app online.
 </Callout>
 
 ## What Are Workers?

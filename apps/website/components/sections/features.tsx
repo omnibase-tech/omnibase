@@ -1,10 +1,10 @@
 import {
 	Building2,
+	Cloud,
 	CreditCard,
 	HardDrive,
 	Lock,
 	Shield,
-	Users,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -56,11 +56,11 @@ const features = [
 		content: <Storage />,
 	},
 	{
-		icon: Users,
-		title: "Self-Hosting",
+		icon: Cloud,
+		title: "App Hosting",
 		description:
-			"Run the whole platform on your own infrastructure with Docker, or let us host it for you.",
-		href: "https://docs.omnibase.tech/self-hosting",
+			"We host your code too. Put your Next.js, Hono or Vite app on Cloudflare's network with one command.",
+		href: "https://docs.omnibase.tech/guides/deployments",
 		content: <Hosting />,
 	},
 	{

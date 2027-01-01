@@ -21,9 +21,9 @@ export function HeroSection() {
 					</h1>
 
 					<p className="mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl">
-						Launch your app for free in minutes. Everything you need is already
-						included: database, authentication, teams, permissions, storage and
-						billing.
+						Launch your app for free in minutes. We host your code and
+						everything behind it: database, authentication, teams, permissions,
+						storage and billing.
 					</p>
 
 					<div className="mt-10 flex flex-col gap-4 sm:flex-row">

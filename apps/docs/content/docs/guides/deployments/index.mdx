@@ -1,6 +1,6 @@
 ---
 title: Deployments
-description: Attach any Cloudflare Workers app to your Omnibase project and deploy it to the edge
+description: Host your Next.js, Hono, Vite or other Cloudflare Workers app with your Omnibase project
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -9,18 +9,39 @@ import { Boxes, Cloud, Terminal } from 'lucide-react';
 
 # Deployments
 
-A **deployment** is any app you're building that runs on Cloudflare Workers. It doesn't matter what framework or language it uses — Hono, a Vite frontend, a Go or Rust Worker, Next.js via OpenNext, or anything else that can be deployed with `wrangler`. Omnibase treats every deployment the same way: it ships it to the edge with `omnibase workers deploy`. For local development, run the app yourself with its own dev command; `omnibase start` only starts the control plane.
+A **deployment** is any app you're building that runs on Cloudflare Workers. It can be a Next.js app, a Hono API, a Vite frontend or a plain Worker. Omnibase hosts it for you on Cloudflare's network, next to your database, auth and storage. You put it online with `omnibase workers deploy`. For local development, run the app yourself with its own dev command; `omnibase start` only starts the control plane.
 
 Deployments are declared in `omnibase/omnibase.toml` under `[[deployments]]`, each pointing at a directory with a `wrangler.toml`, `wrangler.jsonc`, or `wrangler.json`.
 
 ## What Can Be a Deployment?
 
-Anything `wrangler` can deploy:
+An app with a wrangler config that builds to a JavaScript Worker:
 
-- **Hono / plain Workers** — a `src/index.ts` entrypoint
-- **Frontend frameworks** — Next.js via OpenNext, Vite, Remix, and the like, compiled to a worker bundle
-- **Compiled languages** — Go, Rust, Python, and anything else targeting the Workers runtime
-- **Any other wrangler app** — as long as it has a wrangler config and produces a worker bundle
+- **Full-stack frameworks** — Next.js with [OpenNext](https://opennext.js.org/cloudflare), and others that build for Cloudflare Workers
+- **APIs** — Hono, or a plain `src/index.ts` Worker
+- **Frontends** — a Vite app or a static site, with a small Worker that serves its files
+
+### What's Supported
+
+| Supported | Not supported yet |
+| --- | --- |
+| JavaScript and TypeScript code, including Wasm modules | KV, D1, R2 bindings and Hyperdrive |
+| Static assets | Durable Objects and Workflows |
+| `[vars]`, filled in from your env files | Queues and Cron Triggers |
+| `compatibility_date` and `compatibility_flags` | Workers AI, Vectorize and Browser Rendering |
+| | Service bindings, Containers, Images and Email Workers |
+| | `assets.run_worker_first` |
+
+If your wrangler config uses something that isn't supported, the deploy stops and tells you what to remove.
+
+You often don't need those bindings, because Omnibase comes with its own:
+
+- **Instead of D1**, use your project's [Postgres database](/guides/database).
+- **Instead of an R2 binding**, use [Storage](/guides/storage).
+
+<Callout type="info">
+Some OpenNext setups add `services`, `r2_buckets` or `images` to the wrangler config for caching and image resizing. Remove them before you deploy.
+</Callout>
 
 ## Declaring Deployments
 
