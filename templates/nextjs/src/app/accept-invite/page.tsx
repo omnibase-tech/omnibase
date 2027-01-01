@@ -45,8 +45,8 @@ export default async function AcceptInvitePage({
 					},
 				}}
 				formActions={{
-					createOrganizationAction: createWorkspace.bind(null, returnTo),
-					joinOrganizationAction: joinWorkspace.bind(null, returnTo),
+					createOrganizationAction: createWorkspace.bind(null, undefined),
+					joinOrganizationAction: joinWorkspace.bind(null, undefined),
 				}}
 			/>
 		</div>
