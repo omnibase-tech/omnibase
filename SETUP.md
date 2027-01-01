@@ -59,6 +59,8 @@ Copy this in as a starting point:
 # --- Core API ---
 OMNIBASE_API_URL=http://localhost:8080
 NEXT_PUBLIC_OMNIBASE_API_URL=http://localhost:8080
+# The dashboard needs this to create and edit roles. It matches API_SERVICE_KEY.
+OMNIBASE_SERVICE_KEY=VERY_SECRET_KEY
 
 # --- Auth / cookies ---
 # The dashboard hosts /auth/* (login, callback, etc.), so it's the "website"

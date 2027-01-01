@@ -41,6 +41,8 @@ func (r ApiCreateRoleRequest) Execute() (*CreateRoleRow, *http.Response, error) 
 /*
 CreateRole Create a role
 
+Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateRoleRequest
 */
@@ -120,20 +122,6 @@ func (a *RolesAPIService) CreateRoleExecute(r ApiCreateRoleRequest) (*CreateRole
 					key = apiKey.Key
 				}
 				localVarHeaderParams["X-App-Key"] = key
-			}
-		}
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["SessionTokenAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["X-Session-Token"] = key
 			}
 		}
 	}
@@ -809,6 +797,8 @@ func (r ApiUpdateRoleRequest) Execute() (*UpdateRolePermissionsRow, *http.Respon
 /*
 UpdateRole Update a role
 
+Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param roleId
 	@return ApiUpdateRoleRequest
@@ -891,20 +881,6 @@ func (a *RolesAPIService) UpdateRoleExecute(r ApiUpdateRoleRequest) (*UpdateRole
 					key = apiKey.Key
 				}
 				localVarHeaderParams["X-App-Key"] = key
-			}
-		}
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["SessionTokenAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["X-Session-Token"] = key
 			}
 		}
 	}

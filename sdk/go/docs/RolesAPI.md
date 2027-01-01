@@ -18,6 +18,8 @@ Method | HTTP request | Description
 
 Create a role
 
+
+
 ### Example
 
 ```go
@@ -64,7 +66,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[ServiceKeyAuth](../README.md#ServiceKeyAuth), [CookieAuth](../README.md#CookieAuth), [AppKeyAuth](../README.md#AppKeyAuth), [SessionTokenAuth](../README.md#SessionTokenAuth)
+[ServiceKeyAuth](../README.md#ServiceKeyAuth), [AppKeyAuth](../README.md#AppKeyAuth)
 
 ### HTTP request headers
 
@@ -273,6 +275,8 @@ Other parameters are passed through a pointer to a apiListRolesRequest struct vi
 
 Update a role
 
+
+
 ### Example
 
 ```go
@@ -325,7 +329,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[ServiceKeyAuth](../README.md#ServiceKeyAuth), [CookieAuth](../README.md#CookieAuth), [AppKeyAuth](../README.md#AppKeyAuth), [SessionTokenAuth](../README.md#SessionTokenAuth)
+[ServiceKeyAuth](../README.md#ServiceKeyAuth), [AppKeyAuth](../README.md#AppKeyAuth)
 
 ### HTTP request headers
 

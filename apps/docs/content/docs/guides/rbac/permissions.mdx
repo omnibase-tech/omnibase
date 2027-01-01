@@ -448,14 +448,11 @@ import { RoleCreator } from '@omnibase/shadcn';
   definitions={namespaceDefinitions}
   roles={existingRoles}
   namespaceMap={{ project: projects }}
-  onRoleCreate={async ({ role_name, permissions }) => {
-    await omnibase.tenants.roles.createRole({
-      roleName: role_name,
-      permissions,
-    });
-  }}
+  onRoleCreate={createRole}
 />
 ```
+
+`createRole` is your own server action. See [Managing Roles via API](/guides/rbac/roles#managing-roles-via-api).
 </Accordion>
 </Accordions>
 
@@ -880,13 +877,13 @@ result, err := client.Permissions.CheckPermission(ctx, omnibase.CheckRequest{
 
 ### Creating Roles for Agent Permissions
 
-Roles can include both User and Agent permissions. Create a "bot-admin" role that grants codebase permissions:
+Roles can include both User and Agent permissions. Create a "bot-admin" role that grants codebase permissions, using a [server-side client](/guides/rbac/roles#managing-roles-via-api):
 
 <Tabs groupId="lang" items={['TypeScript', 'Go']}>
 <Tab value="TypeScript">
 
 ```typescript
-await omnibase.tenants.roles.createRole({
+await appClient.tenants.roles.createRole({
   roleName: 'bot-admin',
   permissions: [
     'codebase#can_push',
@@ -900,7 +897,7 @@ await omnibase.tenants.roles.createRole({
 <Tab value="Go">
 
 ```go
-_, err := client.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
+_, err := appClient.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
     RoleName: "bot-admin",
     Permissions: []string{
         "codebase#can_push",

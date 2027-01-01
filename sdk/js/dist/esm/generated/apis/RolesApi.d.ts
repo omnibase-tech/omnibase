@@ -29,10 +29,12 @@ export interface UpdateRoleOperationRequest {
  */
 export declare class RolesApi extends runtime.BaseAPI {
     /**
+     * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.
      * Create a role
      */
     createRoleRaw(requestParameters: CreateRoleOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateRoleRow>>;
     /**
+     * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.
      * Create a role
      */
     createRole(requestParameters: CreateRoleOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateRoleRow>;
@@ -61,10 +63,12 @@ export declare class RolesApi extends runtime.BaseAPI {
      */
     listRoles(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ListRolesByTenantRow>>;
     /**
+     * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.
      * Update a role
      */
     updateRoleRaw(requestParameters: UpdateRoleOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UpdateRolePermissionsRow>>;
     /**
+     * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.
      * Update a role
      */
     updateRole(requestParameters: UpdateRoleOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UpdateRolePermissionsRow>;

@@ -63,6 +63,7 @@ const index_1 = require("../models/index");
  */
 class RolesApi extends runtime.BaseAPI {
     /**
+     * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.
      * Create a role
      */
     createRoleRaw(requestParameters, initOverrides) {
@@ -81,10 +82,6 @@ class RolesApi extends runtime.BaseAPI {
                 headerParameters["X-App-Key"] =
                     yield this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
             }
-            if (this.configuration && this.configuration.apiKey) {
-                headerParameters["X-Session-Token"] =
-                    yield this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
-            }
             let urlPath = `/api/v1/tenants/roles`;
             const response = yield this.request({
                 path: urlPath,
@@ -97,6 +94,7 @@ class RolesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.
      * Create a role
      */
     createRole(requestParameters, initOverrides) {
@@ -232,6 +230,7 @@ class RolesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.
      * Update a role
      */
     updateRoleRaw(requestParameters, initOverrides) {
@@ -253,10 +252,6 @@ class RolesApi extends runtime.BaseAPI {
                 headerParameters["X-App-Key"] =
                     yield this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
             }
-            if (this.configuration && this.configuration.apiKey) {
-                headerParameters["X-Session-Token"] =
-                    yield this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
-            }
             let urlPath = `/api/v1/tenants/roles/{role_id}`;
             urlPath = urlPath.replace(`{${"role_id"}}`, encodeURIComponent(String(requestParameters["roleId"])));
             const response = yield this.request({
@@ -270,6 +265,7 @@ class RolesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.
      * Update a role
      */
     updateRole(requestParameters, initOverrides) {

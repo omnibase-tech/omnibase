@@ -10251,6 +10251,7 @@
 				"tags": ["Roles"]
 			},
 			"post": {
+				"description": "Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.",
 				"operationId": "createRole",
 				"requestBody": {
 					"content": {
@@ -10356,12 +10357,6 @@
 					}
 				},
 				"security": [
-					{
-						"SessionTokenAuth": []
-					},
-					{
-						"CookieAuth": []
-					},
 					{
 						"ServiceKeyAuth": []
 					},
@@ -10607,6 +10602,7 @@
 				"tags": ["Roles"]
 			},
 			"put": {
+				"description": "Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.",
 				"operationId": "updateRole",
 				"parameters": [
 					{
@@ -10722,12 +10718,6 @@
 					}
 				},
 				"security": [
-					{
-						"SessionTokenAuth": []
-					},
-					{
-						"CookieAuth": []
-					},
 					{
 						"ServiceKeyAuth": []
 					},
