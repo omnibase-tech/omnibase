@@ -41,6 +41,33 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("generateRlsDiffFromMigrations", () => {
+	test("a policy named after its model uses the mapped table everywhere", () => {
+		loadSchema({
+			datamodel: {
+				models: [
+					{
+						name: "Task",
+						dbName: "tasks",
+						fields: [scalar("id"), scalar("published")],
+					},
+				],
+			},
+		} as unknown as BaseDMMF);
+		clearRegistry();
+		definePolicy<Record<string, unknown>>("Task", {
+			select: { anon: { using: { published: true } } },
+		});
+
+		const { upSQL, downSQL } = generateRlsDiffFromMigrations(dir, ["Task"]);
+
+		expect(upSQL).toContain("ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;");
+		expect(upSQL).toContain("GRANT SELECT ON tasks TO anon_user;");
+		expect(upSQL + downSQL).not.toMatch(/\bTask\b/);
+
+		migration("100_init", upSQL);
+		expect(generateRlsDiffFromMigrations(dir, ["Task"]).upSQL).toBe("");
+	});
+
 	test("with no prior migrations it enables RLS and creates every policy", () => {
 		const { upSQL, downSQL } = generateRlsDiffFromMigrations(dir, ["projects"]);
 
