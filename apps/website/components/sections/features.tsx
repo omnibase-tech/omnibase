@@ -1,10 +1,10 @@
 import {
 	Building2,
+	Cloud,
 	CreditCard,
 	HardDrive,
 	Lock,
 	Shield,
-	Users,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -14,7 +14,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { Video } from "../video";
 import { Authentication } from "./features /authentication";
 import { Hosting } from "./features /hosting";
 import { MultiTenancy } from "./features /multi-tenancy";
@@ -56,11 +55,11 @@ const features = [
 		content: <Storage />,
 	},
 	{
-		icon: Users,
-		title: "Self-Hosting",
+		icon: Cloud,
+		title: "App Hosting",
 		description:
-			"Run the whole platform on your own infrastructure with Docker, or let us host it for you.",
-		href: "https://docs.omnibase.tech/self-hosting",
+			"We host your code too. Put your Next.js, Hono or Vite app on Cloudflare's network with one command.",
+		href: "https://docs.omnibase.tech/guides/deployments",
 		content: <Hosting />,
 	},
 	{
@@ -86,14 +85,6 @@ export function FeaturesSection() {
 						what makes your product unique and ship it today.
 					</p>
 				</div>
-
-				<Video
-					id="0Tyc9Y0GKc4"
-					title="Omnibase Product Overview"
-					thumbnail="/videos/overview.webp"
-					length="2:05"
-					className="mx-auto mt-12 max-w-4xl"
-				/>
 
 				<div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 					{features.map((feature) => (

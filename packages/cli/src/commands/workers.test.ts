@@ -84,7 +84,7 @@ crons = ["0 * * * *"]
 		await expect(
 			assertWorkerDeploySupported(workersDir, "api"),
 		).rejects.toThrow(
-			"Deployment 'api' declares cron triggers, which managed hosting does not support yet",
+			"Deployment 'api' uses Cron Triggers, which Omnibase doesn't support yet",
 		);
 	} finally {
 		rmSync(root, { recursive: true, force: true });
@@ -108,8 +108,41 @@ binding = "JOBS"
 		await expect(
 			assertWorkerDeploySupported(workersDir, "api"),
 		).rejects.toThrow(
-			"Deployment 'api' declares queues, which managed hosting does not support yet",
+			"Deployment 'api' uses Queues, which Omnibase doesn't support yet",
 		);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test("assertWorkerDeploySupported lists every unsupported binding", async () => {
+	const root = mkdtempSync(join(tmpdir(), "omni-worker-"));
+	try {
+		const workersDir = makeWranglerDir(
+			root,
+			`name = "api"
+main = "src/index.ts"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "x"
+
+[[d1_databases]]
+binding = "DB"
+database_id = "x"
+
+[durable_objects]
+bindings = [{ name = "DO", class_name = "Counter" }]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]
+`,
+		);
+
+		await expect(
+			assertWorkerDeploySupported(workersDir, "api"),
+		).rejects.toThrow("Deployment 'api' uses D1, Durable Objects, KV, which");
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

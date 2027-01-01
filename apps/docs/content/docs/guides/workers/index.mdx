@@ -9,10 +9,10 @@ import { Zap, Clock, Layers } from 'lucide-react';
 
 # Workers
 
-Omnibase Workers provide serverless compute on [Cloudflare Workers](https://workers.cloudflare.com/) using the [Hono](https://hono.dev/) web framework. Build globally distributed APIs, background jobs, and scheduled tasks that run at the edge.
+Omnibase Workers provide serverless compute on [Cloudflare Workers](https://workers.cloudflare.com/) using the [Hono](https://hono.dev/) web framework. Build APIs and web apps that run close to your users.
 
 <Callout type="info">
-A Worker is one kind of [deployment](/guides/deployments) — anything `wrangler` can deploy works, from Hono edge functions to Next.js apps compiled with OpenNext. See the [Deployments guide](/guides/deployments) for how apps are declared in `omnibase.toml`, run locally, and ship to the edge.
+A Worker is one kind of [deployment](/guides/deployments) — you can also host Next.js apps, Vite frontends and other JavaScript or TypeScript apps. KV, D1, Durable Objects and other Cloudflare bindings aren't supported yet. See the [Deployments guide](/guides/deployments) for what works and how to put an app online.
 </Callout>
 
 ## What Are Workers?
@@ -228,12 +228,11 @@ Your worker will be deployed globally on Cloudflare's edge network and accessibl
 Workers are designed for fast execution. Avoid heavy processing:
 
 ```typescript
-// ✅ Good: Quick response with offloading
+// ✅ Good: Respond first, then finish small jobs
 app.post("/api/process", async (c) => {
   const data = await c.req.json();
-  // Queue heavy processing
-  await c.env.QUEUE.send({ data });
-  return c.json({ queued: true });
+  c.executionCtx.waitUntil(saveActivity(data));
+  return c.json({ received: true });
 });
 
 // ❌ Bad: Heavy processing blocks worker

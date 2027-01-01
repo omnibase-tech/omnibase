@@ -1,4 +1,4 @@
-import { Monitor } from "lucide-react";
+import { CodeXml } from "lucide-react";
 
 const CUBE_OUTLINE = "M100 78 L145 104 L145 156 L100 182 L55 156 L55 104 Z";
 const DURATION = 20;
@@ -11,7 +11,7 @@ export function Hosting() {
 			viewBox="0 0 200 200"
 			className="mx-auto h-48 w-full max-w-50 transition-transform duration-300 group-hover:-translate-y-1"
 		>
-			<Monitor
+			<CodeXml
 				x={84}
 				y={114}
 				width={32}

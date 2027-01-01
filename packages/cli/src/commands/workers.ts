@@ -284,8 +284,57 @@ async function loadWranglerConfig(workersDir: string): Promise<WranglerConfig> {
 	);
 }
 
-function hasEntries(value: unknown): boolean {
-	return Array.isArray(value) && value.length > 0;
+const UNSUPPORTED_FEATURES: Record<string, string> = {
+	agent_memory: "Agent Memory",
+	ai: "Workers AI",
+	ai_search: "AI Search",
+	ai_search_namespaces: "AI Search",
+	analytics_engine_datasets: "Analytics Engine",
+	artifacts: "Artifacts",
+	browser: "Browser Rendering",
+	connect: "TCP sockets",
+	containers: "Containers",
+	d1_databases: "D1",
+	data_blobs: "data blobs",
+	dispatch_namespaces: "dispatch namespaces",
+	durable_objects: "Durable Objects",
+	exports: "Durable Objects",
+	flagship: "Flagship",
+	hyperdrive: "Hyperdrive",
+	images: "Images",
+	kv_namespaces: "KV",
+	logfwdr: "logfwdr",
+	media: "Media Transformations",
+	migrations: "Durable Objects",
+	mtls_certificates: "mTLS certificates",
+	pipelines: "Pipelines",
+	queues: "Queues",
+	r2_buckets: "R2 bindings",
+	ratelimits: "rate limit bindings",
+	secrets_store_secrets: "Secrets Store",
+	send_email: "Email Workers",
+	services: "service bindings",
+	site: "Workers Sites",
+	stream: "Stream",
+	streaming_tail_consumers: "Tail Workers",
+	tail_consumers: "Tail Workers",
+	text_blobs: "text blobs",
+	unsafe: "unsafe bindings",
+	vectorize: "Vectorize",
+	version_metadata: "version metadata",
+	vpc_networks: "VPC networks",
+	vpc_services: "VPC services",
+	wasm_modules: "Wasm module bindings",
+	worker_loaders: "Worker Loaders",
+	workflows: "Workflows",
+};
+
+function isConfigured(value: unknown): boolean {
+	if (Array.isArray(value)) return value.length > 0;
+	if (typeof value === "object" && value !== null) {
+		return Object.values(value).some(isConfigured);
+	}
+	return value !== undefined && value !== null && value !== false;
 }
 
 export async function assertWorkerDeploySupported(
@@ -293,23 +342,22 @@ export async function assertWorkerDeploySupported(
 	deploymentName?: string,
 ): Promise<void> {
 	const config = await loadWranglerConfig(workersDir);
-	const features: string[] = [];
-
-	if (hasEntries(config.triggers?.crons)) features.push("cron triggers");
-	if (
-		hasEntries(config.queues?.producers) ||
-		hasEntries(config.queues?.consumers)
-	) {
-		features.push("queues");
+	const features = new Set(
+		Object.entries(UNSUPPORTED_FEATURES)
+			.filter(([key]) => isConfigured(config[key]))
+			.map(([, label]) => label),
+	);
+	if (isConfigured(config.triggers?.crons)) features.add("Cron Triggers");
+	if (isConfigured(config.assets?.run_worker_first)) {
+		features.add("assets.run_worker_first");
 	}
-
-	if (features.length === 0) return;
+	if (features.size === 0) return;
 
 	const label = deploymentName
 		? `Deployment '${deploymentName}'`
 		: "This deployment";
 	throw new Error(
-		`${label} declares ${features.join(" and ")}, which managed hosting does not support yet. Remove them from the wrangler config.`,
+		`${label} uses ${[...features].sort().join(", ")}, which Omnibase doesn't support yet. Remove it from the wrangler config. See https://docs.omnibase.tech/guides/deployments`,
 	);
 }
 
@@ -454,9 +502,10 @@ export function addWorkersCommands(program: Command): void {
 				"Secrets: put the value in `omnibase/.env.<branch>` and only a `{VAR}` " +
 				"placeholder in `[vars]`, so it never reaches your repository.\n\n" +
 				"If a `{VAR}` has no value, nothing is built or deployed. " +
-				"Managed hosting does not support Cloudflare cron triggers or queues " +
-				"yet; deploys fail before upload when the wrangler config declares " +
-				"`triggers.crons` or `queues`.\n\n" +
+				"Code, static assets and `[vars]` are supported. Other Cloudflare " +
+				"features, such as KV, D1, R2 bindings, Durable Objects, Queues and " +
+				"Cron Triggers, are not supported yet, so the deploy stops before " +
+				"building if the wrangler config uses one.\n\n" +
 				"```bash\n" +
 				"omnibase workers deploy --env dev\n" +
 				"omnibase workers deploy --env staging --name api\n" +
