@@ -1,3 +1,10 @@
+# [0.24.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.23.0...cli-v0.24.0) (2027-01-01)
+
+
+### Features
+
+* **cli:** stop deploys that use unsupported Cloudflare features ([#390](https://github.com/omnibase-tech/omnibase/issues/390)) ([18442e0](https://github.com/omnibase-tech/omnibase/commit/18442e00e4147631166349325def0356a58e609e))
+
 # [0.23.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.22.0...cli-v0.23.0) (2027-01-01)
 
 
