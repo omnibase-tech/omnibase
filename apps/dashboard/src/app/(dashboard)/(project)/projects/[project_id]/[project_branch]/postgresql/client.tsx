@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import Logs from "./components/logs";
 import { Metrics } from "./components/metrics";
+import Tables from "./components/tables";
 import TopQueries from "./components/top-queries";
 
 interface PostgreSQLClientProps {
@@ -75,6 +76,8 @@ export function PostgreSQLClient({ branchId }: PostgreSQLClientProps) {
 						startTime={startTime}
 						endTime={endTime}
 					/>
+
+					<Tables projectBranchId={branchId} />
 
 					<Logs
 						projectBranchId={branchId}
