@@ -3462,6 +3462,63 @@ func (_c *MockQuerier_SetActiveUserTenant_Call) RunAndReturn(run func(ctx contex
 	return _c
 }
 
+// SetPolicyRules provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) SetPolicyRules(ctx context.Context, arg repository.SetPolicyRulesParams) error {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SetPolicyRules")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.SetPolicyRulesParams) error); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockQuerier_SetPolicyRules_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SetPolicyRules'
+type MockQuerier_SetPolicyRules_Call struct {
+	*mock.Call
+}
+
+// SetPolicyRules is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.SetPolicyRulesParams
+func (_e *MockQuerier_Expecter) SetPolicyRules(ctx any, arg any) *MockQuerier_SetPolicyRules_Call {
+	return &MockQuerier_SetPolicyRules_Call{Call: _e.mock.On("SetPolicyRules", ctx, arg)}
+}
+
+func (_c *MockQuerier_SetPolicyRules_Call) Run(run func(ctx context.Context, arg repository.SetPolicyRulesParams)) *MockQuerier_SetPolicyRules_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.SetPolicyRulesParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.SetPolicyRulesParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_SetPolicyRules_Call) Return(err error) *MockQuerier_SetPolicyRules_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockQuerier_SetPolicyRules_Call) RunAndReturn(run func(ctx context.Context, arg repository.SetPolicyRulesParams) error) *MockQuerier_SetPolicyRules_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateRolePermissions provides a mock function for the type MockQuerier
 func (_mock *MockQuerier) UpdateRolePermissions(ctx context.Context, arg repository.UpdateRolePermissionsParams) (repository.UpdateRolePermissionsRow, error) {
 	ret := _mock.Called(ctx, arg)

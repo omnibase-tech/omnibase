@@ -206,28 +206,105 @@ How values are interpreted:
 | `false` | Deny the operation for that role |
 | `true` | Allow, guarded by a logged-in user for `auth` |
 | Static object | A Prisma-style filter, e.g. `{ is_public: true }` |
-| Function | Receives `{ userId, tenantId, can }`, returns a filter |
+| Function | Receives `{ userId, tenantId }`, returns a filter |
 | Relation filter | Traverse relations with `some`, `none`, `every`, `is`, `isNot` |
 
 `auth: { using: true }` compiles to `auth.user_id() IS NOT NULL`. `auth` filters are always combined with a logged-in-user guard.
 
 #### Check a permission
 
-`can(namespace, relation)` checks a [permission](/guides/rbac/permissions) in the user's active tenant. Spread it into a filter to require both:
+`can(Class, "permission")` matches rows whose column names an object the user has that [permission](/guides/rbac/permissions) on. You write the rules once, in `omnibase/permissions`, and use them in both the API and your database policies.
 
-```ts
-delete: {
-  anon: { using: false },
-  auth: {
-    using: (a) => ({
-      tenant_id: a.tenantId,
-      ...a.can("Task", "can_delete_task"),
-    }),
-  },
-},
+Start with what each role may do in a tenant. `@role` tags decide which roles get a permission:
+
+```ts title="omnibase/permissions/tenants.ts"
+export class Tenant implements Namespace {
+  related: {
+    /**
+     * @role owner
+     * @role admin
+     * @role member
+     */
+    can_view_project: User[];
+    /**
+     * @role owner
+     * @role admin
+     */
+    can_create_project: User[];
+    /**
+     * @role owner
+     * @role admin
+     */
+    can_delete_project: User[];
+  };
+
+  permits = {
+    view_project: (ctx: Context): boolean =>
+      this.related.can_view_project.includes(ctx.subject),
+    create_project: (ctx: Context): boolean =>
+      this.related.can_create_project.includes(ctx.subject),
+    delete_project: (ctx: Context): boolean =>
+      this.related.can_delete_project.includes(ctx.subject),
+  };
+}
 ```
 
-The check runs in the database, so it applies to every request, whichever app or key makes it. Permission changes take effect straight away. Policies are compiled once for everyone, so they can't read the user's role.
+Then say what allows someone to act on one project. This one allows a user who got the permission on the project itself, or whose role allows it in the whole tenant:
+
+```ts title="omnibase/permissions/project.ts"
+export class Project implements Namespace {
+  related: {
+    /** @hidden */
+    tenant: Tenant[];
+    can_view: User[];
+    can_delete: User[];
+  };
+
+  permits = {
+    view: (ctx: Context): boolean =>
+      this.related.can_view.includes(ctx.subject) ||
+      this.related.tenant.traverse((t) => t.permits.view_project(ctx)),
+    delete: (ctx: Context): boolean =>
+      this.related.can_delete.includes(ctx.subject) ||
+      this.related.tenant.traverse((t) => t.permits.delete_project(ctx)),
+  };
+}
+```
+
+Use it in the policy:
+
+```ts title="omnibase/db/policies/Project.ts"
+import { can, definePolicy } from "@omnibase/cli/db/policies";
+import { Project } from "../../permissions/project";
+import { Tenant } from "../../permissions/tenants";
+import type { Prisma } from "./generated";
+
+definePolicy<Prisma.ProjectWhereInput>("Project", {
+  select: {
+    anon: { using: false },
+    auth: { using: { id: can(Project, "view") } },
+  },
+  insert: {
+    anon: { check: false },
+    auth: { check: { tenant_id: can(Tenant, "create_project") } },
+  },
+  delete: {
+    anon: { using: false },
+    auth: { using: { id: can(Project, "delete") } },
+  },
+});
+```
+
+- If the table has a `tenant_id` column, only rows in the user's active tenant match, even when a row outside it was shared with them. The row's `tenant_id` is also its link to the tenant, so you don't need to create a `tenant` relationship for every row.
+- If the table has no `tenant_id` column, only relationships you created count.
+- `can()` is a normal filter value, so it works inside `AND`, `OR` and `NOT`. For example, `{ OR: [{ is_public: true }, { id: can(Project, "view") }] }`.
+- Use it on a foreign key to follow the parent: `{ project_id: can(Project, "view") }` on a `Task`.
+
+`migrate generate` stops if a permission doesn't exist. Policies support `||`, `includes`, `traverse` and calls to other permits, but not `&&` or `!`.
+
+Run `omnibase sync` or `omnibase permissions push` after you change a permission. The database follows the new rules straight away, without a migration. To share one row, [create a relationship](/guides/rbac/permissions) for it.
+
+The check runs in the database, so it applies to every request a user makes, whichever app they use. Policies are compiled once for everyone, so they can't read the user's role.
 
 Every operation must declare at least one of `anon` or `auth`; use `anon: { using: false }` to deny anonymous access explicitly.
 
@@ -287,9 +364,9 @@ Generates the Prisma client used by `definePolicy<Prisma.XWhereInput>(...)`. Run
 ### Database row types
 
 ```bash
-omnibase db typegen --language typescript --schema public
-omnibase db typegen -l go --schema public,analytics
-omnibase db typegen -l swift
+omnibase typegen --language typescript
+omnibase typegen -l go --schema public,storage,analytics
+omnibase typegen -l swift
 ```
 
 `db typegen` calls `GET /api/v1/database/typegen`, which reads the live database schema and returns a typed client. Output is written to `omnibase/db/types/`:
@@ -300,7 +377,7 @@ omnibase db typegen -l swift
 | `go` | `omnibase/db/types/omnibase.go` |
 | `swift` | `omnibase/db/types/Omnibase.swift` |
 
-Use `--schema` (comma-separated) to include additional Postgres schemas. If you add a custom schema, also expose it through PostgREST — see the [Data API](/guides/data-api).
+The types cover the `public` and `storage` schemas. `--schema` (comma-separated) replaces that list, so name every schema you want. If you add a custom schema, also expose it through PostgREST — see the [Data API](/guides/data-api).
 
 <Callout type="info">
 `db typegen` reflects the database, not the Prisma file. Run migrations first, otherwise generated types will be missing new columns or tables.

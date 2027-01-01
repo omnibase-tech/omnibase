@@ -80,32 +80,24 @@ export class Codebase implements Namespace {
     /**
      * @group Codebase Access
      * @displayName Edit Code
-     * @role owner
-     * @role developer
      */
     can_edit: (User | Agent)[];
 
     /**
      * @group Codebase Access
      * @displayName Push Changes
-     * @role owner
-     * @role developer
      */
     can_push: (User | Agent)[];
 
     /**
      * @group Codebase Access
      * @displayName View Code
-     * @role owner
-     * @role developer
-     * @role viewer
      */
     can_view: (User | Agent)[];
 
     /**
      * @group Codebase Access
      * @displayName Delete Codebase
-     * @role owner
      */
     can_delete: (User | Agent)[];
   };

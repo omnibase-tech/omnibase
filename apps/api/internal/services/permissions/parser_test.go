@@ -1,6 +1,8 @@
 package permissions
 
 import (
+	"archive/zip"
+	"bytes"
 	"strings"
 	"testing"
 
@@ -183,4 +185,38 @@ func TestBuildNamespaceBundleSortsAndSkipsTypes(t *testing.T) {
 		strings.Index(bundle, "class A"),
 		strings.Index(bundle, "class B"),
 	)
+}
+
+func TestReadPolicyRules(t *testing.T) {
+	t.Run("returns nothing when an older CLI doesn't send them", func(t *testing.T) {
+		rules, err := ReadPolicyRules(zipOf(t, map[string]string{"tenants.ts": "class Tenant implements Namespace {}"}))
+		require.NoError(t, err)
+		assert.Nil(t, rules)
+	})
+
+	t.Run("reads rules and steps", func(t *testing.T) {
+		rules, err := ReadPolicyRules(zipOf(t, map[string]string{PolicyRulesFile: `{"rules":[{"namespace":"A"}],"steps":[]}`}))
+		require.NoError(t, err)
+		assert.JSONEq(t, `[{"namespace":"A"}]`, string(rules.Rules))
+		assert.JSONEq(t, `[]`, string(rules.Steps))
+	})
+
+	t.Run("rejects an incomplete file", func(t *testing.T) {
+		_, err := ReadPolicyRules(zipOf(t, map[string]string{PolicyRulesFile: `{"rules":[]}`}))
+		require.ErrorIs(t, err, ParseError)
+	})
+}
+
+func zipOf(t *testing.T, files map[string]string) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	writer := zip.NewWriter(&buf)
+	for name, contents := range files {
+		file, err := writer.Create(name)
+		require.NoError(t, err)
+		_, err = file.Write([]byte(contents))
+		require.NoError(t, err)
+	}
+	require.NoError(t, writer.Close())
+	return buf.Bytes()
 }

@@ -16,7 +16,7 @@ export function addTypegenCommands(program: Command): void {
 				"`typescript`, `go`, or `swift`.\n\n" +
 				"The target language is chosen with `-l, --language` or an interactive " +
 				"prompt. `-s, --schema` selects the comma-separated schemas to include " +
-				"(default `public`).\n\n" +
+				"(default `public,storage`).\n\n" +
 				"Output is written to `omnibase/db/types/` — `omnibase.ts` for " +
 				"TypeScript, `omnibase.go` for Go, and `Omnibase.swift` for Swift.\n\n" +
 				"Before: the database must be running and reachable locally.\n\n" +
@@ -29,7 +29,7 @@ export function addTypegenCommands(program: Command): void {
 		.option(
 			"-s, --schema <schemas>",
 			"Comma-separated list of schemas to include",
-			"public",
+			"public,storage",
 		)
 		.option(
 			"-l, --language <language>",

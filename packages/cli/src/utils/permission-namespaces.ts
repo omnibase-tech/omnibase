@@ -129,6 +129,21 @@ export function requirementsFromNamespaceFiles(
 	return { files, namespaces };
 }
 
+export function findIgnoredRoles(files: NamespaceFile[]): string[] {
+	return files.flatMap((file) =>
+		parseSource(file.name, file.contents)
+			.statements.filter(ts.isClassDeclaration)
+			.filter((node) => node.name && node.name.text !== "Tenant")
+			.flatMap((node) =>
+				(relatedMembers(node)?.members ?? [])
+					.filter((member) =>
+						ts.getJSDocTags(member).some((tag) => tag.tagName.text === "role"),
+					)
+					.map((member) => `${node.name?.text}#${memberName(member)}`),
+			),
+	);
+}
+
 export function compareNamespaceSource(
 	requirement: NamespaceRequirement,
 	source: string,

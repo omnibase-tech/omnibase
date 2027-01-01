@@ -14,6 +14,7 @@ import {
 	BASE_NAMESPACE_FILES,
 	compareNamespaceSource,
 	fetchBaseNamespaceFiles,
+	findIgnoredRoles,
 	fixNamespaceSource,
 	type NamespaceFile,
 	type NamespaceRequirement,
@@ -248,5 +249,30 @@ describe("requirementsFromNamespaceFiles", () => {
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
+	});
+});
+
+describe("findIgnoredRoles", () => {
+	const file = (namespace: string, tag: string) => ({
+		name: "test.ts",
+		contents: `export class ${namespace} implements Namespace {
+	related: {
+		/**
+		 * @group Tasks
+		 * ${tag}
+		 */
+		can_delete_task: User[];
+	};
+}`,
+	});
+
+	test("finds role tags outside the Tenant class", () => {
+		expect(
+			findIgnoredRoles([
+				file("Tenant", "@role owner"),
+				file("Task", "@role owner"),
+				file("Project", "@displayName Delete"),
+			]),
+		).toEqual(["Task#can_delete_task"]);
 	});
 });

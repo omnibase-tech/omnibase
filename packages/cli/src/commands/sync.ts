@@ -139,7 +139,8 @@ export function addSyncCommands(program: Command): void {
 		.summary("Sync local configuration to a remote environment")
 		.description(
 			"Push local project configuration to the selected environment.\n\n" +
-				"Available services: `permissions` (Ory Keto namespaces), `db` (SQL " +
+				"Available services: `permissions` (Ory Keto namespaces " +
+				"and the permit rules for database policies), `db` (SQL " +
 				"migration files), `email` (HTML templates), `stripe` (product/price " +
 				"config), and `config` (environment config, cloud only).\n\n" +
 				"With no arguments, in a terminal, a multi-select shows the available " +
