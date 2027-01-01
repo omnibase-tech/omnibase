@@ -3,9 +3,11 @@ package permissions
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"path"
 	"regexp"
 	"sort"
@@ -13,6 +15,8 @@ import (
 
 	"api/internal/logger"
 )
+
+const PolicyRulesFile = "policy-rules.json"
 
 var ParseError = errors.New("Failed to parse namespace files")
 
@@ -88,6 +92,35 @@ func ReadNamespaceZipFiles(zipBytes []byte) (map[string]string, error) {
 	}
 
 	return files, nil
+}
+
+type PolicyRules struct {
+	Rules json.RawMessage `json:"rules"`
+	Steps json.RawMessage `json:"steps"`
+}
+
+func ReadPolicyRules(zipBytes []byte) (*PolicyRules, error) {
+	reader, err := zip.NewReader(bytes.NewReader(zipBytes), int64(len(zipBytes)))
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ParseError, err)
+	}
+	file, err := reader.Open(PolicyRulesFile)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ParseError, err)
+	}
+	defer file.Close()
+
+	var rules PolicyRules
+	if err := json.NewDecoder(file).Decode(&rules); err != nil {
+		return nil, fmt.Errorf("%w: %s: %w", ParseError, PolicyRulesFile, err)
+	}
+	if len(rules.Rules) == 0 || len(rules.Steps) == 0 {
+		return nil, fmt.Errorf("%w: %s needs rules and steps", ParseError, PolicyRulesFile)
+	}
+	return &rules, nil
 }
 
 var (

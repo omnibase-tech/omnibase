@@ -94,6 +94,20 @@ type PermissionsDefinition struct {
 	RelationsMetadata []byte    `json:"relations_metadata"`
 }
 
+type PermissionsPolicyRule struct {
+	Namespace string `json:"namespace"`
+	Permit    string `json:"permit"`
+	Kind      string `json:"kind"`
+	Source    string `json:"source"`
+	ViaPermit string `json:"via_permit"`
+	Target    string `json:"target"`
+}
+
+type PermissionsPolicyStep struct {
+	Namespace string `json:"namespace"`
+	Relation  string `json:"relation"`
+}
+
 type PermissionsRole struct {
 	ID          uuid.UUID   `json:"id"`
 	TenantID    uuid.UUID   `json:"tenant_id"`

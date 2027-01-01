@@ -7,9 +7,15 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { logger } from "../../../utils/logger";
+import {
+	buildPermissionModel,
+	checkPermission,
+	readNamespaceFiles,
+} from "../../permissions/rules";
 import { loadPolicies } from "./load-policies";
 import { getRegistry } from "./policies";
-import { generateRlsDiffFromMigrations } from "./rls-policies";
+import { takeCanUses } from "./rls/compile";
+import { generateRlsDiffFromMigrations, generateRlsSql } from "./rls-policies";
 import {
 	deriveShadowUrls,
 	dropShadowDbAsync,
@@ -116,6 +122,18 @@ async function diffMigrationsToDatamodel(
 	return result;
 }
 
+function checkPolicies(permissionsDir: string): void {
+	takeCanUses();
+	for (const model of getRegistry().keys()) generateRlsSql(model);
+
+	const uses = takeCanUses();
+	if (uses.length === 0) return;
+	const permissions = buildPermissionModel(readNamespaceFiles(permissionsDir));
+	for (const { namespace, permit } of uses) {
+		checkPermission(permissions, namespace, permit);
+	}
+}
+
 export async function generate(options: GenerateOptions): Promise<string[]> {
 	const migrationsDir = options.migrationsDir;
 	ensureMigrationLock(migrationsDir);
@@ -150,6 +168,7 @@ export async function generate(options: GenerateOptions): Promise<string[]> {
 	}
 
 	await loadPolicies(options.policiesDir);
+	checkPolicies(join(resolve(options.policiesDir), "..", "..", "permissions"));
 
 	// ── Step 3: Generate migration SQL by diffing the datamodel ──
 	const before = new Set(getMigrationDirs(migrationsDir));

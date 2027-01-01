@@ -67,6 +67,11 @@ func (h *Handler) DeployNamespaces(ctx context.Context, in *DeployNamespacesInpu
 	}
 	defs := permsvc.ParseNamespaceFiles(files)
 
+	policyRules, err := permsvc.ReadPolicyRules(zipBytes)
+	if err != nil {
+		return nil, huma.Error400BadRequest(err.Error())
+	}
+
 	requirements, err := namespaces.Load()
 	if err != nil {
 		logger.Logger.Error("Failed to load embedded namespace requirements", "error", err)
@@ -82,6 +87,16 @@ func (h *Handler) DeployNamespaces(ctx context.Context, in *DeployNamespacesInpu
 	if err := h.rules.PutPermissionRules(ctx, permsvc.BuildNamespaceBundle(files)); err != nil {
 		logger.Logger.Error("Failed to save permission rules", "error", err)
 		return nil, huma.Error500InternalServerError(fmt.Errorf("%w: %w", DeployNamespacesError, err).Error())
+	}
+
+	if policyRules != nil {
+		if err := h.repo.SetPolicyRules(ctx, repository.SetPolicyRulesParams{
+			Rules: policyRules.Rules,
+			Steps: policyRules.Steps,
+		}); err != nil {
+			logger.Logger.Error("Failed to save policy rules", "error", err)
+			return nil, huma.Error500InternalServerError(fmt.Errorf("%w: %w", DeployNamespacesError, err).Error())
+		}
 	}
 
 	resp := DeployNamespacesResponse{

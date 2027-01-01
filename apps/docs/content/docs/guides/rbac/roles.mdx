@@ -66,7 +66,8 @@ When defining permissions with JSDoc annotations, you can specify which roles sh
 can_invite_user: User[];
 ```
 
-These `@role` annotations serve as **suggestions** when creating new roles in the UI. The permission metadata is returned by the API:
+`@role` only works in the `Tenant` class. A role belongs to a whole tenant, so its permissions do too, and the tag is ignored anywhere else. `omnibase sync` warns you when it finds one. To share a single object with someone, [create a relationship](/guides/rbac/permissions) for it instead.
+The permission metadata is returned by the API:
 
 ```typescript
 const definitions = await omnibase.tenants.roles.listRoleDefinitions({ subject: 'User' });

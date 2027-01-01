@@ -78,3 +78,6 @@ ON CONFLICT (role_name) DO UPDATE
 SET permissions = EXCLUDED.permissions,
     description = EXCLUDED.description,
     updated_at = NOW();
+
+-- name: SetPolicyRules :exec
+SELECT permissions.set_policy_rules(@rules::jsonb, @steps::jsonb);

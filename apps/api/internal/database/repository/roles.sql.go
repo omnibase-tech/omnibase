@@ -377,6 +377,20 @@ func (q *Queries) RemoveUserFromRole(ctx context.Context, arg RemoveUserFromRole
 	return err
 }
 
+const setPolicyRules = `-- name: SetPolicyRules :exec
+SELECT permissions.set_policy_rules($1::jsonb, $2::jsonb)
+`
+
+type SetPolicyRulesParams struct {
+	Rules []byte `json:"rules"`
+	Steps []byte `json:"steps"`
+}
+
+func (q *Queries) SetPolicyRules(ctx context.Context, arg SetPolicyRulesParams) error {
+	_, err := q.db.Exec(ctx, setPolicyRules, arg.Rules, arg.Steps)
+	return err
+}
+
 const updateRolePermissions = `-- name: UpdateRolePermissions :one
 UPDATE permissions.roles
 SET permissions = $1, updated_at = NOW()

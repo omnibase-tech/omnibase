@@ -10,6 +10,11 @@ import {
 } from "@ory/client";
 import type { Command } from "commander";
 import {
+	buildPermissionModel,
+	POLICY_RULES_FILE,
+	readNamespaceFiles,
+} from "../services/permissions/rules";
+import {
 	createManagedHostingClient,
 	createOmnibaseSDKConfig,
 } from "../utils/api-client";
@@ -27,6 +32,7 @@ import { logger } from "../utils/logger";
 import {
 	applyNamespaceFix,
 	fetchPermissionRequirements,
+	findIgnoredRoles,
 } from "../utils/permission-namespaces";
 
 export class PermissionsCommand {
@@ -61,6 +67,14 @@ export class PermissionsCommand {
 		if (files.length === 0) {
 			logger.warn("No namespace files found");
 			return;
+		}
+
+		const namespaceFiles = readNamespaceFiles(permissionsDir);
+		const ignoredRoles = findIgnoredRoles(namespaceFiles);
+		if (ignoredRoles.length > 0) {
+			logger.warn(
+				`No role will get these permissions: ${ignoredRoles.join(", ")}. @role only works in the Tenant class, so move them to tenants.ts.`,
+			);
 		}
 
 		let mergedContent = "";
@@ -100,6 +114,15 @@ export class PermissionsCommand {
 				unixPermissions: 0o644,
 			});
 		}
+
+		const { rules, steps, unsupported } = buildPermissionModel(namespaceFiles);
+		if (unsupported.size > 0) {
+			const names = [...unsupported.keys()].map((key) => key.replace("#", "."));
+			logger.warn(
+				`Database policies can't use these permissions: ${names.join(", ")}. Policies only support ||, not && or !.`,
+			);
+		}
+		zip.file(POLICY_RULES_FILE, JSON.stringify({ rules, steps }));
 
 		const zipBuffer = await zip.generateAsync({
 			type: "nodebuffer",
