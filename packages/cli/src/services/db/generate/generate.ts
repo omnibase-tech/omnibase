@@ -6,9 +6,9 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { logger } from "../../../utils/logger";
-import { clearRegistry, getRegistry } from "./policies";
+import { loadPolicies } from "./load-policies";
+import { getRegistry } from "./policies";
 import { generateRlsDiffFromMigrations } from "./rls-policies";
 import {
 	deriveShadowUrls,
@@ -141,8 +141,15 @@ export async function generate(options: GenerateOptions): Promise<string[]> {
 	);
 
 	if (genResult.exitCode !== 0) {
-		console.warn("Warning: prisma generate failed — types may be out of date");
+		if (!existsSync(join(resolve(options.policiesDir), "generated"))) {
+			throw new Error(
+				`Could not generate the Prisma client for your policies. Install it with your package manager, for example 'bun add -d prisma@6 @prisma/client@6', then try again.\n${genResult.stderr || genResult.stdout}`,
+			);
+		}
+		logger.warn("prisma generate failed, so policy types may be out of date");
 	}
+
+	await loadPolicies(options.policiesDir);
 
 	// ── Step 3: Generate migration SQL by diffing the datamodel ──
 	const before = new Set(getMigrationDirs(migrationsDir));
@@ -208,39 +215,7 @@ export async function generate(options: GenerateOptions): Promise<string[]> {
 
 	newMigrations = getMigrationDirs(migrationsDir).filter((d) => !before.has(d));
 
-	// ── Step 4: Load policies and generate RLS ──────────────────
-
-	// Register tsx so we can import .ts policy files in Node.js
-	require("tsx");
-
-	clearRegistry();
-
-	const policiesDir = resolve(options.policiesDir);
-	const policiesIndex = join(policiesDir, "index.ts");
-	if (existsSync(policiesIndex)) {
-		// Import index.ts first — it calls loadSchema(Prisma.dmmf) which is
-		// required for resolving relation FK columns in policy predicates.
-		try {
-			await import(pathToFileURL(policiesIndex).href);
-		} catch (e) {
-			throw new Error(
-				`Failed to load index.ts: ${e instanceof Error ? e.message : String(e)}`,
-			);
-		}
-
-		const files = readdirSync(policiesDir).filter(
-			(f) => f.endsWith(".ts") && f !== "index.ts",
-		);
-		for (const f of files) {
-			try {
-				await import(pathToFileURL(join(policiesDir, f)).href);
-			} catch (e) {
-				throw new Error(
-					`Failed to load policy file ${f}: ${e instanceof Error ? e.message : String(e)}`,
-				);
-			}
-		}
-	}
+	// ── Step 4: Generate RLS from the loaded policies ───────────
 
 	const models = Array.from(getRegistry().keys());
 	if (models.length > 0) {

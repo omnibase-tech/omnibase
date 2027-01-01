@@ -1,7 +1,12 @@
-export type AuthCtx = {
+export const PERMISSION = Symbol("omnibase.permission");
+
+export type PermissionCheck = { namespace: string; relation: string };
+
+export type AuthCtx<T = unknown> = {
 	userId: string;
 	tenantId: string;
-	role: string | null;
+	/** True when the user holds this permission in their active tenant. */
+	can: (namespace: string, relation: string) => T;
 };
 
 export type Operation = "insert" | "select" | "update" | "delete";
@@ -9,7 +14,7 @@ export type Operation = "insert" | "select" | "update" | "delete";
 export type Pred<T> = T | boolean;
 
 type AnonPred<T> = Pred<T>;
-type AuthPred<T> = Pred<T> | ((auth: AuthCtx) => Pred<T>);
+type AuthPred<T> = Pred<T> | ((auth: AuthCtx<T>) => Pred<T>);
 
 export type PolicyDef<T> = {
 	select?: RolePolicy<T, "using">;

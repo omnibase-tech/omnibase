@@ -26,7 +26,10 @@ definePolicy<Prisma.${table}WhereInput>("${table}", {
       using: (a) => ({ tenant_id: a.tenantId }),
     },
   },
-  delete: { anon: { using: false }, auth: { using: true } },
+  delete: {
+    anon: { using: false },
+    auth: { using: (a) => ({ tenant_id: a.tenantId }) },
+  },
 });
 `;
 
@@ -137,7 +140,9 @@ export function addPolicyCommands(program: Command): void {
 				});
 				logger.succeed("Prisma client generated");
 			} catch {
-				logger.fail("Prisma client generation failed");
+				throw new Error(
+					"Prisma client generation failed. If Prisma isn't installed, add it with your package manager, for example 'bun add -d prisma@6 @prisma/client@6'.",
+				);
 			}
 		});
 

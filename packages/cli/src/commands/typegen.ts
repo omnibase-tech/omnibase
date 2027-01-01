@@ -69,12 +69,12 @@ export function addTypegenCommands(program: Command): void {
 				};
 
 			logger.start(`Generating ${language} types...`);
-			logger.log(`   Schemas: ${options.schemas}`);
+			logger.log(`   Schemas: ${options.schema}`);
 
 			await service.typegen(
 				env,
 				language,
-				options.schemas,
+				options.schema,
 				defaultOutputs[language],
 			);
 		});

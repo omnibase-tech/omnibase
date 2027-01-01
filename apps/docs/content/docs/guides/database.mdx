@@ -192,10 +192,28 @@ How values are interpreted:
 | `false` | Deny the operation for that role |
 | `true` | Allow, guarded by a logged-in user for `auth` |
 | Static object | A Prisma-style filter, e.g. `{ is_public: true }` |
-| Function | Receives `{ userId, tenantId, role }`, returns a filter |
+| Function | Receives `{ userId, tenantId, can }`, returns a filter |
 | Relation filter | Traverse relations with `some`, `none`, `every`, `is`, `isNot` |
 
 `auth: { using: true }` compiles to `auth.user_id() IS NOT NULL`. `auth` filters are always combined with a logged-in-user guard.
+
+#### Check a permission
+
+`can(namespace, relation)` checks a [permission](/guides/rbac/permissions) in the user's active tenant. Spread it into a filter to require both:
+
+```ts
+delete: {
+  anon: { using: false },
+  auth: {
+    using: (a) => ({
+      tenant_id: a.tenantId,
+      ...a.can("Task", "can_delete_task"),
+    }),
+  },
+},
+```
+
+The check runs in the database, so it applies to every request, whichever app or key makes it. Permission changes take effect straight away. Policies are compiled once for everyone, so they can't read the user's role.
 
 Every operation must declare at least one of `anon` or `auth`; use `anon: { using: false }` to deny anonymous access explicitly.
 

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	type AppliedRevision,
 	ROLLBACK_ALL,
+	requestedRollbackSteps,
 	rollbackSteps,
 	rollbackVersions,
 } from "./migrate";
@@ -62,5 +63,32 @@ describe("rollbackSteps", () => {
 
 	test("unknown selection yields zero steps", () => {
 		expect(rollbackSteps(["100", "200"], "999")).toBe(0);
+	});
+});
+
+describe("requestedRollbackSteps", () => {
+	const versions = ["100", "200", "300"];
+
+	test("uses --steps, and --name as the version to go back to", () => {
+		expect(requestedRollbackSteps(versions, { steps: "2" })).toBe(2);
+		expect(requestedRollbackSteps(versions, { name: "100_init" })).toBe(2);
+	});
+
+	test("asks when neither is given", () => {
+		expect(requestedRollbackSteps(versions, {})).toBeNull();
+	});
+
+	test("rejects values that don't match an applied migration", () => {
+		for (const steps of ["0", "4", "x", "1.5"]) {
+			expect(() => requestedRollbackSteps(versions, { steps })).toThrow(
+				"from 1 to 3",
+			);
+		}
+		expect(() => requestedRollbackSteps(versions, { name: "999_x" })).toThrow(
+			"isn't applied",
+		);
+		expect(() => requestedRollbackSteps(versions, { name: "300_x" })).toThrow(
+			"already the latest",
+		);
 	});
 });
