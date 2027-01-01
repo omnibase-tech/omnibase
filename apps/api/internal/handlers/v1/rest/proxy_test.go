@@ -72,6 +72,16 @@ func TestMintToken_Claims(t *testing.T) {
 	})
 }
 
+func TestMintToken_HasNoIssueTimeSoADatabaseApiThatJustWokeAcceptsIt(t *testing.T) {
+	token, err := testHandler(t, "http://127.0.0.1:1").mintToken(&authn.Principal{Method: authn.AuthServiceKey})
+	require.NoError(t, err)
+
+	claims := parseClaims(t, token)
+
+	assert.Nil(t, claims.IssuedAt)
+	assert.Nil(t, claims.NotBefore)
+}
+
 func TestProxy_StripsClientCredentials(t *testing.T) {
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]string{
