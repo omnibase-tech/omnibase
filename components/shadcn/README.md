@@ -18,22 +18,23 @@ You do **not** run `shadcn add` for any primitive used by this package. The pack
 
 Bundled primitives:
 
-| Primitive     | Used by                                                   |
-| ------------- | --------------------------------------------------------- |
-| `alert`       | auth error form                                           |
-| `avatar`      | `UserViewer`                                              |
-| `button`      | all components                                            |
-| `card`        | all components                                            |
-| `checkbox`    | `PermissionsSelectorTree`, auth and settings forms        |
-| `collapsible` | `PermissionsSelectorTree` (groups/subgroups)              |
-| `command`     | `PermissionsSelector` (combobox)                          |
-| `dialog`      | `command`                                                 |
-| `input`       | forms, `RoleCreator`                                      |
-| `label`       | forms, `RoleCreator`                                      |
-| `popover`     | `PermissionsSelector`                                     |
-| `select`      | `TenantSwitcher`, `UserViewer`, `PermissionsSelectorTree` |
-| `separator`   | `RoleCreator`                                             |
-| `table`       | `UserViewer`                                              |
+| Primitive     | Used by                                                                   |
+| ------------- | ------------------------------------------------------------------------- |
+| `alert`       | auth error form                                                           |
+| `avatar`      | `UserViewer`                                                              |
+| `badge`       | `EmailSenders`, `EmailDomains`                                            |
+| `button`      | all components                                                            |
+| `card`        | all components                                                            |
+| `checkbox`    | `PermissionsSelectorTree`, `EmailSenders`, auth and settings forms        |
+| `collapsible` | `PermissionsSelectorTree` (groups/subgroups)                              |
+| `command`     | `PermissionsSelector` (combobox)                                          |
+| `dialog`      | `command`, `EmailSenders`, `EmailDomains`                                 |
+| `input`       | forms, `RoleCreator`, `EmailSenders`, `EmailDomains`                      |
+| `label`       | forms, `RoleCreator`, `EmailSenders`, `EmailDomains`                      |
+| `popover`     | `PermissionsSelector`                                                     |
+| `select`      | `TenantSwitcher`, `UserViewer`, `PermissionsSelectorTree`, `EmailSenders` |
+| `separator`   | `RoleCreator`                                                             |
+| `table`       | `UserViewer`, `EmailDomains`                                              |
 
 The Radix and utility runtime dependencies (`@radix-ui/react-*`, `cmdk`, `lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`) are declared by the package and installed automatically.
 
@@ -85,13 +86,34 @@ import { RoleCreator } from "@omnibase/shadcn";
 
 `RoleCreator` takes an optional `selector` prop to choose the permission picker: `"tree"` (default) or `"rows"`. `RoleCreatorTree` and `RoleCreatorRows` are wrappers that pin the mode.
 
+### Email senders and domains
+
+```tsx
+<EmailSenders
+	senders={senders}
+	domains={domains}
+	onCreate={createSender}
+	onUpdate={updateSender}
+	onDelete={deleteSender}
+/>
+<EmailDomains
+	domains={domains}
+	onCreate={createDomain}
+	onCheck={checkDomain}
+	onDelete={deleteDomain}
+/>
+```
+
+Each callback can return `{ error: "..." }` to show a message. Return errors from server actions instead of throwing them, because Next.js hides thrown messages in production. Leave a callback out to hide its button.
+
 ## Components
 
-| Export                                                                                           | Description                   |
-| ------------------------------------------------------------------------------------------------ | ----------------------------- |
-| `LoginForm`, `RegistrationForm`, `VerificationForm`, `RecoveryForm`, `SettingsForm`, `ErrorForm` | Auth and account forms        |
-| `TenantCreator`, `TenantSwitcher`                                                                | Tenant management             |
-| `UserInvite`, `UserViewer`                                                                       | People management             |
-| `RoleCreator`, `RoleCreatorTree`, `RoleCreatorRows`                                              | Role creation and editing     |
-| `PermissionsSelector`, `PermissionsSelectorTree`                                                 | Standalone permission pickers |
-| `PricingTable`                                                                                   | Stripe-backed pricing         |
+| Export                                                                                           | Description                                       |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `LoginForm`, `RegistrationForm`, `VerificationForm`, `RecoveryForm`, `SettingsForm`, `ErrorForm` | Auth and account forms                            |
+| `TenantCreator`, `TenantSwitcher`                                                                | Tenant management                                 |
+| `UserInvite`, `UserViewer`                                                                       | People management                                 |
+| `RoleCreator`, `RoleCreatorTree`, `RoleCreatorRows`                                              | Role creation and editing                         |
+| `PermissionsSelector`, `PermissionsSelectorTree`                                                 | Standalone permission pickers                     |
+| `PricingTable`                                                                                   | Stripe-backed pricing                             |
+| `EmailSenders`, `EmailDomains`, `EmailDNSRecords`                                                | Email senders, and domains with their DNS records |

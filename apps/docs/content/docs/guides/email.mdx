@@ -195,7 +195,36 @@ await omnibase.email.sendEmail({
 
 Without `sender`, Omnibase uses the tenant's default sender, then the project's default sender, then the project's default address. Invitation emails follow the same order.
 
+Sign-in, verification and recovery emails always come from the project's default address, because the auth service sends them.
+
 `from` sets a different address for one email. It must be on the sender's verified domain, or the API returns `400`.
+
+### Change a sender
+
+`updateEmailSender` replaces all of a sender's settings. Anything you leave out is cleared, so send the settings you want to keep too:
+
+```typescript
+await omnibase.email.updateEmailSender({
+  senderId: sender.id,
+  body: {
+    fromName: 'Acme Invoices',
+    domainId: sender.domainId ?? undefined,
+    fromEmail: sender.fromEmail ?? undefined,
+    isDefault: sender.isDefault,
+  },
+});
+```
+
+### See how a sender is doing
+
+```typescript
+const usage = await omnibase.email.getEmailSenderUsage({
+  senderId: sender.id,
+  days: 30,
+});
+```
+
+This returns how many emails were `sent`, `bounced` and marked as spam (`spamComplaints`). `days` can be 1 to 90, and is 30 if you leave it out.
 
 ### Use your own domain
 
@@ -294,10 +323,10 @@ EMAIL_MONTHLY_CAP=0
 
 ### Delivery history
 
-Every successful send is written to `email.history` with the tenant, recipient, subject, rendered HTML, plaintext body, template type, template data, and timestamp. Use it for auditing and support:
+Every successful send is written to `email.history` with the tenant, recipient, subject, rendered HTML, plaintext body, template type, template data, and timestamp. Emails sent with a sender also have its `sender_id` and the `provider_message_id` from SES. Use it for auditing and support:
 
 ```sql
-SELECT to_email, subject, template_type, created_at
+SELECT to_email, subject, template_type, sender_id, provider_message_id, created_at
 FROM email.history
 WHERE tenant_id = 'your-tenant-id'
 ORDER BY created_at DESC
