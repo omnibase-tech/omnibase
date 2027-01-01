@@ -83,7 +83,6 @@ func (h *Handler) mintToken(p *authn.Principal) (string, error) {
 	}
 
 	now := h.now()
-	claims.IssuedAt = jwt.NewNumericDate(now)
 	claims.ExpiresAt = jwt.NewNumericDate(now.Add(TokenTTL))
 
 	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(h.signingKey)
