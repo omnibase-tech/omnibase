@@ -213,7 +213,7 @@ How values are interpreted:
 
 #### Check a permission
 
-`can(permission)` checks that the user has a [permission](/guides/rbac/permissions) in their active tenant. Define it in the `Tenant` class with `@role` tags, so the right roles get it:
+`can(permission)` checks that the row belongs to the user's active tenant, and that they have this [permission](/guides/rbac/permissions) there. Define it in the `Tenant` class with `@role` tags, so the right roles get it:
 
 ```ts title="omnibase/permissions/tenants.ts"
 /**
@@ -225,19 +225,16 @@ How values are interpreted:
 can_delete_task: User[];
 ```
 
-Then spread `can` into the filter to require both:
+Then use it in the policy:
 
 ```ts
 delete: {
   anon: { using: false },
-  auth: {
-    using: (a) => ({
-      tenant_id: a.tenantId,
-      ...a.can("can_delete_task"),
-    }),
-  },
+  auth: { using: (a) => a.can("can_delete_task") },
 },
 ```
+
+To add more conditions, spread it into a filter: `{ done: true, ...a.can("can_delete_task") }`. If the table has no `tenant_id` column, only the permission is checked, so add your own tenant filter.
 
 The check runs in the database, so it applies to every request a user makes, whichever app they use. Permission changes take effect straight away. Policies are compiled once for everyone, so they can't read the user's role.
 

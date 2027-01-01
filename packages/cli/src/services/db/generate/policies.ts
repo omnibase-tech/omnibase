@@ -6,8 +6,9 @@ export type AuthCtx<T = unknown> = {
 	userId: string;
 	tenantId: string;
 	/**
-	 * True when the user holds this permission in their active tenant. Roles
-	 * grant permissions from the Tenant namespace, so that is the default.
+	 * True when the row belongs to the user's active tenant and they hold this
+	 * permission there. Roles grant permissions from the Tenant namespace, so
+	 * that is the default.
 	 */
 	can: {
 		(permission: string): T;

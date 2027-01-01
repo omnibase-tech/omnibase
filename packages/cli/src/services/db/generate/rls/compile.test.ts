@@ -402,26 +402,44 @@ describe("resolveAuth", () => {
 		});
 	});
 
-	test("can() checks a permission in the active tenant", () => {
+	describe("can()", () => {
+		const own = "projects.tenant_id::text = auth.active_tenant_id()";
 		const check =
 			"auth.has_relation('Tenant', auth.active_tenant_id(), 'can_delete_task')";
-		const compile = (policy: (a: AuthCtx<object>) => unknown) =>
-			objToSql(resolveAuth(policy), "tasks");
-		expect(compile((a) => a.can("can_delete_task"))).toBe(check);
-		expect(
-			compile((a) => ({
-				tenant_id: a.tenantId,
-				...a.can("can_delete_task"),
-			})),
-		).toBe(`tasks.tenant_id::text = auth.active_tenant_id()\n    AND ${check}`);
-		expect(
-			compile((a) => ({
-				OR: [{ owner_id: a.userId }, a.can("can_delete_task")],
-			})),
-		).toContain(`OR ${check}`);
-		expect(compile((a) => a.can("Audit", "read"))).toBe(
-			"auth.has_relation('Audit', auth.active_tenant_id(), 'read')",
-		);
+		const compile = (
+			policy: (a: AuthCtx<object>) => unknown,
+			table = "projects",
+		) => objToSql(resolveAuth(policy), table);
+
+		test("needs the permission and a row from the active tenant", () => {
+			expect(compile((a) => a.can("can_delete_task"))).toBe(
+				`${own}\n    AND ${check}`,
+			);
+			expect(compile((a) => a.can("Audit", "read"))).toBe(
+				`${own}\n    AND auth.has_relation('Audit', auth.active_tenant_id(), 'read')`,
+			);
+		});
+
+		test("doesn't repeat a tenant filter that is already there", () => {
+			expect(
+				compile((a) => ({
+					tenant_id: a.tenantId,
+					...a.can("can_delete_task"),
+				})),
+			).toBe(`${own}\n    AND ${check}`);
+		});
+
+		test("combines with other filters", () => {
+			expect(
+				compile((a) => ({
+					OR: [{ owner_id: a.userId }, a.can("can_delete_task")],
+				})),
+			).toContain(`OR ${own}\n    AND ${check}`);
+		});
+
+		test("checks only the permission on a table without tenant_id", () => {
+			expect(compile((a) => a.can("can_delete_task"), "tasks")).toBe(check);
+		});
 	});
 
 	test("reading the role is an error instead of a wrong policy", () => {

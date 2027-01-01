@@ -88,6 +88,13 @@ export function resolveChildFk(modelName: string, fieldName: string): string {
 	return inverse.relationFromFields[0];
 }
 
+export function lacksColumn(modelOrTable: string, column: string): boolean {
+	const model =
+		_schema?.get(modelOrTable.toLowerCase()) ??
+		[...(_schema?.values() ?? [])].find((m) => m.dbName === modelOrTable);
+	return model ? !model.fields.some((f) => f.name === column) : false;
+}
+
 export function resolveTableName(modelName: string): string {
 	return _schema?.get(modelName.toLowerCase())?.dbName ?? modelName;
 }

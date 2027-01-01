@@ -1,5 +1,6 @@
 import { type AuthCtx, PERMISSION, type PermissionCheck } from "../policies";
 import {
+	lacksColumn,
 	lookupField,
 	resolveChildFk,
 	resolveParentFk,
@@ -244,8 +245,14 @@ function fieldPred(
 	return complexPred(k, v as Record<string, unknown>, alias, model);
 }
 
-function permissionPred({ namespace, relation }: PermissionCheck): string {
-	return `auth.has_relation(${valToSql(namespace)}, auth.active_tenant_id(), ${valToSql(relation)})`;
+function permissionPreds(
+	{ namespace, relation }: PermissionCheck,
+	alias: string,
+	model: string,
+): string[] {
+	const check = `auth.has_relation(${valToSql(namespace)}, auth.active_tenant_id(), ${valToSql(relation)})`;
+	if (lacksColumn(model, "tenant_id")) return [check];
+	return [fieldPred("tenant_id", MOCK_TENANT_ID, alias, model), check];
 }
 
 function combine(
@@ -293,9 +300,9 @@ export function objToSql(
 		else parts.push(fieldPred(key, o[key], alias, model));
 	}
 
-	if (permission) parts.push(permissionPred(permission));
+	if (permission) parts.push(...permissionPreds(permission, alias, model));
 
-	const kept = parts.filter((s) => s !== "true");
+	const kept = [...new Set(parts)].filter((s) => s !== "true");
 	if (!kept.length) return "true";
 	return kept.length === 1 ? kept[0] : kept.join("\n    AND ");
 }
