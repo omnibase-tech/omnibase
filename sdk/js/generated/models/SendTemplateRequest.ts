@@ -26,6 +26,18 @@ export interface SendTemplateRequest {
 	 */
 	data?: object;
 	/**
+	 * Address to send from. Must be on the sender's verified domain.
+	 * @type {string}
+	 * @memberof SendTemplateRequest
+	 */
+	from?: string;
+	/**
+	 * Name of the sender to use. Defaults to the tenant's default sender.
+	 * @type {string}
+	 * @memberof SendTemplateRequest
+	 */
+	sender?: string;
+	/**
 	 *
 	 * @type {string}
 	 * @memberof SendTemplateRequest
@@ -64,6 +76,8 @@ export function SendTemplateRequestFromJSONTyped(
 	}
 	return {
 		data: json["data"] == null ? undefined : json["data"],
+		from: json["from"] == null ? undefined : json["from"],
+		sender: json["sender"] == null ? undefined : json["sender"],
 		templateType: json["template_type"],
 		to: json["to"],
 	};
@@ -83,6 +97,8 @@ export function SendTemplateRequestToJSONTyped(
 
 	return {
 		data: value["data"],
+		from: value["from"],
+		sender: value["sender"],
 		template_type: value["templateType"],
 		to: value["to"],
 	};

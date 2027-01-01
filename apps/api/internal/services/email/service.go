@@ -1,6 +1,7 @@
 package email
 
 import (
+	"context"
 	"errors"
 	"net/url"
 	"strconv"
@@ -8,12 +9,18 @@ import (
 
 	"api/internal/database/repository"
 	"api/internal/logger"
+	"api/internal/services/email_senders"
 )
 
 var InvalidSMTPURIError = errors.New("Invalid SMTP connection URI")
 
+type Senders interface {
+	Deliver(ctx context.Context, args email_senders.DeliverArgs) (*email_senders.Delivery, error)
+}
+
 type Service struct {
 	repo            repository.Querier
+	senders         Senders
 	capSource       CapSource
 	host            string
 	port            string
@@ -26,6 +33,7 @@ type Service struct {
 
 type Deps struct {
 	Repo          repository.Querier
+	Senders       Senders
 	CapSource     CapSource
 	ConnectionURI string
 	DefaultFrom   string
@@ -62,6 +70,7 @@ func New(deps Deps) (*Service, error) {
 
 	return &Service{
 		repo:            deps.Repo,
+		senders:         deps.Senders,
 		capSource:       deps.CapSource,
 		host:            host,
 		port:            port,
@@ -71,11 +80,4 @@ func New(deps Deps) (*Service, error) {
 		disableStartTLS: disableStartTLS,
 		extraHeaders:    deps.ExtraHeaders,
 	}, nil
-}
-
-func (s *Service) fromOrDefault(from string) string {
-	if from == "" {
-		return s.defaultFrom
-	}
-	return from
 }

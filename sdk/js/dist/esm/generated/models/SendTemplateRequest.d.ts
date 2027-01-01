@@ -22,6 +22,18 @@ export interface SendTemplateRequest {
      */
     data?: object;
     /**
+     * Address to send from. Must be on the sender's verified domain.
+     * @type {string}
+     * @memberof SendTemplateRequest
+     */
+    from?: string;
+    /**
+     * Name of the sender to use. Defaults to the tenant's default sender.
+     * @type {string}
+     * @memberof SendTemplateRequest
+     */
+    sender?: string;
+    /**
      *
      * @type {string}
      * @memberof SendTemplateRequest

@@ -39,7 +39,9 @@ function SendHTMLRequestFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         body: json["body"],
+        from: json["from"] == null ? undefined : json["from"],
         plain: json["plain"] == null ? undefined : json["plain"],
+        sender: json["sender"] == null ? undefined : json["sender"],
         subject: json["subject"],
         to: json["to"],
     };
@@ -53,7 +55,9 @@ function SendHTMLRequestToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         body: value["body"],
+        from: value["from"],
         plain: value["plain"],
+        sender: value["sender"],
         subject: value["subject"],
         to: value["to"],
     };

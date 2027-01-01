@@ -26,11 +26,23 @@ export interface SendHTMLRequest {
 	 */
 	body: string;
 	/**
+	 * Address to send from. Must be on the sender's verified domain.
+	 * @type {string}
+	 * @memberof SendHTMLRequest
+	 */
+	from?: string;
+	/**
 	 *
 	 * @type {string}
 	 * @memberof SendHTMLRequest
 	 */
 	plain?: string;
+	/**
+	 * Name of the sender to use. Defaults to the tenant's default sender.
+	 * @type {string}
+	 * @memberof SendHTMLRequest
+	 */
+	sender?: string;
 	/**
 	 *
 	 * @type {string}
@@ -70,7 +82,9 @@ export function SendHTMLRequestFromJSONTyped(
 	}
 	return {
 		body: json["body"],
+		from: json["from"] == null ? undefined : json["from"],
 		plain: json["plain"] == null ? undefined : json["plain"],
+		sender: json["sender"] == null ? undefined : json["sender"],
 		subject: json["subject"],
 		to: json["to"],
 	};
@@ -90,7 +104,9 @@ export function SendHTMLRequestToJSONTyped(
 
 	return {
 		body: value["body"],
+		from: value["from"],
 		plain: value["plain"],
+		sender: value["sender"],
 		subject: value["subject"],
 		to: value["to"],
 	};

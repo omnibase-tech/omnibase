@@ -99,16 +99,26 @@ Class | Method | HTTP request | Description
 *DatabaseAPI* | [**GetPlatformMigrations**](docs/DatabaseAPI.md#getplatformmigrations) | **Get** /api/v1/database/migrations/platform | Download the embedded platform migrations
 *DatabaseAPI* | [**RollbackDatabaseMigrations**](docs/DatabaseAPI.md#rollbackdatabasemigrations) | **Post** /api/v1/database/migrations/down | Roll back database migrations
 *DatabaseAPI* | [**UploadDatabaseMigrations**](docs/DatabaseAPI.md#uploaddatabasemigrations) | **Post** /api/v1/database/migrations | Apply database migrations
+*EmailAPI* | [**CheckEmailDomain**](docs/EmailAPI.md#checkemaildomain) | **Post** /api/v1/email/domains/{domain_id}/check | Check an email domain&#39;s DNS records now
+*EmailAPI* | [**CreateEmailDomain**](docs/EmailAPI.md#createemaildomain) | **Post** /api/v1/email/domains | Add an email domain
+*EmailAPI* | [**CreateEmailSender**](docs/EmailAPI.md#createemailsender) | **Post** /api/v1/email/senders | Create an email sender
 *EmailAPI* | [**CreateOrUpdateEmailTemplate**](docs/EmailAPI.md#createorupdateemailtemplate) | **Post** /api/v1/email/templates | Create or update email template
 *EmailAPI* | [**CreateOrUpdateSystemEmailTemplate**](docs/EmailAPI.md#createorupdatesystememailtemplate) | **Post** /api/v1/email/system-templates | Create or update a system email template
+*EmailAPI* | [**DeleteEmailDomain**](docs/EmailAPI.md#deleteemaildomain) | **Delete** /api/v1/email/domains/{domain_id} | Delete an email domain
+*EmailAPI* | [**DeleteEmailSender**](docs/EmailAPI.md#deleteemailsender) | **Delete** /api/v1/email/senders/{sender_id} | Delete an email sender
 *EmailAPI* | [**DeleteEmailTemplate**](docs/EmailAPI.md#deleteemailtemplate) | **Delete** /api/v1/email/templates/{type} | Delete email template
 *EmailAPI* | [**DeleteSystemEmailTemplate**](docs/EmailAPI.md#deletesystememailtemplate) | **Delete** /api/v1/email/system-templates/{name} | Delete a system email template
+*EmailAPI* | [**GetEmailDomain**](docs/EmailAPI.md#getemaildomain) | **Get** /api/v1/email/domains/{domain_id} | Get an email domain
+*EmailAPI* | [**GetEmailSenderUsage**](docs/EmailAPI.md#getemailsenderusage) | **Get** /api/v1/email/senders/{sender_id}/usage | Get sent, bounced and complaint counts for a sender
 *EmailAPI* | [**GetEmailTemplates**](docs/EmailAPI.md#getemailtemplates) | **Get** /api/v1/email/templates | Get all email templates
 *EmailAPI* | [**GetSystemEmailTemplates**](docs/EmailAPI.md#getsystememailtemplates) | **Get** /api/v1/email/system-templates | Get all system email templates
+*EmailAPI* | [**ListEmailDomains**](docs/EmailAPI.md#listemaildomains) | **Get** /api/v1/email/domains | List email domains
+*EmailAPI* | [**ListEmailSenders**](docs/EmailAPI.md#listemailsenders) | **Get** /api/v1/email/senders | List email senders
 *EmailAPI* | [**SendEmail**](docs/EmailAPI.md#sendemail) | **Post** /api/v1/email/send | Send an email using an app template
 *EmailAPI* | [**SendEmailHTML**](docs/EmailAPI.md#sendemailhtml) | **Post** /api/v1/email/send/html | Send a raw HTML email
 *EmailAPI* | [**ServeEmailTemplate**](docs/EmailAPI.md#serveemailtemplate) | **Get** /api/v1/email/templates/{template_name}/{type} | Serve an email template file
 *EmailAPI* | [**ServeSystemEmailTemplate**](docs/EmailAPI.md#servesystememailtemplate) | **Get** /api/v1/email/system-templates/{name}/{type} | Serve a system email template file
+*EmailAPI* | [**UpdateEmailSender**](docs/EmailAPI.md#updateemailsender) | **Put** /api/v1/email/senders/{sender_id} | Update an email sender
 *InvitesAPI* | [**AcceptInvite**](docs/InvitesAPI.md#acceptinvite) | **Put** /api/v1/tenants/invites/accept | Accept a tenant invite
 *InvitesAPI* | [**CreateInvite**](docs/InvitesAPI.md#createinvite) | **Post** /api/v1/tenants/invites | Create a tenant invite
 *MembersAPI* | [**ListTenantUsers**](docs/MembersAPI.md#listtenantusers) | **Get** /api/v1/tenants/users | List users in the tenant
@@ -185,6 +195,8 @@ Class | Method | HTTP request | Description
  - [CouponChanges](docs/CouponChanges.md)
  - [CouponWithStripeID](docs/CouponWithStripeID.md)
  - [CreateAuthFlowRequest](docs/CreateAuthFlowRequest.md)
+ - [CreateEmailDomainRequest](docs/CreateEmailDomainRequest.md)
+ - [CreateEmailSenderRequest](docs/CreateEmailSenderRequest.md)
  - [CreateRelationshipRequest](docs/CreateRelationshipRequest.md)
  - [CreateRelationshipResponse](docs/CreateRelationshipResponse.md)
  - [CreateRequest](docs/CreateRequest.md)
@@ -194,6 +206,8 @@ Class | Method | HTTP request | Description
  - [CreateTenantRequest](docs/CreateTenantRequest.md)
  - [CreateTenantResponse](docs/CreateTenantResponse.md)
  - [CreateUserRequest](docs/CreateUserRequest.md)
+ - [DeleteEmailDomainResponse](docs/DeleteEmailDomainResponse.md)
+ - [DeleteEmailSenderResponse](docs/DeleteEmailSenderResponse.md)
  - [DeleteObjectRequest](docs/DeleteObjectRequest.md)
  - [DeleteObjectResponse](docs/DeleteObjectResponse.md)
  - [DeleteRelationshipRequest](docs/DeleteRelationshipRequest.md)
@@ -205,6 +219,10 @@ Class | Method | HTTP request | Description
  - [DeployNamespacesResponse](docs/DeployNamespacesResponse.md)
  - [DownloadRequest](docs/DownloadRequest.md)
  - [DownloadResponse](docs/DownloadResponse.md)
+ - [EmailDNSRecord](docs/EmailDNSRecord.md)
+ - [EmailDomain](docs/EmailDomain.md)
+ - [EmailSender](docs/EmailSender.md)
+ - [EmailSenderUsage](docs/EmailSenderUsage.md)
  - [EmailSystemTemplate](docs/EmailSystemTemplate.md)
  - [EmailTemplate](docs/EmailTemplate.md)
  - [ErrorDetail](docs/ErrorDetail.md)
@@ -220,6 +238,8 @@ Class | Method | HTTP request | Description
  - [Identity](docs/Identity.md)
  - [IdentityCredentials](docs/IdentityCredentials.md)
  - [IdentityName](docs/IdentityName.md)
+ - [ListEmailDomainsResponse](docs/ListEmailDomainsResponse.md)
+ - [ListEmailSendersResponse](docs/ListEmailSendersResponse.md)
  - [ListRolesByTenantRow](docs/ListRolesByTenantRow.md)
  - [ListStripeWebhooksRow](docs/ListStripeWebhooksRow.md)
  - [ListSystemTemplatesResponse](docs/ListSystemTemplatesResponse.md)
@@ -286,6 +306,7 @@ Class | Method | HTTP request | Description
  - [Tier](docs/Tier.md)
  - [UiNodeMeta](docs/UiNodeMeta.md)
  - [UiText](docs/UiText.md)
+ - [UpdateEmailSenderRequest](docs/UpdateEmailSenderRequest.md)
  - [UpdateRolePermissionsRow](docs/UpdateRolePermissionsRow.md)
  - [UpdateRoleRequest](docs/UpdateRoleRequest.md)
  - [UpdateUserRoleRequest](docs/UpdateUserRoleRequest.md)

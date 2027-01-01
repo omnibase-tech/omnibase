@@ -2,7 +2,6 @@ package email
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -17,6 +16,8 @@ type SendHTMLRequest struct {
 	Subject string `json:"subject" required:"true" example:"Welcome"`
 	Body    string `json:"body" required:"true" example:"<h1>Hello</h1>"`
 	Plain   string `json:"plain,omitempty" example:"Hello"`
+	Sender  string `json:"sender,omitempty" example:"billing" doc:"Name of the sender to use. Defaults to the tenant's default sender."`
+	From    string `json:"from,omitempty" example:"invoices@mail.example.com" doc:"Address to send from. Must be on the sender's verified domain."`
 }
 
 type SendHTMLInput struct {
@@ -34,11 +35,13 @@ func (h *Handler) SendHTML(ctx context.Context, in *SendHTMLInput) (*SendOutput,
 		Subject:  in.Body.Subject,
 		HTML:     in.Body.Body,
 		Plain:    in.Body.Plain,
+		Sender:   in.Body.Sender,
+		From:     in.Body.From,
 		TenantID: in.TenantID,
 	}); err != nil {
 		logger.Logger.Error("Failed to send email", "error", err, "to", in.Body.To)
-		if errors.Is(err, email.ErrMonthlyLimitExceeded) {
-			return nil, huma.Error429TooManyRequests("Email monthly limit reached")
+		if failure := sendFailure(err); failure != nil {
+			return nil, failure
 		}
 		return nil, huma.Error500InternalServerError(fmt.Errorf("%w: %w", SendError, err).Error())
 	}

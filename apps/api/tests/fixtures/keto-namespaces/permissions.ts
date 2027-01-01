@@ -100,6 +100,18 @@ class Tenant implements Namespace {
 		can_manage_email_templates: User[];
 
 		/**
+		 * @group Email
+		 * @displayName Manage Email Senders
+		 */
+		can_manage_email_senders: User[];
+
+		/**
+		 * @group Email
+		 * @displayName Manage Email Domains
+		 */
+		can_manage_email_domains: User[];
+
+		/**
 		 * @group Billing
 		 * @displayName Manage Billing
 		 * @role owner
@@ -143,6 +155,12 @@ class Tenant implements Namespace {
 
 		manage_email_templates: (ctx: Context): boolean =>
 			this.related.can_manage_email_templates.includes(ctx.subject),
+
+		manage_email_senders: (ctx: Context): boolean =>
+			this.related.can_manage_email_senders.includes(ctx.subject),
+
+		manage_email_domains: (ctx: Context): boolean =>
+			this.related.can_manage_email_domains.includes(ctx.subject),
 
 		manage_billing: (ctx: Context): boolean =>
 			this.related.can_manage_billing.includes(ctx.subject),

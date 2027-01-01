@@ -64,9 +64,7 @@ func (s *Service) sendPlain(addr, from, to, msg string) error {
 
 func buildMessage(from, to, subject, htmlBody string, extraHeaders ...string) string {
 	var msg strings.Builder
-	fmt.Fprintf(&msg, "From: %s\r\n", from)
-	fmt.Fprintf(&msg, "To: %s\r\n", to)
-	fmt.Fprintf(&msg, "Subject: %s\r\n", subject)
+	writeAddressHeaders(&msg, from, to, subject)
 	for _, h := range extraHeaders {
 		msg.WriteString(h)
 		msg.WriteString("\r\n")

@@ -7,6 +7,8 @@ package repository
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 const countRecentEmailSends = `-- name: CountRecentEmailSends :one
@@ -36,7 +38,9 @@ INSERT INTO email.history (
     html_body,
     plaintext_body,
     template_type,
-    template_data
+    template_data,
+    sender_id,
+    provider_message_id
 )
 VALUES (
     $1,
@@ -45,19 +49,23 @@ VALUES (
     $4,
     $5,
     $6,
-    $7
+    $7,
+    $8,
+    $9
 )
-RETURNING id, tenant_id, to_email, subject, html_body, plaintext_body, template_type, template_data, provider_message_id, created_at
+RETURNING id, tenant_id, to_email, subject, html_body, plaintext_body, template_type, template_data, provider_message_id, created_at, sender_id
 `
 
 type RecordEmailSendParams struct {
-	TenantID      *string `json:"tenant_id"`
-	ToEmail       string  `json:"to_email"`
-	Subject       string  `json:"subject"`
-	HtmlBody      string  `json:"html_body"`
-	PlaintextBody string  `json:"plaintext_body"`
-	TemplateType  *string `json:"template_type"`
-	TemplateData  []byte  `json:"template_data"`
+	TenantID          *string    `json:"tenant_id"`
+	ToEmail           string     `json:"to_email"`
+	Subject           string     `json:"subject"`
+	HtmlBody          string     `json:"html_body"`
+	PlaintextBody     string     `json:"plaintext_body"`
+	TemplateType      *string    `json:"template_type"`
+	TemplateData      []byte     `json:"template_data"`
+	SenderID          *uuid.UUID `json:"sender_id"`
+	ProviderMessageID *string    `json:"provider_message_id"`
 }
 
 func (q *Queries) RecordEmailSend(ctx context.Context, arg RecordEmailSendParams) (EmailHistory, error) {
@@ -69,6 +77,8 @@ func (q *Queries) RecordEmailSend(ctx context.Context, arg RecordEmailSendParams
 		arg.PlaintextBody,
 		arg.TemplateType,
 		arg.TemplateData,
+		arg.SenderID,
+		arg.ProviderMessageID,
 	)
 	var i EmailHistory
 	err := row.Scan(
@@ -82,6 +92,7 @@ func (q *Queries) RecordEmailSend(ctx context.Context, arg RecordEmailSendParams
 		&i.TemplateData,
 		&i.ProviderMessageID,
 		&i.CreatedAt,
+		&i.SenderID,
 	)
 	return i, err
 }

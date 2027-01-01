@@ -5,7 +5,9 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Body** | **string** |  | 
+**From** | Pointer to **string** | Address to send from. Must be on the sender&#39;s verified domain. | [optional] 
 **Plain** | Pointer to **string** |  | [optional] 
+**Sender** | Pointer to **string** | Name of the sender to use. Defaults to the tenant&#39;s default sender. | [optional] 
 **Subject** | **string** |  | 
 **To** | **string** |  | 
 
@@ -48,6 +50,31 @@ and a boolean to check if the value has been set.
 SetBody sets Body field to given value.
 
 
+### GetFrom
+
+`func (o *SendHTMLRequest) GetFrom() string`
+
+GetFrom returns the From field if non-nil, zero value otherwise.
+
+### GetFromOk
+
+`func (o *SendHTMLRequest) GetFromOk() (*string, bool)`
+
+GetFromOk returns a tuple with the From field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFrom
+
+`func (o *SendHTMLRequest) SetFrom(v string)`
+
+SetFrom sets From field to given value.
+
+### HasFrom
+
+`func (o *SendHTMLRequest) HasFrom() bool`
+
+HasFrom returns a boolean if a field has been set.
+
 ### GetPlain
 
 `func (o *SendHTMLRequest) GetPlain() string`
@@ -72,6 +99,31 @@ SetPlain sets Plain field to given value.
 `func (o *SendHTMLRequest) HasPlain() bool`
 
 HasPlain returns a boolean if a field has been set.
+
+### GetSender
+
+`func (o *SendHTMLRequest) GetSender() string`
+
+GetSender returns the Sender field if non-nil, zero value otherwise.
+
+### GetSenderOk
+
+`func (o *SendHTMLRequest) GetSenderOk() (*string, bool)`
+
+GetSenderOk returns a tuple with the Sender field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSender
+
+`func (o *SendHTMLRequest) SetSender(v string)`
+
+SetSender sets Sender field to given value.
+
+### HasSender
+
+`func (o *SendHTMLRequest) HasSender() bool`
+
+HasSender returns a boolean if a field has been set.
 
 ### GetSubject
 

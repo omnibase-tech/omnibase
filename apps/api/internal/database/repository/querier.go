@@ -12,9 +12,15 @@ import (
 
 type Querier interface {
 	AddUserToRole(ctx context.Context, arg AddUserToRoleParams) error
+	ClearDefaultEmailSender(ctx context.Context, tenantID *string) error
+	CountEmailDomains(ctx context.Context, tenantID *string) (int64, error)
+	CountEmailSenders(ctx context.Context, tenantID *string) (int64, error)
+	CountOtherEmailDomainClaims(ctx context.Context, arg CountOtherEmailDomainClaimsParams) (int64, error)
 	CountOwnersByTenant(ctx context.Context, tenantID string) (int64, error)
 	CountRecentEmailSends(ctx context.Context, arg CountRecentEmailSendsParams) (int64, error)
 	CountStripeConfigs(ctx context.Context) (int64, error)
+	CreateEmailDomain(ctx context.Context, arg CreateEmailDomainParams) (EmailDomain, error)
+	CreateEmailSender(ctx context.Context, arg CreateEmailSenderParams) (EmailSender, error)
 	CreateRole(ctx context.Context, arg CreateRoleParams) (CreateRoleRow, error)
 	CreateStorageObject(ctx context.Context, arg CreateStorageObjectParams) (CreateStorageObjectRow, error)
 	CreateStripeConfig(ctx context.Context, arg CreateStripeConfigParams) (StripeStripeConfig, error)
@@ -23,6 +29,8 @@ type Querier interface {
 	CreateTenantInvite(ctx context.Context, arg CreateTenantInviteParams) (AuthTenantInvite, error)
 	CreateTenantSettings(ctx context.Context, arg CreateTenantSettingsParams) error
 	CreateTenantUser(ctx context.Context, arg CreateTenantUserParams) (AuthTenantUser, error)
+	DeleteEmailDomain(ctx context.Context, id uuid.UUID) error
+	DeleteEmailSender(ctx context.Context, id uuid.UUID) error
 	DeleteEmailTemplateByType(ctx context.Context, arg DeleteEmailTemplateByTypeParams) (int64, error)
 	DeleteRoleByIDAndTenant(ctx context.Context, arg DeleteRoleByIDAndTenantParams) error
 	DeleteStaleStripeWebhooks(ctx context.Context, keepStripeIds []string) (int64, error)
@@ -32,8 +40,13 @@ type Querier interface {
 	DeleteTenant(ctx context.Context, id string) error
 	DeleteTenantInvite(ctx context.Context, id string) error
 	DeleteTenantUser(ctx context.Context, arg DeleteTenantUserParams) error
+	FindDefaultEmailSender(ctx context.Context, tenantID *string) (FindDefaultEmailSenderRow, error)
+	FindEmailSenderByName(ctx context.Context, arg FindEmailSenderByNameParams) (FindEmailSenderByNameRow, error)
 	GetActiveInviteByToken(ctx context.Context, token string) (AuthTenantInvite, error)
 	GetActiveTenantForUser(ctx context.Context, userID string) (GetActiveTenantForUserRow, error)
+	GetEmailDomain(ctx context.Context, arg GetEmailDomainParams) (EmailDomain, error)
+	GetEmailDomainByID(ctx context.Context, id uuid.UUID) (EmailDomain, error)
+	GetEmailSender(ctx context.Context, arg GetEmailSenderParams) (GetEmailSenderRow, error)
 	GetEmailTemplateForTenant(ctx context.Context, arg GetEmailTemplateForTenantParams) (GetEmailTemplateForTenantRow, error)
 	GetLatestStripeConfig(ctx context.Context) (StripeStripeConfig, error)
 	GetPublicStorageObjectByPath(ctx context.Context, arg GetPublicStorageObjectByPathParams) (GetPublicStorageObjectByPathRow, error)
@@ -46,6 +59,9 @@ type Querier interface {
 	GetTenantByID(ctx context.Context, id string) (AuthTenant, error)
 	GetTenantByStripeCustomerID(ctx context.Context, stripeCustomerID *string) (AuthTenant, error)
 	GetTenantUser(ctx context.Context, arg GetTenantUserParams) (AuthTenantUser, error)
+	ListEmailDomains(ctx context.Context, tenantID *string) ([]EmailDomain, error)
+	ListEmailSenders(ctx context.Context, tenantID *string) ([]ListEmailSendersRow, error)
+	ListEmailSendersByDomain(ctx context.Context, domainID *uuid.UUID) ([]EmailSender, error)
 	ListEmailTemplatesForTenant(ctx context.Context, tenantID *string) ([]ListEmailTemplatesForTenantRow, error)
 	ListNamespaceDefinitions(ctx context.Context) ([]ListNamespaceDefinitionsRow, error)
 	ListRoleTemplates(ctx context.Context) ([]PermissionsRoleTemplate, error)
@@ -64,8 +80,13 @@ type Querier interface {
 	ReleaseEmailSend(ctx context.Context) error
 	RemoveUserFromRole(ctx context.Context, arg RemoveUserFromRoleParams) error
 	ReserveEmailSend(ctx context.Context, monthlyCap int64) (int64, error)
+	SaveEmailDomainStatus(ctx context.Context, arg SaveEmailDomainStatusParams) (EmailDomain, error)
 	SetActiveUserTenant(ctx context.Context, arg SetActiveUserTenantParams) error
+	SetEmailDomainMissing(ctx context.Context, arg SetEmailDomainMissingParams) error
+	SetEmailSenderSESTenant(ctx context.Context, arg SetEmailSenderSESTenantParams) error
 	SetPolicyRules(ctx context.Context, arg SetPolicyRulesParams) error
+	TakeEmailDomainOwnership(ctx context.Context, id uuid.UUID) (int64, error)
+	UpdateEmailSender(ctx context.Context, arg UpdateEmailSenderParams) (EmailSender, error)
 	UpdateRolePermissions(ctx context.Context, arg UpdateRolePermissionsParams) (UpdateRolePermissionsRow, error)
 	UpdateStripeWebhook(ctx context.Context, arg UpdateStripeWebhookParams) error
 	UpdateTenantUserRole(ctx context.Context, arg UpdateTenantUserRoleParams) error

@@ -12,6 +12,7 @@ import (
 	"api/internal/database/repository"
 	"api/internal/logger"
 	"api/internal/services/email"
+	"api/internal/services/email_senders"
 )
 
 var templateNamePattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,100}$`)
@@ -23,6 +24,7 @@ func validTemplateName(name string) bool {
 type Handler struct {
 	repo       repository.Querier
 	email      *email.Service
+	senders    *email_senders.Service
 	sendLimit  int
 	sendWindow time.Duration
 }
@@ -30,6 +32,7 @@ type Handler struct {
 type Deps struct {
 	Repo       repository.Querier
 	Email      *email.Service
+	Senders    *email_senders.Service
 	SendLimit  int
 	SendWindow time.Duration
 }
@@ -42,6 +45,7 @@ func New(deps Deps) *Handler {
 	return &Handler{
 		repo:       deps.Repo,
 		email:      deps.Email,
+		senders:    deps.Senders,
 		sendLimit:  deps.SendLimit,
 		sendWindow: window,
 	}

@@ -52,16 +52,26 @@ function createDatabase(configuration) {
 function createEmail(configuration) {
     const emailApi = new generated_1.EmailApi(configuration);
     return {
+        checkEmailDomain: (params, opts) => emailApi.checkEmailDomain(params, opts),
+        createEmailDomain: (body, opts) => emailApi.createEmailDomain({ createEmailDomainRequest: body }, opts),
+        createEmailSender: (body, opts) => emailApi.createEmailSender({ createEmailSenderRequest: body }, opts),
         createOrUpdateEmailTemplate: (body, opts) => emailApi.createOrUpdateEmailTemplate({ upsertTemplateRequest: body }, opts),
         createOrUpdateSystemEmailTemplate: (body, opts) => emailApi.createOrUpdateSystemEmailTemplate({ upsertSystemTemplateRequest: body }, opts),
+        deleteEmailDomain: (params, opts) => emailApi.deleteEmailDomain(params, opts),
+        deleteEmailSender: (params, opts) => emailApi.deleteEmailSender(params, opts),
         deleteEmailTemplate: (params, opts) => emailApi.deleteEmailTemplate(params, opts),
         deleteSystemEmailTemplate: (params, opts) => emailApi.deleteSystemEmailTemplate(params, opts),
+        getEmailDomain: (params, opts) => emailApi.getEmailDomain(params, opts),
+        getEmailSenderUsage: (params, opts) => emailApi.getEmailSenderUsage(params, opts),
         getEmailTemplates: (opts) => emailApi.getEmailTemplates(opts),
         getSystemEmailTemplates: (opts) => emailApi.getSystemEmailTemplates(opts),
+        listEmailDomains: (opts) => emailApi.listEmailDomains(opts),
+        listEmailSenders: (opts) => emailApi.listEmailSenders(opts),
         sendEmail: (body, opts) => emailApi.sendEmail({ sendTemplateRequest: body }, opts),
         sendEmailHTML: (body, opts) => emailApi.sendEmailHTML({ sendHTMLRequest: body }, opts),
         serveEmailTemplate: (params, opts) => emailApi.serveEmailTemplate(params, opts),
         serveSystemEmailTemplate: (params, opts) => emailApi.serveSystemEmailTemplate(params, opts),
+        updateEmailSender: (params, opts) => emailApi.updateEmailSender({ senderId: params.senderId, updateEmailSenderRequest: params.body }, opts),
     };
 }
 function createPermissions(configuration) {

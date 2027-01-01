@@ -37,6 +37,8 @@ function SendTemplateRequestFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         data: json["data"] == null ? undefined : json["data"],
+        from: json["from"] == null ? undefined : json["from"],
+        sender: json["sender"] == null ? undefined : json["sender"],
         templateType: json["template_type"],
         to: json["to"],
     };
@@ -50,6 +52,8 @@ function SendTemplateRequestToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         data: value["data"],
+        from: value["from"],
+        sender: value["sender"],
         template_type: value["templateType"],
         to: value["to"],
     };

@@ -21,9 +21,13 @@ var _ MappedNullable = &SendTemplateRequest{}
 
 // SendTemplateRequest struct for SendTemplateRequest
 type SendTemplateRequest struct {
-	Data                 map[string]interface{} `json:"data,omitempty"`
-	TemplateType         string                 `json:"template_type"`
-	To                   string                 `json:"to"`
+	Data map[string]interface{} `json:"data,omitempty"`
+	// Address to send from. Must be on the sender's verified domain.
+	From *string `json:"from,omitempty"`
+	// Name of the sender to use. Defaults to the tenant's default sender.
+	Sender               *string `json:"sender,omitempty"`
+	TemplateType         string  `json:"template_type"`
+	To                   string  `json:"to"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -78,6 +82,70 @@ func (o *SendTemplateRequest) HasData() bool {
 // SetData gets a reference to the given map[string]interface{} and assigns it to the Data field.
 func (o *SendTemplateRequest) SetData(v map[string]interface{}) {
 	o.Data = v
+}
+
+// GetFrom returns the From field value if set, zero value otherwise.
+func (o *SendTemplateRequest) GetFrom() string {
+	if o == nil || IsNil(o.From) {
+		var ret string
+		return ret
+	}
+	return *o.From
+}
+
+// GetFromOk returns a tuple with the From field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendTemplateRequest) GetFromOk() (*string, bool) {
+	if o == nil || IsNil(o.From) {
+		return nil, false
+	}
+	return o.From, true
+}
+
+// HasFrom returns a boolean if a field has been set.
+func (o *SendTemplateRequest) HasFrom() bool {
+	if o != nil && !IsNil(o.From) {
+		return true
+	}
+
+	return false
+}
+
+// SetFrom gets a reference to the given string and assigns it to the From field.
+func (o *SendTemplateRequest) SetFrom(v string) {
+	o.From = &v
+}
+
+// GetSender returns the Sender field value if set, zero value otherwise.
+func (o *SendTemplateRequest) GetSender() string {
+	if o == nil || IsNil(o.Sender) {
+		var ret string
+		return ret
+	}
+	return *o.Sender
+}
+
+// GetSenderOk returns a tuple with the Sender field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendTemplateRequest) GetSenderOk() (*string, bool) {
+	if o == nil || IsNil(o.Sender) {
+		return nil, false
+	}
+	return o.Sender, true
+}
+
+// HasSender returns a boolean if a field has been set.
+func (o *SendTemplateRequest) HasSender() bool {
+	if o != nil && !IsNil(o.Sender) {
+		return true
+	}
+
+	return false
+}
+
+// SetSender gets a reference to the given string and assigns it to the Sender field.
+func (o *SendTemplateRequest) SetSender(v string) {
+	o.Sender = &v
 }
 
 // GetTemplateType returns the TemplateType field value
@@ -141,6 +209,12 @@ func (o SendTemplateRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+	if !IsNil(o.From) {
+		toSerialize["from"] = o.From
+	}
+	if !IsNil(o.Sender) {
+		toSerialize["sender"] = o.Sender
+	}
 	toSerialize["template_type"] = o.TemplateType
 	toSerialize["to"] = o.To
 
@@ -188,6 +262,8 @@ func (o *SendTemplateRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "sender")
 		delete(additionalProperties, "template_type")
 		delete(additionalProperties, "to")
 		o.AdditionalProperties = additionalProperties

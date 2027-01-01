@@ -21,8 +21,10 @@ func SetUpEmailRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 	cfg := d.Cfg
 	repo := repository.New(d.Pool)
 
+	senders := newEmailSenders(cfg, repo)
 	emailService, err := emailsvc.New(emailsvc.Deps{
 		Repo:          repo,
+		Senders:       senders,
 		CapSource:     managed_limits.CapSource(cfg),
 		ConnectionURI: cfg.SMTPConfig.ConnectionURI,
 		DefaultFrom:   cfg.SMTPConfig.FromEmail,
@@ -35,6 +37,7 @@ func SetUpEmailRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 	handler := email.New(email.Deps{
 		Repo:       repo,
 		Email:      emailService,
+		Senders:    senders,
 		SendLimit:  cfg.SMTPConfig.SendLimit,
 		SendWindow: cfg.SMTPConfig.SendWindow,
 	})
@@ -72,7 +75,7 @@ func SetUpEmailRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 
 	register(api, d.Auth, huma.Operation{
 		OperationID: "sendEmail",
-		Errors:      []int{400, 401, 404, 429},
+		Errors:      []int{400, 401, 403, 404, 429},
 		Method:      http.MethodPost,
 		Path:        "/api/v1/email/send",
 		Summary:     "Send an email using an app template",
@@ -81,7 +84,7 @@ func SetUpEmailRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 
 	register(api, d.Auth, huma.Operation{
 		OperationID: "sendEmailHTML",
-		Errors:      []int{400, 401, 429},
+		Errors:      []int{400, 401, 403, 404, 429},
 		Method:      http.MethodPost,
 		Path:        "/api/v1/email/send/html",
 		Summary:     "Send a raw HTML email",
@@ -132,6 +135,8 @@ func SetUpEmailRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 		Summary:     "Serve a system email template file",
 		Tags:        []string{"Email"},
 	}, authn.AuthServiceKey, nil, handler.ServeSystemTemplate)
+
+	setUpEmailSenderRoutes(api, d, handler, tenantPermission)
 
 	logger.Logger.Info("Email routes registration completed")
 }

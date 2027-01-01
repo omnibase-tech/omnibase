@@ -5,6 +5,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Data** | Pointer to **map[string]interface{}** |  | [optional] 
+**From** | Pointer to **string** | Address to send from. Must be on the sender&#39;s verified domain. | [optional] 
+**Sender** | Pointer to **string** | Name of the sender to use. Defaults to the tenant&#39;s default sender. | [optional] 
 **TemplateType** | **string** |  | 
 **To** | **string** |  | 
 
@@ -51,6 +53,56 @@ SetData sets Data field to given value.
 `func (o *SendTemplateRequest) HasData() bool`
 
 HasData returns a boolean if a field has been set.
+
+### GetFrom
+
+`func (o *SendTemplateRequest) GetFrom() string`
+
+GetFrom returns the From field if non-nil, zero value otherwise.
+
+### GetFromOk
+
+`func (o *SendTemplateRequest) GetFromOk() (*string, bool)`
+
+GetFromOk returns a tuple with the From field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFrom
+
+`func (o *SendTemplateRequest) SetFrom(v string)`
+
+SetFrom sets From field to given value.
+
+### HasFrom
+
+`func (o *SendTemplateRequest) HasFrom() bool`
+
+HasFrom returns a boolean if a field has been set.
+
+### GetSender
+
+`func (o *SendTemplateRequest) GetSender() string`
+
+GetSender returns the Sender field if non-nil, zero value otherwise.
+
+### GetSenderOk
+
+`func (o *SendTemplateRequest) GetSenderOk() (*string, bool)`
+
+GetSenderOk returns a tuple with the Sender field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSender
+
+`func (o *SendTemplateRequest) SetSender(v string)`
+
+SetSender sets Sender field to given value.
+
+### HasSender
+
+`func (o *SendTemplateRequest) HasSender() bool`
+
+HasSender returns a boolean if a field has been set.
 
 ### GetTemplateType
 
