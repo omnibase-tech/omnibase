@@ -404,27 +404,30 @@ describe("resolveAuth", () => {
 
 	test("can() checks a permission in the active tenant", () => {
 		const check =
-			"auth.has_relation('Task', auth.active_tenant_id(), 'can_delete_task')";
+			"auth.has_relation('Tenant', auth.active_tenant_id(), 'can_delete_task')";
 		const compile = (policy: (a: AuthCtx<object>) => unknown) =>
 			objToSql(resolveAuth(policy), "tasks");
-		expect(compile((a) => a.can("Task", "can_delete_task"))).toBe(check);
+		expect(compile((a) => a.can("can_delete_task"))).toBe(check);
 		expect(
 			compile((a) => ({
 				tenant_id: a.tenantId,
-				...a.can("Task", "can_delete_task"),
+				...a.can("can_delete_task"),
 			})),
 		).toBe(`tasks.tenant_id::text = auth.active_tenant_id()\n    AND ${check}`);
 		expect(
 			compile((a) => ({
-				OR: [{ owner_id: a.userId }, a.can("Task", "can_delete_task")],
+				OR: [{ owner_id: a.userId }, a.can("can_delete_task")],
 			})),
 		).toContain(`OR ${check}`);
+		expect(compile((a) => a.can("Audit", "read"))).toBe(
+			"auth.has_relation('Audit', auth.active_tenant_id(), 'read')",
+		);
 	});
 
 	test("reading the role is an error instead of a wrong policy", () => {
 		expect(() =>
 			resolveAuth((a: { role: string }) => a.role === "member"),
-		).toThrow('can("Namespace", "relation")');
+		).toThrow('can("can_delete_task")');
 	});
 
 	test("a throwing predicate resolves to deny", () => {

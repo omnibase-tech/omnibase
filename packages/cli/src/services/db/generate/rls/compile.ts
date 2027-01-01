@@ -14,13 +14,17 @@ class PolicyError extends Error {}
 const SENTINEL_AUTH: AuthCtx = {
 	userId: MOCK_USER_ID,
 	tenantId: MOCK_TENANT_ID,
-	can: (namespace, relation) => ({ [PERMISSION]: { namespace, relation } }),
+	can: (...args: [string] | [string, string]) => {
+		const [namespace, relation] =
+			args.length === 1 ? ["Tenant", args[0]] : args;
+		return { [PERMISSION]: { namespace, relation } };
+	},
 };
 
 Object.defineProperty(SENTINEL_AUTH, "role", {
 	get() {
 		throw new PolicyError(
-			'Policies can\'t read "role", because they are compiled once for every user. Use can("Namespace", "relation") instead.',
+			'Policies can\'t read "role", because they are compiled once for every user. Use can("can_delete_task") instead.',
 		);
 	},
 });

@@ -161,7 +161,8 @@ Every relation in a `related` block can carry JSDoc annotations. These provide m
 can_update_user_role: User[];
 ```
 
-The `@role` annotation serves as a suggestion when creating roles in the UI. The `@hidden` annotation is essential for relations used only for permission traversal (like `tenant: Tenant[]` or `owner: User[]`) — they should never appear in a role-editing UI.
+`@role` only works in the `Tenant` class. A role belongs to a whole tenant, so its permissions do too, and the tag is ignored anywhere else. `omnibase sync` warns you when it finds one. To share a single object with someone, [create a relationship](/guides/rbac/permissions) for it instead.
+The `@hidden` annotation is essential for relations used only for permission traversal (like `tenant: Tenant[]` or `owner: User[]`) — they should never appear in a role-editing UI.
 
 ## Next
 

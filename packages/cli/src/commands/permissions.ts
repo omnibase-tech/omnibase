@@ -27,6 +27,7 @@ import { logger } from "../utils/logger";
 import {
 	applyNamespaceFix,
 	fetchPermissionRequirements,
+	findIgnoredRoles,
 } from "../utils/permission-namespaces";
 
 export class PermissionsCommand {
@@ -61,6 +62,18 @@ export class PermissionsCommand {
 		if (files.length === 0) {
 			logger.warn("No namespace files found");
 			return;
+		}
+
+		const ignoredRoles = findIgnoredRoles(
+			files.map((name) => ({
+				name,
+				contents: fs.readFileSync(path.join(permissionsDir, name), "utf-8"),
+			})),
+		);
+		if (ignoredRoles.length > 0) {
+			logger.warn(
+				`No role will get these permissions: ${ignoredRoles.join(", ")}. @role only works in the Tenant class, so move them to tenants.ts.`,
+			);
 		}
 
 		let mergedContent = "";

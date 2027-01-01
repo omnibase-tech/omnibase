@@ -5,8 +5,14 @@ export type PermissionCheck = { namespace: string; relation: string };
 export type AuthCtx<T = unknown> = {
 	userId: string;
 	tenantId: string;
-	/** True when the user holds this permission in their active tenant. */
-	can: (namespace: string, relation: string) => T;
+	/**
+	 * True when the user holds this permission in their active tenant. Roles
+	 * grant permissions from the Tenant namespace, so that is the default.
+	 */
+	can: {
+		(permission: string): T;
+		(namespace: string, permission: string): T;
+	};
 };
 
 export type Operation = "insert" | "select" | "update" | "delete";

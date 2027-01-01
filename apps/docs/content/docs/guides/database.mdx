@@ -213,7 +213,19 @@ How values are interpreted:
 
 #### Check a permission
 
-`can(namespace, relation)` checks a [permission](/guides/rbac/permissions) in the user's active tenant. Spread it into a filter to require both:
+`can(permission)` checks that the user has a [permission](/guides/rbac/permissions) in their active tenant. Define it in the `Tenant` class with `@role` tags, so the right roles get it:
+
+```ts title="omnibase/permissions/tenants.ts"
+/**
+ * @group Tasks
+ * @displayName Delete Tasks
+ * @role owner
+ * @role admin
+ */
+can_delete_task: User[];
+```
+
+Then spread `can` into the filter to require both:
 
 ```ts
 delete: {
@@ -221,13 +233,13 @@ delete: {
   auth: {
     using: (a) => ({
       tenant_id: a.tenantId,
-      ...a.can("Task", "can_delete_task"),
+      ...a.can("can_delete_task"),
     }),
   },
 },
 ```
 
-The check runs in the database, so it applies to every request, whichever app or key makes it. Permission changes take effect straight away. Policies are compiled once for everyone, so they can't read the user's role.
+The check runs in the database, so it applies to every request a user makes, whichever app they use. Permission changes take effect straight away. Policies are compiled once for everyone, so they can't read the user's role.
 
 Every operation must declare at least one of `anon` or `auth`; use `anon: { using: false }` to deny anonymous access explicitly.
 
