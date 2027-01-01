@@ -1,3 +1,17 @@
+# [0.22.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.21.0...cli-v0.22.0) (2027-01-01)
+
+
+### Bug Fixes
+
+* **cli:** wait for the whole size change to finish ([#376](https://github.com/omnibase-tech/omnibase/issues/376)) ([ae8fc42](https://github.com/omnibase-tech/omnibase/commit/ae8fc4226f76628f151cc12a12419cbb65a23c7c))
+* finish the gaps found in the production run ([#380](https://github.com/omnibase-tech/omnibase/issues/380)) ([e9c94dc](https://github.com/omnibase-tech/omnibase/commit/e9c94dc277e233a1cfa4e5a46c7832bfb82c23dd))
+
+
+### Features
+
+* **cli:** check permissions in policies, and fix adding a first table ([#384](https://github.com/omnibase-tech/omnibase/issues/384)) ([b08419f](https://github.com/omnibase-tech/omnibase/commit/b08419fe07c3656570208f729815f73cb818aa6c))
+* show that Lite disks grow ([#379](https://github.com/omnibase-tech/omnibase/issues/379)) ([5d30d89](https://github.com/omnibase-tech/omnibase/commit/5d30d89100c1b6f808ec6cbcdae82c1b60ff0891))
+
 # [0.21.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.20.0...cli-v0.21.0) (2026-12-31)
 
 
