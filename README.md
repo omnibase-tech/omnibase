@@ -45,7 +45,7 @@ Most backends hand you a database and auth, then leave tenancy, roles, and billi
 | **Storage**         | Presigned uploads and downloads, public objects, and short-lived S3 credentials. RustFS locally, Cloudflare R2 on managed hosting.                                              |
 | **Payments**        | Stripe configuration as code with validation, drift detection, and change history. Usage-based billing through meters. A Stripe proxy that works with the official Stripe SDKs. |
 | **Email**           | App and system templates, a send API, and per-tenant send permissions. Mailpit catches mail locally.                                                                            |
-| **Workers**         | Host JavaScript and TypeScript apps (Next.js via OpenNext, Hono, Vite) on Cloudflare Workers, with branch-scoped env vars. See [what's supported](https://docs.omnibase.tech/guides/deployments). |
+| **Workers**         | [Host JavaScript and TypeScript apps](https://docs.omnibase.tech/guides/deployments) such as Next.js, Hono and Vite on Cloudflare Workers, with branch-scoped env vars.         |
 | **Managed hosting** | Projects, branches, custom domains, environment config, logs, usage, and a table editor at [dashboard.omnibase.tech](https://dashboard.omnibase.tech).                          |
 | **SDKs**            | Typed TypeScript and Go clients generated from the OpenAPI spec, with a namespaced facade (`omnibase.tenants.invites.createInvite(...)`).                                       |
 
