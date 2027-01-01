@@ -2,6 +2,7 @@ package rest
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httputil"
@@ -101,11 +102,9 @@ func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		delays = defaultRetry.delays
 	}
 
-	for attempt := 0; ; attempt++ {
-		if attempt > 0 {
-			if err := wait(req.Context(), delays[attempt-1]); err != nil {
-				return nil, err
-			}
+	immediate := 0
+	for attempt, first := 0, true; ; first = false {
+		if !first {
 			if req.GetBody != nil {
 				body, err := req.GetBody()
 				if err != nil {
@@ -122,13 +121,22 @@ func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		if err != nil && req.Context().Err() != nil {
 			return nil, err
 		}
-		if attempt == len(delays) {
+		retryNow := errors.Is(err, errLostConnection) && immediate < maxImmediateRetries
+		if !retryNow && attempt == len(delays) {
 			return resp, err
 		}
 		if resp != nil {
 			_, _ = io.Copy(io.Discard, resp.Body)
 			_ = resp.Body.Close()
 		}
+		if retryNow {
+			immediate++
+			continue
+		}
+		if err := wait(req.Context(), delays[attempt]); err != nil {
+			return nil, err
+		}
+		attempt++
 	}
 }
 

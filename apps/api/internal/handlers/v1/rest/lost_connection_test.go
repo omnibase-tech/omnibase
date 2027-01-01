@@ -14,13 +14,13 @@ import (
 
 const lostConnectionAnswer = `{"code":"","details":null,"hint":null,"message":""}`
 
-func serveOnce(t *testing.T, answer string) (*httptest.Server, *int) {
+func serveLost(t *testing.T, answer string, times int) (*httptest.Server, *int) {
 	t.Helper()
 	calls := 0
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		if calls == 1 {
+		if calls <= times {
 			w.WriteHeader(http.StatusBadRequest)
 			_, _ = io.WriteString(w, answer)
 			return
@@ -54,7 +54,7 @@ func send(t *testing.T, method, url, body string) (int, string) {
 }
 
 func TestProxy_RetriesAReadWhenTheDatabaseConnectionWasLost(t *testing.T) {
-	gateway, calls := serveOnce(t, lostConnectionAnswer)
+	gateway, calls := serveLost(t, lostConnectionAnswer, 1)
 
 	status, body := send(t, http.MethodGet, gateway.URL+"/rest/tasks", "")
 
@@ -64,22 +64,32 @@ func TestProxy_RetriesAReadWhenTheDatabaseConnectionWasLost(t *testing.T) {
 }
 
 func TestProxy_ReportsALostConnectionOnAWriteWithoutRepeatingIt(t *testing.T) {
-	gateway, calls := serveOnce(t, lostConnectionAnswer)
+	gateway, calls := serveLost(t, lostConnectionAnswer, 1)
 
 	status, body := send(t, http.MethodPost, gateway.URL+"/rest/tasks", `{"title":"one"}`)
 
 	assert.Equal(t, http.StatusServiceUnavailable, status)
-	assert.JSONEq(t, `{"error":"Database connection lost"}`, body)
+	assert.JSONEq(t, `{"error":"PostgREST unavailable"}`, body)
 	assert.Equal(t, 1, *calls)
 }
 
 func TestProxy_PassesRealBadRequestsThrough(t *testing.T) {
 	answer := `{"code":"PGRST100","message":"` + strings.Repeat("x", 3*maxLostConnectionBody) + `"}`
-	gateway, calls := serveOnce(t, answer)
+	gateway, calls := serveLost(t, answer, 1)
 
 	status, body := send(t, http.MethodGet, gateway.URL+"/rest/tasks", "")
 
 	assert.Equal(t, http.StatusBadRequest, status)
 	assert.Equal(t, answer, body)
 	assert.Equal(t, 1, *calls)
+}
+
+func TestProxy_GetsPastAPoolOfLostConnections(t *testing.T) {
+	gateway, calls := serveLost(t, lostConnectionAnswer, 10)
+
+	status, body := send(t, http.MethodGet, gateway.URL+"/rest/tasks", "")
+
+	assert.Equal(t, http.StatusOK, status)
+	assert.JSONEq(t, `[{"id":1}]`, body)
+	assert.Equal(t, 11, *calls)
 }

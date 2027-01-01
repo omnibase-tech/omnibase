@@ -3,14 +3,17 @@ package rest
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
-	"strconv"
 )
 
-const maxLostConnectionBody = 1024
+const (
+	maxLostConnectionBody = 1024
+	maxImmediateRetries   = 20
+)
 
-var lostConnectionBody = []byte(`{"error":"Database connection lost"}`)
+var errLostConnection = errors.New("Database connection lost")
 
 type lostConnectionTransport struct {
 	base http.RoundTripper
@@ -33,14 +36,7 @@ func (t *lostConnectionTransport) RoundTrip(req *http.Request) (*http.Response, 
 	}
 
 	_ = resp.Body.Close()
-	resp.StatusCode = http.StatusServiceUnavailable
-	resp.Status = strconv.Itoa(resp.StatusCode) + " " + http.StatusText(resp.StatusCode)
-	resp.Body = io.NopCloser(bytes.NewReader(lostConnectionBody))
-	resp.ContentLength = int64(len(lostConnectionBody))
-	resp.TransferEncoding = nil
-	resp.Header.Set("Content-Type", "application/json")
-	resp.Header.Set("Content-Length", strconv.Itoa(len(lostConnectionBody)))
-	return resp, nil
+	return nil, errLostConnection
 }
 
 func isLostConnection(body []byte) bool {
