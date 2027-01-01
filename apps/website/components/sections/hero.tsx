@@ -64,11 +64,12 @@ export function HeroSection() {
 					</div>
 
 					<Video
-						id="dYO3WIJoZpQ"
-						title="Omnibase Quickstart"
-						thumbnail="/videos/quickstart.webp"
-						length="1:30"
+						id="0Tyc9Y0GKc4"
+						title="Omnibase Product Overview"
+						thumbnail="/videos/overview.webp"
+						length="5:17"
 						priority
+						autoPlay
 						className="mt-16 max-w-4xl"
 					/>
 				</div>

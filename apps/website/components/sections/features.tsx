@@ -14,7 +14,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { Video } from "../video";
 import { Authentication } from "./features /authentication";
 import { Hosting } from "./features /hosting";
 import { MultiTenancy } from "./features /multi-tenancy";
@@ -86,14 +85,6 @@ export function FeaturesSection() {
 						what makes your product unique and ship it today.
 					</p>
 				</div>
-
-				<Video
-					id="0Tyc9Y0GKc4"
-					title="Omnibase Product Overview"
-					thumbnail="/videos/overview.webp"
-					length="2:05"
-					className="mx-auto mt-12 max-w-4xl"
-				/>
 
 				<div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 					{features.map((feature) => (

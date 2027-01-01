@@ -2,7 +2,7 @@
 
 import { Play } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 type VideoProps = {
@@ -11,6 +11,7 @@ type VideoProps = {
 	thumbnail: string;
 	length: string;
 	priority?: boolean;
+	autoPlay?: boolean;
 	className?: string;
 };
 
@@ -20,12 +21,32 @@ export function Video({
 	thumbnail,
 	length,
 	priority,
+	autoPlay,
 	className,
 }: VideoProps) {
-	const [playing, setPlaying] = useState(false);
+	const ref = useRef<HTMLDivElement>(null);
+	const [playing, setPlaying] = useState<"muted" | "sound" | null>(null);
+
+	useEffect(() => {
+		const frame = ref.current;
+		if (!autoPlay || !frame) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				setPlaying((current) => current ?? "muted");
+				observer.disconnect();
+			},
+			{ threshold: 0.5 },
+		);
+		observer.observe(frame);
+		return () => observer.disconnect();
+	}, [autoPlay]);
 
 	return (
 		<div
+			ref={ref}
 			className={cn(
 				"relative aspect-video w-full overflow-hidden rounded-xl border bg-black shadow-2xl",
 				className,
@@ -33,7 +54,7 @@ export function Video({
 		>
 			{playing ? (
 				<iframe
-					src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+					src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0${playing === "muted" ? "&mute=1" : ""}`}
 					title={title}
 					allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
 					referrerPolicy="strict-origin-when-cross-origin"
@@ -43,7 +64,7 @@ export function Video({
 			) : (
 				<button
 					type="button"
-					onClick={() => setPlaying(true)}
+					onClick={() => setPlaying("sound")}
 					aria-label={`Play video: ${title} (${length})`}
 					className="group absolute inset-0 h-full w-full cursor-pointer"
 				>
