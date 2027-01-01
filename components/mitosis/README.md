@@ -342,7 +342,7 @@ export function FruitPicker() {
 }
 ```
 
-Import `styles.css` once, at the root of the app (for example in `main.tsx`).
+Import `styles.css` once, at the root of the app (for example in `main.tsx`), **before the app's own CSS**. The app does not need Tailwind.
 
 Vue and Svelte work the same way with `@components/vue` and `@components/svelte`:
 
