@@ -1,3 +1,10 @@
+## [0.29.4](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.3...api-v0.29.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **api:** let permission rules read permissions on cloud projects ([#383](https://github.com/omnibase-tech/omnibase/issues/383)) ([f66d66a](https://github.com/omnibase-tech/omnibase/commit/f66d66ad1bff2c957f6644551f66a60eb4866aaa))
+
 ## [0.29.3](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.2...api-v0.29.3) (2027-01-01)
 
 
