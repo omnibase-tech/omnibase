@@ -287,6 +287,9 @@ export function addMigrateCommands(program: Command): void {
 		)
 		.action(async (options) => {
 			const ctx = await getCommandContextWithEnv(program);
-			await service.down(options.dir, ctx.env);
+			await service.down(options.dir, ctx.env, {
+				steps: options.steps,
+				name: options.name,
+			});
 		});
 }

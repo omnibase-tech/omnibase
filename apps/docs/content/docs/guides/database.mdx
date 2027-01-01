@@ -80,6 +80,14 @@ Every tenant-owned table should have a `tenant_id` column with `ON DELETE CASCAD
 
 ### 2. Generate the migration
 
+This needs Prisma in your project. The Next.js template already has it. In any other project, install it once:
+
+```bash
+bun add -d prisma@6 @prisma/client@6
+```
+
+Then generate the migration:
+
 ```bash
 omnibase db migrate generate --name add_projects
 ```
@@ -134,6 +142,12 @@ Edit the generated `migration.sql` and `down.sql`, then run `omnibase db migrate
 omnibase db migrate down --steps 1
 omnibase db migrate down --name 1729507200_add_projects
 ```
+
+- **`--steps`** undoes that many of the latest migrations.
+- **`--name`** is the migration to go back to. It stays applied, and everything after it is undone.
+- **With neither**, the CLI asks which migration to go back to.
+
+If you pass both, `--steps` is used. Undoing a migration that created a table deletes the table and its data.
 
 `down` applies `down.sql` files in reverse order through the API. `migrate reset --yes` is local-only and destructive: it drops and recreates the database, reapplies the platform migrations, and then pushes your migrations.
 
@@ -192,10 +206,28 @@ How values are interpreted:
 | `false` | Deny the operation for that role |
 | `true` | Allow, guarded by a logged-in user for `auth` |
 | Static object | A Prisma-style filter, e.g. `{ is_public: true }` |
-| Function | Receives `{ userId, tenantId, role }`, returns a filter |
+| Function | Receives `{ userId, tenantId, can }`, returns a filter |
 | Relation filter | Traverse relations with `some`, `none`, `every`, `is`, `isNot` |
 
 `auth: { using: true }` compiles to `auth.user_id() IS NOT NULL`. `auth` filters are always combined with a logged-in-user guard.
+
+#### Check a permission
+
+`can(namespace, relation)` checks a [permission](/guides/rbac/permissions) in the user's active tenant. Spread it into a filter to require both:
+
+```ts
+delete: {
+  anon: { using: false },
+  auth: {
+    using: (a) => ({
+      tenant_id: a.tenantId,
+      ...a.can("Task", "can_delete_task"),
+    }),
+  },
+},
+```
+
+The check runs in the database, so it applies to every request, whichever app or key makes it. Permission changes take effect straight away. Policies are compiled once for everyone, so they can't read the user's role.
 
 Every operation must declare at least one of `anon` or `auth`; use `anon: { using: false }` to deny anonymous access explicitly.
 

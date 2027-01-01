@@ -62,6 +62,38 @@ export function rollbackSteps(versions: string[], selected: string): number {
 	return versions.length - 1 - idx;
 }
 
+export interface RollbackOptions {
+	steps?: string;
+	name?: string;
+}
+
+export function requestedRollbackSteps(
+	versions: string[],
+	options: RollbackOptions,
+): number | null {
+	if (options.steps !== undefined) {
+		const steps = Number(options.steps);
+		if (!Number.isInteger(steps) || steps < 1 || steps > versions.length) {
+			throw new Error(
+				`--steps must be a whole number from 1 to ${versions.length}, the number of applied migrations.`,
+			);
+		}
+		return steps;
+	}
+	if (options.name !== undefined) {
+		const version = options.name.split("_")[0];
+		if (!versions.includes(version)) {
+			throw new Error(`Migration '${options.name}' isn't applied.`);
+		}
+		const steps = rollbackSteps(versions, version);
+		if (steps === 0) {
+			throw new Error(`'${options.name}' is already the latest migration.`);
+		}
+		return steps;
+	}
+	return null;
+}
+
 export class DatabaseMigrationService {
 	private verifyEnv(
 		env: EnvironmentConfig,
@@ -261,7 +293,11 @@ export class DatabaseMigrationService {
 		for (const f of files) logger.log(`  ${f}`);
 	}
 
-	async down(migrationsDir: string, env: EnvironmentConfig) {
+	async down(
+		migrationsDir: string,
+		env: EnvironmentConfig,
+		options: RollbackOptions = {},
+	) {
 		const vEnv = this.verifyEnv(env);
 		ensureMigrationDir(migrationsDir);
 
@@ -293,25 +329,10 @@ export class DatabaseMigrationService {
 			return;
 		}
 
-		const currentVersion = versions[versions.length - 1];
-		const choices = versions
-			.slice(0, -1)
-			.reverse()
-			.map((version) => ({ name: version, value: version }));
-
-		const { select } = await import("@inquirer/prompts");
-		const selected = (await select({
-			message: `Select migration to rollback to (currently at ${currentVersion}):`,
-			choices: [
-				{ name: "None (rollback all)", value: ROLLBACK_ALL },
-				...choices,
-				{ name: "Cancel", value: "" },
-			],
-		})) as string;
-
-		if (!selected) return;
-
-		const steps = rollbackSteps(versions, selected);
+		const steps =
+			requestedRollbackSteps(versions, options) ??
+			(await this.chooseRollback(versions));
+		if (!steps) return;
 
 		try {
 			logger.start(`Rolling back ${steps} migration(s)...`);
@@ -325,6 +346,25 @@ export class DatabaseMigrationService {
 		} catch (_error) {
 			logger.fail("Failed to rollback migrations");
 		}
+	}
+
+	private async chooseRollback(versions: string[]): Promise<number> {
+		const { select } = await import("@inquirer/prompts");
+		const selected = await select({
+			message: `Select migration to rollback to (currently at ${versions[versions.length - 1]}):`,
+			choices: [
+				...versions
+					.slice(0, -1)
+					.reverse()
+					.map((version) => ({ name: version, value: version })),
+				{ name: "Cancel", value: "" },
+				{
+					name: "Roll back every migration (deletes your tables)",
+					value: ROLLBACK_ALL,
+				},
+			],
+		});
+		return selected ? rollbackSteps(versions, selected) : 0;
 	}
 
 	async typegen(

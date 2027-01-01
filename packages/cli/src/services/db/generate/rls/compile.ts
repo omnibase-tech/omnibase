@@ -1,4 +1,4 @@
-import type { AuthCtx } from "../policies";
+import { type AuthCtx, PERMISSION, type PermissionCheck } from "../policies";
 import {
 	lookupField,
 	resolveChildFk,
@@ -9,11 +9,21 @@ import {
 const MOCK_USER_ID = "00000000-0000-0000-0000-000000000001";
 const MOCK_TENANT_ID = "00000000-0000-0000-0000-000000000002";
 
+class PolicyError extends Error {}
+
 const SENTINEL_AUTH: AuthCtx = {
 	userId: MOCK_USER_ID,
 	tenantId: MOCK_TENANT_ID,
-	role: "member",
+	can: (namespace, relation) => ({ [PERMISSION]: { namespace, relation } }),
 };
+
+Object.defineProperty(SENTINEL_AUTH, "role", {
+	get() {
+		throw new PolicyError(
+			'Policies can\'t read "role", because they are compiled once for every user. Use can("Namespace", "relation") instead.',
+		);
+	},
+});
 
 function valToSql(val: unknown): string {
 	if (val === true) return "true";
@@ -230,6 +240,10 @@ function fieldPred(
 	return complexPred(k, v as Record<string, unknown>, alias, model);
 }
 
+function permissionPred({ namespace, relation }: PermissionCheck): string {
+	return `auth.has_relation(${valToSql(namespace)}, auth.active_tenant_id(), ${valToSql(relation)})`;
+}
+
 function combine(
 	raw: unknown,
 	joiner: "AND" | "OR",
@@ -237,8 +251,9 @@ function combine(
 	model: string,
 ): string {
 	const skip = joiner === "OR" ? "false" : "true";
-	if (!Array.isArray(raw) || !raw.length) return skip;
-	const items = raw
+	const list = Array.isArray(raw) ? raw : raw === undefined ? [] : [raw];
+	if (!list.length) return skip;
+	const items = list
 		.map((x) => objToSql(x, alias, model))
 		.filter((s) => s !== skip);
 	if (!items.length) return skip;
@@ -260,9 +275,10 @@ export function objToSql(
 	curModel?: string,
 ): string {
 	if (!obj || typeof obj !== "object") return obj === false ? "false" : "true";
-	const o = obj as Record<string, unknown>;
+	const o = obj as Record<string, unknown> & { [PERMISSION]?: PermissionCheck };
 	const keys = Object.keys(o);
-	if (!keys.length) return "true";
+	const permission = o[PERMISSION];
+	if (!keys.length && !permission) return "true";
 
 	const model = curModel ?? alias;
 	const parts: string[] = [];
@@ -273,6 +289,8 @@ export function objToSql(
 		else parts.push(fieldPred(key, o[key], alias, model));
 	}
 
+	if (permission) parts.push(permissionPred(permission));
+
 	const kept = parts.filter((s) => s !== "true");
 	if (!kept.length) return "true";
 	return kept.length === 1 ? kept[0] : kept.join("\n    AND ");
@@ -282,7 +300,8 @@ export function resolveAuth(raw: unknown): unknown {
 	if (typeof raw === "function") {
 		try {
 			return (raw as (a: AuthCtx) => unknown)(SENTINEL_AUTH);
-		} catch {
+		} catch (error) {
+			if (error instanceof PolicyError) throw error;
 			return false;
 		}
 	}

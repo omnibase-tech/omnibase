@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generateRlsSql, PRIVILEGE_ORDER } from "./emit";
+import { resolveTableName } from "./schema";
 
 function parsePolicies(sql: string): Map<string, string> {
 	const map = new Map<string, string>();
@@ -45,9 +46,10 @@ function parseRevokedPrivileges(sql: string, table: string): string[] {
 
 export function generateRlsDiffFromMigrations(
 	migrationsDir: string,
-	tables: string[],
+	models: string[],
 	excludeNewerThan?: string,
 ): { upSQL: string; downSQL: string } {
+	const tables = models.map(resolveTableName);
 	const { perTable: existing, policyOrigins } =
 		fetchExistingPoliciesFromMigrations(
 			migrationsDir,
@@ -63,8 +65,9 @@ export function generateRlsDiffFromMigrations(
 	const downParts: string[] = [];
 	const downDisables: string[] = [];
 
-	for (const table of tables) {
-		const desired = generateRlsSql(table);
+	for (const model of models) {
+		const table = resolveTableName(model);
+		const desired = generateRlsSql(model);
 		if (!desired.upSQL) continue;
 
 		const existingPolicies = parsePolicies(existing.get(table) ?? "");

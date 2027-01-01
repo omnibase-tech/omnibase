@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import type { BaseDMMF } from "@prisma/client/runtime/library";
+import type { AuthCtx } from "../policies";
 import { authGuard, objToSql, resolveAuth } from "./compile";
 import { loadSchema } from "./schema";
 
@@ -118,6 +119,12 @@ describe("objToSql boolean combinators", () => {
 	test("AND joins branches", () => {
 		expect(objToSql({ AND: [{ published: true }, { id: "x" }] }, "p")).toBe(
 			"( p.published = true\n    AND p.id = 'x' )",
+		);
+	});
+
+	test("AND accepts a single object", () => {
+		expect(objToSql({ id: "x", AND: { published: true } }, "p")).toBe(
+			"p.id = 'x'\n    AND ( p.published = true )",
 		);
 	});
 
@@ -393,6 +400,31 @@ describe("resolveAuth", () => {
 		).toEqual({
 			tenant_id: TENANT_SENTINEL,
 		});
+	});
+
+	test("can() checks a permission in the active tenant", () => {
+		const check =
+			"auth.has_relation('Task', auth.active_tenant_id(), 'can_delete_task')";
+		const compile = (policy: (a: AuthCtx<object>) => unknown) =>
+			objToSql(resolveAuth(policy), "tasks");
+		expect(compile((a) => a.can("Task", "can_delete_task"))).toBe(check);
+		expect(
+			compile((a) => ({
+				tenant_id: a.tenantId,
+				...a.can("Task", "can_delete_task"),
+			})),
+		).toBe(`tasks.tenant_id::text = auth.active_tenant_id()\n    AND ${check}`);
+		expect(
+			compile((a) => ({
+				OR: [{ owner_id: a.userId }, a.can("Task", "can_delete_task")],
+			})),
+		).toContain(`OR ${check}`);
+	});
+
+	test("reading the role is an error instead of a wrong policy", () => {
+		expect(() =>
+			resolveAuth((a: { role: string }) => a.role === "member"),
+		).toThrow('can("Namespace", "relation")');
 	});
 
 	test("a throwing predicate resolves to deny", () => {
