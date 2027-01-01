@@ -1,20 +1,62 @@
-export const PERMISSION = Symbol("omnibase.permission");
+export class PolicyError extends Error {}
 
-export type PermissionCheck = { namespace: string; relation: string };
+const CAN = Symbol("omnibase.can");
 
-export type AuthCtx<T = unknown> = {
+export type Can = {
+	readonly [CAN]: true;
+	readonly namespace: string;
+	readonly permit: string;
+};
+
+type NamespaceClass = abstract new (...args: never[]) => object;
+
+type KeysOf<T, Field extends string> = T extends { [P in Field]?: infer V }
+	? V extends object
+		? Extract<keyof V, string>
+		: never
+	: never;
+
+export type PermissionOf<C extends NamespaceClass> =
+	| KeysOf<InstanceType<C>, "permits">
+	| KeysOf<InstanceType<C>, "related">;
+
+/**
+ * Matches rows whose column names an object the user has this permission on.
+ * `{ id: can(Project, "update") }` or `{ tenant_id: can(Tenant, "create_project") }`
+ */
+export function can<C extends NamespaceClass>(
+	namespace: C,
+	permission: PermissionOf<C>,
+): Can {
+	if (typeof namespace !== "function" || !namespace.name) {
+		throw new PolicyError(
+			'can() needs a class from omnibase/permissions, for example can(Project, "update").',
+		);
+	}
+	return { [CAN]: true, namespace: namespace.name, permit: permission };
+}
+
+export function isCan(value: unknown): value is Can {
+	return !!value && typeof value === "object" && CAN in value;
+}
+
+export type AuthCtx = {
 	userId: string;
 	tenantId: string;
-	/** True when the user holds this permission in their active tenant. */
-	can: (namespace: string, relation: string) => T;
 };
 
 export type Operation = "insert" | "select" | "update" | "delete";
 
-export type Pred<T> = T | boolean;
+type Filter<T> = {
+	[K in keyof T]?: K extends "AND" | "OR" | "NOT"
+		? Filter<T> | Filter<T>[]
+		: T[K] | Can;
+};
+
+export type Pred<T> = T | Filter<T> | boolean;
 
 type AnonPred<T> = Pred<T>;
-type AuthPred<T> = Pred<T> | ((auth: AuthCtx<T>) => Pred<T>);
+type AuthPred<T> = Pred<T> | ((auth: AuthCtx) => Pred<T>);
 
 export type PolicyDef<T> = {
 	select?: RolePolicy<T, "using">;

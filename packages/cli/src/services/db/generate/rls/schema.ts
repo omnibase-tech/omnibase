@@ -88,6 +88,27 @@ export function resolveChildFk(modelName: string, fieldName: string): string {
 	return inverse.relationFromFields[0];
 }
 
+export function findModel(modelOrTable: string): DMMF.Model | undefined {
+	return (
+		_schema?.get(modelOrTable.toLowerCase()) ??
+		[...(_schema?.values() ?? [])].find((m) => m.dbName === modelOrTable)
+	);
+}
+
+export function findParent(
+	model: DMMF.Model,
+	column: string,
+): { model: DMMF.Model; key: string } | undefined {
+	const relation = model.fields.find(
+		(f) =>
+			f.relationFromFields?.length === 1 && f.relationFromFields[0] === column,
+	);
+	const parent = relation && findModel(relation.type);
+	return (
+		parent && { model: parent, key: relation.relationToFields?.[0] ?? "id" }
+	);
+}
+
 export function resolveTableName(modelName: string): string {
 	return _schema?.get(modelName.toLowerCase())?.dbName ?? modelName;
 }

@@ -74,6 +74,18 @@ SELECT auth.has_relation('Tenant', 'tenant-uuid', 'delete_tenant');
 -- Check if user has ANY of the specified relations
 SELECT auth.has_any_relation('StorageObject', 'object-uuid', ARRAY['owner', 'can_read']);
 -- Returns: true/false
+
+-- Check a permission from omnibase/permissions on one object
+SELECT auth.can('Project', 'project-uuid', 'delete');
+-- Returns: true/false
+
+-- Check if the user's role in the active tenant allows it on every object of a class
+SELECT auth.tenant_can('Project', 'delete');
+-- Returns: true/false
+
+-- List the objects the user has a permission on (allowed_ids returns text)
+SELECT auth.allowed_uuids('Project', 'delete');
+-- Returns: one row per object
 ```
 
 `active_tenant_id()` and `user_id()` read from JWT claims. `active_user_role()` queries `permissions.roles` directly and `has_relation()` / `has_any_relation()` query Keto relation tuples, so permission changes take effect immediately without requiring a new JWT.
@@ -336,7 +348,7 @@ CREATE TABLE storage.objects (
 );
 ```
 
-Per-object permissions (read, delete, make-public) are enforced via Keto relation tuples on the `StorageObject` namespace, not RLS policies. See [Storage](/guides/storage) for details.
+Who can read, delete or share a file comes from the permits of the `StorageObject` class. The API and the RLS policies on `storage.objects` both follow them. See [Storage](/guides/storage) for details.
 </Accordion>
 </Accordions>
 
@@ -511,20 +523,22 @@ CREATE POLICY admin_only_data ON sensitive_table
 ```
 </Accordion>
 
-<Accordion title="Relation-Gated Access (ReBAC)">
-Gate rows on Keto relation tuples using `auth.has_relation()` or `auth.has_any_relation()`. This checks the same permission data the API middleware uses:
+<Accordion title="Permission-Gated Access (ReBAC)">
+Gate rows on the same permissions the API uses. In a TypeScript policy, use [`can()`](/guides/database#check-a-permission), which writes this SQL for you:
 
 ```sql
--- Only users with 'owner' or 'can_read' relation can see a storage object
-CREATE POLICY storage_objects_read ON storage.objects
-  FOR SELECT
+CREATE POLICY projects_delete ON projects
+  FOR DELETE TO anon_user
   USING (
     tenant_id::text = auth.active_tenant_id()
-    AND auth.has_any_relation('StorageObject', id::text, ARRAY['owner', 'can_read'])
+    AND (
+      (SELECT auth.tenant_can('Project', 'delete'))
+      OR id IN (SELECT auth.allowed_uuids('Project', 'delete'))
+    )
   );
 ```
 
-See [Row-Level Security](/guides/postgresql/rls) for more ReBAC RLS patterns.
+See [Row-Level Security](/guides/postgresql/rls) for more patterns.
 </Accordion>
 
 <Accordion title="Shared Reference Data">

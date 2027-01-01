@@ -65,6 +65,7 @@ type Querier interface {
 	RemoveUserFromRole(ctx context.Context, arg RemoveUserFromRoleParams) error
 	ReserveEmailSend(ctx context.Context, monthlyCap int64) (int64, error)
 	SetActiveUserTenant(ctx context.Context, arg SetActiveUserTenantParams) error
+	SetPolicyRules(ctx context.Context, arg SetPolicyRulesParams) error
 	UpdateRolePermissions(ctx context.Context, arg UpdateRolePermissionsParams) (UpdateRolePermissionsRow, error)
 	UpdateStripeWebhook(ctx context.Context, arg UpdateStripeWebhookParams) error
 	UpdateTenantUserRole(ctx context.Context, arg UpdateTenantUserRoleParams) error

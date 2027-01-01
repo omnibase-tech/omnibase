@@ -10,6 +10,11 @@ import {
 } from "@ory/client";
 import type { Command } from "commander";
 import {
+	buildPermissionModel,
+	POLICY_RULES_FILE,
+	readNamespaceFiles,
+} from "../services/permissions/rules";
+import {
 	createManagedHostingClient,
 	createOmnibaseSDKConfig,
 } from "../utils/api-client";
@@ -27,6 +32,7 @@ import { logger } from "../utils/logger";
 import {
 	applyNamespaceFix,
 	fetchPermissionRequirements,
+	findIgnoredRoles,
 } from "../utils/permission-namespaces";
 
 export class PermissionsCommand {
@@ -61,6 +67,14 @@ export class PermissionsCommand {
 		if (files.length === 0) {
 			logger.warn("No namespace files found");
 			return;
+		}
+
+		const namespaceFiles = readNamespaceFiles(permissionsDir);
+		const ignoredRoles = findIgnoredRoles(namespaceFiles);
+		if (ignoredRoles.length > 0) {
+			logger.warn(
+				`No role will get these permissions: ${ignoredRoles.join(", ")}. @role only works in the Tenant class, so move them to tenants.ts.`,
+			);
 		}
 
 		let mergedContent = "";
@@ -100,6 +114,15 @@ export class PermissionsCommand {
 				unixPermissions: 0o644,
 			});
 		}
+
+		const { rules, steps, unsupported } = buildPermissionModel(namespaceFiles);
+		if (unsupported.size > 0) {
+			const names = [...unsupported.keys()].map((key) => key.replace("#", "."));
+			logger.warn(
+				`Database policies can't use these permissions: ${names.join(", ")}. Policies only support ||, not && or !.`,
+			);
+		}
+		zip.file(POLICY_RULES_FILE, JSON.stringify({ rules, steps }));
 
 		const zipBuffer = await zip.generateAsync({
 			type: "nodebuffer",
@@ -326,6 +349,9 @@ export function addPermissionsCommands(program: Command): void {
 				"single bundle — imports and `export class` prefixes are stripped — " +
 				"and uploaded alongside `roles.config.json` if present. The API " +
 				"deploys the namespaces and syncs any system roles.\n\n" +
+				"It also uploads the permit rules that database policies use. You get " +
+				"a warning about `@role` tags outside the `Tenant` class, which are " +
+				"ignored, and about permits that policies can't use.\n\n" +
 				"After a successful deploy the permissions services are restarted: " +
 				"locally via `docker compose restart permissions`, or in managed mode " +
 				"via the managed-hosting restart endpoints.\n\n" +

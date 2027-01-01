@@ -97,7 +97,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON my_app.projects TO anon_user, authentica
 Restart the stack after changing `[postgrest]` so the container picks up the new schema list. If you generate types for this schema, include it too:
 
 ```bash
-omnibase db typegen --language typescript --schema public,my_app
+omnibase typegen --language typescript --schema public,storage,my_app
 ```
 
 ---

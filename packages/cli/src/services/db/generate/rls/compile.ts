@@ -1,5 +1,7 @@
-import { type AuthCtx, PERMISSION, type PermissionCheck } from "../policies";
+import { type AuthCtx, type Can, isCan, PolicyError } from "../policies";
 import {
+	findModel,
+	findParent,
 	lookupField,
 	resolveChildFk,
 	resolveParentFk,
@@ -9,18 +11,23 @@ import {
 const MOCK_USER_ID = "00000000-0000-0000-0000-000000000001";
 const MOCK_TENANT_ID = "00000000-0000-0000-0000-000000000002";
 
-class PolicyError extends Error {}
+export type CanUse = { namespace: string; permit: string };
+
+const canUses: CanUse[] = [];
+
+export function takeCanUses(): CanUse[] {
+	return canUses.splice(0);
+}
 
 const SENTINEL_AUTH: AuthCtx = {
 	userId: MOCK_USER_ID,
 	tenantId: MOCK_TENANT_ID,
-	can: (namespace, relation) => ({ [PERMISSION]: { namespace, relation } }),
 };
 
 Object.defineProperty(SENTINEL_AUTH, "role", {
 	get() {
 		throw new PolicyError(
-			'Policies can\'t read "role", because they are compiled once for every user. Use can("Namespace", "relation") instead.',
+			'Policies can\'t read "role", because they are compiled once for every user. Use can(Tenant, "delete_project") instead.',
 		);
 	},
 });
@@ -216,6 +223,7 @@ function fieldPred(
 	alias: string,
 	model: string,
 ): string {
+	if (isCan(v)) return canPred(k, v, alias, model);
 	if (v === null || v === undefined) {
 		try {
 			const field = lookupField(model, k);
@@ -240,8 +248,52 @@ function fieldPred(
 	return complexPred(k, v as Record<string, unknown>, alias, model);
 }
 
-function permissionPred({ namespace, relation }: PermissionCheck): string {
-	return `auth.has_relation(${valToSql(namespace)}, auth.active_tenant_id(), ${valToSql(relation)})`;
+const sqlText = (value: string) => `'${value.replace(/'/g, "''")}'`;
+
+function canPred(k: string, v: Can, alias: string, modelName: string): string {
+	canUses.push({ namespace: v.namespace, permit: v.permit });
+	const permit = sqlText(v.permit);
+	if (v.namespace === "Tenant") {
+		return `(${alias}.${k}::text = auth.active_tenant_id()\n    AND (SELECT auth.can('Tenant', auth.active_tenant_id(), ${permit})))`;
+	}
+
+	const model = findModel(modelName);
+	const field = model?.fields.find((f) => f.name === k);
+	if (model && (!field || field.kind === "object")) {
+		throw new PolicyError(
+			`can(${v.namespace}, "${v.permit}") needs a column, and "${k}" on "${model.name}" isn't one.`,
+		);
+	}
+
+	const args = `${sqlText(v.namespace)}, ${permit}`;
+	const uuid =
+		(field as { nativeType?: [string, unknown[]] })?.nativeType?.[0] === "Uuid";
+	const granted = (set: string) =>
+		uuid
+			? set
+					.replace("?", `${alias}.${k}`)
+					.replace("!", `auth.allowed_uuids(${args})`)
+			: set
+					.replace("?", `${alias}.${k}::text`)
+					.replace("!", `auth.allowed_ids(${args})`);
+	const viaTeam = `(SELECT auth.tenant_can(${args}))`;
+	const sameTeam = `${alias}.tenant_id::text = auth.active_tenant_id()`;
+	const hasTenant = !model || model.fields.some((f) => f.name === "tenant_id");
+
+	if (field ? field.isId : k === "id") {
+		return hasTenant
+			? `(${sameTeam}\n    AND (${viaTeam}\n    OR ${granted("? IN (SELECT !)")}))`
+			: granted("? = ANY (ARRAY(SELECT !))");
+	}
+
+	const parent = model && findParent(model, k);
+	const parentInTeam =
+		parent?.model.fields.some((f) => f.name === "tenant_id") &&
+		`EXISTS (SELECT 1 FROM ${parent.model.dbName ?? parent.model.name} can_parent WHERE can_parent.${parent.key} = ${alias}.${k} AND can_parent.tenant_id::text = auth.active_tenant_id())`;
+	const allowed = parentInTeam
+		? `((${viaTeam} AND ${parentInTeam})\n    OR ${granted("? IN (SELECT !)")})`
+		: granted("? = ANY (ARRAY(SELECT !))");
+	return hasTenant ? `(${sameTeam}\n    AND ${allowed})` : allowed;
 }
 
 function combine(
@@ -260,13 +312,26 @@ function combine(
 	return `( ${items.join(`\n    ${joiner} `)} )`;
 }
 
+function isWrapped(sql: string): boolean {
+	if (!sql.startsWith("(")) return false;
+	let depth = 0;
+	let quoted = false;
+	for (let i = 0; i < sql.length; i++) {
+		if (sql[i] === "'") quoted = !quoted;
+		if (quoted) continue;
+		if (sql[i] === "(") depth++;
+		if (sql[i] === ")" && --depth === 0) return i === sql.length - 1;
+	}
+	return false;
+}
+
 function notPred(raw: unknown, alias: string, model: string): string {
 	const inner = Array.isArray(raw)
 		? combine(raw, "OR", alias, model)
 		: objToSql(raw, alias, model);
 	if (inner === "true") return "false";
 	if (inner === "false") return "true";
-	return inner.startsWith("(") ? `NOT ${inner}` : `NOT (${inner})`;
+	return isWrapped(inner) ? `NOT ${inner}` : `NOT (${inner})`;
 }
 
 export function objToSql(
@@ -275,10 +340,14 @@ export function objToSql(
 	curModel?: string,
 ): string {
 	if (!obj || typeof obj !== "object") return obj === false ? "false" : "true";
-	const o = obj as Record<string, unknown> & { [PERMISSION]?: PermissionCheck };
+	if (isCan(obj)) {
+		throw new PolicyError(
+			`can(${obj.namespace}, "${obj.permit}") needs a column, for example { id: can(${obj.namespace}, "${obj.permit}") }.`,
+		);
+	}
+	const o = obj as Record<string, unknown>;
 	const keys = Object.keys(o);
-	const permission = o[PERMISSION];
-	if (!keys.length && !permission) return "true";
+	if (!keys.length) return "true";
 
 	const model = curModel ?? alias;
 	const parts: string[] = [];
@@ -288,8 +357,6 @@ export function objToSql(
 		else if (key === "NOT") parts.push(notPred(o.NOT, alias, model));
 		else parts.push(fieldPred(key, o[key], alias, model));
 	}
-
-	if (permission) parts.push(permissionPred(permission));
 
 	const kept = parts.filter((s) => s !== "true");
 	if (!kept.length) return "true";
