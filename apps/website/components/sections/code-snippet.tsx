@@ -53,7 +53,7 @@ const { allowed } = await omnibase.permissions.checkPermission({
   subjectSet: { namespace: 'User', object: userId },
 });
 
-// Give a tenant its own role
+// Give a tenant its own role, from your server with the app key
 await omnibase.tenants.roles.createRole({
   roleName: 'team_lead',
   permissions: ['tenant#can_view_users', 'tenant#can_invite_user'],
