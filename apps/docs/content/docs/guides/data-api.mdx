@@ -16,6 +16,8 @@ Omnibase exposes your PostgreSQL tables through [PostgREST](https://postgrest.or
 
 Use the proxy. It handles authentication, tenant context, CORS, and retries. The direct PostgREST port is useful for debugging but does not have your Omnibase credentials.
 
+If the database connection drops, the proxy retries reads for you. It doesn't repeat writes, because the first one may have been saved, so a write can return `503`. Check whether it was saved before you send it again.
+
 ---
 
 ## Authentication
@@ -212,6 +214,7 @@ The OpenAPI root is filtered by the same role and schema configuration as normal
 | `403` from the proxy | App key tenant is not an active membership |
 | `42501` permission denied | Missing `GRANT` on the table or `USAGE` on the schema |
 | Write succeeds but returns no rows | Add `Prefer: return=representation` |
+| `503` with `PostgREST unavailable` | The database connection dropped. Reads were already retried; check writes before repeating them |
 | Custom schema returns `404` | Missing `Accept-Profile` / `Content-Profile` |
 
 The local stack also exposes PostgREST directly at `http://localhost:8001`. If a request works directly but fails through `/api/v1/rest`, check the Omnibase credential headers rather than PostgREST.
