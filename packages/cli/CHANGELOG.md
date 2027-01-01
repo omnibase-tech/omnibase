@@ -1,3 +1,10 @@
+## [0.24.1](https://github.com/omnibase-tech/omnibase/compare/cli-v0.24.0...cli-v0.24.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* update Next.js to 16.5.3 ([#395](https://github.com/omnibase-tech/omnibase/issues/395)) ([423dcd7](https://github.com/omnibase-tech/omnibase/commit/423dcd7cde2d5bd6848170760d0255793f56fe68))
+
 # [0.24.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.23.0...cli-v0.24.0) (2027-01-01)
 
 
