@@ -1,3 +1,10 @@
+# [0.31.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.30.0...api-v0.31.0) (2027-01-01)
+
+
+### Features
+
+* **api:** create and edit roles from the server only ([#394](https://github.com/omnibase-tech/omnibase/issues/394)) ([dba622f](https://github.com/omnibase-tech/omnibase/commit/dba622fb680c7d0f5b250237994d39ed98f1b750))
+
 # [0.30.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.4...api-v0.30.0) (2027-01-01)
 
 
