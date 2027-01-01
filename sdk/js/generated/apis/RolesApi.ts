@@ -61,6 +61,7 @@ export interface UpdateRoleOperationRequest {
  */
 export class RolesApi extends runtime.BaseAPI {
 	/**
+	 * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.
 	 * Create a role
 	 */
 	async createRoleRaw(
@@ -90,11 +91,6 @@ export class RolesApi extends runtime.BaseAPI {
 				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
 		}
 
-		if (this.configuration && this.configuration.apiKey) {
-			headerParameters["X-Session-Token"] =
-				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
-		}
-
 		let urlPath = `/api/v1/tenants/roles`;
 
 		const response = await this.request(
@@ -114,6 +110,7 @@ export class RolesApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.
 	 * Create a role
 	 */
 	async createRole(
@@ -305,6 +302,7 @@ export class RolesApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.
 	 * Update a role
 	 */
 	async updateRoleRaw(
@@ -341,11 +339,6 @@ export class RolesApi extends runtime.BaseAPI {
 				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
 		}
 
-		if (this.configuration && this.configuration.apiKey) {
-			headerParameters["X-Session-Token"] =
-				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
-		}
-
 		let urlPath = `/api/v1/tenants/roles/{role_id}`;
 		urlPath = urlPath.replace(
 			`{${"role_id"}}`,
@@ -369,6 +362,7 @@ export class RolesApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.
 	 * Update a role
 	 */
 	async updateRole(
