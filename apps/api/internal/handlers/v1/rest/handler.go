@@ -51,7 +51,7 @@ func New(deps Deps) *Handler {
 			r.Out.URL.Path = r.In.URL.Path
 			r.Out.URL.RawPath = ""
 		},
-		Transport:     &retryTransport{base: transport},
+		Transport:     &retryTransport{base: &lostConnectionTransport{base: transport}},
 		FlushInterval: -1,
 		ModifyResponse: func(resp *http.Response) error {
 			for key := range resp.Header {
