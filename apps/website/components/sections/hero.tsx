@@ -4,6 +4,7 @@ import { ArrowRight, Github } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PulsingDots } from "../plusing-dots";
+import { Video } from "../video";
 
 export function HeroSection() {
 	return (
@@ -61,6 +62,15 @@ export function HeroSection() {
 							Free
 						</div>
 					</div>
+
+					<Video
+						id="dYO3WIJoZpQ"
+						title="Omnibase Quickstart"
+						thumbnail="/videos/quickstart.webp"
+						length="1:30"
+						priority
+						className="mt-16 max-w-4xl"
+					/>
 				</div>
 			</div>
 		</section>
