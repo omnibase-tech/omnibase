@@ -511,20 +511,22 @@ CREATE POLICY admin_only_data ON sensitive_table
 ```
 </Accordion>
 
-<Accordion title="Relation-Gated Access (ReBAC)">
-Gate rows on Keto relation tuples using `auth.has_relation()` or `auth.has_any_relation()`. This checks the same permission data the API middleware uses:
+<Accordion title="Permission-Gated Access (ReBAC)">
+Gate rows on the same permissions the API uses. In a TypeScript policy, use [`can()`](/guides/database#check-a-permission), which writes this SQL for you:
 
 ```sql
--- Only users with 'owner' or 'can_read' relation can see a storage object
-CREATE POLICY storage_objects_read ON storage.objects
-  FOR SELECT
+CREATE POLICY projects_delete ON projects
+  FOR DELETE TO anon_user
   USING (
     tenant_id::text = auth.active_tenant_id()
-    AND auth.has_any_relation('StorageObject', id::text, ARRAY['owner', 'can_read'])
+    AND (
+      (SELECT auth.tenant_can('Project', 'delete'))
+      OR id IN (SELECT auth.allowed_uuids('Project', 'delete'))
+    )
   );
 ```
 
-See [Row-Level Security](/guides/postgresql/rls) for more ReBAC RLS patterns.
+See [Row-Level Security](/guides/postgresql/rls) for more patterns.
 </Accordion>
 
 <Accordion title="Shared Reference Data">

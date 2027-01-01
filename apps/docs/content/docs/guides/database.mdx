@@ -206,37 +206,82 @@ How values are interpreted:
 | `false` | Deny the operation for that role |
 | `true` | Allow, guarded by a logged-in user for `auth` |
 | Static object | A Prisma-style filter, e.g. `{ is_public: true }` |
-| Function | Receives `{ userId, tenantId, can }`, returns a filter |
+| Function | Receives `{ userId, tenantId }`, returns a filter |
 | Relation filter | Traverse relations with `some`, `none`, `every`, `is`, `isNot` |
 
 `auth: { using: true }` compiles to `auth.user_id() IS NOT NULL`. `auth` filters are always combined with a logged-in-user guard.
 
 #### Check a permission
 
-`can(permission)` checks that the row belongs to the user's active tenant, and that they have this [permission](/guides/rbac/permissions) there. Define it in the `Tenant` class with `@role` tags, so the right roles get it:
+`can(Class, "permission")` matches rows whose column names an object the user has that [permission](/guides/rbac/permissions) on. You write the rules once, in `omnibase/permissions`, and use them in both the API and your database policies.
+
+Start with what each role may do in a tenant. `@role` tags decide which roles get a permission:
 
 ```ts title="omnibase/permissions/tenants.ts"
-/**
- * @group Tasks
- * @displayName Delete Tasks
- * @role owner
- * @role admin
- */
-can_delete_task: User[];
+export class Tenant implements Namespace {
+  related: {
+    /**
+     * @role owner
+     * @role admin
+     */
+    can_delete_project: User[];
+  };
+
+  permits = {
+    delete_project: (ctx: Context): boolean =>
+      this.related.can_delete_project.includes(ctx.subject),
+  };
+}
 ```
 
-Then use it in the policy:
+Then say what allows someone to act on one project. This one allows a user who got the permission on the project itself, or whose role allows it in the whole tenant:
 
-```ts
-delete: {
-  anon: { using: false },
-  auth: { using: (a) => a.can("can_delete_task") },
-},
+```ts title="omnibase/permissions/project.ts"
+export class Project implements Namespace {
+  related: {
+    /** @hidden */
+    tenant: Tenant[];
+    can_delete: User[];
+  };
+
+  permits = {
+    delete: (ctx: Context): boolean =>
+      this.related.can_delete.includes(ctx.subject) ||
+      this.related.tenant.traverse((t) => t.permits.delete_project(ctx)),
+  };
+}
 ```
 
-To add more conditions, spread it into a filter: `{ done: true, ...a.can("can_delete_task") }`. If the table has no `tenant_id` column, only the permission is checked, so add your own tenant filter.
+Use it in the policy:
 
-The check runs in the database, so it applies to every request a user makes, whichever app they use. Permission changes take effect straight away. Policies are compiled once for everyone, so they can't read the user's role.
+```ts title="omnibase/db/policies/Project.ts"
+import { can, definePolicy } from "@omnibase/cli/db/policies";
+import { Project } from "../../permissions/project";
+import { Tenant } from "../../permissions/tenants";
+import type { Prisma } from "./generated";
+
+definePolicy<Prisma.ProjectWhereInput>("Project", {
+  insert: {
+    anon: { check: false },
+    auth: { check: { tenant_id: can(Tenant, "create_project") } },
+  },
+  delete: {
+    anon: { using: false },
+    auth: { using: { id: can(Project, "delete") } },
+  },
+});
+```
+
+- If the table has a `tenant_id` column, only rows in the user's active tenant match, even when a row outside it was shared with them. The row's `tenant_id` is also its link to the tenant, so you don't need to create a `tenant` relationship for every row.
+- If the table has no `tenant_id` column, only relationships you created count.
+- `can()` is a normal filter value, so it works inside `AND`, `OR` and `NOT`. For example, `{ OR: [{ is_public: true }, { id: can(Project, "view") }] }`.
+- Use it on a foreign key to follow the parent: `{ project_id: can(Project, "view") }` on a `Task`.
+
+`migrate generate` stops if a permission doesn't exist. Policies support `||`, `includes`, `traverse` and calls to other permits, but not `&&` or `!`.
+
+Run `omnibase sync` or `omnibase permissions push` after you change a permission. The database follows the new rules straight away, without a migration. To share one row, [create a relationship](/guides/rbac/permissions) for it.
+
+The check runs in the database, so it applies to every request a user makes, whichever app they use. Policies are compiled once for everyone, so they can't read the user's role.
 
 Every operation must declare at least one of `anon` or `auth`; use `anon: { using: false }` to deny anonymous access explicitly.
 

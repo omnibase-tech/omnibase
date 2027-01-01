@@ -312,6 +312,8 @@ class StorageObject implements Namespace {
 
 ### Step 3: Assign the Relation to Users
 
+Run `omnibase permissions push` to deploy the change. It applies to downloads and to queries on `storage.objects`.
+
 When creating a role (e.g. `admin`), include `tenant#can_read_all_storage_objects` in the role's permissions. Any user assigned that role will automatically be able to read all files in the tenant.
 
 You can also assign it directly via the permissions API:

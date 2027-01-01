@@ -24,7 +24,13 @@ auth.active_user_role()                    -- user's role name (DB lookup from p
 auth.user_tenant_ids()                     -- all tenant IDs the user belongs to (text[])
 auth.has_relation(ns, obj, rel)            -- true if user has this relation (Keto lookup)
 auth.has_any_relation(ns, obj, rels[])     -- true if user has ANY of the relations (Keto lookup)
+auth.can(ns, obj, permission)              -- true if your permission rules allow it on this object
+auth.tenant_can(ns, permission)            -- true if the user's role in the active tenant allows it on every object of this class
+auth.allowed_uuids(ns, permission)         -- IDs of the objects the user has this permission on (uuid)
+auth.allowed_ids(ns, permission)           -- the same, as text
 ```
+
+The last four follow the permits in `omnibase/permissions`, including `traverse`. The `has_relation` functions only see relationships stored on the object itself.
 
 `active_tenant_id()` and `user_id()` read from JWT claims. `active_user_role()` queries `permissions.roles` directly and `has_relation()` / `has_any_relation()` query Keto relation tuples, so permission changes take effect immediately without requiring a new JWT.
 
@@ -157,41 +163,25 @@ CREATE POLICY user_owned_modify ON documents
   );
 ```
 
-### Relation-Gated Access (ReBAC)
+### Permission-Gated Access (ReBAC)
 
-Gate rows on Keto relation tuples using `auth.has_relation()` or `auth.has_any_relation()`. These check the same permission data the API middleware uses:
-
-```sql
--- Only users with 'read' relation on Audit namespace can view logs
-CREATE POLICY audit_read ON audit_logs
-  FOR SELECT
-  USING (
-    tenant_id = auth.active_tenant_id()::uuid
-    AND auth.has_relation('Audit', tenant_id::text, 'read')
-  );
-```
-
-Use `has_any_relation()` when checking multiple relations — it runs a single query instead of multiple `has_relation()` calls:
+Gate rows on the same [permissions](/guides/rbac/permissions) the API uses. In a TypeScript policy, use [`can()`](/guides/database#check-a-permission), which writes this SQL for you:
 
 ```sql
--- Per-object permissions: owner OR can_read can view storage objects
-CREATE POLICY storage_objects_read ON storage.objects
-  FOR SELECT TO anon_user
-  USING (
-    tenant_id::text = auth.active_tenant_id()
-    AND auth.has_any_relation('StorageObject', id::text, ARRAY['owner', 'can_read'])
-  );
-
--- Per-object permissions: owner OR can_delete can delete storage objects
-CREATE POLICY storage_objects_delete ON storage.objects
+CREATE POLICY projects_delete ON projects
   FOR DELETE TO anon_user
   USING (
     tenant_id::text = auth.active_tenant_id()
-    AND auth.has_any_relation('StorageObject', id::text, ARRAY['owner', 'can_delete'])
+    AND (
+      (SELECT auth.tenant_can('Project', 'delete'))
+      OR id IN (SELECT auth.allowed_uuids('Project', 'delete'))
+    )
   );
 ```
 
-The namespace and relation map to how permissions are stored: a role permission `storage#manage_all` creates a Keto tuple with namespace=`Storage`, relation=`manage_all` on the tenant object.
+Keep the `SELECT` around each function. Postgres then runs it once per query instead of once per row.
+
+`auth.has_relation()` and `auth.has_any_relation()` check one object at a time, so they get slow on large tables. Use them for a single lookup.
 
 ### Shared Reference Data
 
