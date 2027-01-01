@@ -61,6 +61,7 @@ func bootstrapStatements(cfg bootstrapConfig) []string {
 	statements = append(statements,
 		ensureLoginRole(cfg.PermUser, cfg.PermPassword, "permissions", cfg.UnchangedPasswords[cfg.PermUser]),
 		schemaGrants(cfg.PermUser, "permissions"),
+		rlsPermissionsReadGrants(cfg.PermUser),
 	)
 	if cfg.AppRole != "" {
 		statements = append(statements, fmt.Sprintf(
@@ -133,6 +134,13 @@ GRANT USAGE ON SCHEMA %[1]s TO %[2]s;
 GRANT SELECT ON ALL TABLES IN SCHEMA %[1]s TO %[2]s;
 ALTER DEFAULT PRIVILEGES IN SCHEMA %[1]s GRANT SELECT ON TABLES TO %[2]s;`,
 		schema, ident)
+}
+
+func rlsPermissionsReadGrants(permUser string) string {
+	return fmt.Sprintf(`
+GRANT SELECT ON ALL TABLES IN SCHEMA permissions TO rls_definer;
+ALTER DEFAULT PRIVILEGES FOR ROLE %s IN SCHEMA permissions GRANT SELECT ON TABLES TO rls_definer;`,
+		quoteIdent(permUser))
 }
 
 func authenticatorGrants(user string) string {

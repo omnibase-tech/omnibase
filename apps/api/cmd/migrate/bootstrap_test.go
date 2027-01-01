@@ -88,3 +88,10 @@ func TestBootstrapLeavesUnchangedPasswordsAlone(t *testing.T) {
 	require.Contains(t, kept, `ALTER ROLE "perm" WITH LOGIN PASSWORD 'p';`)
 	require.Contains(t, kept, `ALTER ROLE "authenticator" WITH LOGIN NOINHERIT NOBYPASSRLS;`)
 }
+
+func TestBootstrapLetsPermissionRulesReadKetoTables(t *testing.T) {
+	sql := strings.Join(bootstrapStatements(bootstrapConfig{AuthUser: "auth", PermUser: "keto-user"}), "\n")
+
+	require.Contains(t, sql, `GRANT SELECT ON ALL TABLES IN SCHEMA permissions TO rls_definer;`)
+	require.Contains(t, sql, `ALTER DEFAULT PRIVILEGES FOR ROLE "keto-user" IN SCHEMA permissions GRANT SELECT ON TABLES TO rls_definer;`)
+}
