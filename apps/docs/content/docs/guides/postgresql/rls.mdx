@@ -30,7 +30,7 @@ auth.allowed_uuids(ns, permission)         -- IDs of the objects the user has th
 auth.allowed_ids(ns, permission)           -- the same, as text
 ```
 
-The last four follow the permits in `omnibase/permissions`, including `traverse`. The `has_relation` functions only see relationships stored on the object itself.
+The last four follow the permits in `omnibase/permissions`, including `traverse`. They read the rules that `omnibase permissions push` or `omnibase sync` uploads, so push after you add or change a permit. No migration is needed. Before the first push, only `StorageObject` has rules. The `has_relation` functions only see relationships stored on the object itself.
 
 `active_tenant_id()` and `user_id()` read from JWT claims. `active_user_role()` queries `permissions.roles` directly and `has_relation()` / `has_any_relation()` query Keto relation tuples, so permission changes take effect immediately without requiring a new JWT.
 

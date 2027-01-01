@@ -223,11 +223,26 @@ export class Tenant implements Namespace {
     /**
      * @role owner
      * @role admin
+     * @role member
+     */
+    can_view_project: User[];
+    /**
+     * @role owner
+     * @role admin
+     */
+    can_create_project: User[];
+    /**
+     * @role owner
+     * @role admin
      */
     can_delete_project: User[];
   };
 
   permits = {
+    view_project: (ctx: Context): boolean =>
+      this.related.can_view_project.includes(ctx.subject),
+    create_project: (ctx: Context): boolean =>
+      this.related.can_create_project.includes(ctx.subject),
     delete_project: (ctx: Context): boolean =>
       this.related.can_delete_project.includes(ctx.subject),
   };
@@ -241,10 +256,14 @@ export class Project implements Namespace {
   related: {
     /** @hidden */
     tenant: Tenant[];
+    can_view: User[];
     can_delete: User[];
   };
 
   permits = {
+    view: (ctx: Context): boolean =>
+      this.related.can_view.includes(ctx.subject) ||
+      this.related.tenant.traverse((t) => t.permits.view_project(ctx)),
     delete: (ctx: Context): boolean =>
       this.related.can_delete.includes(ctx.subject) ||
       this.related.tenant.traverse((t) => t.permits.delete_project(ctx)),
@@ -261,6 +280,10 @@ import { Tenant } from "../../permissions/tenants";
 import type { Prisma } from "./generated";
 
 definePolicy<Prisma.ProjectWhereInput>("Project", {
+  select: {
+    anon: { using: false },
+    auth: { using: { id: can(Project, "view") } },
+  },
   insert: {
     anon: { check: false },
     auth: { check: { tenant_id: can(Tenant, "create_project") } },
@@ -341,9 +364,9 @@ Generates the Prisma client used by `definePolicy<Prisma.XWhereInput>(...)`. Run
 ### Database row types
 
 ```bash
-omnibase db typegen --language typescript --schema public
-omnibase db typegen -l go --schema public,analytics
-omnibase db typegen -l swift
+omnibase typegen --language typescript
+omnibase typegen -l go --schema public,storage,analytics
+omnibase typegen -l swift
 ```
 
 `db typegen` calls `GET /api/v1/database/typegen`, which reads the live database schema and returns a typed client. Output is written to `omnibase/db/types/`:
@@ -354,7 +377,7 @@ omnibase db typegen -l swift
 | `go` | `omnibase/db/types/omnibase.go` |
 | `swift` | `omnibase/db/types/Omnibase.swift` |
 
-Use `--schema` (comma-separated) to include additional Postgres schemas. If you add a custom schema, also expose it through PostgREST — see the [Data API](/guides/data-api).
+The types cover the `public` and `storage` schemas. `--schema` (comma-separated) replaces that list, so name every schema you want. If you add a custom schema, also expose it through PostgREST — see the [Data API](/guides/data-api).
 
 <Callout type="info">
 `db typegen` reflects the database, not the Prisma file. Run migrations first, otherwise generated types will be missing new columns or tables.

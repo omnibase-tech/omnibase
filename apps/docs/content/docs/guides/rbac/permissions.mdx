@@ -127,8 +127,6 @@ export class Project implements Namespace {
     /**
      * @group Configuration
      * @displayName Edit Project
-     * @role owner
-     * @role admin
      */
     can_edit_project: (User | ApiKey)[];
   };
@@ -235,8 +233,6 @@ export class Project implements Namespace {
     /**
      * @group Configuration
      * @displayName Edit Project
-     * @role owner
-     * @role admin
      */
     can_edit_project: (User | ApiKey)[];
   };
@@ -554,18 +550,12 @@ export class Project implements Namespace {
     /**
      * @group Configuration
      * @displayName Edit Project
-     * @role owner
-     * @role admin
-     * @role dev
      */
     can_edit_project: (User | ApiKey)[];
 
     /**
      * @group Configuration
      * @displayName View Project
-     * @role owner
-     * @role admin
-     * @role dev
      */
     can_view_project: (User | ApiKey)[];
   };
@@ -633,25 +623,18 @@ export class Codebase implements Namespace {
     /**
      * @group Codebase Access
      * @displayName Edit Code
-     * @role owner
-     * @role developer
      */
     can_edit: (User | Agent)[];
 
     /**
      * @group Codebase Access
      * @displayName Push Changes
-     * @role owner
-     * @role developer
      */
     can_push: (User | Agent)[];
 
     /**
      * @group Codebase Access
      * @displayName View Code
-     * @role owner
-     * @role developer
-     * @role viewer
      */
     can_view: (User | Agent)[];
   };

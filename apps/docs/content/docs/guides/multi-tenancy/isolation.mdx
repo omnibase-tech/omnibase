@@ -74,6 +74,18 @@ SELECT auth.has_relation('Tenant', 'tenant-uuid', 'delete_tenant');
 -- Check if user has ANY of the specified relations
 SELECT auth.has_any_relation('StorageObject', 'object-uuid', ARRAY['owner', 'can_read']);
 -- Returns: true/false
+
+-- Check a permission from omnibase/permissions on one object
+SELECT auth.can('Project', 'project-uuid', 'delete');
+-- Returns: true/false
+
+-- Check if the user's role in the active tenant allows it on every object of a class
+SELECT auth.tenant_can('Project', 'delete');
+-- Returns: true/false
+
+-- List the objects the user has a permission on (allowed_ids returns text)
+SELECT auth.allowed_uuids('Project', 'delete');
+-- Returns: one row per object
 ```
 
 `active_tenant_id()` and `user_id()` read from JWT claims. `active_user_role()` queries `permissions.roles` directly and `has_relation()` / `has_any_relation()` query Keto relation tuples, so permission changes take effect immediately without requiring a new JWT.
@@ -336,7 +348,7 @@ CREATE TABLE storage.objects (
 );
 ```
 
-Per-object permissions (read, delete, make-public) are enforced via Keto relation tuples on the `StorageObject` namespace, not RLS policies. See [Storage](/guides/storage) for details.
+Who can read, delete or share a file comes from the permits of the `StorageObject` class. The API and the RLS policies on `storage.objects` both follow them. See [Storage](/guides/storage) for details.
 </Accordion>
 </Accordions>
 

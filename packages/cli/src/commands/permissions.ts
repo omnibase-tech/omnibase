@@ -349,6 +349,9 @@ export function addPermissionsCommands(program: Command): void {
 				"single bundle — imports and `export class` prefixes are stripped — " +
 				"and uploaded alongside `roles.config.json` if present. The API " +
 				"deploys the namespaces and syncs any system roles.\n\n" +
+				"It also uploads the permit rules that database policies use. You get " +
+				"a warning about `@role` tags outside the `Tenant` class, which are " +
+				"ignored, and about permits that policies can't use.\n\n" +
 				"After a successful deploy the permissions services are restarted: " +
 				"locally via `docker compose restart permissions`, or in managed mode " +
 				"via the managed-hosting restart endpoints.\n\n" +

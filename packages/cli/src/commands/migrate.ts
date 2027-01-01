@@ -194,7 +194,8 @@ export function addMigrateCommands(program: Command): void {
 				"Use this as the primary way to create schema migrations. It uses a " +
 				"shadow database to replay the migration history and produce " +
 				"deterministic up/down diffs. RLS policies from `omnibase/db/policies/` " +
-				"are appended to the migration.\n\n" +
+				"are appended to the migration. It stops if `can()` names a permission " +
+				"that isn't in `omnibase/permissions/`, or one that policies can't use.\n\n" +
 				"Before: ensure your Prisma schema is up to date and a PostgreSQL " +
 				"instance is available for the shadow database.\n" +
 				"After: migration files are created in the migrations directory. " +
