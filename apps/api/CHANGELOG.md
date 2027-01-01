@@ -1,3 +1,15 @@
+# [0.30.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.4...api-v0.30.0) (2027-01-01)
+
+
+### Bug Fixes
+
+* **api:** retry reads when the database connection was lost ([#387](https://github.com/omnibase-tech/omnibase/issues/387)) ([2436be2](https://github.com/omnibase-tech/omnibase/commit/2436be28d3d3f7fc0a6b4013a65665b3ac31cea4))
+
+
+### Features
+
+* one can() for role and row permissions in database policies ([#386](https://github.com/omnibase-tech/omnibase/issues/386)) ([84c69b7](https://github.com/omnibase-tech/omnibase/commit/84c69b747d42143e5b700345f11619e03e71be5f))
+
 ## [0.29.4](https://github.com/omnibase-tech/omnibase/compare/api-v0.29.3...api-v0.29.4) (2027-01-01)
 
 

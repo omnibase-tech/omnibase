@@ -3,7 +3,7 @@ Omnibase REST API
 
 Self-hostable Backend-as-a-Service providing database management, authentication, payments, storage, and email services.
 
-API version: 0.29.3
+API version: 0.29.4
 Contact: support@omnibase.dev
 */
 
