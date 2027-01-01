@@ -47,6 +47,8 @@ The policies use the permissions in `omnibase/permissions/`:
 - `tenants.ts` says what each role can do. Everyone in a workspace can see its projects. Only owners and admins can create, update or delete them.
 - `project.ts` lets you share one project with one person. Create a `can_view`, `can_update` or `can_delete` relationship on it.
 
+Creating and editing roles uses `OMNIBASE_SERVICE_KEY` on the server, because a role can name a single project. Permissions on projects outside the workspace are dropped.
+
 After changing a permission, sync `permissions`. You don't need a new migration.
 
 ## Billing

@@ -897,7 +897,7 @@ await appClient.tenants.roles.createRole({
 <Tab value="Go">
 
 ```go
-_, err := client.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
+_, err := appClient.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
     RoleName: "bot-admin",
     Permissions: []string{
         "codebase#can_push",

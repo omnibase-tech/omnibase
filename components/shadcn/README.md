@@ -81,6 +81,8 @@ import { RoleCreator } from "@omnibase/shadcn";
 />;
 ```
 
+`createRole` and `updateRole` must be server actions that send `X-App-Key` or `X-Service-Key`. Creating and editing roles with a user session returns `401`.
+
 `RoleCreator` takes an optional `selector` prop to choose the permission picker: `"tree"` (default) or `"rows"`. `RoleCreatorTree` and `RoleCreatorRows` are wrappers that pin the mode.
 
 ## Components

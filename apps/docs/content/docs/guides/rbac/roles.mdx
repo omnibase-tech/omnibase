@@ -177,24 +177,51 @@ Creating and updating roles works only from your server, with `X-App-Key` or `X-
 A permission can name one item, such as `project:<id>#can_view`. Omnibase doesn't know which items belong to which tenant, so check every ID before you save the role.
 </Callout>
 
-Create a client for the signed-in user:
+Create a client for the signed-in user. Get the user and tenant IDs from the [session](/guides/authentication/sessions):
+
+<Tabs groupId="lang" items={['TypeScript', 'Go']}>
+<Tab value="TypeScript">
 
 ```typescript
 import { Configuration, createClient } from '@omnibase/sdk';
-
-const { identity, tenant } = await omnibase.auth.getSession();
 
 const appClient = createClient(
   new Configuration({
     basePath: process.env.OMNIBASE_API_URL,
     headers: {
       'X-App-Key': process.env.OMNIBASE_SERVICE_KEY!,
-      'X-User-Id': identity.id,
-      'X-Tenant-Id': tenant!.id,
+      'X-User-Id': userId,
+      'X-Tenant-Id': tenantId,
     },
   }),
 );
 ```
+
+</Tab>
+<Tab value="Go">
+
+```go
+import (
+    "os"
+
+    omnibase "github.com/omnibase-tech/omnibase/sdk/go"
+    "github.com/omnibase-tech/omnibase/sdk/go/facade"
+)
+
+appClient := facade.NewClient(&omnibase.Configuration{
+    Servers: omnibase.ServerConfigurations{
+        {URL: os.Getenv("OMNIBASE_API_URL")},
+    },
+    DefaultHeader: map[string]string{
+        "X-App-Key":   os.Getenv("OMNIBASE_SERVICE_KEY"),
+        "X-User-Id":   userID,
+        "X-Tenant-Id": tenantID,
+    },
+})
+```
+
+</Tab>
+</Tabs>
 
 ### Creating Roles
 
@@ -220,18 +247,7 @@ console.log('Created role:', role.id);
 <Tab value="Go">
 
 ```go
-import (
-    omnibase "github.com/omnibase-tech/omnibase/sdk/go"
-    "github.com/omnibase-tech/omnibase/sdk/go/facade"
-)
-
-client := facade.NewClient(&omnibase.Configuration{
-    Servers: omnibase.ServerConfigurations{
-        {URL: apiURL},
-    },
-})
-
-role, err := client.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
+role, err := appClient.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
     RoleName: "developer",
     Permissions: []string{
         "tenant#can_view_users",
@@ -296,7 +312,7 @@ await appClient.tenants.roles.updateRole({
 <Tab value="Go">
 
 ```go
-_, err := client.Tenants.Roles.UpdateRole(ctx, facade.TenantsRolesUpdateRoleParams{
+_, err := appClient.Tenants.Roles.UpdateRole(ctx, facade.TenantsRolesUpdateRoleParams{
     RoleID: roleId,
     Body: omnibase.UpdateRoleRequest{
         Permissions: []string{
@@ -578,11 +594,11 @@ async function setupTenantRoles(appClient: Client) {
 <Tab value="Go">
 
 ```go
-func setupTenantRoles(ctx context.Context, client *facade.Client) error {
+func setupTenantRoles(ctx context.Context, appClient *facade.Client) error {
     // Owner role is created automatically
 
     // Create admin role
-    _, err := client.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
+    _, err := appClient.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
         RoleName: "admin",
         Permissions: []string{
             "tenant#can_invite_user",
@@ -601,7 +617,7 @@ func setupTenantRoles(ctx context.Context, client *facade.Client) error {
     }
 
     // Create developer role
-    _, err = client.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
+    _, err = appClient.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
         RoleName: "developer",
         Permissions: []string{
             "tenant#can_view_users",
@@ -614,7 +630,7 @@ func setupTenantRoles(ctx context.Context, client *facade.Client) error {
     }
 
     // Create member role
-    _, err = client.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
+    _, err = appClient.Tenants.Roles.CreateRole(ctx, omnibase.CreateRoleRequest{
         RoleName: "member",
         Permissions: []string{
             "tenant#can_view_users",
