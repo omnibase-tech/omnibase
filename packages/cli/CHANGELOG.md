@@ -1,3 +1,10 @@
+# [0.23.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.22.0...cli-v0.23.0) (2027-01-01)
+
+
+### Features
+
+* one can() for role and row permissions in database policies ([#386](https://github.com/omnibase-tech/omnibase/issues/386)) ([84c69b7](https://github.com/omnibase-tech/omnibase/commit/84c69b747d42143e5b700345f11619e03e71be5f))
+
 # [0.22.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.21.0...cli-v0.22.0) (2027-01-01)
 
 
