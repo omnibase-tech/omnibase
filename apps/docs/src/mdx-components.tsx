@@ -4,6 +4,7 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import { OpenAPIPage } from "@/components/api-page";
 import { ChangelogEntry, ChangelogFilter } from "@/components/changelog-filter";
+import { Video } from "@/components/video";
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
 	return {
@@ -15,6 +16,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
 		Steps,
 		ChangelogFilter,
 		ChangelogEntry,
+		Video,
 		...components,
 	};
 }
