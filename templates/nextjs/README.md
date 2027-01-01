@@ -29,7 +29,7 @@ The app is built with [OpenNext](https://opennext.js.org/cloudflare) and runs on
 
 ## Key files
 
-- `src/lib/server.ts` — session-scoped Omnibase and PostgREST clients for server components and actions
+- `src/lib/server.ts` — session-scoped Omnibase and PostgREST clients for server components and actions, plus an app-key client for creating and editing roles
 - `src/lib/client.ts` — browser SDK configuration
 - `src/app/auth/` — auth flow pages using `@omnibase/shadcn` forms and the Omnibase API auth routes
 - `src/app/error.tsx` — the "Try again" page people see when a page fails to load, for example while the API is down

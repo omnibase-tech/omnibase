@@ -144,13 +144,15 @@ func SetUpTenantRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 		OperationID: "createRole", Method: http.MethodPost, Path: "/api/v1/tenants/roles",
 		Errors:  []int{400, 401, 409},
 		Summary: "Create a role", Tags: rolesTag,
-	}, authn.AuthSessionOrBackendKey, tenantPermission("create_roles"), rolesHandler.CreateRole)
+		Description: "Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `create_roles` permission. With `X-Service-Key`, no permission is checked.",
+	}, authn.AuthBackendKey, tenantPermission("create_roles"), rolesHandler.CreateRole)
 
 	register(api, d.Auth, huma.Operation{
 		OperationID: "updateRole", Method: http.MethodPut, Path: "/api/v1/tenants/roles/{role_id}",
 		Errors:  []int{400, 401, 404},
 		Summary: "Update a role", Tags: rolesTag,
-	}, authn.AuthSessionOrBackendKey, tenantPermission("update_roles"), rolesHandler.UpdateRole)
+		Description: "Item IDs in `permissions` are not checked against the tenant, so call this from your server and confirm they belong to it. With `X-App-Key`, the user still needs the `update_roles` permission. With `X-Service-Key`, no permission is checked.",
+	}, authn.AuthBackendKey, tenantPermission("update_roles"), rolesHandler.UpdateRole)
 
 	register(api, d.Auth, huma.Operation{
 		OperationID: "deleteRole", Method: http.MethodDelete, Path: "/api/v1/tenants/roles/{role_id}",

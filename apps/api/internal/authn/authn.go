@@ -15,7 +15,8 @@ const (
 	AuthServiceKey
 	AuthAppKey
 
-	AuthSessionOrBackendKey = AuthSession | AuthServiceKey | AuthAppKey
+	AuthBackendKey          = AuthServiceKey | AuthAppKey
+	AuthSessionOrBackendKey = AuthSession | AuthBackendKey
 )
 
 type Principal struct {

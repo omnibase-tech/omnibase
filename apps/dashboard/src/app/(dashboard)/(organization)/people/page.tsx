@@ -1,6 +1,7 @@
 import { type CreateRequest, InvitesApi, RolesApi } from "@omnibase/sdk";
 import { RoleCreator, UserInvite } from "@omnibase/shadcn";
-import { getOmnibaseConfiguration } from "@/lib/server";
+import { keepOwnItems } from "@/lib/role-permissions";
+import { createAppKeyClient, getOmnibaseConfiguration } from "@/lib/server";
 import { getAllProjects } from "@/utils/get-project";
 
 async function inviteUser(data: CreateRequest) {
@@ -18,27 +19,31 @@ async function inviteUser(data: CreateRequest) {
 	});
 }
 
+async function ownPermissions(permissions: string[]) {
+	const projects = await getAllProjects();
+	if (!projects) {
+		throw new Error("Could not load your projects. Try again.");
+	}
+	return keepOwnItems(permissions, { project: projects.map((p) => p.id) });
+}
+
 async function createRole(role: { role_name: string; permissions: string[] }) {
 	"use server";
-	const config = await getOmnibaseConfiguration();
-	const client = new RolesApi(config);
-	await client.createRole({
-		createRoleRequest: {
-			permissions: role.permissions,
-			roleName: role.role_name,
-		},
+	const permissions = await ownPermissions(role.permissions);
+	const client = await createAppKeyClient();
+	await client.tenants.roles.createRole({
+		roleName: role.role_name,
+		permissions,
 	});
 }
 
 async function updateRole(role: { role_id: string; permissions: string[] }) {
 	"use server";
-	const config = await getOmnibaseConfiguration();
-	const client = new RolesApi(config);
-	await client.updateRole({
+	const permissions = await ownPermissions(role.permissions);
+	const client = await createAppKeyClient();
+	await client.tenants.roles.updateRole({
 		roleId: role.role_id,
-		updateRoleRequest: {
-			permissions: role.permissions,
-		},
+		body: { permissions },
 	});
 }
 
