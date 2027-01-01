@@ -40,7 +40,14 @@ The app is built with [OpenNext](https://opennext.js.org/cloudflare) and runs on
 
 ## Data access
 
-Projects are stored in Postgres and queried through PostgREST with the signed-in user's session. The Prisma schema, initial migration, and `definePolicy` rules live in `omnibase/db/`; run `omnibase migrate push` after starting the local stack, and `omnibase migrate generate` / `omnibase typegen` after changing them.
+Projects are stored in Postgres and queried through PostgREST with the signed-in user's session. The Prisma schema, initial migration, and `definePolicy` rules live in `omnibase/db/`. After starting the local stack, run `omnibase --env local sync db permissions`. After changing the schema or a policy, run `omnibase migrate generate`, sync again, then run `omnibase typegen`.
+
+The policies use the permissions in `omnibase/permissions/`:
+
+- `tenants.ts` says what each role can do. Everyone in a workspace can see its projects. Only owners and admins can create, update or delete them.
+- `project.ts` lets you share one project with one person. Create a `can_view`, `can_update` or `can_delete` relationship on it.
+
+After changing a permission, sync `permissions`. You don't need a new migration.
 
 ## Billing
 
