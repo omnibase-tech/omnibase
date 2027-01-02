@@ -284,7 +284,7 @@ Use a subdomain for each sender, such as `billing.example.com` and `updates.exam
 | `failed` | The ownership record was removed for more than 3 days. Put it back and check again |
 | `expired` | The records weren't found within 14 days. Delete the domain and add it again |
 
-Adding a domain doesn't reserve it. It belongs to whoever creates the `_omnibase` record with their own value, so nobody can claim a domain they don't control. Until a domain is verified, its senders use the default address.
+Adding a domain doesn't reserve it. It belongs to whoever creates the `_omnibase` record with their own value, so nobody can claim a domain they don't control. Until a domain is verified, its senders use [the project's address](#where-emails-come-from).
 
 ### Components
 
@@ -294,6 +294,8 @@ Adding a domain doesn't reserve it. It belongs to whoever creates the `_omnibase
 <EmailSenders senders={senders} domains={domains} onCreate={createSender} onUpdate={updateSender} onDelete={deleteSender} />
 <EmailDomains domains={domains} onCreate={createDomain} onCheck={checkDomain} onDelete={deleteDomain} />
 ```
+
+`EmailDomains` also takes `settings`, an object of extra controls to show under each domain, keyed by domain ID, and `removeWarning`, the text shown before a domain is removed.
 
 The Next.js template has an **Email** page that uses both, with a form to send yourself a test email from any sender.
 
@@ -362,7 +364,7 @@ ORDER BY created_at DESC
 LIMIT 50;
 ```
 
-On Omnibase Cloud, sign-in, verification and recovery emails are recorded too, without a `tenant_id`. Their codes and links are replaced with `[redacted]`, so nobody can sign in with them.
+On Omnibase Cloud, sign-in, verification and recovery emails are recorded too, without a `tenant_id`. Their codes and links are replaced with `[redacted]`, so nobody can sign in with them. If a code can't be removed safely, that part of the email is saved as `[not saved: it contains a code that couldn't be redacted]`. Their template data is never saved.
 
 Monthly counters live in `email.monthly_usage`, keyed by UTC month.
 
