@@ -1,3 +1,10 @@
+## [0.13.1](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.13.0...shadcn-v0.13.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **shadcn:** show login info messages in blue, and fill in the email ([#404](https://github.com/omnibase-tech/omnibase/issues/404)) ([47605a2](https://github.com/omnibase-tech/omnibase/commit/47605a26b998b3e94cc9ad1ce3f77dc628c2f05e))
+
 # [0.13.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.12.0...shadcn-v0.13.0) (2027-01-02)
 
 
