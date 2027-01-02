@@ -33,11 +33,33 @@ export const createClient = async () => {
 	return createOmnibaseClient(await getOmnibaseConfiguration());
 };
 
-export const createAppKeyClient = async () => {
-	const appKey = process.env.OMNIBASE_SERVICE_KEY;
-	if (!appKey) {
+const serviceKey = () => {
+	const key = process.env.OMNIBASE_SERVICE_KEY;
+	if (!key) {
 		throw new Error("OMNIBASE_SERVICE_KEY must be set");
 	}
+	return key;
+};
+
+export const createServiceClient = (userId: string, tenantId?: string) =>
+	createOmnibaseClient(
+		new Configuration({
+			basePath: OMNIBASE_API_URL,
+			headers: {
+				"X-Service-Key": serviceKey(),
+				"X-User-Id": userId,
+				...(tenantId ? { "X-Tenant-Id": tenantId } : {}),
+			},
+		}),
+	);
+
+export const createServiceDatabase = () =>
+	new PostgrestClient(OMNIBASE_POSTGREST_URL, {
+		headers: { "X-Service-Key": serviceKey() },
+	});
+
+export const createAppKeyClient = async () => {
+	const appKey = serviceKey();
 	const { identity, tenant } = await (await createClient()).auth.getSession();
 	if (!identity || !tenant) {
 		throw new Error("Sign in and choose a organization first");

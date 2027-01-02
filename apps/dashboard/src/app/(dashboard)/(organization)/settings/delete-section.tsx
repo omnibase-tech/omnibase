@@ -19,6 +19,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { LeaveRow } from "./leave-row";
 
 interface DeleteSectionProps {
 	onDeleteTenant: () => Promise<{ error?: string }>;
@@ -61,6 +62,7 @@ export function DeleteSection({ onDeleteTenant }: DeleteSectionProps) {
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
+					<LeaveRow />
 					<div className="flex items-center justify-between gap-2">
 						<div className="flex flex-col">
 							<p>Delete Organization</p>

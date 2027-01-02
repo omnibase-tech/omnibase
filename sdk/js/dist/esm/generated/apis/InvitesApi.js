@@ -63,6 +63,7 @@ const index_1 = require("../models/index");
  */
 class InvitesApi extends runtime.BaseAPI {
     /**
+     * Adds the user in `X-User-Id` to the tenant that invited them. The invite must have been sent to that user\'s email address. Call it from your server with `X-Service-Key`, after checking that the user may join. User sessions and `X-App-Key` are not accepted.
      * Accept a tenant invite
      */
     acceptInviteRaw(requestParameters, initOverrides) {
@@ -77,14 +78,6 @@ class InvitesApi extends runtime.BaseAPI {
                 headerParameters["X-Service-Key"] =
                     yield this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
             }
-            if (this.configuration && this.configuration.apiKey) {
-                headerParameters["X-App-Key"] =
-                    yield this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
-            }
-            if (this.configuration && this.configuration.apiKey) {
-                headerParameters["X-Session-Token"] =
-                    yield this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
-            }
             let urlPath = `/api/v1/tenants/invites/accept`;
             const response = yield this.request({
                 path: urlPath,
@@ -97,6 +90,7 @@ class InvitesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Adds the user in `X-User-Id` to the tenant that invited them. The invite must have been sent to that user\'s email address. Call it from your server with `X-Service-Key`, after checking that the user may join. User sessions and `X-App-Key` are not accepted.
      * Accept a tenant invite
      */
     acceptInvite(requestParameters, initOverrides) {

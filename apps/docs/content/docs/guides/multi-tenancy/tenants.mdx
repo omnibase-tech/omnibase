@@ -36,6 +36,8 @@ import { TenantCreator } from '@omnibase/shadcn';
   }}
   formActions={{
     createOrganizationAction: async (formData) => {
+      'use server';
+      const omnibase = await createServiceClient();
       await omnibase.tenants.createTenant({
         name: formData.get('organizationName') as string,
         billingEmail: formData.get('billingEmail') as string,
@@ -44,6 +46,8 @@ import { TenantCreator } from '@omnibase/shadcn';
       redirect('/dashboard');
     },
     joinOrganizationAction: async (formData) => {
+      'use server';
+      const omnibase = await createServiceClient();
       await omnibase.tenants.invites.acceptInvite({
         token: formData.get('token') as string,
       });
@@ -52,6 +56,8 @@ import { TenantCreator } from '@omnibase/shadcn';
   }}
 />
 ```
+
+`createServiceClient` returns a client with the service key and the signed-in user's ID. See [Accepting Invitations](/guides/multi-tenancy/invitations#accept-an-invitation) for the code.
 
 **Props:**
 - `config.defaultMode` — `'create'` or `'join'`
@@ -106,12 +112,18 @@ When you create a tenant, Omnibase automatically:
 
 ### Basic Creation
 
+Tenants can only be created on your server, with `X-Service-Key` and the user's ID in `X-User-Id`. User sessions and `X-App-Key` are refused. That way your app decides who can have another tenant, for example by limiting each user to one free tenant.
+
 ```typescript
 import { Configuration, createClient } from '@omnibase/sdk';
 
 const omnibase = createClient(
   new Configuration({
     basePath: process.env.OMNIBASE_API_URL,
+    headers: {
+      'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
+      'X-User-Id': userId,
+    },
   }),
 );
 
@@ -323,7 +335,7 @@ DELETE FROM auth.tenants WHERE id = '<tenant-id>' AND archived_at IS NOT NULL;
 ┌─────────────────────────────────────────────────────────┐
 │                    TENANT CREATION                       │
 ├─────────────────────────────────────────────────────────┤
-│  1. User calls createTenant()                           │
+│  1. Your server calls createTenant() for the user       │
 │  2. Omnibase creates tenant record                      │
 │  3. Stripe customer created if billingEmail provided   │
 │  4. Creating user assigned as owner                     │

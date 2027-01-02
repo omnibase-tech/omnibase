@@ -19,8 +19,8 @@ export function OrganizationDropdown({
 	currentOrganization,
 	onTenantChange,
 	formAction,
-	onCreateTenant: _onCreateTenant,
-	createTenantLabel: _createTenantLabel,
+	onCreateTenant,
+	createTenantLabel,
 }: OrganizationDropdownProps) {
 	if (tenants.length === 0 && currentOrganization) {
 		return (
@@ -38,9 +38,8 @@ export function OrganizationDropdown({
 			formAction={formAction}
 			placeholder="Select organization..."
 			className="w-fit border-none bg-transparent shadow-none hover:bg-accent gap-2"
-			// TODO: Uncomment after publishing @omnibase/shadcn with onCreateTenant support
-			// onCreateTenant={onCreateTenant}
-			// createTenantLabel={createTenantLabel}
+			onCreateTenant={onCreateTenant}
+			createTenantLabel={createTenantLabel}
 		/>
 	);
 }

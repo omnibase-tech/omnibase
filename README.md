@@ -169,17 +169,13 @@ import { Configuration, createClient } from "@omnibase/sdk";
 const omnibase = createClient(
 	new Configuration({
 		basePath: process.env.OMNIBASE_API_URL,
-		apiKey: (header) => (header === "X-Session-Token" ? sessionToken : ""),
+		headers: {
+			"X-Service-Key": process.env.OMNIBASE_SERVICE_KEY!,
+			"X-User-Id": userId,
+			"X-Tenant-Id": tenantId,
+		},
 	}),
 );
-
-const { tenant } = await omnibase.tenants.createTenant({
-	name: "Acme Inc.",
-	type: "organization",
-	billingEmail: "billing@acme.com",
-});
-
-await omnibase.tenants.switchActiveTenant({ tenantId: tenant.id });
 
 await omnibase.tenants.invites.createInvite({
 	email: "teammate@acme.com",
@@ -188,11 +184,11 @@ await omnibase.tenants.invites.createInvite({
 });
 
 const { uploadUrl } = await omnibase.storage.uploadFile({
-	path: `${tenant.id}/logos/acme.png`,
+	path: `${tenantId}/logos/acme.png`,
 });
 ```
 
-Server-side code can authenticate with a service key (`X-Service-Key`) instead of a user session. For checkout, subscriptions, and invoices, point the official Stripe SDK at `{OMNIBASE_API_URL}/stripe`; see the [Stripe guide](https://docs.omnibase.tech/guides/stripe).
+This is server-side code that acts for a user with the service key. Code that runs for a signed-in user can send their session instead, with `X-Session-Token`. Creating a tenant and accepting an invite always need the service key. For checkout, subscriptions, and invoices, point the official Stripe SDK at `{OMNIBASE_API_URL}/stripe`; see the [Stripe guide](https://docs.omnibase.tech/guides/stripe).
 
 The Go client is at `github.com/omnibase-tech/omnibase/sdk/go` and exposes the same operations.
 
@@ -232,10 +228,10 @@ Database disks grow by themselves as they fill up, on Lite too, and stop at the 
 
 Each organization is on one plan, which covers all its projects:
 
-- **Free** — includes 1 branch. Usage has monthly limits and stops when they are reached.
+- **Free** — includes 1 branch. Usage has monthly limits and stops when they are reached. You can be in one Free organization, and in any number on pay as you go.
 - **Pay as you go** — no monthly fee and no branch limit. Each branch is billed by the hour up to a monthly maximum, plus any usage above the included amounts.
 
-Creating a project doesn't go through checkout. Upgrade, see usage, open invoices, and move back to Free on the dashboard's **Billing** page.
+Creating a project doesn't go through checkout. Upgrade, see usage, and open invoices on the dashboard's **Billing** page.
 
 Omnibase's own dashboard, docs, and website are deployed this way: they are `[[deployments]]` in [`omnibase/omnibase.toml`](omnibase/omnibase.toml), shipped by [`deploy-apps.yml`](.github/workflows/deploy-apps.yml).
 

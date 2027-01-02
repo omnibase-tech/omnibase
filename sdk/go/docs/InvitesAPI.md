@@ -15,6 +15,8 @@ Method | HTTP request | Description
 
 Accept a tenant invite
 
+
+
 ### Example
 
 ```go
@@ -61,7 +63,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[ServiceKeyAuth](../README.md#ServiceKeyAuth), [CookieAuth](../README.md#CookieAuth), [AppKeyAuth](../README.md#AppKeyAuth), [SessionTokenAuth](../README.md#SessionTokenAuth)
+[ServiceKeyAuth](../README.md#ServiceKeyAuth)
 
 ### HTTP request headers
 

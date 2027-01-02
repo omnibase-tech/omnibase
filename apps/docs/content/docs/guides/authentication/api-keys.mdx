@@ -56,6 +56,8 @@ const forUser = new Configuration({
 
 Creating and updating roles needs `X-App-Key` or `X-Service-Key`. A user session gets a `401`. See [Roles](/guides/rbac/roles#managing-roles-via-api).
 
+Creating a tenant and accepting an invite need `X-Service-Key` with `X-User-Id`, because the user may not be in a tenant yet. A user session or `X-App-Key` gets a `401`. See [Creating Tenants](/guides/multi-tenancy/tenants#creating-tenants).
+
 <Callout type="warn">
 Neither key belongs in a browser. Call Omnibase from your server, then forward only the data the browser needs.
 </Callout>

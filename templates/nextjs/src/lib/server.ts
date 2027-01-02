@@ -36,11 +36,25 @@ export async function createClient() {
 	return createOmnibaseClient(await getOmnibaseConfiguration());
 }
 
-export async function createAppKeyClient() {
-	const appKey = process.env.OMNIBASE_SERVICE_KEY;
-	if (!appKey) {
+function serviceKey(): string {
+	const key = process.env.OMNIBASE_SERVICE_KEY;
+	if (!key) {
 		throw new Error("OMNIBASE_SERVICE_KEY must be set");
 	}
+	return key;
+}
+
+export function createServiceClient(userId: string) {
+	return createOmnibaseClient(
+		new Configuration({
+			basePath: OMNIBASE_API_URL,
+			headers: { "X-Service-Key": serviceKey(), "X-User-Id": userId },
+		}),
+	);
+}
+
+export async function createAppKeyClient() {
+	const appKey = serviceKey();
 	const { identity, tenant } = await (await createClient()).auth.getSession();
 	if (!identity || !tenant) {
 		throw new Error("Sign in and choose a workspace first");

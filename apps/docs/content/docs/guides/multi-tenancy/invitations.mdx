@@ -82,6 +82,8 @@ import { TenantCreator } from '@omnibase/shadcn';
   }}
   formActions={{
     createOrganizationAction: async (formData) => {
+      'use server';
+      const omnibase = await createServiceClient();
       await omnibase.tenants.createTenant({
         name: formData.get('organizationName') as string,
         billingEmail: formData.get('billingEmail') as string,
@@ -89,6 +91,8 @@ import { TenantCreator } from '@omnibase/shadcn';
       });
     },
     joinOrganizationAction: async (formData) => {
+      'use server';
+      const omnibase = await createServiceClient();
       await omnibase.tenants.invites.acceptInvite({
         token: formData.get('token') as string,
       });
@@ -96,6 +100,8 @@ import { TenantCreator } from '@omnibase/shadcn';
   }}
 />
 ```
+
+`createServiceClient` is the helper from [Accept an Invitation](#accept-an-invitation).
 
 **Props:**
 - `config.defaultMode` — `'create'` or `'join'`
@@ -197,11 +203,29 @@ On a cloud branch, `WEBSITE_URL` comes from `selfservice.default_browser_return_
 
 ## Accepting Invitations
 
-The invited user must be authenticated before accepting. Their email must match the invitation email.
+The invited user must be signed in to your app before accepting. Their email must match the invitation email.
+
+Invites can only be accepted on your server, with `X-Service-Key` and the user's ID in `X-User-Id`. User sessions and `X-App-Key` are refused. Get the ID from the user's session, never from the request.
 
 ### Accept an Invitation
 
+```typescript title="lib/server.ts"
+export async function createServiceClient() {
+  const { identity } = await (await createClient()).auth.getSession();
+  return createOmnibaseClient(
+    new Configuration({
+      basePath: process.env.OMNIBASE_API_URL,
+      headers: {
+        'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
+        'X-User-Id': identity.id,
+      },
+    }),
+  );
+}
+```
+
 ```typescript
+const omnibase = await createServiceClient();
 const { tenantId } = await omnibase.tenants.invites.acceptInvite({
   token: inviteToken,
 });
@@ -254,7 +278,7 @@ Here's how to handle invitation acceptance in a Next.js app:
 
 ```tsx
 // app/auth/onboarding/page.tsx
-import { createClient } from '@/lib/server';
+import { createServiceClient } from '@/lib/server';
 import { redirect } from 'next/navigation';
 
 export default async function OnboardingPage({
@@ -277,7 +301,7 @@ async function AcceptInviteForm({ token }: { token: string }) {
   async function acceptInvite() {
     'use server';
 
-    const omnibase = await createClient();
+    const omnibase = await createServiceClient();
 
     await omnibase.tenants.invites.acceptInvite({ token });
 
@@ -364,7 +388,7 @@ await omnibase.tenants.members.removeTenantUser({
 | Action | Required Permission |
 |--------|---------------------|
 | Create invitation | `tenant#invite_user` |
-| Accept invitation | (Authenticated + matching email) |
+| Accept invitation | (Service key + matching email) |
 | List members | `tenant#view_users` |
 | Update member role | `tenant#update_user_role` |
 | Remove member | `tenant#remove_user` |
@@ -395,10 +419,9 @@ await omnibase.tenants.members.removeTenantUser({
 <Tab value="Invite Acceptance">
 | Error | Cause | Solution |
 |-------|-------|----------|
-| `404 Not Found` | Invalid or expired token | Request a new invitation |
-| `400 Bad Request` | Email mismatch | User must authenticate with the invited email |
-| `409 Conflict` | Invitation already used | Request a new invitation |
-| `410 Gone` | Invitation expired | Request a new invitation |
+| `400 Bad Request` | The invitation is invalid, expired, or already used | Request a new invitation |
+| `401 Unauthorized` | The call used a user session or no service key | Call it from your server with `X-Service-Key` |
+| `403 Forbidden` | Email mismatch | User must sign in with the invited email |
 </Tab>
 </Tabs>
 
@@ -408,12 +431,10 @@ await omnibase.tenants.members.removeTenantUser({
 try {
   await omnibase.tenants.invites.acceptInvite({ token });
 } catch (error) {
-  if (error.response?.status === 404) {
-    console.error('Invalid or expired invitation');
-  } else if (error.response?.status === 400) {
+  if (error.response?.status === 400) {
+    console.error('Invalid, expired, or used invitation');
+  } else if (error.response?.status === 403) {
     console.error('Email does not match invitation');
-  } else if (error.response?.status === 410) {
-    console.error('Invitation has expired');
   } else {
     console.error('Failed to accept invitation:', error);
   }

@@ -93,12 +93,18 @@ bun add @omnibase/sdk
 <Step>
 ### Create a Tenant
 
+Create tenants on your server, with the service key and the ID of the user who will own them. See [Creating Tenants](/guides/multi-tenancy/tenants#creating-tenants).
+
 ```typescript
 import { Configuration, createClient } from '@omnibase/sdk';
 
 const omnibase = createClient(
   new Configuration({
     basePath: process.env.OMNIBASE_API_URL,
+    headers: {
+      'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
+      'X-User-Id': userId,
+    },
   }),
 );
 
@@ -114,6 +120,8 @@ console.log('Tenant ID:', tenant.id);
 
 <Step>
 ### Invite Team Members
+
+With the service key, also send the tenant in `X-Tenant-Id`. A signed-in user's own session works here too.
 
 ```typescript
 await omnibase.tenants.invites.createInvite({

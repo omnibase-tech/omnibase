@@ -138,9 +138,10 @@ The `formDataToSubmitBody` and `handleAuthFlowResult` helpers are in the [flows 
 <Step>
 ### Add the tenant check
 
-After login, send users without an active tenant to onboarding. `getSession` returns the active `tenant` and `identity.metadata_public`:
+After login, send users without an active tenant to onboarding. Tenants can only be created on your server, with the service key. `getSession` returns the active `tenant` and `identity.metadata_public`:
 
 ```tsx title="app/auth/onboarding/page.tsx"
+import { Configuration, createClient as createOmnibaseClient } from '@omnibase/sdk';
 import { TenantCreator } from '@omnibase/shadcn';
 import { createClient } from '@/lib/server';
 import { redirect } from 'next/navigation';
@@ -170,7 +171,17 @@ export default async function OnboardingPage() {
           'use server';
           const name = String(formData.get('organizationName'));
           const billingEmail = String(formData.get('billingEmail'));
-          const omnibase = await createClient();
+          const session = await getSession();
+          if (!session) redirect('/auth/login');
+          const omnibase = createOmnibaseClient(
+            new Configuration({
+              basePath: process.env.OMNIBASE_API_URL,
+              headers: {
+                'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
+                'X-User-Id': session.identity.id,
+              },
+            }),
+          );
           await omnibase.tenants.createTenant({ name, billingEmail, type: 'organization' });
           redirect('/');
         },
