@@ -1,3 +1,10 @@
+# [0.33.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.32.1...api-v0.33.0) (2027-01-02)
+
+
+### Features
+
+* add password reset ([#405](https://github.com/omnibase-tech/omnibase/issues/405)) ([dd37b1e](https://github.com/omnibase-tech/omnibase/commit/dd37b1e97e65c1773bb7cdd9401e7577e314352d))
+
 ## [0.32.1](https://github.com/omnibase-tech/omnibase/compare/api-v0.32.0...api-v0.32.1) (2027-01-02)
 
 
