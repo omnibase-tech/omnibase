@@ -34,6 +34,29 @@ test("charges are grouped under their project with a subtotal", () => {
 	expect(sections[1].lines[0].quantity).toBe("1,234.50 hours");
 });
 
+test("the old and new API wording give the same bill", () => {
+	const lines = (descriptions: string[]) =>
+		billSections(descriptions.map((d) => item(d))).map((s) => [
+			s.title,
+			s.lines.map((l) => [l.label, l.quantity]),
+		]);
+	expect(
+		lines([
+			'Main branch of "my-app" (Scale S): 2.18 hours',
+			'Other branches of "my-app" (Lite): 8.18 hours',
+			'Extra disk on "my-app", branch "main": 0.66 GB-months',
+			"Extra disk on other branches: 2.00 GB-months",
+		]),
+	).toEqual(
+		lines([
+			'Scale S project "my-app": 2.18 hours',
+			'Lite branches on "my-app": 8.18 hours',
+			'Database disk on "my-app", branch "main": 0.66 GB-months above the included disk',
+			"Database disk on other branches: 2.00 GB-months above the included disk",
+		]),
+	);
+});
+
 test("names with quotes and separators stay whole", () => {
 	const [section] = billSections([
 		item(String.raw`Lite project "a \"b\": c": 1.00 hours`),

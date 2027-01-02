@@ -16,13 +16,17 @@ export type BillSection = {
 
 const QUOTED = String.raw`("(?:[^"\\]|\\.)*")`;
 const COMPUTE = new RegExp(
+	`^(Main branch|Other branches) of ${QUOTED} \\((.+)\\): ([\\d.]+) hours$`,
+);
+const LEGACY_COMPUTE = new RegExp(
 	`^(.+?) (project|branches on) ${QUOTED}: ([\\d.]+) hours$`,
 );
 const DISK = new RegExp(
-	`^Database disk on ${QUOTED}, branch ${QUOTED}: ([\\d.]+) GB-months`,
+	`^(?:Extra|Database) disk on ${QUOTED}, branch ${QUOTED}: ([\\d.]+) GB-months`,
 );
 const OTHER_COMPUTE = /^Other projects and branches: ([\d.]+) hours$/;
-const OTHER_DISK = /^Database disk on other branches: ([\d.]+) GB-months/;
+const OTHER_DISK =
+	/^(?:Extra|Database) disk on other branches: ([\d.]+) GB-months/;
 const OVERAGE = /^(.+) above the included amount$/;
 
 const OTHER_PROJECTS = { key: "other", title: "Other projects" };
@@ -60,7 +64,16 @@ function projectSection(quotedName: string) {
 function parseItem({ description, quantity }: BillingItem): ParsedItem {
 	const compute = COMPUTE.exec(description);
 	if (compute) {
-		const [, size, kind, project, hours] = compute;
+		const [, branches, project, size, hours] = compute;
+		return {
+			section: projectSection(project),
+			label: `${branches} · ${size}`,
+			quantity: measure(hours, "hours"),
+		};
+	}
+	const legacyCompute = LEGACY_COMPUTE.exec(description);
+	if (legacyCompute) {
+		const [, size, kind, project, hours] = legacyCompute;
 		return {
 			section: projectSection(project),
 			label: `${kind === "project" ? "Main branch" : "Other branches"} · ${size}`,
