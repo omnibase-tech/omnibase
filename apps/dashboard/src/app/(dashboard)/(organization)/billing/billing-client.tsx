@@ -24,12 +24,12 @@ import {
 } from "@/components/ui/table";
 import {
 	type BillingOverview,
-	formatMicroUsd,
 	managedHostingRequest,
 	PAYG_PLAN_ID,
 	paymentFailedMessage,
 	usageRows,
 } from "@/lib/billing";
+import { BillSoFar } from "./bill-so-far";
 
 const ACTIVATION_POLL_MS = 2_000;
 const ACTIVATION_ATTEMPTS = 15;
@@ -304,34 +304,7 @@ export function BillingClient() {
 			</Card>
 
 			{onPayg && estimate && (
-				<Card>
-					<CardHeader>
-						<CardTitle>Bill so far</CardTitle>
-						<CardDescription>
-							An estimate for this period, before tax.
-						</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<Table>
-							<TableBody>
-								{estimate.items.map((item) => (
-									<TableRow key={item.key}>
-										<TableCell>{item.description}</TableCell>
-										<TableCell className="text-right">
-											{formatMicroUsd(item.amount_micro_usd)}
-										</TableCell>
-									</TableRow>
-								))}
-								<TableRow>
-									<TableCell className="font-medium">Total</TableCell>
-									<TableCell className="text-right font-medium">
-										{formatMicroUsd(estimate.amount_micro_usd)}
-									</TableCell>
-								</TableRow>
-							</TableBody>
-						</Table>
-					</CardContent>
-				</Card>
+				<BillSoFar items={estimate.items} amount={estimate.amount_micro_usd} />
 			)}
 		</div>
 	);

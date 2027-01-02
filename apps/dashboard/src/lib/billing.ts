@@ -34,6 +34,7 @@ export type BillingUsage = {
 export type BillingItem = {
 	key: string;
 	description: string;
+	quantity: number;
 	amount_micro_usd: number;
 };
 
