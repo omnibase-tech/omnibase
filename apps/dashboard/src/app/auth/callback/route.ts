@@ -24,6 +24,20 @@ export async function GET(req: Request) {
 	};
 
 	if (!returnToCode) {
+		const loginFlow = url.searchParams.get("flow");
+		if (loginFlow) {
+			const res = NextResponse.redirect(
+				new URL(
+					withReturnTo(
+						`/auth/login?flow=${encodeURIComponent(loginFlow)}`,
+						returnTo,
+					),
+					url,
+				),
+			);
+			res.cookies.delete(OIDC_INIT_CODE_COOKIE);
+			return res;
+		}
 		if (store.get(SESSION_TOKEN_COOKIE)) {
 			return NextResponse.redirect(
 				new URL(withReturnTo("/onboarding", returnTo), url),
