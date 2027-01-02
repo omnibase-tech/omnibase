@@ -9,6 +9,21 @@ import (
 	"context"
 )
 
+const archiveTenant = `-- name: ArchiveTenant :exec
+WITH deleted AS (
+    DELETE FROM auth.tenants
+    WHERE auth.tenants.id = $1
+    RETURNING id, name, stripe_customer_id, type, created_at
+)
+INSERT INTO auth.archived_tenants (id, name, stripe_customer_id, type, created_at)
+SELECT id, name, stripe_customer_id, type, created_at FROM deleted
+`
+
+func (q *Queries) ArchiveTenant(ctx context.Context, id string) error {
+	_, err := q.db.Exec(ctx, archiveTenant, id)
+	return err
+}
+
 const createTenant = `-- name: CreateTenant :one
 INSERT INTO auth.tenants (id, name, stripe_customer_id, type)
 VALUES ($1, $2, $3, $4)
@@ -54,15 +69,6 @@ type CreateTenantSettingsParams struct {
 
 func (q *Queries) CreateTenantSettings(ctx context.Context, arg CreateTenantSettingsParams) error {
 	_, err := q.db.Exec(ctx, createTenantSettings, arg.TenantID, arg.AllowUserInvites, arg.MaxMembers)
-	return err
-}
-
-const deleteTenant = `-- name: DeleteTenant :exec
-DELETE FROM auth.tenants WHERE id = $1
-`
-
-func (q *Queries) DeleteTenant(ctx context.Context, id string) error {
-	_, err := q.db.Exec(ctx, deleteTenant, id)
 	return err
 }
 

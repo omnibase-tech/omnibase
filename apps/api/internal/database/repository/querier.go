@@ -12,6 +12,7 @@ import (
 
 type Querier interface {
 	AddUserToRole(ctx context.Context, arg AddUserToRoleParams) error
+	ArchiveTenant(ctx context.Context, id string) error
 	ClearDefaultEmailSender(ctx context.Context, tenantID *string) error
 	CountEmailDomains(ctx context.Context, tenantID *string) (int64, error)
 	CountEmailSenders(ctx context.Context, tenantID *string) (int64, error)
@@ -37,7 +38,6 @@ type Querier interface {
 	DeleteStorageObjectByID(ctx context.Context, id uuid.UUID) error
 	DeleteStripeWebhookByStripeID(ctx context.Context, stripeID string) error
 	DeleteSystemEmailTemplateByName(ctx context.Context, name string) (int64, error)
-	DeleteTenant(ctx context.Context, id string) error
 	DeleteTenantInvite(ctx context.Context, id string) error
 	DeleteTenantUser(ctx context.Context, arg DeleteTenantUserParams) error
 	FindDefaultEmailSender(ctx context.Context, tenantID *string) (FindDefaultEmailSenderRow, error)

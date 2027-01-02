@@ -105,6 +105,63 @@ func (_c *MockQuerier_AddUserToRole_Call) RunAndReturn(run func(ctx context.Cont
 	return _c
 }
 
+// ArchiveTenant provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) ArchiveTenant(ctx context.Context, id string) error {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ArchiveTenant")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) error); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockQuerier_ArchiveTenant_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ArchiveTenant'
+type MockQuerier_ArchiveTenant_Call struct {
+	*mock.Call
+}
+
+// ArchiveTenant is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+func (_e *MockQuerier_Expecter) ArchiveTenant(ctx any, id any) *MockQuerier_ArchiveTenant_Call {
+	return &MockQuerier_ArchiveTenant_Call{Call: _e.mock.On("ArchiveTenant", ctx, id)}
+}
+
+func (_c *MockQuerier_ArchiveTenant_Call) Run(run func(ctx context.Context, id string)) *MockQuerier_ArchiveTenant_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_ArchiveTenant_Call) Return(err error) *MockQuerier_ArchiveTenant_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockQuerier_ArchiveTenant_Call) RunAndReturn(run func(ctx context.Context, id string) error) *MockQuerier_ArchiveTenant_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ClearDefaultEmailSender provides a mock function for the type MockQuerier
 func (_mock *MockQuerier) ClearDefaultEmailSender(ctx context.Context, tenantID *string) error {
 	ret := _mock.Called(ctx, tenantID)
@@ -1682,63 +1739,6 @@ func (_c *MockQuerier_DeleteSystemEmailTemplateByName_Call) Return(n int64, err 
 }
 
 func (_c *MockQuerier_DeleteSystemEmailTemplateByName_Call) RunAndReturn(run func(ctx context.Context, name string) (int64, error)) *MockQuerier_DeleteSystemEmailTemplateByName_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// DeleteTenant provides a mock function for the type MockQuerier
-func (_mock *MockQuerier) DeleteTenant(ctx context.Context, id string) error {
-	ret := _mock.Called(ctx, id)
-
-	if len(ret) == 0 {
-		panic("no return value specified for DeleteTenant")
-	}
-
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) error); ok {
-		r0 = returnFunc(ctx, id)
-	} else {
-		r0 = ret.Error(0)
-	}
-	return r0
-}
-
-// MockQuerier_DeleteTenant_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteTenant'
-type MockQuerier_DeleteTenant_Call struct {
-	*mock.Call
-}
-
-// DeleteTenant is a helper method to define mock.On call
-//   - ctx context.Context
-//   - id string
-func (_e *MockQuerier_Expecter) DeleteTenant(ctx any, id any) *MockQuerier_DeleteTenant_Call {
-	return &MockQuerier_DeleteTenant_Call{Call: _e.mock.On("DeleteTenant", ctx, id)}
-}
-
-func (_c *MockQuerier_DeleteTenant_Call) Run(run func(ctx context.Context, id string)) *MockQuerier_DeleteTenant_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 string
-		if args[1] != nil {
-			arg1 = args[1].(string)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockQuerier_DeleteTenant_Call) Return(err error) *MockQuerier_DeleteTenant_Call {
-	_c.Call.Return(err)
-	return _c
-}
-
-func (_c *MockQuerier_DeleteTenant_Call) RunAndReturn(run func(ctx context.Context, id string) error) *MockQuerier_DeleteTenant_Call {
 	_c.Call.Return(run)
 	return _c
 }

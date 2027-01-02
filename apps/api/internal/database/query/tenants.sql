@@ -17,5 +17,11 @@ RETURNING id, name, stripe_customer_id, type, created_at, updated_at;
 INSERT INTO auth.tenant_settings (tenant_id, allow_user_invites, max_members)
 VALUES ($1, $2, $3);
 
--- name: DeleteTenant :exec
-DELETE FROM auth.tenants WHERE id = $1;
+-- name: ArchiveTenant :exec
+WITH deleted AS (
+    DELETE FROM auth.tenants
+    WHERE auth.tenants.id = $1
+    RETURNING id, name, stripe_customer_id, type, created_at
+)
+INSERT INTO auth.archived_tenants (id, name, stripe_customer_id, type, created_at)
+SELECT id, name, stripe_customer_id, type, created_at FROM deleted;

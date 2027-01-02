@@ -11,6 +11,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AuthArchivedTenant struct {
+	ID               string    `json:"id"`
+	Name             string    `json:"name"`
+	StripeCustomerID *string   `json:"stripe_customer_id"`
+	Type             string    `json:"type"`
+	CreatedAt        time.Time `json:"created_at"`
+	ArchivedAt       time.Time `json:"archived_at"`
+}
+
 type AuthTenant struct {
 	ID               string    `json:"id"`
 	Name             string    `json:"name"`

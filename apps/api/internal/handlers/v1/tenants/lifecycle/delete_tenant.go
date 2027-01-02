@@ -56,11 +56,11 @@ func (h *Handler) DeleteTenant(ctx context.Context, in *DeleteTenantInput) (*Del
 	}
 
 	if tenantRow.StripeCustomerID != nil && *tenantRow.StripeCustomerID != "" {
-		cancelled, err := h.billing.CancelCustomerSubscriptions(ctx, *tenantRow.StripeCustomerID)
-		if err != nil {
+		if err := h.billing.ArchiveCustomer(ctx, *tenantRow.StripeCustomerID); err != nil {
 			return nil, huma.Error500InternalServerError(fmt.Errorf("%w: %w", DeleteTenantError, err).Error())
 		}
-		if err := h.billing.ArchiveCustomer(ctx, *tenantRow.StripeCustomerID); err != nil {
+		cancelled, err := h.billing.CancelCustomerSubscriptions(ctx, *tenantRow.StripeCustomerID)
+		if err != nil {
 			return nil, huma.Error500InternalServerError(fmt.Errorf("%w: %w", DeleteTenantError, err).Error())
 		}
 		logger.Logger.Info("cancelled subscriptions for deleted tenant",
@@ -69,7 +69,7 @@ func (h *Handler) DeleteTenant(ctx context.Context, in *DeleteTenantInput) (*Del
 			"cancelled_count", cancelled)
 	}
 
-	if err := h.repo.DeleteTenant(ctx, tenantID); err != nil {
+	if err := h.repo.ArchiveTenant(ctx, tenantID); err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23503" {
 			return nil, huma.Error409Conflict("tenant has associated resources that must be deleted first")
@@ -77,7 +77,7 @@ func (h *Handler) DeleteTenant(ctx context.Context, in *DeleteTenantInput) (*Del
 		return nil, huma.Error500InternalServerError(fmt.Errorf("%w: %w", DeleteTenantError, err).Error())
 	}
 
-	logger.Logger.Info("tenant deleted; cleaning up tenant users", "tenant_id", tenantID, "user_count", len(tenantUsers))
+	logger.Logger.Info("tenant archived; cleaning up tenant users", "tenant_id", tenantID, "user_count", len(tenantUsers))
 	for _, tu := range tenantUsers {
 		uid, err := parseUUID(tu.UserID)
 		if err != nil {
