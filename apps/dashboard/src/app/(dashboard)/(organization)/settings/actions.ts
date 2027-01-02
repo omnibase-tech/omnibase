@@ -161,6 +161,14 @@ export async function deleteOrganizationAction(): Promise<{ error?: string }> {
 				});
 				return allowed;
 			},
+			listActiveKeys: async () =>
+				(await managedHosting<APIKey[]>("/api-keys")).filter(
+					(key) => key.is_active,
+				),
+			revokeKey: (id) =>
+				managedHosting(`/api-keys/${encodeURIComponent(id)}`, {
+					method: "DELETE",
+				}),
 			listProjects: () => managedHosting<{ id: string }[]>("/projects"),
 			deleteProject,
 			deleteTenant: () => client.tenants.deleteTenant(),

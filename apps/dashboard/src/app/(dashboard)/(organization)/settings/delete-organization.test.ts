@@ -10,16 +10,18 @@ function steps(calls: string[], failures: Record<string, Error> = {}) {
 	};
 	return {
 		canDelete: async () => true,
+		listActiveKeys: async () => [{ id: "k" }],
+		revokeKey: (id: string) => step(`key ${id}`),
 		listProjects: async () => [{ id: "a" }, { id: "b" }],
 		deleteProject: (id: string) => step(`project ${id}`),
 		deleteTenant: () => step("tenant"),
 	};
 }
 
-test("deletes every project before the organization", async () => {
+test("revokes keys, then deletes projects, then the organization", async () => {
 	const calls: string[] = [];
 	expect(await deleteOrganization(steps(calls))).toBeNull();
-	expect(calls).toEqual(["project a", "project b", "tenant"]);
+	expect(calls).toEqual(["key k", "project a", "project b", "tenant"]);
 });
 
 test("deletes nothing without permission", async () => {
@@ -38,5 +40,14 @@ test("keeps the organization when a project can't be deleted", async () => {
 	await expect(
 		deleteOrganization(steps(calls, { "project b": failure })),
 	).rejects.toBe(failure);
-	expect(calls).toEqual(["project a", "project b"]);
+	expect(calls).toEqual(["key k", "project a", "project b"]);
+});
+
+test("deletes nothing when a key can't be revoked", async () => {
+	const calls: string[] = [];
+	const failure = new Error("Something went wrong");
+	await expect(
+		deleteOrganization(steps(calls, { "key k": failure })),
+	).rejects.toBe(failure);
+	expect(calls).toEqual(["key k"]);
 });

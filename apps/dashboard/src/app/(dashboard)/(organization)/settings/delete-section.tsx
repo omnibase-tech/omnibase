@@ -85,10 +85,11 @@ export function DeleteSection({ onDeleteTenant }: DeleteSectionProps) {
 					<DialogHeader>
 						<DialogTitle>Delete Organization</DialogTitle>
 						<DialogDescription>
-							This permanently deletes every project and its data, and removes
-							all members. It can't be undone. On pay as you go, your card is
-							charged for usage since your last bill. Unpaid invoices are still
-							owed, and we keep an archived record of the organization.
+							This permanently deletes every project and its data, revokes all
+							API keys, and removes all members. It can't be undone. On pay as
+							you go, your card is charged for usage since your last bill.
+							Unpaid invoices are still owed, and we keep an archived record of
+							the organization.
 						</DialogDescription>
 					</DialogHeader>
 
