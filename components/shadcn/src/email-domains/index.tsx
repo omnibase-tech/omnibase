@@ -28,7 +28,9 @@ import { type ActionResponse, runAction } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
 
 export interface EmailDomainsProps {
-	domains: EmailDomain[];
+	domains: Pick<EmailDomain, "id" | "domain" | "status" | "records">[];
+	settings?: Record<string, React.ReactNode>;
+	removeWarning?: string;
 	onCreate?: (domain: string) => ActionResponse;
 	onCheck?: (domainId: string) => ActionResponse;
 	onDelete?: (domainId: string) => ActionResponse;
@@ -161,10 +163,14 @@ export function EmailDNSRecords({ records }: { records: EmailDNSRecord[] }) {
 
 function DomainItem({
 	domain,
+	settings,
+	removeWarning,
 	onCheck,
 	onDelete,
 }: {
-	domain: EmailDomain;
+	domain: EmailDomainsProps["domains"][number];
+	settings?: React.ReactNode;
+	removeWarning: string;
 	onCheck?: EmailDomainsProps["onCheck"];
 	onDelete?: EmailDomainsProps["onDelete"];
 }) {
@@ -213,7 +219,7 @@ function DomainItem({
 						<ConfirmDelete
 							label={`Remove ${domain.domain}`}
 							title={`Remove ${domain.domain}?`}
-							description="Senders that use this domain go back to the default address. You can delete its DNS records afterwards."
+							description={removeWarning}
 							onConfirm={() =>
 								runAction(
 									() => onDelete(domain.id),
@@ -229,6 +235,7 @@ function DomainItem({
 					{error}
 				</p>
 			)}
+			{settings && hasRecords && <div className="border-t p-3">{settings}</div>}
 			{(open || !hasRecords) && (
 				<div className="space-y-3 border-t p-3">
 					<p className="text-sm text-muted-foreground">{status.help}</p>
@@ -247,6 +254,8 @@ function DomainItem({
 
 export function EmailDomains({
 	domains,
+	settings,
+	removeWarning = "Senders that use this domain go back to the default address. You can delete its DNS records afterwards.",
 	onCreate,
 	onCheck,
 	onDelete,
@@ -315,6 +324,8 @@ export function EmailDomains({
 							<DomainItem
 								key={domain.id}
 								domain={domain}
+								settings={settings?.[domain.id]}
+								removeWarning={removeWarning}
 								onCheck={onCheck}
 								onDelete={onDelete}
 							/>
