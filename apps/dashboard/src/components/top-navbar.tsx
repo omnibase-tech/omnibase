@@ -10,7 +10,6 @@ import {
 	User,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import * as React from "react";
@@ -164,9 +163,15 @@ export function TopNavbar({
 
 			{/* Right Section - Docs, Profile, Mobile menu */}
 			<div className="flex h-full items-center gap-2">
-				<Link href="/docs" className={ICON_BUTTON_CLASS} title="Documentation">
+				<a
+					href="https://docs.omnibase.tech"
+					target="_blank"
+					rel="noopener noreferrer"
+					className={ICON_BUTTON_CLASS}
+					title="Documentation"
+				>
 					<BookOpen className="h-4 w-4" />
-				</Link>
+				</a>
 
 				<DropdownMenu>
 					<DropdownMenuTrigger className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-shadow hover:ring-2 hover:ring-ring/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:ring-2 data-[state=open]:ring-ring/50">
