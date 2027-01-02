@@ -31,7 +31,7 @@ Always pass `--env` and the services to sync. Without them the CLI asks, which o
 ## Conventions
 
 - Use `@omnibase/sdk` and the API auth flow routes directly.
-- Use `@omnibase/shadcn` components wherever possible (`LoginForm`, `RegistrationForm`, `TenantCreator`, `SwitchActiveTenant`, `UserInvite`, `UserViewer`, `RoleCreator`, `PricingTable`, `SettingsForm`, etc.).
+- Use `@omnibase/shadcn` components wherever possible (`LoginForm`, `RegistrationForm`, `TenantCreator`, `SwitchActiveTenant`, `UserInvite`, `UserViewer`, `RoleCreator`, `EmailSenders`, `EmailDomains`, `PricingTable`, `SettingsForm`, etc.).
 - Query tenant data through PostgREST with the user session; never use the service key in browser code.
 - Create and edit roles on the server with `createAppKeyClient()`, and keep only permissions on items the workspace owns (`keepOwnItems()`).
 - Generate database types with `omnibase typegen` and maintain policy files with `omnibase policy typegen` / `omnibase policy new` after changing `omnibase/db/`.
