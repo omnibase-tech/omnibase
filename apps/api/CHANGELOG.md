@@ -1,3 +1,10 @@
+## [0.32.1](https://github.com/omnibase-tech/omnibase/compare/api-v0.32.0...api-v0.32.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **auth:** send unverified users to verification, then to sign in ([#400](https://github.com/omnibase-tech/omnibase/issues/400)) ([369757f](https://github.com/omnibase-tech/omnibase/commit/369757f1648f8c9d7f87aa5aa7d254819cc1c194))
+
 # [0.32.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.31.0...api-v0.32.0) (2027-01-02)
 
 
