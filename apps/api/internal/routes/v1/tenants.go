@@ -80,12 +80,14 @@ func SetUpTenantRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 		OperationID: "getTenantByID", Method: http.MethodGet, Path: "/api/v1/tenants/by-id/{tenant_id}",
 		Errors:  []int{400, 401, 404},
 		Summary: "Get tenant by ID", Tags: lifecycleTag,
+		Description: "Returns `404` for tenants that were deleted.",
 	}, authn.AuthServiceKey, nil, tenantHandler.GetTenantByID)
 
 	register(api, d.Auth, huma.Operation{
 		OperationID: "getTenantByStripeCustomerID", Method: http.MethodGet, Path: "/api/v1/tenants/by-stripe-customer/{stripe_customer_id}",
 		Errors:  []int{400, 401, 404},
 		Summary: "Get tenant by Stripe customer ID", Tags: lifecycleTag,
+		Description: "Returns `404` for tenants that were deleted.",
 	}, authn.AuthServiceKey, nil, tenantHandler.GetTenantByStripeCustomerID)
 
 	register(api, d.Auth, huma.Operation{
@@ -99,6 +101,7 @@ func SetUpTenantRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 		OperationID: "deleteTenant", Method: http.MethodDelete, Path: "/api/v1/tenants",
 		Errors:  []int{400, 401, 404, 409},
 		Summary: "Delete the current tenant", Tags: lifecycleTag,
+		Description: "Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members' permissions. Other data is kept. There is no API to restore an archived tenant.",
 	}, authn.AuthSessionOrBackendKey, tenantPermission("delete_tenant"), lifecycleHandler.DeleteTenant)
 
 	register(api, d.Auth, huma.Operation{

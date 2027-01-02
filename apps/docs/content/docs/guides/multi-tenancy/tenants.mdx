@@ -269,6 +269,8 @@ console.log('Tenant:', tenant.name);
   Lookup endpoints require service key authentication (`X-Service-Key` header) and are intended for server-to-server use.
 </Callout>
 
+Deleted tenants are [archived](#deleting-tenants), and both lookups return `404` for them. In webhook handlers, store the tenant ID in Stripe metadata or your own table if you need to handle events that arrive after a tenant is deleted, such as `customer.subscription.deleted`.
+
 ---
 
 ## Deleting Tenants
@@ -278,6 +280,8 @@ Only users with the `tenant#delete_tenant` permission (typically owners) can del
 ```typescript
 await omnibase.tenants.deleteTenant();
 ```
+
+On Omnibase Cloud, deleting an organization from the dashboard first revokes its API keys and deletes its projects. Calling `deleteTenant()` doesn't do either.
 
 ### What Happens on Deletion
 
@@ -294,22 +298,19 @@ The tenant's [email senders and domains](/guides/email#senders-and-domains) are 
 
 <Step>
 ### Stripe Cleanup
-If a Stripe customer exists, it's archived and subscriptions are cancelled.
+If a Stripe customer exists, it's marked `archived` and its subscriptions are cancelled. Unpaid invoices stay open in Stripe, but Stripe stops collecting them automatically.
 </Step>
 
 <Step>
-### Database Cascade
-All related records are deleted:
-- `auth.tenants` (primary record)
-- `auth.tenant_users` (all memberships)
-- `auth.tenant_settings`
-- `auth.tenant_invites` (pending invitations)
-- All tenant-scoped data (via foreign key cascades)
+### Archive
+The tenant is archived, not deleted. `archived_at` is set on its `auth.tenants` row, and its members and pending invitations are removed. The API then treats the tenant as gone.
+
+Everything else is kept, including rows in your own tables that belong to the tenant. Your backend can still use the [Stripe proxy](/guides/stripe/proxy) for that tenant, for example to send a final invoice when `customer.subscription.deleted` arrives.
 </Step>
 
 <Step>
 ### Permission Cleanup
-All permission relationships for this tenant are deleted.
+Each member's role and permissions on the tenant are removed.
 </Step>
 
 <Step>
@@ -319,8 +320,16 @@ Former members are reassigned to another tenant (if they have one) or their iden
 </Steps>
 
 <Callout type="error">
-  Tenant deletion is irreversible. All data associated with the tenant will be permanently deleted.
+  Members lose access straight away, and there is no API to restore an archived tenant. If your own queries read `auth.tenants` directly, add `WHERE archived_at IS NULL`.
 </Callout>
+
+### Erase an Archived Tenant
+
+To permanently erase a tenant and its data, delete its row once its final invoices are settled. Foreign keys with `ON DELETE CASCADE` remove the related rows. Delete the tenant's stored files first, because `storage.objects` rows block the delete:
+
+```sql
+DELETE FROM auth.tenants WHERE id = '<tenant-id>' AND archived_at IS NOT NULL;
+```
 
 ---
 
@@ -355,7 +364,7 @@ Former members are reassigned to another tenant (if they have one) or their iden
 │  1. Owner calls deleteTenant()                          │
 │  2. All memberships removed                             │
 │  3. Stripe subscriptions cancelled                      │
-│  4. Data cascade deleted                                │
+│  4. Tenant archived, its data is kept                   │
 │  5. Permission relationships cleaned up                 │
 └─────────────────────────────────────────────────────────┘
 ```

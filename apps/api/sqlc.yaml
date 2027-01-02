@@ -12,6 +12,12 @@ sql:
         out: "internal/database/repository"
         sql_package: "pgx/v5"
         overrides:
+          - column: "auth.tenants.archived_at"
+            go_type:
+              import: "time"
+              type: "Time"
+              pointer: true
+            go_struct_tag: 'json:"-"'
           - db_type: "uuid"
             go_type:
               import: "github.com/google/uuid"

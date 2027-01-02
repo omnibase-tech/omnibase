@@ -11143,6 +11143,7 @@
 		},
 		"/api/v1/tenants": {
 			"delete": {
+				"description": "Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members' permissions. Other data is kept. There is no API to restore an archived tenant.",
 				"operationId": "deleteTenant",
 				"responses": {
 					"200": {
@@ -11395,6 +11396,7 @@
 		},
 		"/api/v1/tenants/by-id/{tenant_id}": {
 			"get": {
+				"description": "Returns `404` for tenants that were deleted.",
 				"operationId": "getTenantByID",
 				"parameters": [
 					{
@@ -11510,6 +11512,7 @@
 		},
 		"/api/v1/tenants/by-stripe-customer/{stripe_customer_id}": {
 			"get": {
+				"description": "Returns `404` for tenants that were deleted.",
 				"operationId": "getTenantByStripeCustomerID",
 				"parameters": [
 					{

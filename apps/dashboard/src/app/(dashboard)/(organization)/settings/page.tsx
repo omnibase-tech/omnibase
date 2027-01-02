@@ -2,12 +2,11 @@ import {
 	type ListRolesByTenantRow,
 	MembersApi,
 	RolesApi,
-	TenantsApi,
 	type UserResponse,
 } from "@omnibase/sdk";
 import { UserViewer } from "@omnibase/shadcn";
 import { getOmnibaseConfiguration } from "@/lib/server";
-import { listAPIKeys } from "./actions";
+import { deleteOrganizationAction, listAPIKeys } from "./actions";
 import { APIKeysSection } from "./api-keys-section";
 import { DeleteSection } from "./delete-section";
 
@@ -32,13 +31,6 @@ async function updateUserRole(user_id: string, role: string) {
 			userId: user_id,
 		},
 	});
-}
-
-async function deleteTenantAction() {
-	"use server";
-	const config = await getOmnibaseConfiguration();
-	const client = new TenantsApi(config);
-	await client.deleteTenant();
 }
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -98,7 +90,7 @@ export default async function page({
 					/>
 				</div>
 				<div className="w-full">
-					<DeleteSection onDeleteTenant={deleteTenantAction} />
+					<DeleteSection onDeleteTenant={deleteOrganizationAction} />
 				</div>
 			</div>
 		</div>

@@ -236,6 +236,8 @@ func (r ApiDeleteTenantRequest) Execute() (*DeleteTenantResponse, *http.Response
 /*
 DeleteTenant Delete the current tenant
 
+Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members' permissions. Other data is kept. There is no API to restore an archived tenant.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiDeleteTenantRequest
 */
@@ -431,6 +433,8 @@ func (r ApiGetTenantByIDRequest) Execute() (*AuthTenant, *http.Response, error) 
 /*
 GetTenantByID Get tenant by ID
 
+Returns `404` for tenants that were deleted.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param tenantId
 	@return ApiGetTenantByIDRequest
@@ -600,6 +604,8 @@ func (r ApiGetTenantByStripeCustomerIDRequest) Execute() (*AuthTenant, *http.Res
 
 /*
 GetTenantByStripeCustomerID Get tenant by Stripe customer ID
+
+Returns `404` for tenants that were deleted.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param stripeCustomerId
