@@ -1,3 +1,11 @@
+# [0.13.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.12.0...shadcn-v0.13.0) (2027-01-02)
+
+
+### Features
+
+* add email senders and custom domains for each tenant ([#398](https://github.com/omnibase-tech/omnibase/issues/398)) ([91f317a](https://github.com/omnibase-tech/omnibase/commit/91f317a68735c4568c02fde2105521a8ae55c13d))
+* **api:** create and edit roles from the server only ([#394](https://github.com/omnibase-tech/omnibase/issues/394)) ([dba622f](https://github.com/omnibase-tech/omnibase/commit/dba622fb680c7d0f5b250237994d39ed98f1b750))
+
 # [0.12.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.11.0...shadcn-v0.12.0) (2026-12-28)
 
 
