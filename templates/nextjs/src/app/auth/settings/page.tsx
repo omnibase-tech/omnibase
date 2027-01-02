@@ -1,4 +1,5 @@
 import { SettingsForm } from "@omnibase/shadcn";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formDataToSubmitBody, handleAuthFlowResult } from "@/lib/auth";
 import { createClient } from "@/lib/server";
@@ -47,6 +48,12 @@ export default async function AuthSettingsPage({
 					await handleAuthFlowResult("settings", result, "/settings");
 				}}
 			/>
+			<Link
+				href="/projects"
+				className="block text-center text-sm font-medium underline-offset-4 hover:underline"
+			>
+				Go to your workspace
+			</Link>
 		</div>
 	);
 }

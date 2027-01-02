@@ -11,8 +11,8 @@
 		"seed": "bun scripts/seed.ts"
 	},
 	"dependencies": {
-		"@omnibase/sdk": "^0.32.0",
-		"@omnibase/shadcn": "^0.13.0",
+		"@omnibase/sdk": "^0.33.0",
+		"@omnibase/shadcn": "^0.14.0",
 		"@radix-ui/react-label": "^2.1.8",
 		"@radix-ui/react-slot": "^1.2.4",
 		"@supabase/postgrest-js": "^2.89.0",

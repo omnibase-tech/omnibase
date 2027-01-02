@@ -30,6 +30,7 @@ hooks = [{ hook = "session" }]
 ui_url = "{AUTH_WEBSITE_URL}/auth/settings"
 
 [auth.selfservice.flows.recovery]
+enabled = true
 ui_url = "{AUTH_WEBSITE_URL}/auth/recovery"
 
 [auth.selfservice.flows.verification]
