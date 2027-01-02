@@ -393,22 +393,19 @@ const omnibase = createClient(config);
 
 ## Cascade Deletes
 
-When a tenant is deleted, all related data is automatically cleaned up via foreign key cascades:
+Deleting a tenant through the API [archives it](/guides/multi-tenancy/tenants#deleting-tenants) and keeps its data. When you erase the `auth.tenants` row itself, foreign key cascades clean up the related data:
 
 ```sql
 -- When auth.tenants row is deleted:
 -- ├── auth.tenant_users (CASCADE)
 -- ├── auth.tenant_settings (CASCADE)
 -- ├── auth.tenant_invites (CASCADE)
--- ├── permissions.roles (CASCADE)
--- ├── storage.objects (CASCADE)
+-- ├── storage.objects (blocks the delete, remove the files first)
 -- └── All custom tables with tenant_id FK (CASCADE)
 ```
 
-The tenant's ID, name, type and Stripe customer ID are copied to `auth.archived_tenants`, so its last invoices can still be handled.
-
 <Callout type="warn">
-  Always use `ON DELETE CASCADE` for the `tenant_id` foreign key to ensure proper cleanup when tenants are deleted.
+  Always use `ON DELETE CASCADE` for the `tenant_id` foreign key to ensure proper cleanup when tenants are erased.
 </Callout>
 
 ---

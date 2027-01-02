@@ -3,6 +3,7 @@ package db_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -39,6 +40,12 @@ func TestArchiveTenant(t *testing.T) {
 	require.NoError(t, err)
 	_, err = repo.CreateTenantUser(ctx, repository.CreateTenantUserParams{ID: uuid.NewString(), TenantID: id.String(), UserID: uuid.NewString(), Role: "owner"})
 	require.NoError(t, err)
+	token := uuid.NewString()
+	_, err = repo.CreateTenantInvite(ctx, repository.CreateTenantInviteParams{
+		ID: uuid.NewString(), TenantID: id.String(), Email: "new@example.com", Role: "member", Token: token,
+		InviterID: uuid.NewString(), ExpiresAt: time.Now().Add(time.Hour),
+	})
+	require.NoError(t, err)
 	execSQL(t, conn, `CREATE TABLE public.app_rows (tenant_id text NOT NULL REFERENCES auth.tenants(id) ON DELETE CASCADE)`)
 	_, err = conn.Exec(ctx, `INSERT INTO public.app_rows VALUES ($1)`, id.String())
 	require.NoError(t, err)
@@ -49,17 +56,19 @@ func TestArchiveTenant(t *testing.T) {
 	require.ErrorIs(t, err, pgx.ErrNoRows)
 	_, err = repo.GetTenantByStripeCustomerID(ctx, &customer)
 	require.ErrorIs(t, err, pgx.ErrNoRows)
-	for _, table := range []string{"auth.tenant_users", "public.app_rows"} {
-		var rows int
-		require.NoError(t, conn.QueryRow(ctx, "SELECT count(*) FROM "+table+" WHERE tenant_id = $1", id.String()).Scan(&rows))
-		assert.Zero(t, rows, table)
-	}
+	_, err = repo.GetActiveInviteByToken(ctx, token)
+	require.ErrorIs(t, err, pgx.ErrNoRows)
+	members, err := repo.ListTenantUsersByTenant(ctx, id.String())
+	require.NoError(t, err)
+	assert.Empty(t, members)
+
+	var kept int
+	require.NoError(t, conn.QueryRow(ctx, `SELECT count(*) FROM public.app_rows WHERE tenant_id = $1`, id.String()).Scan(&kept))
+	assert.Equal(t, 1, kept)
 
 	tenant, err := store.Get(ctx, id)
 	require.NoError(t, err)
 	assert.Equal(t, stripe_proxy.Tenant{Name: "Acme", CustomerID: customer}, tenant)
 	_, err = store.Get(ctx, uuid.New())
 	require.ErrorIs(t, err, stripe_proxy.ErrTenantNotFound)
-
-	assert.False(t, hasTablePrivilege(t, conn, "anon_user", "auth.archived_tenants", "SELECT"))
 }

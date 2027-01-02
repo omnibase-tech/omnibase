@@ -16,11 +16,6 @@ type Tenant struct {
 	CustomerID string
 }
 
-type tenantRow struct {
-	Name             string
-	StripeCustomerID *string
-}
-
 type TenantStore interface {
 	Get(ctx context.Context, tenantID uuid.UUID) (Tenant, error)
 	SetCustomer(ctx context.Context, tenantID uuid.UUID, customerID string) error
@@ -39,10 +34,15 @@ func (s *gormTenantStore) Get(ctx context.Context, tenantID uuid.UUID) (Tenant, 
 		return Tenant{}, fmt.Errorf("%w: tenant store is not configured", ErrTenantNotFound)
 	}
 
-	row, err := s.find(ctx, "auth.tenants", tenantID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		row, err = s.find(ctx, "auth.archived_tenants", tenantID)
+	var row struct {
+		Name             string
+		StripeCustomerID *string
 	}
+	err := s.db.WithContext(ctx).
+		Table("auth.tenants").
+		Select("name, stripe_customer_id").
+		Where("id = ?", tenantID).
+		Take(&row).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return Tenant{}, ErrTenantNotFound
@@ -55,16 +55,6 @@ func (s *gormTenantStore) Get(ctx context.Context, tenantID uuid.UUID) (Tenant, 
 		tenant.CustomerID = *row.StripeCustomerID
 	}
 	return tenant, nil
-}
-
-func (s *gormTenantStore) find(ctx context.Context, table string, tenantID uuid.UUID) (tenantRow, error) {
-	var row tenantRow
-	err := s.db.WithContext(ctx).
-		Table(table).
-		Select("name, stripe_customer_id").
-		Where("id = ?", tenantID).
-		Take(&row).Error
-	return row, err
 }
 
 func (s *gormTenantStore) SetCustomer(ctx context.Context, tenantID uuid.UUID, customerID string) error {

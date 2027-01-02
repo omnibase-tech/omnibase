@@ -46,6 +46,9 @@ func TestTenantDelete(t *testing.T) {
 		assert.Contains(t, ids, memberID)
 	})
 
+	require.True(t, h.CheckTenantPermission(t, client, tenant.Id, "delete_tenant", ownerID))
+	require.True(t, h.CheckTenantPermission(t, client, tenant.Id, "view_users", memberID))
+
 	resp, err := h.DeleteTenant(t, client, ownerID, tenant.Id)
 	t.Run("delete tenant returns 200", func(t *testing.T) {
 		require.NoError(t, err)
@@ -64,5 +67,16 @@ func TestTenantDelete(t *testing.T) {
 		for _, item := range tenants {
 			assert.NotEqual(t, tenant.Id, item.Tenant.Id, "deleted tenant should not be in member list")
 		}
+	})
+
+	t.Run("former members have no permissions left", func(t *testing.T) {
+		assert.False(t, h.CheckTenantPermission(t, client, tenant.Id, "delete_tenant", ownerID))
+		assert.False(t, h.CheckTenantPermission(t, client, tenant.Id, "view_users", memberID))
+	})
+
+	t.Run("archived tenant looks deleted", func(t *testing.T) {
+		_, resp, err := client.TenantsAPI.GetTenantByID(helpers.Ctx(), tenant.Id).Execute()
+		require.Error(t, err)
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	})
 }

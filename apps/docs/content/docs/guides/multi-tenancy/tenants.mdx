@@ -286,20 +286,15 @@ If a Stripe customer exists, it's marked `archived` and its subscriptions are ca
 </Step>
 
 <Step>
-### Database Cascade
-All related records are deleted:
-- `auth.tenants` (primary record)
-- `auth.tenant_users` (all memberships)
-- `auth.tenant_settings`
-- `auth.tenant_invites` (pending invitations)
-- All tenant-scoped data (via foreign key cascades)
+### Archive
+The tenant is archived, not deleted. `archived_at` is set on its `auth.tenants` row, and its members and pending invitations are removed. The API then treats the tenant as gone.
 
-The tenant's ID, name, type and Stripe customer ID are kept in `auth.archived_tenants`. Your backend can still use the [Stripe proxy](/guides/stripe/proxy) for that tenant, for example to send a final invoice when `customer.subscription.deleted` arrives.
+Everything else is kept, including rows in your own tables that belong to the tenant. Your backend can still use the [Stripe proxy](/guides/stripe/proxy) for that tenant, for example to send a final invoice when `customer.subscription.deleted` arrives.
 </Step>
 
 <Step>
 ### Permission Cleanup
-All permission relationships for this tenant are deleted.
+Each member's role and permissions on the tenant are removed.
 </Step>
 
 <Step>
@@ -309,8 +304,16 @@ Former members are reassigned to another tenant (if they have one) or their iden
 </Steps>
 
 <Callout type="error">
-  Tenant deletion is irreversible. All data associated with the tenant will be permanently deleted, except the archived billing record.
+  Members lose access straight away, and there is no API to restore an archived tenant. If your own queries read `auth.tenants` directly, add `WHERE archived_at IS NULL`.
 </Callout>
+
+### Erase an Archived Tenant
+
+To permanently erase a tenant and its data, delete its row once its final invoices are settled. Foreign keys with `ON DELETE CASCADE` remove the related rows. Delete the tenant's stored files first, because `storage.objects` rows block the delete:
+
+```sql
+DELETE FROM auth.tenants WHERE id = '<tenant-id>' AND archived_at IS NOT NULL;
+```
 
 ---
 
@@ -345,7 +348,7 @@ Former members are reassigned to another tenant (if they have one) or their iden
 │  1. Owner calls deleteTenant()                          │
 │  2. All memberships removed                             │
 │  3. Stripe subscriptions cancelled                      │
-│  4. Data cascade deleted                                │
+│  4. Tenant archived, its data is kept                   │
 │  5. Permission relationships cleaned up                 │
 └─────────────────────────────────────────────────────────┘
 ```

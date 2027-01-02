@@ -84,6 +84,9 @@ func (h *Handler) DeleteTenant(ctx context.Context, in *DeleteTenantInput) (*Del
 			logger.Logger.Warn("invalid user_id in tenant_user row", "user_id", tu.UserID, "error", err)
 			continue
 		}
+		if err := h.rbac.RevokeUser(ctx, uid, in.TenantID, tu.Role); err != nil {
+			logger.Logger.Error("Failed to remove permissions on archived tenant", "tenant_id", tenantID, "user_id", tu.UserID, "error", err)
+		}
 		if err := h.tenants.HandleUserCleanup(ctx, uid); err != nil {
 			logger.Logger.Warn("user cleanup failed", "user_id", tu.UserID, "error", err)
 		}
