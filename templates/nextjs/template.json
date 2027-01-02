@@ -2,5 +2,5 @@
   "name": "nextjs",
   "label": "Next.js",
   "description": "B2B SaaS starter with auth, workspaces, billing, and a projects example",
-  "version": "1.7.0"
+  "version": "1.8.0"
 }
