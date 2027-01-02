@@ -41,6 +41,8 @@ func (r ApiCreateTenantRequest) Execute() (*CreateTenantResponse, *http.Response
 /*
 CreateTenant Create a tenant
 
+Creates a tenant owned by the user in `X-User-Id`. Call it from your server with `X-Service-Key`, after checking that the user may have another tenant. User sessions and `X-App-Key` are not accepted.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateTenantRequest
 */
@@ -106,34 +108,6 @@ func (a *TenantsAPIService) CreateTenantExecute(r ApiCreateTenantRequest) (*Crea
 					key = apiKey.Key
 				}
 				localVarHeaderParams["X-Service-Key"] = key
-			}
-		}
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["AppKeyAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["X-App-Key"] = key
-			}
-		}
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["SessionTokenAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["X-Session-Token"] = key
 			}
 		}
 	}

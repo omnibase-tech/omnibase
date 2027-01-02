@@ -40,6 +40,8 @@ func (r ApiAcceptInviteRequest) Execute() (*AcceptResponse, *http.Response, erro
 /*
 AcceptInvite Accept a tenant invite
 
+Adds the user in `X-User-Id` to the tenant that invited them. The invite must have been sent to that user's email address. Call it from your server with `X-Service-Key`, after checking that the user may join. User sessions and `X-App-Key` are not accepted.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiAcceptInviteRequest
 */
@@ -105,34 +107,6 @@ func (a *InvitesAPIService) AcceptInviteExecute(r ApiAcceptInviteRequest) (*Acce
 					key = apiKey.Key
 				}
 				localVarHeaderParams["X-Service-Key"] = key
-			}
-		}
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["AppKeyAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["X-App-Key"] = key
-			}
-		}
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["SessionTokenAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["X-Session-Token"] = key
 			}
 		}
 	}

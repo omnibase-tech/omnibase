@@ -67,6 +67,12 @@ func TestInvitesAccept(t *testing.T) {
 		assert.True(t, h.CheckTenantPermission(t, client, tenant.Id, "view_users", invitedID))
 	})
 
+	t.Run("without a user returns 400", func(t *testing.T) {
+		resp, _ := h.AcceptInviteRaw(t, client, "", invite.Token)
+		require.NotNil(t, resp)
+		assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
+	})
+
 	t.Run("re-accepting same invite returns 400", func(t *testing.T) {
 		resp, _ := h.AcceptInviteRaw(t, client, invitedID, invite.Token)
 		require.NotNil(t, resp)
@@ -119,5 +125,26 @@ func TestInvitesAccept_InvalidToken(t *testing.T) {
 	})
 }
 
-// Email-mismatch enforcement is session-scoped (handler skips check under service-key auth).
-// Integration test stack uses X-Service-Key, so this path is currently uncovered by tests.
+func TestInvitesAccept_SentToAnotherEmail(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in -short")
+	}
+
+	env := testenv.Start(t)
+	testenv.StartAPI(t, env)
+	client := testenv.NewSDKClient(t)
+
+	id := helpers.UniqueID()
+	ownerEmail := fmt.Sprintf("owner-other-%s@example.com", id)
+	otherEmail := fmt.Sprintf("other-%s@example.com", id)
+	pw := fmt.Sprintf("pwd-%s-aZ09!", id)
+
+	ownerID := h.CreateUser(t, client, ownerEmail, pw)
+	tenant := h.CreateTenant(t, client, ownerID, "Invites Other "+id, ownerEmail).Tenant
+	otherID := h.CreateUser(t, client, otherEmail, pw)
+	invite := h.CreateInvite(t, client, ownerID, tenant.Id, fmt.Sprintf("invited-other-%s@example.com", id), "member")
+
+	resp, _ := h.AcceptInviteRaw(t, client, otherID, invite.Token)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusForbidden, resp.StatusCode)
+}

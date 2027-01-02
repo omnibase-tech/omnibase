@@ -3,7 +3,6 @@
 import { afterEach, expect, test } from "bun:test";
 import {
 	type BillingOverview,
-	canMoveToFree,
 	formatHourlyRate,
 	formatMicroUsd,
 	ManagedHostingError,
@@ -89,7 +88,7 @@ test("a failed payment explains what happens once the subscription ended", () =>
 		"March 1, 2026",
 	);
 	expect(ended).toContain("March 1, 2026");
-	expect(ended).toContain("moves you to the Free plan");
+	expect(ended).toContain("14 more days to restart");
 	for (const overview of [
 		{ plan: payg, subscribed: true },
 		{ plan: free, subscribed: false },
@@ -97,18 +96,5 @@ test("a failed payment explains what happens once the subscription ended", () =>
 		expect(paymentFailedMessage(overview, "March 1, 2026")).not.toContain(
 			"subscription has ended",
 		);
-	}
-});
-
-test("moving to Free is offered while active or after the subscription ended", () => {
-	const cases: [Parameters<typeof canMoveToFree>[0], boolean][] = [
-		[{ plan: payg, status: "active", subscribed: true }, true],
-		[{ plan: payg, status: "grace", subscribed: false }, true],
-		[{ plan: payg, status: "grace", subscribed: true }, false],
-		[{ plan: payg, status: "canceling", subscribed: true }, false],
-		[{ plan: free, status: "active", subscribed: false }, false],
-	];
-	for (const [overview, want] of cases) {
-		expect(canMoveToFree(overview)).toBe(want);
 	}
 });

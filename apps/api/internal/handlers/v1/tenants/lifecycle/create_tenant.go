@@ -50,7 +50,7 @@ func (h *Handler) CreateTenant(ctx context.Context, in *CreateTenantInput) (*Cre
 	req := in.Body
 
 	if in.UserID == uuid.Nil {
-		return nil, huma.Error401Unauthorized("User not authenticated")
+		return nil, huma.Error400BadRequest("X-User-Id is required")
 	}
 	userID := in.UserID
 	userIDStr := userID.String()

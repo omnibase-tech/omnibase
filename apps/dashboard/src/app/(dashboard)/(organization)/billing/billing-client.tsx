@@ -15,15 +15,6 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog";
-import {
 	Table,
 	TableBody,
 	TableCell,
@@ -33,8 +24,6 @@ import {
 } from "@/components/ui/table";
 import {
 	type BillingOverview,
-	canMoveToFree,
-	FREE_PLAN_ID,
 	formatMicroUsd,
 	managedHostingRequest,
 	PAYG_PLAN_ID,
@@ -77,21 +66,12 @@ function StatusAlerts({ overview }: { overview: BillingOverview }) {
 					<AlertTitle>
 						{overview.grace_reason === "payment_failed"
 							? "Your last payment failed"
-							: "You are over the Free plan limit"}
+							: "Your pay as you go plan has ended"}
 					</AlertTitle>
 					<AlertDescription>
 						{overview.grace_reason === "payment_failed"
 							? paymentFailedMessage(overview, deleteOn)
-							: `Delete branches until you have ${overview.plans.find((p) => p.id === FREE_PLAN_ID)?.branch_limit ?? 2} or fewer and finish moving to Free, or restart pay as you go. Otherwise every project in this organization will be deleted after ${deleteOn}.`}
-					</AlertDescription>
-				</Alert>
-			)}
-			{overview.status === "canceling" && (
-				<Alert>
-					<AlertTitle>Moving to the Free plan</AlertTitle>
-					<AlertDescription>
-						We are preparing your final invoice. This can take a day while the
-						last usage comes in.
+							: `Restart pay as you go by ${deleteOn} to keep your projects. After that, every project in this organization will be deleted.`}
 					</AlertDescription>
 				</Alert>
 			)}
@@ -120,48 +100,6 @@ function StatusAlerts({ overview }: { overview: BillingOverview }) {
 				</Alert>
 			)}
 		</>
-	);
-}
-
-function CancelDialog({
-	busy,
-	onConfirm,
-}: {
-	busy: boolean;
-	onConfirm: () => Promise<void>;
-}) {
-	const [open, setOpen] = useState(false);
-	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger asChild>
-				<Button variant="outline" disabled={busy}>
-					Move to Free
-				</Button>
-			</DialogTrigger>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle>Move to the Free plan?</DialogTitle>
-					<DialogDescription>
-						You will get one last invoice for usage so far. The Free plan
-						includes 1 branch and stops when its limits are reached.
-					</DialogDescription>
-				</DialogHeader>
-				<DialogFooter>
-					<Button variant="outline" onClick={() => setOpen(false)}>
-						Keep pay as you go
-					</Button>
-					<Button
-						disabled={busy}
-						onClick={async () => {
-							await onConfirm();
-							setOpen(false);
-						}}
-					>
-						Move to Free
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
 	);
 }
 
@@ -238,12 +176,6 @@ export function BillingClient() {
 				{ method: "POST", body: { return_url: billingUrl() } },
 			);
 			window.location.assign(redirect_url);
-		});
-
-	const cancel = () =>
-		act(async () => {
-			await managedHostingRequest("/billing/cancel", { method: "POST" });
-			await load();
 		});
 
 	if (!overview) {
@@ -324,9 +256,6 @@ export function BillingClient() {
 							<Button variant="outline" disabled={busy} onClick={openPortal}>
 								Invoices and card
 							</Button>
-						)}
-						{canMoveToFree(overview) && (
-							<CancelDialog busy={busy} onConfirm={cancel} />
 						)}
 						{canUpgrade && (
 							<Button disabled={busy} onClick={upgrade}>

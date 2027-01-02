@@ -63,6 +63,7 @@ const index_1 = require("../models/index");
  */
 class TenantsApi extends runtime.BaseAPI {
     /**
+     * Creates a tenant owned by the user in `X-User-Id`. Call it from your server with `X-Service-Key`, after checking that the user may have another tenant. User sessions and `X-App-Key` are not accepted.
      * Create a tenant
      */
     createTenantRaw(requestParameters, initOverrides) {
@@ -77,14 +78,6 @@ class TenantsApi extends runtime.BaseAPI {
                 headerParameters["X-Service-Key"] =
                     yield this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
             }
-            if (this.configuration && this.configuration.apiKey) {
-                headerParameters["X-App-Key"] =
-                    yield this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
-            }
-            if (this.configuration && this.configuration.apiKey) {
-                headerParameters["X-Session-Token"] =
-                    yield this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
-            }
             let urlPath = `/api/v1/tenants`;
             const response = yield this.request({
                 path: urlPath,
@@ -97,6 +90,7 @@ class TenantsApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Creates a tenant owned by the user in `X-User-Id`. Call it from your server with `X-Service-Key`, after checking that the user may have another tenant. User sessions and `X-App-Key` are not accepted.
      * Create a tenant
      */
     createTenant(requestParameters, initOverrides) {

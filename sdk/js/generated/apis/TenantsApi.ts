@@ -60,6 +60,7 @@ export interface SwitchActiveTenantRequest {
  */
 export class TenantsApi extends runtime.BaseAPI {
 	/**
+	 * Creates a tenant owned by the user in `X-User-Id`. Call it from your server with `X-Service-Key`, after checking that the user may have another tenant. User sessions and `X-App-Key` are not accepted.
 	 * Create a tenant
 	 */
 	async createTenantRaw(
@@ -84,16 +85,6 @@ export class TenantsApi extends runtime.BaseAPI {
 				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
 		}
 
-		if (this.configuration && this.configuration.apiKey) {
-			headerParameters["X-App-Key"] =
-				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
-		}
-
-		if (this.configuration && this.configuration.apiKey) {
-			headerParameters["X-Session-Token"] =
-				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
-		}
-
 		let urlPath = `/api/v1/tenants`;
 
 		const response = await this.request(
@@ -115,6 +106,7 @@ export class TenantsApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Creates a tenant owned by the user in `X-User-Id`. Call it from your server with `X-Service-Key`, after checking that the user may have another tenant. User sessions and `X-App-Key` are not accepted.
 	 * Create a tenant
 	 */
 	async createTenant(

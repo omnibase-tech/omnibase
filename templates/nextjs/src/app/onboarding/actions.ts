@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { sendWelcomeEmail } from "@/lib/email";
 import { withReturnTo } from "@/lib/return-to";
-import { createClient } from "@/lib/server";
+import { createServiceClient } from "@/lib/server";
 import { protectedRoute } from "@/lib/session";
 
 export async function createWorkspace(
@@ -15,7 +15,7 @@ export async function createWorkspace(
 	if (!name || !billingEmail) redirect(withReturnTo("/onboarding", returnTo));
 
 	const session = await protectedRoute("/auth/login", returnTo);
-	const omnibase = await createClient();
+	const omnibase = createServiceClient(session.identity.id);
 	const created = await omnibase.tenants.createTenant({
 		name,
 		billingEmail,
@@ -46,7 +46,8 @@ export async function joinWorkspace(
 	const token = formData.get("token")?.toString().trim();
 	if (!token) redirect(withReturnTo("/onboarding", returnTo));
 
-	const omnibase = await createClient();
+	const { identity } = await protectedRoute("/auth/login", returnTo);
+	const omnibase = createServiceClient(identity.id);
 	await omnibase.tenants.invites.acceptInvite({ token });
 	redirect(returnTo ?? "/projects");
 }
@@ -67,7 +68,7 @@ export async function createPersonalWorkspace(
 	]
 		.filter(Boolean)
 		.join(" ");
-	const omnibase = await createClient();
+	const omnibase = createServiceClient(session.identity.id);
 	await omnibase.tenants.createTenant({
 		name: identityName || email,
 		billingEmail: email,

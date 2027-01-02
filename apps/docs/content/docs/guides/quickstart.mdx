@@ -183,7 +183,7 @@ The template already has the SDK set up in `src/lib/server.ts`. In any other app
 bun add @omnibase/sdk
 ```
 
-Every part of Omnibase hangs off one client:
+Every part of Omnibase hangs off one client. On your server, it can act for a user with the service key:
 
 ```typescript
 import { Configuration, createClient } from '@omnibase/sdk';
@@ -191,7 +191,10 @@ import { Configuration, createClient } from '@omnibase/sdk';
 const omnibase = createClient(
   new Configuration({
     basePath: process.env.OMNIBASE_API_URL,
-    headers: { 'X-Session-Token': sessionToken },
+    headers: {
+      'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
+      'X-User-Id': userId,
+    },
   }),
 );
 
@@ -201,8 +204,6 @@ const { tenant } = await omnibase.tenants.createTenant({
   billingEmail: 'billing@acme.com',
 });
 
-await omnibase.tenants.switchActiveTenant({ tenantId: tenant.id });
-
 const { allowed } = await omnibase.permissions.checkPermission({
   namespace: 'Tenant',
   object: tenant.id,
@@ -211,7 +212,7 @@ const { allowed } = await omnibase.permissions.checkPermission({
 });
 ```
 
-`sessionToken` is the signed-in user's token, which you get when they [log in](/guides/authentication). There's a [Go SDK](/api) too.
+`userId` is the signed-in user's identity ID. Most calls also work with the user's own session, in `X-Session-Token`, which you get when they [log in](/guides/authentication). Creating a tenant always needs the service key. There's a [Go SDK](/api) too.
 
 ## Start without the template
 

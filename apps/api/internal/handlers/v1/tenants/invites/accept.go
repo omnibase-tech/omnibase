@@ -42,6 +42,10 @@ type AcceptOutput struct {
 func (h *Handler) Accept(ctx context.Context, in *AcceptInput) (*AcceptOutput, error) {
 	req := in.Body
 
+	if in.UserID == uuid.Nil {
+		return nil, huma.Error400BadRequest("X-User-Id is required")
+	}
+
 	invite, err := h.repo.GetActiveInviteByToken(ctx, req.Token)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

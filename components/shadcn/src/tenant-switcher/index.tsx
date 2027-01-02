@@ -1,4 +1,5 @@
 import type { AuthTenant as Tenant } from "@omnibase/sdk";
+import { PlusIcon } from "lucide-react";
 import * as React from "react";
 import {
 	Select,
@@ -106,7 +107,10 @@ export function SwitchActiveTenant({
 					<>
 						<SelectSeparator />
 						<SelectItem value={CREATE_TENANT_VALUE}>
-							{createTenantLabel}
+							<span className="flex items-center gap-2">
+								<PlusIcon aria-hidden="true" className="size-4" />
+								{createTenantLabel}
+							</span>
 						</SelectItem>
 					</>
 				)}

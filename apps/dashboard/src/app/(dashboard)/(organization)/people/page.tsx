@@ -14,7 +14,7 @@ async function inviteUser(data: CreateRequest) {
 		createRequest: {
 			email: data.email,
 			role: data.role,
-			inviteUrl: `${websiteUrl}/auth/onboarding`,
+			inviteUrl: `${websiteUrl}/onboarding`,
 		},
 	});
 }

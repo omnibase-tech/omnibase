@@ -4772,6 +4772,9 @@ paths:
       tags:
       - Tenants
     post:
+      description: "Creates a tenant owned by the user in `X-User-Id`. Call it from\
+        \ your server with `X-Service-Key`, after checking that the user may have\
+        \ another tenant. User sessions and `X-App-Key` are not accepted."
       operationId: createTenant
       requestBody:
         content:
@@ -4860,10 +4863,7 @@ paths:
                 $ref: "#/components/schemas/ErrorModel"
           description: Internal Server Error
       security:
-      - SessionTokenAuth: []
-      - CookieAuth: []
       - ServiceKeyAuth: []
-      - AppKeyAuth: []
       summary: Create a tenant
       tags:
       - Tenants
@@ -5098,6 +5098,10 @@ paths:
       - Invites
   /api/v1/tenants/invites/accept:
     put:
+      description: "Adds the user in `X-User-Id` to the tenant that invited them.\
+        \ The invite must have been sent to that user's email address. Call it from\
+        \ your server with `X-Service-Key`, after checking that the user may join.\
+        \ User sessions and `X-App-Key` are not accepted."
       operationId: acceptInvite
       requestBody:
         content:
@@ -5166,10 +5170,7 @@ paths:
                 $ref: "#/components/schemas/ErrorModel"
           description: Internal Server Error
       security:
-      - SessionTokenAuth: []
-      - CookieAuth: []
       - ServiceKeyAuth: []
-      - AppKeyAuth: []
       summary: Accept a tenant invite
       tags:
       - Invites
