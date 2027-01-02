@@ -1,12 +1,12 @@
 import { ResponseError } from "@omnibase/sdk";
 import { EmailDomains, EmailSenders } from "@omnibase/shadcn";
+import Link from "next/link";
 import {
 	BranchUnavailableError,
 	createBranchClient,
 } from "@/lib/branch-client";
 import {
 	checkDomain,
-	createDomain,
 	createSender,
 	deleteDomain,
 	deleteSender,
@@ -50,8 +50,12 @@ export default async function EmailPage({
 				<div>
 					<h1 className="text-xl font-bold tracking-tight">Email</h1>
 					<p className="text-muted-foreground">
-						Senders and domains for this branch. Tenants in your app can also
-						have their own, which are used before these.
+						Emails come from your organization's domain, which you can change on
+						its{" "}
+						<Link href="/email" className="underline underline-offset-4">
+							Email page
+						</Link>
+						. Use senders to keep each kind of email's reputation separate.
 					</p>
 				</div>
 				{"problem" in email ? (
@@ -61,17 +65,18 @@ export default async function EmailPage({
 						<EmailSenders
 							senders={email.senders}
 							domains={email.domains}
-							defaultAddressLabel="Omnibase's shared address"
+							defaultAddressLabel="This project's address"
 							onCreate={createSender.bind(null, project_id, project_branch)}
 							onUpdate={updateSender.bind(null, project_id, project_branch)}
 							onDelete={deleteSender.bind(null, project_id, project_branch)}
 						/>
-						<EmailDomains
-							domains={email.domains}
-							onCreate={createDomain.bind(null, project_id, project_branch)}
-							onCheck={checkDomain.bind(null, project_id, project_branch)}
-							onDelete={deleteDomain.bind(null, project_id, project_branch)}
-						/>
+						{email.domains.length > 0 && (
+							<EmailDomains
+								domains={email.domains}
+								onCheck={checkDomain.bind(null, project_id, project_branch)}
+								onDelete={deleteDomain.bind(null, project_id, project_branch)}
+							/>
+						)}
 					</>
 				)}
 			</div>

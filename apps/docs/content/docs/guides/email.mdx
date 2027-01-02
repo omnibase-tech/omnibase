@@ -7,7 +7,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 # Email
 
-Omnibase ships a transactional email service backed by SMTP. Templates live in your project, are uploaded to the API, and can be rendered with per-send data. Every send is recorded in `email.history`, and tenant sends are rate limited.
+Omnibase ships a transactional email service. On Omnibase Cloud it's ready to use, with no SMTP account to set up. Self-hosted, it sends through your own SMTP server. Templates live in your project, are uploaded to the API, and can be rendered with per-send data. Every send is recorded in `email.history`, and tenant sends are rate limited.
 
 The local stack includes **Mailpit**, so you can test end to end without a real SMTP provider:
 
@@ -157,16 +157,41 @@ Without `X-User-Id` and `X-Tenant-Id`, a service-key send is recorded without te
 
 ---
 
+## Where emails come from
+
+On Omnibase Cloud, each email uses the first of these that's set up:
+
+1. The project's domain
+2. Your organization's default domain
+3. `noreply@omnibase-projects.app`
+
+This covers sign-in, verification and recovery emails as well as the ones your app sends. [Senders](#senders-and-domains) with their own domain keep using it.
+
+To use your own domain:
+
+1. In the dashboard, open your organization's **Email** page and add the domain. Your first domain becomes the organization's default.
+2. Create the DNS records it lists, wherever the domain's DNS is managed.
+3. Wait for it to be verified, or select **Check again**. We also check every 10 minutes.
+4. To use a different domain for one project, choose it next to that project.
+
+Every branch of a project uses the same domain. Emails come from `noreply@` your domain unless you change the name under **Send from**, and the display name is your project's name. Until a domain is verified, the next one in the list is used.
+
+You need the `view_domains` permission to see domains, and `manage_domains` to change them.
+
+Self-hosted projects send from `SMTP_FROM_EMAIL`.
+
+---
+
 ## Senders and domains
 
 A **sender** has its own name, address and sending reputation. Use one for each kind of email, such as `billing` and `updates`. If people mark your updates as spam, your invoices still arrive.
 
-A **domain** lets senders use your own address, such as `invoices@billing.example.com`. Without one, emails come from your project's default address.
+A **domain** lets senders use your own address, such as `invoices@billing.example.com`. Without one, emails come from [your project's address](#where-emails-come-from).
 
 Both can belong to:
 
 - **A tenant**, so your customers can send from their own domain. Create them with a session or app key.
-- **The project**, for every tenant that doesn't have its own. Create them with `X-Service-Key` and no `X-Tenant-Id`, or on the **Email** page in the dashboard.
+- **The project**, for every tenant that doesn't have its own. Create them with `X-Service-Key` and no `X-Tenant-Id`. You can also create senders on the branch's **Email** page in the dashboard.
 
 Managing them needs the `manage_email_senders` and `manage_email_domains` tenant permissions. In the Next.js template, owners have both by default. Other roles and projects need to [add them](/guides/rbac). Sending still only needs `send_email`.
 
@@ -193,9 +218,9 @@ await omnibase.email.sendEmail({
 });
 ```
 
-Without `sender`, Omnibase uses the tenant's default sender, then the project's default sender, then the project's default address. Invitation emails follow the same order.
+Without `sender`, Omnibase uses the tenant's default sender, then the project's default sender, then [the project's address](#where-emails-come-from). Invitation emails follow the same order.
 
-Sign-in, verification and recovery emails always come from the project's default address, because the auth service sends them.
+On Omnibase Cloud, sign-in, verification and recovery emails use the project's default sender, then the project's address. They never use a tenant's sender. Self-hosted, the auth service sends them through its own SMTP settings.
 
 `from` sets a different address for one email. It must be on the sender's verified domain, or the API returns `400`.
 
@@ -226,7 +251,7 @@ const usage = await omnibase.email.getEmailSenderUsage({
 
 This returns how many emails were `sent`, `bounced` and marked as spam (`spamComplaints`). `days` can be 1 to 90, and is 30 if you leave it out.
 
-### Use your own domain
+### Use a domain for a sender
 
 1. Add the domain. The response lists the DNS records to create.
 
@@ -274,7 +299,7 @@ The Next.js template has an **Email** page that uses both, with a form to send y
 
 ### Limits
 
-On Omnibase Cloud, an organization can have 10 senders and 10 domains on Free, and 250 of each on pay as you go, across all its projects. Emails from senders count towards your plan like any other email.
+On Omnibase Cloud, an organization can have 10 senders and 10 domains on Free, and 250 of each on pay as you go, across all its projects. Domains on your organization's **Email** page count towards the same 10 or 250. Emails from senders count towards your plan like any other email.
 
 A tenant can have 5 of each by default. Service-key requests aren't held to this.
 
@@ -315,6 +340,8 @@ Two independent limits apply:
 - A failed SMTP send releases the reserved monthly slot.
 - `EMAIL_SEND_LIMIT=0` disables the burst limit; `EMAIL_MONTHLY_CAP=0` disables the monthly cap.
 
+On Omnibase Cloud, sign-in, verification and recovery emails aren't stopped by the monthly cap. They have their own limit for each branch: 100 an hour on Free, and 1,000 an hour on pay as you go.
+
 Configure limits in `omnibase/.env.local` (or the environment file for the target deployment):
 
 ```bash
@@ -334,6 +361,8 @@ WHERE tenant_id = 'your-tenant-id'
 ORDER BY created_at DESC
 LIMIT 50;
 ```
+
+On Omnibase Cloud, sign-in, verification and recovery emails are recorded too, without a `tenant_id`. Their codes and links are replaced with `[redacted]`, so nobody can sign in with them.
 
 Monthly counters live in `email.monthly_usage`, keyed by UTC month.
 
