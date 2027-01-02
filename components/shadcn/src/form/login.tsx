@@ -15,6 +15,7 @@ export type LoginFormProps = {
 	onSubmit: string | ((formData: FormData) => void | Promise<void>);
 	Header?: React.ReactNode;
 	register_url?: string;
+	recovery_url?: string;
 	variant?: "card" | "plain";
 	className?: string;
 };
@@ -24,6 +25,7 @@ export function LoginForm({
 	onSubmit,
 	Header,
 	register_url,
+	recovery_url,
 	variant = "card",
 	className = "",
 }: LoginFormProps) {
@@ -83,6 +85,16 @@ export function LoginForm({
 								autoComplete="current-password"
 								required
 							/>
+							{recovery_url && (
+								<div className="text-right text-sm">
+									<a
+										href={recovery_url}
+										className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+									>
+										Forgot password?
+									</a>
+								</div>
+							)}
 						</div>
 
 						<Button type="submit" className="w-full capitalize">

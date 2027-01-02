@@ -71,7 +71,17 @@ export function findSubmitButton(nodes: FlowNode[]): FlowNode | undefined {
 	return nodes.find(
 		(node) =>
 			isUiNodeInputAttributes(node.attributes) &&
-			node.attributes.type === "submit",
+			node.attributes.type === "submit" &&
+			node.attributes.name !== "email",
+	);
+}
+
+export function findResendButton(nodes: FlowNode[]): FlowNode | undefined {
+	return nodes.find(
+		(node) =>
+			isUiNodeInputAttributes(node.attributes) &&
+			node.attributes.type === "submit" &&
+			node.attributes.name === "email",
 	);
 }
 

@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { Messages } from "../components/ui/messages";
 import { FormInput } from "./components/FormInput";
 import { HiddenInput } from "./components/HiddenInput";
@@ -7,6 +8,7 @@ import type { AuthFlowForm } from "./types";
 import {
 	filterInputNodes,
 	findCsrfToken,
+	findResendButton,
 	findSubmitButton,
 	groupNodesByGroup,
 	sortNodes,
@@ -17,9 +19,19 @@ export type RecoveryFormProps = {
 	flow: AuthFlowForm;
 	Header?: React.ReactNode;
 	onSubmit?: string | ((formData: FormData) => void | Promise<void>);
+	login_url?: string;
+	variant?: "card" | "plain";
+	className?: string;
 };
 
-export function RecoveryForm({ flow, Header, onSubmit }: RecoveryFormProps) {
+export function RecoveryForm({
+	flow,
+	Header,
+	onSubmit,
+	login_url,
+	variant = "card",
+	className = "",
+}: RecoveryFormProps) {
 	const nodesByGroup = groupNodesByGroup(flow.ui.nodes);
 	const csrfToken = findCsrfToken(flow.ui.nodes);
 	const formAction = onSubmit ?? flow.ui.action;
@@ -35,18 +47,25 @@ export function RecoveryForm({ flow, Header, onSubmit }: RecoveryFormProps) {
 	// Get input fields and submit button
 	const inputNodes = filterInputNodes(sortNodes(activeNodes));
 	const submitButton = findSubmitButton(sortNodes(activeNodes));
+	const resendButton = findResendButton(codeNodes);
 
 	return (
-		<div>
+		<div className="w-90 md:w-100 max-w-full mx-auto">
 			<Messages flow={flow} />
-			<Card className="w-full max-w-md mx-auto">
+			<Card
+				className={cn(
+					"w-full mx-auto",
+					variant === "plain" ? "border-none shadow-none" : "",
+					className,
+				)}
+			>
 				{Header && (
 					<CardHeader>
 						<CardTitle className="text-center pb-1">{Header}</CardTitle>
 					</CardHeader>
 				)}
 
-				<CardContent>
+				<CardContent className="space-y-4">
 					<form action={formAction} method={formMethod}>
 						<div className="space-y-4">
 							{csrfToken && <HiddenInput node={csrfToken} />}
@@ -58,6 +77,26 @@ export function RecoveryForm({ flow, Header, onSubmit }: RecoveryFormProps) {
 							{submitButton && <SubmitButton node={submitButton} />}
 						</div>
 					</form>
+
+					{resendButton && (
+						<form action={formAction} method={formMethod}>
+							{csrfToken && <HiddenInput node={csrfToken} />}
+							<input type="hidden" name="method" value="code" />
+							<SubmitButton node={resendButton} variant="outline" />
+						</form>
+					)}
+
+					{login_url && (
+						<div className="text-center text-sm">
+							Remembered your password?{" "}
+							<a
+								href={login_url}
+								className="text-primary underline-offset-4 hover:underline font-medium"
+							>
+								Sign In
+							</a>
+						</div>
+					)}
 				</CardContent>
 			</Card>
 		</div>
