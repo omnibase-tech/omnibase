@@ -121,6 +121,7 @@ export class TenantsApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members\' permissions. Other data is kept. There is no API to restore an archived tenant.
 	 * Delete the current tenant
 	 */
 	async deleteTenantRaw(
@@ -163,6 +164,7 @@ export class TenantsApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members\' permissions. Other data is kept. There is no API to restore an archived tenant.
 	 * Delete the current tenant
 	 */
 	async deleteTenant(
@@ -173,6 +175,7 @@ export class TenantsApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Returns `404` for tenants that were deleted.
 	 * Get tenant by ID
 	 */
 	async getTenantByIDRaw(
@@ -217,6 +220,7 @@ export class TenantsApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Returns `404` for tenants that were deleted.
 	 * Get tenant by ID
 	 */
 	async getTenantByID(
@@ -231,6 +235,7 @@ export class TenantsApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Returns `404` for tenants that were deleted.
 	 * Get tenant by Stripe customer ID
 	 */
 	async getTenantByStripeCustomerIDRaw(
@@ -275,6 +280,7 @@ export class TenantsApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Returns `404` for tenants that were deleted.
 	 * Get tenant by Stripe customer ID
 	 */
 	async getTenantByStripeCustomerID(

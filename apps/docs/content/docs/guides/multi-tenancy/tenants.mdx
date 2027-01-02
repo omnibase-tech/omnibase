@@ -269,6 +269,8 @@ console.log('Tenant:', tenant.name);
   Lookup endpoints require service key authentication (`X-Service-Key` header) and are intended for server-to-server use.
 </Callout>
 
+Deleted tenants are [archived](#deleting-tenants), and both lookups return `404` for them. In webhook handlers, store the tenant ID in Stripe metadata or your own table if you need to handle events that arrive after a tenant is deleted, such as `customer.subscription.deleted`.
+
 ---
 
 ## Deleting Tenants
@@ -278,6 +280,8 @@ Only users with the `tenant#delete_tenant` permission (typically owners) can del
 ```typescript
 await omnibase.tenants.deleteTenant();
 ```
+
+On Omnibase Cloud, deleting an organization from the dashboard first revokes its API keys and deletes its projects. Calling `deleteTenant()` doesn't do either.
 
 ### What Happens on Deletion
 

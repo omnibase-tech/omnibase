@@ -43,6 +43,8 @@ Service-key requests can act for a tenant in either of these ways:
 
 If `customer` is a tenant UUID, the proxy loads the tenant, creates a Stripe customer on first use, stores the customer ID on the tenant, and replaces the value before forwarding.
 
+[Deleted tenants](/guides/multi-tenancy/tenants#deleting-tenants) are archived and still resolve by tenant ID, so you can send their final invoice. The proxy returns `404` only when the tenant's row doesn't exist.
+
 For these endpoints the customer is injected automatically when omitted:
 
 | Endpoint | Location |

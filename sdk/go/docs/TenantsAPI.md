@@ -84,6 +84,8 @@ Name | Type | Description  | Notes
 
 Delete the current tenant
 
+
+
 ### Example
 
 ```go
@@ -142,6 +144,8 @@ Other parameters are passed through a pointer to a apiDeleteTenantRequest struct
 > AuthTenant GetTenantByID(ctx, tenantId).Execute()
 
 Get tenant by ID
+
+
 
 ### Example
 
@@ -210,6 +214,8 @@ Name | Type | Description  | Notes
 > AuthTenant GetTenantByStripeCustomerID(ctx, stripeCustomerId).Execute()
 
 Get tenant by Stripe customer ID
+
+
 
 ### Example
 

@@ -38,26 +38,32 @@ export declare class TenantsApi extends runtime.BaseAPI {
      */
     createTenant(requestParameters: CreateTenantOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateTenantResponse>;
     /**
+     * Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members\' permissions. Other data is kept. There is no API to restore an archived tenant.
      * Delete the current tenant
      */
     deleteTenantRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteTenantResponse>>;
     /**
+     * Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members\' permissions. Other data is kept. There is no API to restore an archived tenant.
      * Delete the current tenant
      */
     deleteTenant(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteTenantResponse>;
     /**
+     * Returns `404` for tenants that were deleted.
      * Get tenant by ID
      */
     getTenantByIDRaw(requestParameters: GetTenantByIDRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthTenant>>;
     /**
+     * Returns `404` for tenants that were deleted.
      * Get tenant by ID
      */
     getTenantByID(requestParameters: GetTenantByIDRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthTenant>;
     /**
+     * Returns `404` for tenants that were deleted.
      * Get tenant by Stripe customer ID
      */
     getTenantByStripeCustomerIDRaw(requestParameters: GetTenantByStripeCustomerIDRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthTenant>>;
     /**
+     * Returns `404` for tenants that were deleted.
      * Get tenant by Stripe customer ID
      */
     getTenantByStripeCustomerID(requestParameters: GetTenantByStripeCustomerIDRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthTenant>;

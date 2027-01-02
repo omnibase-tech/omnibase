@@ -124,7 +124,7 @@ CREATE POLICY tenant_isolation ON projects
 | `WITH CHECK` | INSERT, UPDATE | Validates new/modified rows |
 
 <Callout type="warn">
-  Always use `ON DELETE CASCADE` on `tenant_id` foreign keys so data is cleaned up when a tenant is deleted.
+  Always use `ON DELETE CASCADE` on `tenant_id` foreign keys so data is cleaned up when a tenant is [erased](/guides/multi-tenancy/tenants#erase-an-archived-tenant). Deleting a tenant through the API archives it and keeps its data.
 </Callout>
 
 ---

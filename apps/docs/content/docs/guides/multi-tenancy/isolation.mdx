@@ -279,7 +279,8 @@ CREATE TABLE auth.tenants (
   stripe_customer_id TEXT,
   type TEXT NOT NULL DEFAULT 'organization',
   created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  archived_at TIMESTAMPTZ
 );
 ```
 </Accordion>
@@ -320,7 +321,7 @@ CREATE TABLE auth.tenant_invites (
 ```sql
 CREATE TABLE permissions.roles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  tenant_id UUID NOT NULL REFERENCES auth.tenants(id) ON DELETE CASCADE,
+  tenant_id UUID,
   role_name TEXT NOT NULL,
   permissions TEXT[] NOT NULL DEFAULT '{}',
   template_id UUID REFERENCES permissions.role_templates(id),
@@ -338,7 +339,7 @@ CREATE TABLE storage.objects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   bucket_name TEXT NOT NULL,
   path TEXT NOT NULL,
-  tenant_id UUID REFERENCES auth.tenants(id) ON DELETE CASCADE,
+  tenant_id TEXT REFERENCES auth.tenants(id),
   user_id UUID NOT NULL,
   metadata JSONB,
   is_public BOOLEAN NOT NULL DEFAULT FALSE,

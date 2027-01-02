@@ -100,6 +100,7 @@ class TenantsApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members\' permissions. Other data is kept. There is no API to restore an archived tenant.
      * Delete the current tenant
      */
     deleteTenantRaw(initOverrides) {
@@ -129,6 +130,7 @@ class TenantsApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Archives the tenant, cancels its Stripe subscriptions, and removes its email senders, members, invites and the members\' permissions. Other data is kept. There is no API to restore an archived tenant.
      * Delete the current tenant
      */
     deleteTenant(initOverrides) {
@@ -138,6 +140,7 @@ class TenantsApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Returns `404` for tenants that were deleted.
      * Get tenant by ID
      */
     getTenantByIDRaw(requestParameters, initOverrides) {
@@ -163,6 +166,7 @@ class TenantsApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Returns `404` for tenants that were deleted.
      * Get tenant by ID
      */
     getTenantByID(requestParameters, initOverrides) {
@@ -172,6 +176,7 @@ class TenantsApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Returns `404` for tenants that were deleted.
      * Get tenant by Stripe customer ID
      */
     getTenantByStripeCustomerIDRaw(requestParameters, initOverrides) {
@@ -197,6 +202,7 @@ class TenantsApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Returns `404` for tenants that were deleted.
      * Get tenant by Stripe customer ID
      */
     getTenantByStripeCustomerID(requestParameters, initOverrides) {
