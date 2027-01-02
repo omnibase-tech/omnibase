@@ -1,3 +1,11 @@
+# [0.34.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.33.0...api-v0.34.0) (2027-01-02)
+
+
+### Features
+
+* **email:** organization-wide email domains, and project emails through Omnibase Cloud ([#409](https://github.com/omnibase-tech/omnibase/issues/409)) ([905bce4](https://github.com/omnibase-tech/omnibase/commit/905bce4a30c66ce6cf22ac516f64cfeec156c1ff))
+* **template-nextjs:** add password reset ([#407](https://github.com/omnibase-tech/omnibase/issues/407)) ([b78e680](https://github.com/omnibase-tech/omnibase/commit/b78e68092951c8a28b574f1cded0d6749d45fa5a))
+
 # [0.33.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.32.1...api-v0.33.0) (2027-01-02)
 
 
