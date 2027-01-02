@@ -1,3 +1,11 @@
+# [0.35.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.34.0...api-v0.35.0) (2027-01-02)
+
+
+### Features
+
+* archive deleted tenants and bill their last usage ([#412](https://github.com/omnibase-tech/omnibase/issues/412)) ([a745471](https://github.com/omnibase-tech/omnibase/commit/a745471ef6512fd3792ff5675c92ee921ff82d98))
+* create and join organizations with an API key, one Free per person ([#411](https://github.com/omnibase-tech/omnibase/issues/411)) ([6072b8e](https://github.com/omnibase-tech/omnibase/commit/6072b8e115755aca99803004e187376f1335abbb))
+
 # [0.34.0](https://github.com/omnibase-tech/omnibase/compare/api-v0.33.0...api-v0.34.0) (2027-01-02)
 
 
