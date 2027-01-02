@@ -131,7 +131,12 @@ func (h *Handler) submitRecovery(ctx context.Context, id string, body SubmitAuth
 	if err != nil {
 		return submitError(AuthFlowRecovery, err, resp, body.InitCode)
 	}
-	return &SubmitAuthFlowOutput{Body: AuthFlowResult{State: AuthFlowStateFlow, Flow: recoveryFlowResponse(flow)}}, nil
+	result := AuthFlowResult{State: AuthFlowStateFlow, Flow: recoveryFlowResponse(flow)}
+	if len(flow.ContinueWith) > 0 {
+		result.State = AuthFlowStateContinue
+		result.Continue = authFlowContinues(flow.ContinueWith)
+	}
+	return &SubmitAuthFlowOutput{Body: result}, nil
 }
 
 func (h *Handler) submitVerification(ctx context.Context, id string, body SubmitAuthFlowRequest) (*SubmitAuthFlowOutput, error) {

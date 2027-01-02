@@ -79,11 +79,13 @@ func recoveryUpdateBody(body SubmitAuthFlowRequest) (kratos.UpdateRecoveryFlowBo
 			Email:  body.Email,
 		}), nil
 	case "code":
-		code := body.Code
-		return kratos.UpdateRecoveryFlowWithCodeMethodAsUpdateRecoveryFlowBody(&kratos.UpdateRecoveryFlowWithCodeMethod{
-			Method: "code",
-			Code:   &code,
-		}), nil
+		update := kratos.UpdateRecoveryFlowWithCodeMethod{Method: "code"}
+		if body.Code != "" {
+			update.Code = &body.Code
+		} else {
+			update.Email = &body.Email
+		}
+		return kratos.UpdateRecoveryFlowWithCodeMethodAsUpdateRecoveryFlowBody(&update), nil
 	default:
 		return kratos.UpdateRecoveryFlowBody{}, huma.Error400BadRequest(fmt.Sprintf("unsupported recovery method %q", body.Method))
 	}
@@ -92,11 +94,13 @@ func recoveryUpdateBody(body SubmitAuthFlowRequest) (kratos.UpdateRecoveryFlowBo
 func verificationUpdateBody(body SubmitAuthFlowRequest) (kratos.UpdateVerificationFlowBody, error) {
 	switch body.Method {
 	case "code":
-		code := body.Code
-		return kratos.UpdateVerificationFlowWithCodeMethodAsUpdateVerificationFlowBody(&kratos.UpdateVerificationFlowWithCodeMethod{
-			Method: "code",
-			Code:   &code,
-		}), nil
+		update := kratos.UpdateVerificationFlowWithCodeMethod{Method: "code"}
+		if body.Code != "" {
+			update.Code = &body.Code
+		} else {
+			update.Email = &body.Email
+		}
+		return kratos.UpdateVerificationFlowWithCodeMethodAsUpdateVerificationFlowBody(&update), nil
 	case "link":
 		return kratos.UpdateVerificationFlowWithLinkMethodAsUpdateVerificationFlowBody(&kratos.UpdateVerificationFlowWithLinkMethod{
 			Method: "link",
