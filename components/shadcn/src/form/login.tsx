@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { Messages } from "../components/ui/messages";
 import { OidcGroup } from "./components/OidcGroup";
 import { type AuthFlowForm, isUiNodeInputAttributes } from "./types";
 import { findCsrfToken } from "./utils";
@@ -18,14 +19,6 @@ export type LoginFormProps = {
 	className?: string;
 };
 
-function collectMessages(flow?: AuthFlowForm): string[] {
-	return [
-		...(flow?.ui.messages?.map((m) => m.text) ?? []),
-		...(flow?.ui.nodes.flatMap((n) => n.messages?.map((m) => m.text) ?? []) ??
-			[]),
-	];
-}
-
 export function LoginForm({
 	flow,
 	onSubmit,
@@ -35,7 +28,9 @@ export function LoginForm({
 	className = "",
 }: LoginFormProps) {
 	const formMethod = typeof onSubmit === "string" ? flow.ui.method : undefined;
-	const messages = collectMessages(flow);
+	const identifier = flow.ui.nodes.find(
+		(n) => n.attributes.name === "identifier",
+	)?.attributes.value;
 
 	const oidcProviders = flow.ui.nodes.filter(
 		(n) =>
@@ -60,11 +55,7 @@ export function LoginForm({
 				)}
 
 				<CardContent className="space-y-6">
-					{messages.length > 0 && (
-						<div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-							{messages.join(" ")}
-						</div>
-					)}
+					<Messages flow={flow} />
 
 					<form action={onSubmit} method={formMethod} className="space-y-4">
 						<input type="hidden" name="method" value="password" />
@@ -76,6 +67,9 @@ export function LoginForm({
 								name="identifier"
 								type="text"
 								autoComplete="username"
+								defaultValue={
+									typeof identifier === "string" ? identifier : undefined
+								}
 								required
 							/>
 						</div>
