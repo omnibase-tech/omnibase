@@ -1,6 +1,6 @@
 # Next.js template
 
-This is a Next.js App Router SaaS starter built on `@omnibase/sdk` and the Omnibase API. It includes authentication, workspace onboarding, projects, member management, billing, uploads, and account settings.
+This is a Next.js App Router SaaS starter built on `@omnibase/sdk` and the Omnibase API. It includes authentication, workspace onboarding, projects, member management, billing, email senders and domains, uploads, and account settings.
 
 ## Development
 

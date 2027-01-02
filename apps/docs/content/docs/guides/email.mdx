@@ -168,7 +168,7 @@ Both can belong to:
 - **A tenant**, so your customers can send from their own domain. Create them with a session or app key.
 - **The project**, for every tenant that doesn't have its own. Create them with `X-Service-Key` and no `X-Tenant-Id`, or on the **Email** page in the dashboard.
 
-Managing them needs the `manage_email_senders` and `manage_email_domains` tenant permissions. No role has these until you add them. Sending still only needs `send_email`.
+Managing them needs the `manage_email_senders` and `manage_email_domains` tenant permissions. In the Next.js template, owners have both by default. Other roles and projects need to [add them](/guides/rbac). Sending still only needs `send_email`.
 
 ### Create a sender
 
@@ -269,6 +269,8 @@ Adding a domain doesn't reserve it. It belongs to whoever creates the `_omnibase
 <EmailSenders senders={senders} domains={domains} onCreate={createSender} onUpdate={updateSender} onDelete={deleteSender} />
 <EmailDomains domains={domains} onCreate={createDomain} onCheck={checkDomain} onDelete={deleteDomain} />
 ```
+
+The Next.js template has an **Email** page that uses both, with a form to send yourself a test email from any sender.
 
 ### Limits
 

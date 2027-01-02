@@ -10,6 +10,7 @@ import { logout, newWorkspace, switchWorkspace } from "./actions";
 const navItems = [
 	{ href: "/projects", label: "Projects" },
 	{ href: "/members", label: "Members" },
+	{ href: "/email", label: "Email" },
 	{ href: "/billing", label: "Billing" },
 	{ href: "/settings", label: "Settings" },
 ];
