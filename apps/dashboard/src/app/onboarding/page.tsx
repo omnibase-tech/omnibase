@@ -1,8 +1,10 @@
 import { TenantCreator } from "@omnibase/shadcn";
 import { redirect } from "next/navigation";
+import { AcceptTerms } from "@/components/accept-terms";
 import { safeReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 import { hasActiveTenant, protectedRoute } from "@/lib/session";
+import { hasAcceptedTerms } from "@/lib/terms";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -28,6 +30,10 @@ export default async function OnboardingPage({
 	const authError =
 		typeof search.auth_error === "string" ? search.auth_error : undefined;
 	const token = typeof search.token === "string" ? search.token : undefined;
+
+	if (!hasAcceptedTerms(session.identity.traits)) {
+		return <AcceptTerms />;
+	}
 
 	if (hasActiveTenant(session)) {
 		redirect(destination);
