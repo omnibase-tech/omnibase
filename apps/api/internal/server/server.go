@@ -167,6 +167,12 @@ func NewInternal(cfg *config.Config) *gin.Engine {
 		panic(err)
 	}
 
+	pool, err := database.GetPool(cfg.Database)
+	if err != nil {
+		logger.Logger.Error("Failed to get pgx pool for internal server", "error", err)
+		panic(err)
+	}
+
 	r := gin.New()
 	r.RedirectTrailingSlash = false
 	r.RedirectFixedPath = false
@@ -178,6 +184,7 @@ func NewInternal(cfg *config.Config) *gin.Engine {
 		c.JSON(http.StatusOK, gin.H{"status": "healthy"})
 	})
 	r.GET("/internal/permissions", handler.ServeBundle)
+	v1_routes.SetUpInternalEmailRoutes(r, cfg, pool)
 
 	logger.Logger.Info("Internal API routes registered")
 	return r

@@ -17,6 +17,7 @@ import (
 	"api/internal/handlers"
 	"api/internal/logger"
 	"api/internal/services/email"
+	"api/internal/services/email_senders/backend"
 )
 
 var (
@@ -109,7 +110,7 @@ func (h *Handler) Create(ctx context.Context, in *CreateInput) (*CreateOutput, e
 			InviteURL:  inviteURL,
 		},
 	}); err != nil {
-		if errors.Is(err, email.ErrMonthlyLimitExceeded) {
+		if errors.Is(err, email.ErrMonthlyLimitExceeded) || errors.Is(err, backend.MonthlyLimitError) {
 			if delErr := h.repo.DeleteTenantInvite(ctx, invite.ID); delErr != nil {
 				logger.Logger.Warn("Failed to roll back invite after email limit", "invite_id", invite.ID, "error", delErr)
 			}

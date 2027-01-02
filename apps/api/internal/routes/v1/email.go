@@ -1,7 +1,6 @@
 package v1
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -12,8 +11,6 @@ import (
 	"api/internal/handlers/v1/email"
 	"api/internal/logger"
 	"api/internal/middleware"
-	emailsvc "api/internal/services/email"
-	"api/internal/services/managed_limits"
 )
 
 func SetUpEmailRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
@@ -22,17 +19,7 @@ func SetUpEmailRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 	repo := repository.New(d.Pool)
 
 	senders := newEmailSenders(cfg, repo)
-	emailService, err := emailsvc.New(emailsvc.Deps{
-		Repo:          repo,
-		Senders:       senders,
-		CapSource:     managed_limits.CapSource(cfg),
-		ConnectionURI: cfg.SMTPConfig.ConnectionURI,
-		DefaultFrom:   cfg.SMTPConfig.FromEmail,
-		ExtraHeaders:  cfg.SMTPConfig.ExtraHeaders,
-	})
-	if err != nil {
-		panic(fmt.Sprintf("Failed to initialize email service: %s", err))
-	}
+	emailService := newEmailService(cfg, repo, senders)
 
 	handler := email.New(email.Deps{
 		Repo:       repo,

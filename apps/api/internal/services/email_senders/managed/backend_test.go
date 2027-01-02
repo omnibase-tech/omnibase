@@ -98,3 +98,53 @@ func TestErrors_KeepTheirMeaning(t *testing.T) {
 		assert.ErrorIs(t, err, tt.want, response)
 	}
 }
+
+func TestSendProjectEmail_RetriesOnlyWhenNothingWasSent(t *testing.T) {
+	for name, test := range map[string]struct {
+		statuses []int
+		tries    int
+		ok       bool
+	}{
+		"works":            {[]int{200}, 1, true},
+		"back after a 503": {[]int{503, 502, 200}, 3, true},
+		"stays down":       {[]int{503, 503, 503}, 3, false},
+		"might have sent":  {[]int{504}, 1, false},
+		"server error":     {[]int{500}, 1, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tries := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(test.statuses[tries])
+				tries++
+				_, _ = io.WriteString(w, `{"data":{"message_id":"m-1"}}`)
+			}))
+			defer server.Close()
+			b, err := New(&config.ManagedHostingConfig{ManagedHostingAPIURL: server.URL, InternalServiceToken: "token", BranchID: "branch"})
+			require.NoError(t, err)
+			b.retryDelay = time.Millisecond
+
+			id, err := b.SendProjectEmail(t.Context(), backend.ProjectEmail{Kind: backend.KindAuth, To: "a@example.net", Subject: "Hi", Text: "x"})
+			assert.Equal(t, test.tries, tries)
+			if test.ok {
+				require.NoError(t, err)
+				assert.Equal(t, "m-1", id)
+			} else {
+				assert.ErrorIs(t, err, backend.UnavailableError)
+			}
+		})
+	}
+
+	b, err := New(&config.ManagedHostingConfig{ManagedHostingAPIURL: "http://127.0.0.1:1", InternalServiceToken: "token", BranchID: "branch"})
+	require.NoError(t, err)
+	b.retryDelay = time.Millisecond
+	_, err = b.SendProjectEmail(t.Context(), backend.ProjectEmail{})
+	assert.ErrorIs(t, err, errNotDelivered)
+}
+
+func TestSendProjectEmail_SendsTheKind(t *testing.T) {
+	b, got := serve(t, http.StatusOK, `{"data":{"message_id":"m-1"}}`)
+	_, err := b.SendProjectEmail(t.Context(), backend.ProjectEmail{Kind: backend.KindAuth, To: "a@example.net", Subject: "Hi", HTML: "<p>x</p>"})
+	require.NoError(t, err)
+	assert.Equal(t, "/api/v1/email/send", got.path)
+	assert.Equal(t, map[string]any{"kind": "auth", "to": "a@example.net", "subject": "Hi", "html": "<p>x</p>", "text": ""}, got.body)
+}

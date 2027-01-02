@@ -63,16 +63,6 @@ export async function deleteSender(
 	);
 }
 
-export async function createDomain(
-	projectId: string,
-	branchName: string,
-	domain: string,
-) {
-	return change(projectId, branchName, "Couldn't add the domain", (email) =>
-		email.createEmailDomain({ domain }),
-	);
-}
-
 export async function checkDomain(
 	projectId: string,
 	branchName: string,

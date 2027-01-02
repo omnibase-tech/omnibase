@@ -14,8 +14,6 @@ import (
 	"api/internal/middleware"
 	"api/internal/services/auth"
 	"api/internal/services/billing"
-	"api/internal/services/email"
-	"api/internal/services/managed_limits"
 	"api/internal/services/permissions"
 	"api/internal/services/permissions/rbac"
 	"api/internal/services/stripe_client"
@@ -34,18 +32,7 @@ func SetUpTenantRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 	tenantsSvc := tenants.New(tenants.Deps{Repo: repo, Auth: authSvc})
 	rbacSvc := rbac.New(rbac.Deps{Repo: repo, Perms: perms})
 	senders := newEmailSenders(cfg, repo)
-	emailSvc, err := email.New(email.Deps{
-		Repo:          repo,
-		Senders:       senders,
-		CapSource:     managed_limits.CapSource(cfg),
-		ConnectionURI: cfg.SMTPConfig.ConnectionURI,
-		DefaultFrom:   cfg.SMTPConfig.FromEmail,
-		ExtraHeaders:  cfg.SMTPConfig.ExtraHeaders,
-	})
-	if err != nil {
-		logger.Logger.Error("Failed to initialize email service", "error", err)
-		panic(err)
-	}
+	emailSvc := newEmailService(cfg, repo, senders)
 
 	tenantHandler := tenantsh.New(repo)
 	rolesHandler := roles.New(roles.Deps{Repo: repo, Perms: perms})

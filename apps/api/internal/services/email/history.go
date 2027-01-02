@@ -30,7 +30,9 @@ func (s *Service) recordHistory(ctx context.Context, msg message, delivery *emai
 		params.TemplateType = &msg.TemplateType
 	}
 	if delivery != nil {
-		params.SenderID = &delivery.SenderID
+		if delivery.SenderID != uuid.Nil {
+			params.SenderID = &delivery.SenderID
+		}
 		params.ProviderMessageID = &delivery.MessageID
 	}
 	if msg.TemplateData != nil {

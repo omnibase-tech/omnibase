@@ -106,6 +106,11 @@ import { RoleCreator } from "@omnibase/shadcn";
 
 Each callback can return `{ error: "..." }` to show a message. Return errors from server actions instead of throwing them, because Next.js hides thrown messages in production. Leave a callback out to hide its button.
 
+`EmailDomains` only needs the `id`, `domain`, `status` and `records` of each domain. It also takes two optional props:
+
+- `settings`: extra controls to show under each domain, as an object keyed by domain ID. They're hidden for domains that are `taken` or `expired`.
+- `removeWarning`: the text shown before a domain is removed
+
 ## Components
 
 | Export                                                                                           | Description                                       |
