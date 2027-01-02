@@ -1,6 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { apiErrorMessage } from "@/lib/api-error";
+import { ManagedHostingError, managedHosting } from "@/lib/managed-hosting";
+import { createClient } from "@/lib/server";
+import { deleteOrganization } from "./delete-organization";
 
 const MANAGED_HOSTING_API_URL = process.env.MANAGED_HOSTING_API_URL;
 
@@ -129,4 +133,47 @@ export async function revokeAPIKey(apiKeyId: string) {
 
 	const data = await response.json();
 	return data;
+}
+
+async function deleteProject(projectId: string) {
+	try {
+		await managedHosting(`/projects/${encodeURIComponent(projectId)}`, {
+			method: "DELETE",
+		});
+	} catch (error) {
+		if (error instanceof ManagedHostingError && error.status === 404) return;
+		throw error;
+	}
+}
+
+export async function deleteOrganizationAction(): Promise<{ error?: string }> {
+	const client = await createClient();
+	try {
+		const { identity, tenant } = await client.auth.getSession();
+		if (!tenant) return { error: "Choose an organization first." };
+		const error = await deleteOrganization({
+			canDelete: async () => {
+				const { allowed } = await client.permissions.checkPermission({
+					namespace: "Tenant",
+					object: tenant.id,
+					relation: "delete_tenant",
+					subjectSet: { namespace: "User", object: identity.id },
+				});
+				return allowed;
+			},
+			listProjects: () => managedHosting<{ id: string }[]>("/projects"),
+			deleteProject,
+			deleteTenant: () => client.tenants.deleteTenant(),
+		});
+		return error ? { error } : {};
+	} catch (error) {
+		console.error("Failed to delete organization:", error);
+		if (error instanceof ManagedHostingError) return { error: error.message };
+		return {
+			error: await apiErrorMessage(
+				error,
+				"Something went wrong. Try again in a minute.",
+			),
+		};
+	}
 }

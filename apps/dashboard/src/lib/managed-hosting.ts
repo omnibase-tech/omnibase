@@ -40,5 +40,5 @@ export async function managedHosting<T>(
 			response.status,
 		);
 	}
-	return result?.data as T;
+	return (Array.isArray(result) ? result : result?.data) as T;
 }

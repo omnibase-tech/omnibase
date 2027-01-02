@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 
 interface DeleteSectionProps {
-	onDeleteTenant: () => Promise<void>;
+	onDeleteTenant: () => Promise<{ error?: string }>;
 }
 
 export function DeleteSection({ onDeleteTenant }: DeleteSectionProps) {
@@ -35,7 +35,12 @@ export function DeleteSection({ onDeleteTenant }: DeleteSectionProps) {
 		setDeleteError(null);
 
 		try {
-			await onDeleteTenant();
+			const { error } = await onDeleteTenant();
+			if (error) {
+				setDeleteError(error);
+				setIsDeleting(false);
+				return;
+			}
 			router.push("/");
 			router.refresh();
 		} catch (error) {
@@ -80,9 +85,10 @@ export function DeleteSection({ onDeleteTenant }: DeleteSectionProps) {
 					<DialogHeader>
 						<DialogTitle>Delete Organization</DialogTitle>
 						<DialogDescription>
-							Are you sure you want to delete this organization? This action
-							cannot be undone and will permanently delete all organization
-							data, including all users, projects, and settings.
+							This permanently deletes every project and its data, and removes
+							all members. It can't be undone. On pay as you go, your card is
+							charged for usage since your last bill. Unpaid invoices are still
+							owed, and we keep a billing record.
 						</DialogDescription>
 					</DialogHeader>
 
