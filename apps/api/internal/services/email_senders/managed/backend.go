@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -18,7 +19,12 @@ import (
 	"api/internal/services/email_senders/backend"
 )
 
-const maxResponseBytes = 1 << 20
+const (
+	maxResponseBytes = 1 << 20
+	sendAttempts     = 3
+)
+
+var errNotDelivered = errors.New("managed hosting didn't receive the request")
 
 var MissingConfigError = errors.New("managed email senders are not configured")
 
@@ -27,6 +33,7 @@ type Backend struct {
 	branchKey  string
 	branchID   string
 	httpClient *http.Client
+	retryDelay time.Duration
 }
 
 func New(cfg *config.ManagedHostingConfig) (*Backend, error) {
@@ -38,6 +45,7 @@ func New(cfg *config.ManagedHostingConfig) (*Backend, error) {
 		branchKey:  cfg.InternalServiceToken,
 		branchID:   cfg.BranchID,
 		httpClient: &http.Client{Timeout: 30 * time.Second},
+		retryDelay: time.Second,
 	}, nil
 }
 
@@ -54,6 +62,7 @@ var codes = map[string]error{
 	"invalid_message":    backend.RejectedError,
 	"rejected":           backend.RejectedError,
 	"monthly_limit":      backend.MonthlyLimitError,
+	"auth_limit":         backend.AuthLimitError,
 }
 
 func (b *Backend) call(ctx context.Context, method, path string, body, out any) error {
@@ -70,6 +79,10 @@ func (b *Backend) call(ctx context.Context, method, path string, body, out any) 
 	req.Header.Set("X-Branch-Id", b.branchID)
 
 	resp, err := b.httpClient.Do(req)
+	var dial *net.OpError
+	if errors.As(err, &dial) && dial.Op == "dial" {
+		return fmt.Errorf("%w: %w: %w", backend.UnavailableError, errNotDelivered, err)
+	}
 	if err != nil {
 		return fmt.Errorf("%w: %w", backend.UnavailableError, err)
 	}
@@ -82,6 +95,9 @@ func (b *Backend) call(ctx context.Context, method, path string, body, out any) 
 	decodeErr := json.NewDecoder(io.LimitReader(resp.Body, maxResponseBytes)).Decode(&envelope)
 	if known, ok := codes[envelope.Code]; ok && resp.StatusCode >= http.StatusBadRequest {
 		return known
+	}
+	if resp.StatusCode == http.StatusBadGateway || resp.StatusCode == http.StatusServiceUnavailable {
+		return fmt.Errorf("%w: %w: status %d", backend.UnavailableError, errNotDelivered, resp.StatusCode)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("%w: status %d", backend.UnavailableError, resp.StatusCode)
@@ -96,6 +112,23 @@ func (b *Backend) call(ctx context.Context, method, path string, body, out any) 
 		return fmt.Errorf("%w: %w", backend.UnavailableError, err)
 	}
 	return nil
+}
+
+func (b *Backend) send(ctx context.Context, path string, email map[string]string) (string, error) {
+	var result struct {
+		MessageID string `json:"message_id"`
+	}
+	for attempt := 1; ; attempt++ {
+		err := b.call(ctx, http.MethodPost, path, email, &result)
+		if attempt == sendAttempts || !errors.Is(err, errNotDelivered) {
+			return result.MessageID, err
+		}
+		select {
+		case <-ctx.Done():
+			return "", err
+		case <-time.After(time.Duration(attempt) * b.retryDelay):
+		}
+	}
 }
 
 func senderPath(id uuid.UUID) string { return "/senders/" + id.String() }
@@ -122,18 +155,24 @@ func (b *Backend) DeleteSender(ctx context.Context, args backend.SenderArgs) err
 }
 
 func (b *Backend) Send(ctx context.Context, args backend.SendArgs) (string, error) {
-	var result struct {
-		MessageID string `json:"message_id"`
-	}
-	err := b.call(ctx, http.MethodPost, senderPath(args.SenderID)+"/send", map[string]string{
+	return b.send(ctx, senderPath(args.SenderID)+"/send", map[string]string{
 		"from":      args.From,
 		"from_name": args.FromName,
 		"to":        args.To,
 		"subject":   args.Subject,
 		"html":      args.HTML,
 		"text":      args.Text,
-	}, &result)
-	return result.MessageID, err
+	})
+}
+
+func (b *Backend) SendProjectEmail(ctx context.Context, email backend.ProjectEmail) (string, error) {
+	return b.send(ctx, "/send", map[string]string{
+		"kind":    email.Kind,
+		"to":      email.To,
+		"subject": email.Subject,
+		"html":    email.HTML,
+		"text":    email.Text,
+	})
 }
 
 func (b *Backend) Usage(ctx context.Context, args backend.UsageArgs) (*backend.EmailSenderUsage, error) {

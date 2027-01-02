@@ -28,6 +28,7 @@ var (
 	SendingPausedError     = errors.New("Sending is paused for this sender")
 	RejectedError          = errors.New("The email was rejected")
 	MonthlyLimitError      = errors.New("Email monthly limit reached")
+	AuthLimitError         = errors.New("Too many sign-in emails this hour")
 )
 
 type EmailDNSRecord struct {
@@ -80,6 +81,23 @@ type DomainState struct {
 	Status     string           `json:"status"`
 	Records    []EmailDNSRecord `json:"records"`
 	VerifiedAt *time.Time       `json:"verified_at"`
+}
+
+const (
+	KindApp  = "app"
+	KindAuth = "auth"
+)
+
+type ProjectEmail struct {
+	Kind    string
+	To      string
+	Subject string
+	HTML    string
+	Text    string
+}
+
+type ProjectMailer interface {
+	SendProjectEmail(ctx context.Context, email ProjectEmail) (messageID string, err error)
 }
 
 type Backend interface {

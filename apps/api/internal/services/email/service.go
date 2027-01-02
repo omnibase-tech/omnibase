@@ -10,6 +10,7 @@ import (
 	"api/internal/database/repository"
 	"api/internal/logger"
 	"api/internal/services/email_senders"
+	"api/internal/services/email_senders/backend"
 )
 
 var InvalidSMTPURIError = errors.New("Invalid SMTP connection URI")
@@ -21,6 +22,7 @@ type Senders interface {
 type Service struct {
 	repo            repository.Querier
 	senders         Senders
+	project         backend.ProjectMailer
 	capSource       CapSource
 	host            string
 	port            string
@@ -34,6 +36,7 @@ type Service struct {
 type Deps struct {
 	Repo          repository.Querier
 	Senders       Senders
+	Project       backend.ProjectMailer
 	CapSource     CapSource
 	ConnectionURI string
 	DefaultFrom   string
@@ -41,7 +44,7 @@ type Deps struct {
 }
 
 func New(deps Deps) (*Service, error) {
-	if deps.ConnectionURI == "" {
+	if deps.ConnectionURI == "" && deps.Project == nil {
 		return nil, InvalidSMTPURIError
 	}
 
@@ -71,6 +74,7 @@ func New(deps Deps) (*Service, error) {
 	return &Service{
 		repo:            deps.Repo,
 		senders:         deps.Senders,
+		project:         deps.Project,
 		capSource:       deps.CapSource,
 		host:            host,
 		port:            port,
