@@ -15,7 +15,7 @@ import (
 func submitError(flowType AuthFlowType, err error, resp *http.Response, initCode string) (*SubmitAuthFlowOutput, error) {
 	var apiErr *kratos.GenericOpenAPIError
 	if errors.As(err, &apiErr) {
-		if resp != nil && resp.StatusCode == http.StatusBadRequest {
+		if resp != nil && canContinueAfterError(flowType, resp.StatusCode) {
 			if continues := continuesFromErrorBody(apiErr.Body()); len(continues) > 0 {
 				return &SubmitAuthFlowOutput{Body: AuthFlowResult{
 					State:    AuthFlowStateContinue,
@@ -65,6 +65,11 @@ func submitError(flowType AuthFlowType, err error, resp *http.Response, initCode
 		}
 	}
 	return nil, kratosRequestError(fmt.Sprintf("submit %s flow", flowType), err, resp)
+}
+
+func canContinueAfterError(flowType AuthFlowType, status int) bool {
+	return status == http.StatusBadRequest ||
+		(flowType == AuthFlowLogin && status == http.StatusForbidden)
 }
 
 func flowStateResponse(flow *AuthFlow) *SubmitAuthFlowOutput {

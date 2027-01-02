@@ -6,8 +6,9 @@ import {
 	handleAuthFlowResult,
 	redirectSameOrigin,
 } from "@/lib/auth";
-import { safeReturnTo, withReturnTo } from "@/lib/return-to";
+import { returnToFromUrl, safeReturnTo, withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
+import { getSessionToken } from "@/lib/session";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -31,6 +32,15 @@ export default async function VerificationPage({
 		});
 	} catch {
 		redirect(withReturnTo("/auth/login", returnTo));
+	}
+
+	if (flow.state === "passed_challenge" && !(await getSessionToken())) {
+		redirect(
+			withReturnTo(
+				"/auth/login?verified=true",
+				returnTo ?? returnToFromUrl(flow.returnTo),
+			),
+		);
 	}
 
 	return (
