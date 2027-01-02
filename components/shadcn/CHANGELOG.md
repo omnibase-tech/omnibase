@@ -1,3 +1,10 @@
+# [0.16.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.15.0...shadcn-v0.16.0) (2027-01-02)
+
+
+### Features
+
+* create and join organizations with an API key, one Free per person ([#411](https://github.com/omnibase-tech/omnibase/issues/411)) ([6072b8e](https://github.com/omnibase-tech/omnibase/commit/6072b8e115755aca99803004e187376f1335abbb))
+
 # [0.15.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.14.0...shadcn-v0.15.0) (2027-01-02)
 
 
