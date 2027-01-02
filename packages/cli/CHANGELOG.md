@@ -1,3 +1,10 @@
+# [0.27.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.26.0...cli-v0.27.0) (2027-01-02)
+
+
+### Features
+
+* **template-nextjs:** add password reset ([#407](https://github.com/omnibase-tech/omnibase/issues/407)) ([b78e680](https://github.com/omnibase-tech/omnibase/commit/b78e68092951c8a28b574f1cded0d6749d45fa5a))
+
 # [0.26.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.25.0...cli-v0.26.0) (2027-01-02)
 
 
