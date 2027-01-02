@@ -282,7 +282,7 @@ The tenant's [email senders and domains](/guides/email#senders-and-domains) are 
 
 <Step>
 ### Stripe Cleanup
-If a Stripe customer exists, it's archived and subscriptions are cancelled.
+If a Stripe customer exists, it's marked `archived` and its subscriptions are cancelled. Unpaid invoices stay open in Stripe, but Stripe stops collecting them automatically.
 </Step>
 
 <Step>
@@ -293,6 +293,8 @@ All related records are deleted:
 - `auth.tenant_settings`
 - `auth.tenant_invites` (pending invitations)
 - All tenant-scoped data (via foreign key cascades)
+
+The tenant's ID, name, type and Stripe customer ID are kept in `auth.archived_tenants`. Your backend can still use the [Stripe proxy](/guides/stripe/proxy) for that tenant, for example to send a final invoice when `customer.subscription.deleted` arrives.
 </Step>
 
 <Step>
@@ -307,7 +309,7 @@ Former members are reassigned to another tenant (if they have one) or their iden
 </Steps>
 
 <Callout type="error">
-  Tenant deletion is irreversible. All data associated with the tenant will be permanently deleted.
+  Tenant deletion is irreversible. All data associated with the tenant will be permanently deleted, except the archived billing record.
 </Callout>
 
 ---

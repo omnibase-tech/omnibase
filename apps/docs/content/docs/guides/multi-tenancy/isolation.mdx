@@ -405,6 +405,8 @@ When a tenant is deleted, all related data is automatically cleaned up via forei
 -- └── All custom tables with tenant_id FK (CASCADE)
 ```
 
+The tenant's ID, name, type and Stripe customer ID are copied to `auth.archived_tenants`, so its last invoices can still be handled.
+
 <Callout type="warn">
   Always use `ON DELETE CASCADE` for the `tenant_id` foreign key to ensure proper cleanup when tenants are deleted.
 </Callout>
