@@ -34,3 +34,12 @@ export function withReturnTo(path: string, returnTo?: string): string {
 	url.searchParams.set(RETURN_TO_PARAM, returnTo);
 	return `${url.pathname}${url.search}`;
 }
+
+export function returnToFromUrl(value?: string): string | undefined {
+	if (!value) return undefined;
+	try {
+		return safeReturnTo(new URL(value, BASE).searchParams.get(RETURN_TO_PARAM));
+	} catch {
+		return undefined;
+	}
+}

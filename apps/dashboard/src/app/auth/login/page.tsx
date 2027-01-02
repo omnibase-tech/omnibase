@@ -10,7 +10,9 @@ export default async function LoginPage({
 }: {
 	searchParams: SearchParams;
 }) {
-	const returnTo = safeReturnTo((await searchParams).return_to);
+	const params = await searchParams;
+	const returnTo = safeReturnTo(params.return_to);
+	const verified = params.verified === "true";
 	const omnibase = await createClient();
 	const flow = await omnibase.auth.createAuthFlow({
 		type: "login",
@@ -46,7 +48,9 @@ export default async function LoginPage({
 					<div className="flex flex-col gap-1">
 						<span className="text-2xl">Get started</span>
 						<span className="text-xs font-light text-muted-foreground">
-							Continue where you left off.
+							{verified
+								? "Your email is verified. Sign in to continue."
+								: "Continue where you left off."}
 						</span>
 					</div>
 				}

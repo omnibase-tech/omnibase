@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 
 import { expect, test } from "bun:test";
-import { safeReturnTo, withReturnTo } from "./return-to";
+import { returnToFromUrl, safeReturnTo, withReturnTo } from "./return-to";
 
 test("safeReturnTo keeps a dashboard path with its query", () => {
 	expect(safeReturnTo("/settings?create_key=true&permissions=all")).toBe(
@@ -66,4 +66,23 @@ test("withReturnTo keeps existing query params", () => {
 
 test("withReturnTo leaves the path alone without a return_to", () => {
 	expect(withReturnTo("/onboarding", undefined)).toBe("/onboarding");
+});
+
+test("returnToFromUrl reads the return_to of a callback URL", () => {
+	expect(
+		returnToFromUrl(
+			"https://dashboard.example/auth/callback?return_to=%2Fsettings",
+		),
+	).toBe("/settings");
+});
+
+test("returnToFromUrl ignores missing and unsafe values", () => {
+	for (const value of [
+		undefined,
+		"",
+		"https://dashboard.example/auth/callback",
+		"https://dashboard.example/auth/callback?return_to=https%3A%2F%2Fevil.example",
+	]) {
+		expect(returnToFromUrl(value)).toBeUndefined();
+	}
 });
