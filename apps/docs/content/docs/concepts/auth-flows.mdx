@@ -116,6 +116,8 @@ The SDK facade wraps these as `omnibase.auth.createAuthFlow`, `getAuthFlow`, `su
 | `init_code` | `oidc` (session token exchange code) |
 | `token` | `recovery`, `verification` |
 
+In `recovery` and `verification` flows with `method: "code"`, sending `email` without `code` requests a code, or resends it. Sending `code` completes the flow.
+
 <Callout type="warn">
 `flow.ui.action` expects a JSON body. A raw HTML form or htmx request that posts `application/x-www-form-urlencoded` must target **your own** endpoint, which translates the fields into `SubmitAuthFlowRequest` and calls the API.
 </Callout>

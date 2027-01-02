@@ -221,6 +221,7 @@ If you use the bundled RustFS, browser uploads use presigned URLs, so `S3_PUBLIC
 | `DB_DIRECT_HOST`, `DB_DIRECT_PORT` | Direct Postgres connection for migrations. |
 | `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_NAME` | Object storage. |
 | `SMTP_CONNECTION_URI`, `SMTP_FROM_EMAIL` | Transactional email. |
+| `FEATURE_FLAGS_USE_CONTINUE_WITH_TRANSITIONS` | Set to `true` on the auth service for password reset to sign people in. The bundled Compose file sets it. |
 | `WEBSITE_URL`, `CORS_ALLOWED_ORIGINS`, `INVITE_ALLOWED_ORIGINS` | Browser origins, auth redirects, and invite validation. |
 | `EMAIL_SEND_LIMIT`, `EMAIL_SEND_WINDOW`, `EMAIL_MONTHLY_CAP`, `EMAIL_SENDERS_PER_TENANT` | Email limits. |
 | `SES_REGION`, `SES_ACCESS_KEY`, `SES_SECRET_KEY`, `SES_CONFIGURATION_SET`, `SES_TENANT_PREFIX` | Optional. Turns on [email senders and custom domains](/guides/email#self-hosting-senders). |
