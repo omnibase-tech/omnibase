@@ -86,6 +86,7 @@ services:
       - COURIER_SMTP_CONNECTION_URI=${COURIER_SMTP_CONNECTION_URI:-smtp://mailpit:1025?disable_starttls=true}
       - COURIER_SMTP_FROM_ADDRESS=${COURIER_SMTP_FROM_ADDRESS:-no-reply@omnibase.tech}
       - COURIER_SMTP_FROM_NAME=${COURIER_SMTP_FROM_NAME:-Omnibase Auth}
+      - FEATURE_FLAGS_USE_CONTINUE_WITH_TRANSITIONS=true
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |

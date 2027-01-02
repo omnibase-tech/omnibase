@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RecoveryForm } from "./recovery";
-import { mockRecoveryFlow } from "./stories/recovery";
+import { mockRecoveryCodeFlow, mockRecoveryFlow } from "./stories/recovery";
 import type { AuthFlowForm } from "./types";
 
 const meta: Meta<typeof RecoveryForm> = {
@@ -23,5 +23,13 @@ export const Recovery: StoryObj<typeof meta> = {
 	args: {
 		flow: mockRecoveryFlow as unknown as AuthFlowForm,
 		Header: "Recover Your Account",
+	},
+};
+
+export const RecoveryCode: StoryObj<typeof meta> = {
+	args: {
+		flow: mockRecoveryCodeFlow as unknown as AuthFlowForm,
+		Header: "Recover Your Account",
+		login_url: "/auth/login",
 	},
 };

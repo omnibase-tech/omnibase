@@ -26,5 +26,6 @@ export const Login: StoryObj<typeof meta> = {
 		onSubmit: async () => {},
 		Header: "Sign In",
 		register_url: "/auth/registration",
+		recovery_url: "/auth/recovery",
 	},
 };

@@ -68,3 +68,39 @@ export const mockRecoveryFlow = {
 	},
 	updated_at: {},
 };
+
+const codeInput = (attributes: object, label?: string) => ({
+	attributes: { disabled: false, node_type: "input", ...attributes },
+	group: "code",
+	messages: [],
+	meta: label ? { label: { id: 0, text: label, type: "info" } } : {},
+	type: "input",
+});
+
+export const mockRecoveryCodeFlow = {
+	...mockRecoveryFlow,
+	state: "sent_email",
+	ui: {
+		...mockRecoveryFlow.ui,
+		messages: [
+			{
+				id: 1060003,
+				text: "An email containing a recovery code has been sent to the email address you provided.",
+				type: "info",
+			},
+		],
+		nodes: [
+			mockRecoveryFlow.ui.nodes[0],
+			codeInput(
+				{ name: "code", type: "text", required: true },
+				"Recovery code",
+			),
+			codeInput({ name: "method", type: "hidden", value: "code" }),
+			codeInput({ name: "method", type: "submit", value: "code" }, "Continue"),
+			codeInput(
+				{ name: "email", type: "submit", value: "ada@example.com" },
+				"Resend code",
+			),
+		],
+	},
+};

@@ -474,9 +474,9 @@ All auth forms take a `flow` and an optional `onSubmit`. `LoginForm` requires `o
 
 | Component | Key props |
 |-----------|-----------|
-| `LoginForm` | `flow`, `onSubmit` (required), `register_url`, `variant`, `className` |
+| `LoginForm` | `flow`, `onSubmit` (required), `register_url`, `recovery_url`, `variant`, `className` |
 | `RegistrationForm` | `flow`, `onSubmit`, `login_url`, `variant`, `className` |
-| `RecoveryForm` | `flow`, `onSubmit` |
+| `RecoveryForm` | `flow`, `onSubmit`, `login_url`, `variant`, `className` |
 | `VerificationForm` | `flow`, `onSubmit`, `autoRedirect`, `onNavigate` |
 | `SettingsForm` | `flow`, `onSubmit`, `className`, `sectionClassName` |
 | `ErrorForm` | `error`, `login_url` |
@@ -540,7 +540,21 @@ Send `method: "profile"` with `traits` (for example `{ email, name: { first, las
 Boolean traits must be sent as booleans, not strings. HTML forms submit a ticked checkbox as the string `"true"` and omit an unticked one, so a trait with `const: true` is rejected unless you convert it. `formDataToSubmitBody` reads the checkbox fields from the flow and converts them.
 </Accordion>
 <Accordion title="Recovery">
-The recovery form submits the email first, then the code and new password. Recovery links carry a `token`; pass it through on submit so the flow resumes.
+Recovery is off by default. Turn it on in `omnibase.toml`, and pass `recovery_url` to `LoginForm` to show a "Forgot password?" link:
+
+```toml
+[auth.selfservice.flows.recovery]
+enabled = true
+ui_url = "{AUTH_WEBSITE_URL}/auth/recovery"
+```
+
+1. Submit `method: "code"` with `email`. The person gets a code by email. Submit the same body again to resend it.
+2. Submit `method: "code"` with `code`. A correct code returns `state: "continue"` with a `set_ory_session_token` item, which signs the person in, and a `show_settings_ui` item.
+3. Send them to that settings flow to choose a new password.
+
+A wrong code returns `state: "flow"` with a message, so they can try again. Recovery links carry a `token`; pass it through on submit so the flow resumes.
+
+The recovery email can use `{{.RecoveryCode}}`. `{{.RecoveryURL}}` isn't available in it, and using it stops the email from being sent. Projects created before this was fixed have it in `omnibase/email/auth/recovery/valid/`: remove it from both files.
 </Accordion>
 <Accordion title="Verification">
 Submit `method: "code"` with `code`. Verification links carry a `token`; pass it through on submit. Re-render `state: "flow"` results to show an invalid-code message.
