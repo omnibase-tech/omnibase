@@ -18,10 +18,19 @@ func NewMockQuerier(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockQuerier {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockQuerier{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -92,6 +101,261 @@ func (_c *MockQuerier_AddUserToRole_Call) Return(err error) *MockQuerier_AddUser
 }
 
 func (_c *MockQuerier_AddUserToRole_Call) RunAndReturn(run func(ctx context.Context, arg repository.AddUserToRoleParams) error) *MockQuerier_AddUserToRole_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ClearDefaultEmailSender provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) ClearDefaultEmailSender(ctx context.Context, tenantID *string) error {
+	ret := _mock.Called(ctx, tenantID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ClearDefaultEmailSender")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) error); ok {
+		r0 = returnFunc(ctx, tenantID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockQuerier_ClearDefaultEmailSender_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ClearDefaultEmailSender'
+type MockQuerier_ClearDefaultEmailSender_Call struct {
+	*mock.Call
+}
+
+// ClearDefaultEmailSender is a helper method to define mock.On call
+//   - ctx context.Context
+//   - tenantID *string
+func (_e *MockQuerier_Expecter) ClearDefaultEmailSender(ctx any, tenantID any) *MockQuerier_ClearDefaultEmailSender_Call {
+	return &MockQuerier_ClearDefaultEmailSender_Call{Call: _e.mock.On("ClearDefaultEmailSender", ctx, tenantID)}
+}
+
+func (_c *MockQuerier_ClearDefaultEmailSender_Call) Run(run func(ctx context.Context, tenantID *string)) *MockQuerier_ClearDefaultEmailSender_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *string
+		if args[1] != nil {
+			arg1 = args[1].(*string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_ClearDefaultEmailSender_Call) Return(err error) *MockQuerier_ClearDefaultEmailSender_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockQuerier_ClearDefaultEmailSender_Call) RunAndReturn(run func(ctx context.Context, tenantID *string) error) *MockQuerier_ClearDefaultEmailSender_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CountEmailDomains provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) CountEmailDomains(ctx context.Context, tenantID *string) (int64, error) {
+	ret := _mock.Called(ctx, tenantID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CountEmailDomains")
+	}
+
+	var r0 int64
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) (int64, error)); ok {
+		return returnFunc(ctx, tenantID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) int64); ok {
+		r0 = returnFunc(ctx, tenantID)
+	} else {
+		r0 = ret.Get(0).(int64)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *string) error); ok {
+		r1 = returnFunc(ctx, tenantID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_CountEmailDomains_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountEmailDomains'
+type MockQuerier_CountEmailDomains_Call struct {
+	*mock.Call
+}
+
+// CountEmailDomains is a helper method to define mock.On call
+//   - ctx context.Context
+//   - tenantID *string
+func (_e *MockQuerier_Expecter) CountEmailDomains(ctx any, tenantID any) *MockQuerier_CountEmailDomains_Call {
+	return &MockQuerier_CountEmailDomains_Call{Call: _e.mock.On("CountEmailDomains", ctx, tenantID)}
+}
+
+func (_c *MockQuerier_CountEmailDomains_Call) Run(run func(ctx context.Context, tenantID *string)) *MockQuerier_CountEmailDomains_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *string
+		if args[1] != nil {
+			arg1 = args[1].(*string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_CountEmailDomains_Call) Return(n int64, err error) *MockQuerier_CountEmailDomains_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockQuerier_CountEmailDomains_Call) RunAndReturn(run func(ctx context.Context, tenantID *string) (int64, error)) *MockQuerier_CountEmailDomains_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CountEmailSenders provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) CountEmailSenders(ctx context.Context, tenantID *string) (int64, error) {
+	ret := _mock.Called(ctx, tenantID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CountEmailSenders")
+	}
+
+	var r0 int64
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) (int64, error)); ok {
+		return returnFunc(ctx, tenantID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) int64); ok {
+		r0 = returnFunc(ctx, tenantID)
+	} else {
+		r0 = ret.Get(0).(int64)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *string) error); ok {
+		r1 = returnFunc(ctx, tenantID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_CountEmailSenders_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountEmailSenders'
+type MockQuerier_CountEmailSenders_Call struct {
+	*mock.Call
+}
+
+// CountEmailSenders is a helper method to define mock.On call
+//   - ctx context.Context
+//   - tenantID *string
+func (_e *MockQuerier_Expecter) CountEmailSenders(ctx any, tenantID any) *MockQuerier_CountEmailSenders_Call {
+	return &MockQuerier_CountEmailSenders_Call{Call: _e.mock.On("CountEmailSenders", ctx, tenantID)}
+}
+
+func (_c *MockQuerier_CountEmailSenders_Call) Run(run func(ctx context.Context, tenantID *string)) *MockQuerier_CountEmailSenders_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *string
+		if args[1] != nil {
+			arg1 = args[1].(*string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_CountEmailSenders_Call) Return(n int64, err error) *MockQuerier_CountEmailSenders_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockQuerier_CountEmailSenders_Call) RunAndReturn(run func(ctx context.Context, tenantID *string) (int64, error)) *MockQuerier_CountEmailSenders_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CountOtherEmailDomainClaims provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) CountOtherEmailDomainClaims(ctx context.Context, arg repository.CountOtherEmailDomainClaimsParams) (int64, error) {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CountOtherEmailDomainClaims")
+	}
+
+	var r0 int64
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.CountOtherEmailDomainClaimsParams) (int64, error)); ok {
+		return returnFunc(ctx, arg)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.CountOtherEmailDomainClaimsParams) int64); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Get(0).(int64)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, repository.CountOtherEmailDomainClaimsParams) error); ok {
+		r1 = returnFunc(ctx, arg)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_CountOtherEmailDomainClaims_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountOtherEmailDomainClaims'
+type MockQuerier_CountOtherEmailDomainClaims_Call struct {
+	*mock.Call
+}
+
+// CountOtherEmailDomainClaims is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.CountOtherEmailDomainClaimsParams
+func (_e *MockQuerier_Expecter) CountOtherEmailDomainClaims(ctx any, arg any) *MockQuerier_CountOtherEmailDomainClaims_Call {
+	return &MockQuerier_CountOtherEmailDomainClaims_Call{Call: _e.mock.On("CountOtherEmailDomainClaims", ctx, arg)}
+}
+
+func (_c *MockQuerier_CountOtherEmailDomainClaims_Call) Run(run func(ctx context.Context, arg repository.CountOtherEmailDomainClaimsParams)) *MockQuerier_CountOtherEmailDomainClaims_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.CountOtherEmailDomainClaimsParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.CountOtherEmailDomainClaimsParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_CountOtherEmailDomainClaims_Call) Return(n int64, err error) *MockQuerier_CountOtherEmailDomainClaims_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockQuerier_CountOtherEmailDomainClaims_Call) RunAndReturn(run func(ctx context.Context, arg repository.CountOtherEmailDomainClaimsParams) (int64, error)) *MockQuerier_CountOtherEmailDomainClaims_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -284,6 +548,138 @@ func (_c *MockQuerier_CountStripeConfigs_Call) Return(n int64, err error) *MockQ
 }
 
 func (_c *MockQuerier_CountStripeConfigs_Call) RunAndReturn(run func(ctx context.Context) (int64, error)) *MockQuerier_CountStripeConfigs_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateEmailDomain provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) CreateEmailDomain(ctx context.Context, arg repository.CreateEmailDomainParams) (repository.EmailDomain, error) {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateEmailDomain")
+	}
+
+	var r0 repository.EmailDomain
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.CreateEmailDomainParams) (repository.EmailDomain, error)); ok {
+		return returnFunc(ctx, arg)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.CreateEmailDomainParams) repository.EmailDomain); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Get(0).(repository.EmailDomain)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, repository.CreateEmailDomainParams) error); ok {
+		r1 = returnFunc(ctx, arg)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_CreateEmailDomain_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateEmailDomain'
+type MockQuerier_CreateEmailDomain_Call struct {
+	*mock.Call
+}
+
+// CreateEmailDomain is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.CreateEmailDomainParams
+func (_e *MockQuerier_Expecter) CreateEmailDomain(ctx any, arg any) *MockQuerier_CreateEmailDomain_Call {
+	return &MockQuerier_CreateEmailDomain_Call{Call: _e.mock.On("CreateEmailDomain", ctx, arg)}
+}
+
+func (_c *MockQuerier_CreateEmailDomain_Call) Run(run func(ctx context.Context, arg repository.CreateEmailDomainParams)) *MockQuerier_CreateEmailDomain_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.CreateEmailDomainParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.CreateEmailDomainParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_CreateEmailDomain_Call) Return(emailDomain repository.EmailDomain, err error) *MockQuerier_CreateEmailDomain_Call {
+	_c.Call.Return(emailDomain, err)
+	return _c
+}
+
+func (_c *MockQuerier_CreateEmailDomain_Call) RunAndReturn(run func(ctx context.Context, arg repository.CreateEmailDomainParams) (repository.EmailDomain, error)) *MockQuerier_CreateEmailDomain_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateEmailSender provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) CreateEmailSender(ctx context.Context, arg repository.CreateEmailSenderParams) (repository.EmailSender, error) {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateEmailSender")
+	}
+
+	var r0 repository.EmailSender
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.CreateEmailSenderParams) (repository.EmailSender, error)); ok {
+		return returnFunc(ctx, arg)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.CreateEmailSenderParams) repository.EmailSender); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Get(0).(repository.EmailSender)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, repository.CreateEmailSenderParams) error); ok {
+		r1 = returnFunc(ctx, arg)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_CreateEmailSender_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateEmailSender'
+type MockQuerier_CreateEmailSender_Call struct {
+	*mock.Call
+}
+
+// CreateEmailSender is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.CreateEmailSenderParams
+func (_e *MockQuerier_Expecter) CreateEmailSender(ctx any, arg any) *MockQuerier_CreateEmailSender_Call {
+	return &MockQuerier_CreateEmailSender_Call{Call: _e.mock.On("CreateEmailSender", ctx, arg)}
+}
+
+func (_c *MockQuerier_CreateEmailSender_Call) Run(run func(ctx context.Context, arg repository.CreateEmailSenderParams)) *MockQuerier_CreateEmailSender_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.CreateEmailSenderParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.CreateEmailSenderParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_CreateEmailSender_Call) Return(emailSender repository.EmailSender, err error) *MockQuerier_CreateEmailSender_Call {
+	_c.Call.Return(emailSender, err)
+	return _c
+}
+
+func (_c *MockQuerier_CreateEmailSender_Call) RunAndReturn(run func(ctx context.Context, arg repository.CreateEmailSenderParams) (repository.EmailSender, error)) *MockQuerier_CreateEmailSender_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -803,6 +1199,120 @@ func (_c *MockQuerier_CreateTenantUser_Call) Return(authTenantUser repository.Au
 }
 
 func (_c *MockQuerier_CreateTenantUser_Call) RunAndReturn(run func(ctx context.Context, arg repository.CreateTenantUserParams) (repository.AuthTenantUser, error)) *MockQuerier_CreateTenantUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// DeleteEmailDomain provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) DeleteEmailDomain(ctx context.Context, id uuid.UUID) error {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteEmailDomain")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, uuid.UUID) error); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockQuerier_DeleteEmailDomain_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteEmailDomain'
+type MockQuerier_DeleteEmailDomain_Call struct {
+	*mock.Call
+}
+
+// DeleteEmailDomain is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id uuid.UUID
+func (_e *MockQuerier_Expecter) DeleteEmailDomain(ctx any, id any) *MockQuerier_DeleteEmailDomain_Call {
+	return &MockQuerier_DeleteEmailDomain_Call{Call: _e.mock.On("DeleteEmailDomain", ctx, id)}
+}
+
+func (_c *MockQuerier_DeleteEmailDomain_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockQuerier_DeleteEmailDomain_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 uuid.UUID
+		if args[1] != nil {
+			arg1 = args[1].(uuid.UUID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_DeleteEmailDomain_Call) Return(err error) *MockQuerier_DeleteEmailDomain_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockQuerier_DeleteEmailDomain_Call) RunAndReturn(run func(ctx context.Context, id uuid.UUID) error) *MockQuerier_DeleteEmailDomain_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// DeleteEmailSender provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) DeleteEmailSender(ctx context.Context, id uuid.UUID) error {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteEmailSender")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, uuid.UUID) error); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockQuerier_DeleteEmailSender_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteEmailSender'
+type MockQuerier_DeleteEmailSender_Call struct {
+	*mock.Call
+}
+
+// DeleteEmailSender is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id uuid.UUID
+func (_e *MockQuerier_Expecter) DeleteEmailSender(ctx any, id any) *MockQuerier_DeleteEmailSender_Call {
+	return &MockQuerier_DeleteEmailSender_Call{Call: _e.mock.On("DeleteEmailSender", ctx, id)}
+}
+
+func (_c *MockQuerier_DeleteEmailSender_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockQuerier_DeleteEmailSender_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 uuid.UUID
+		if args[1] != nil {
+			arg1 = args[1].(uuid.UUID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_DeleteEmailSender_Call) Return(err error) *MockQuerier_DeleteEmailSender_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockQuerier_DeleteEmailSender_Call) RunAndReturn(run func(ctx context.Context, id uuid.UUID) error) *MockQuerier_DeleteEmailSender_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1347,6 +1857,138 @@ func (_c *MockQuerier_DeleteTenantUser_Call) RunAndReturn(run func(ctx context.C
 	return _c
 }
 
+// FindDefaultEmailSender provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) FindDefaultEmailSender(ctx context.Context, tenantID *string) (repository.FindDefaultEmailSenderRow, error) {
+	ret := _mock.Called(ctx, tenantID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for FindDefaultEmailSender")
+	}
+
+	var r0 repository.FindDefaultEmailSenderRow
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) (repository.FindDefaultEmailSenderRow, error)); ok {
+		return returnFunc(ctx, tenantID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) repository.FindDefaultEmailSenderRow); ok {
+		r0 = returnFunc(ctx, tenantID)
+	} else {
+		r0 = ret.Get(0).(repository.FindDefaultEmailSenderRow)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *string) error); ok {
+		r1 = returnFunc(ctx, tenantID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_FindDefaultEmailSender_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'FindDefaultEmailSender'
+type MockQuerier_FindDefaultEmailSender_Call struct {
+	*mock.Call
+}
+
+// FindDefaultEmailSender is a helper method to define mock.On call
+//   - ctx context.Context
+//   - tenantID *string
+func (_e *MockQuerier_Expecter) FindDefaultEmailSender(ctx any, tenantID any) *MockQuerier_FindDefaultEmailSender_Call {
+	return &MockQuerier_FindDefaultEmailSender_Call{Call: _e.mock.On("FindDefaultEmailSender", ctx, tenantID)}
+}
+
+func (_c *MockQuerier_FindDefaultEmailSender_Call) Run(run func(ctx context.Context, tenantID *string)) *MockQuerier_FindDefaultEmailSender_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *string
+		if args[1] != nil {
+			arg1 = args[1].(*string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_FindDefaultEmailSender_Call) Return(findDefaultEmailSenderRow repository.FindDefaultEmailSenderRow, err error) *MockQuerier_FindDefaultEmailSender_Call {
+	_c.Call.Return(findDefaultEmailSenderRow, err)
+	return _c
+}
+
+func (_c *MockQuerier_FindDefaultEmailSender_Call) RunAndReturn(run func(ctx context.Context, tenantID *string) (repository.FindDefaultEmailSenderRow, error)) *MockQuerier_FindDefaultEmailSender_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// FindEmailSenderByName provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) FindEmailSenderByName(ctx context.Context, arg repository.FindEmailSenderByNameParams) (repository.FindEmailSenderByNameRow, error) {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for FindEmailSenderByName")
+	}
+
+	var r0 repository.FindEmailSenderByNameRow
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.FindEmailSenderByNameParams) (repository.FindEmailSenderByNameRow, error)); ok {
+		return returnFunc(ctx, arg)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.FindEmailSenderByNameParams) repository.FindEmailSenderByNameRow); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Get(0).(repository.FindEmailSenderByNameRow)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, repository.FindEmailSenderByNameParams) error); ok {
+		r1 = returnFunc(ctx, arg)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_FindEmailSenderByName_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'FindEmailSenderByName'
+type MockQuerier_FindEmailSenderByName_Call struct {
+	*mock.Call
+}
+
+// FindEmailSenderByName is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.FindEmailSenderByNameParams
+func (_e *MockQuerier_Expecter) FindEmailSenderByName(ctx any, arg any) *MockQuerier_FindEmailSenderByName_Call {
+	return &MockQuerier_FindEmailSenderByName_Call{Call: _e.mock.On("FindEmailSenderByName", ctx, arg)}
+}
+
+func (_c *MockQuerier_FindEmailSenderByName_Call) Run(run func(ctx context.Context, arg repository.FindEmailSenderByNameParams)) *MockQuerier_FindEmailSenderByName_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.FindEmailSenderByNameParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.FindEmailSenderByNameParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_FindEmailSenderByName_Call) Return(findEmailSenderByNameRow repository.FindEmailSenderByNameRow, err error) *MockQuerier_FindEmailSenderByName_Call {
+	_c.Call.Return(findEmailSenderByNameRow, err)
+	return _c
+}
+
+func (_c *MockQuerier_FindEmailSenderByName_Call) RunAndReturn(run func(ctx context.Context, arg repository.FindEmailSenderByNameParams) (repository.FindEmailSenderByNameRow, error)) *MockQuerier_FindEmailSenderByName_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetActiveInviteByToken provides a mock function for the type MockQuerier
 func (_mock *MockQuerier) GetActiveInviteByToken(ctx context.Context, token string) (repository.AuthTenantInvite, error) {
 	ret := _mock.Called(ctx, token)
@@ -1475,6 +2117,204 @@ func (_c *MockQuerier_GetActiveTenantForUser_Call) Return(getActiveTenantForUser
 }
 
 func (_c *MockQuerier_GetActiveTenantForUser_Call) RunAndReturn(run func(ctx context.Context, userID string) (repository.GetActiveTenantForUserRow, error)) *MockQuerier_GetActiveTenantForUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetEmailDomain provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) GetEmailDomain(ctx context.Context, arg repository.GetEmailDomainParams) (repository.EmailDomain, error) {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetEmailDomain")
+	}
+
+	var r0 repository.EmailDomain
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.GetEmailDomainParams) (repository.EmailDomain, error)); ok {
+		return returnFunc(ctx, arg)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.GetEmailDomainParams) repository.EmailDomain); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Get(0).(repository.EmailDomain)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, repository.GetEmailDomainParams) error); ok {
+		r1 = returnFunc(ctx, arg)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_GetEmailDomain_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetEmailDomain'
+type MockQuerier_GetEmailDomain_Call struct {
+	*mock.Call
+}
+
+// GetEmailDomain is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.GetEmailDomainParams
+func (_e *MockQuerier_Expecter) GetEmailDomain(ctx any, arg any) *MockQuerier_GetEmailDomain_Call {
+	return &MockQuerier_GetEmailDomain_Call{Call: _e.mock.On("GetEmailDomain", ctx, arg)}
+}
+
+func (_c *MockQuerier_GetEmailDomain_Call) Run(run func(ctx context.Context, arg repository.GetEmailDomainParams)) *MockQuerier_GetEmailDomain_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.GetEmailDomainParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.GetEmailDomainParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_GetEmailDomain_Call) Return(emailDomain repository.EmailDomain, err error) *MockQuerier_GetEmailDomain_Call {
+	_c.Call.Return(emailDomain, err)
+	return _c
+}
+
+func (_c *MockQuerier_GetEmailDomain_Call) RunAndReturn(run func(ctx context.Context, arg repository.GetEmailDomainParams) (repository.EmailDomain, error)) *MockQuerier_GetEmailDomain_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetEmailDomainByID provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) GetEmailDomainByID(ctx context.Context, id uuid.UUID) (repository.EmailDomain, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetEmailDomainByID")
+	}
+
+	var r0 repository.EmailDomain
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, uuid.UUID) (repository.EmailDomain, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, uuid.UUID) repository.EmailDomain); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Get(0).(repository.EmailDomain)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, uuid.UUID) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_GetEmailDomainByID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetEmailDomainByID'
+type MockQuerier_GetEmailDomainByID_Call struct {
+	*mock.Call
+}
+
+// GetEmailDomainByID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id uuid.UUID
+func (_e *MockQuerier_Expecter) GetEmailDomainByID(ctx any, id any) *MockQuerier_GetEmailDomainByID_Call {
+	return &MockQuerier_GetEmailDomainByID_Call{Call: _e.mock.On("GetEmailDomainByID", ctx, id)}
+}
+
+func (_c *MockQuerier_GetEmailDomainByID_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockQuerier_GetEmailDomainByID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 uuid.UUID
+		if args[1] != nil {
+			arg1 = args[1].(uuid.UUID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_GetEmailDomainByID_Call) Return(emailDomain repository.EmailDomain, err error) *MockQuerier_GetEmailDomainByID_Call {
+	_c.Call.Return(emailDomain, err)
+	return _c
+}
+
+func (_c *MockQuerier_GetEmailDomainByID_Call) RunAndReturn(run func(ctx context.Context, id uuid.UUID) (repository.EmailDomain, error)) *MockQuerier_GetEmailDomainByID_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetEmailSender provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) GetEmailSender(ctx context.Context, arg repository.GetEmailSenderParams) (repository.GetEmailSenderRow, error) {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetEmailSender")
+	}
+
+	var r0 repository.GetEmailSenderRow
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.GetEmailSenderParams) (repository.GetEmailSenderRow, error)); ok {
+		return returnFunc(ctx, arg)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.GetEmailSenderParams) repository.GetEmailSenderRow); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Get(0).(repository.GetEmailSenderRow)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, repository.GetEmailSenderParams) error); ok {
+		r1 = returnFunc(ctx, arg)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_GetEmailSender_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetEmailSender'
+type MockQuerier_GetEmailSender_Call struct {
+	*mock.Call
+}
+
+// GetEmailSender is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.GetEmailSenderParams
+func (_e *MockQuerier_Expecter) GetEmailSender(ctx any, arg any) *MockQuerier_GetEmailSender_Call {
+	return &MockQuerier_GetEmailSender_Call{Call: _e.mock.On("GetEmailSender", ctx, arg)}
+}
+
+func (_c *MockQuerier_GetEmailSender_Call) Run(run func(ctx context.Context, arg repository.GetEmailSenderParams)) *MockQuerier_GetEmailSender_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.GetEmailSenderParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.GetEmailSenderParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_GetEmailSender_Call) Return(getEmailSenderRow repository.GetEmailSenderRow, err error) *MockQuerier_GetEmailSender_Call {
+	_c.Call.Return(getEmailSenderRow, err)
+	return _c
+}
+
+func (_c *MockQuerier_GetEmailSender_Call) RunAndReturn(run func(ctx context.Context, arg repository.GetEmailSenderParams) (repository.GetEmailSenderRow, error)) *MockQuerier_GetEmailSender_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -2261,6 +3101,210 @@ func (_c *MockQuerier_GetTenantUser_Call) Return(authTenantUser repository.AuthT
 }
 
 func (_c *MockQuerier_GetTenantUser_Call) RunAndReturn(run func(ctx context.Context, arg repository.GetTenantUserParams) (repository.AuthTenantUser, error)) *MockQuerier_GetTenantUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListEmailDomains provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) ListEmailDomains(ctx context.Context, tenantID *string) ([]repository.EmailDomain, error) {
+	ret := _mock.Called(ctx, tenantID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListEmailDomains")
+	}
+
+	var r0 []repository.EmailDomain
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) ([]repository.EmailDomain, error)); ok {
+		return returnFunc(ctx, tenantID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) []repository.EmailDomain); ok {
+		r0 = returnFunc(ctx, tenantID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]repository.EmailDomain)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *string) error); ok {
+		r1 = returnFunc(ctx, tenantID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_ListEmailDomains_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListEmailDomains'
+type MockQuerier_ListEmailDomains_Call struct {
+	*mock.Call
+}
+
+// ListEmailDomains is a helper method to define mock.On call
+//   - ctx context.Context
+//   - tenantID *string
+func (_e *MockQuerier_Expecter) ListEmailDomains(ctx any, tenantID any) *MockQuerier_ListEmailDomains_Call {
+	return &MockQuerier_ListEmailDomains_Call{Call: _e.mock.On("ListEmailDomains", ctx, tenantID)}
+}
+
+func (_c *MockQuerier_ListEmailDomains_Call) Run(run func(ctx context.Context, tenantID *string)) *MockQuerier_ListEmailDomains_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *string
+		if args[1] != nil {
+			arg1 = args[1].(*string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_ListEmailDomains_Call) Return(emailDomains []repository.EmailDomain, err error) *MockQuerier_ListEmailDomains_Call {
+	_c.Call.Return(emailDomains, err)
+	return _c
+}
+
+func (_c *MockQuerier_ListEmailDomains_Call) RunAndReturn(run func(ctx context.Context, tenantID *string) ([]repository.EmailDomain, error)) *MockQuerier_ListEmailDomains_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListEmailSenders provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) ListEmailSenders(ctx context.Context, tenantID *string) ([]repository.ListEmailSendersRow, error) {
+	ret := _mock.Called(ctx, tenantID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListEmailSenders")
+	}
+
+	var r0 []repository.ListEmailSendersRow
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) ([]repository.ListEmailSendersRow, error)); ok {
+		return returnFunc(ctx, tenantID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *string) []repository.ListEmailSendersRow); ok {
+		r0 = returnFunc(ctx, tenantID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]repository.ListEmailSendersRow)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *string) error); ok {
+		r1 = returnFunc(ctx, tenantID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_ListEmailSenders_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListEmailSenders'
+type MockQuerier_ListEmailSenders_Call struct {
+	*mock.Call
+}
+
+// ListEmailSenders is a helper method to define mock.On call
+//   - ctx context.Context
+//   - tenantID *string
+func (_e *MockQuerier_Expecter) ListEmailSenders(ctx any, tenantID any) *MockQuerier_ListEmailSenders_Call {
+	return &MockQuerier_ListEmailSenders_Call{Call: _e.mock.On("ListEmailSenders", ctx, tenantID)}
+}
+
+func (_c *MockQuerier_ListEmailSenders_Call) Run(run func(ctx context.Context, tenantID *string)) *MockQuerier_ListEmailSenders_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *string
+		if args[1] != nil {
+			arg1 = args[1].(*string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_ListEmailSenders_Call) Return(listEmailSendersRows []repository.ListEmailSendersRow, err error) *MockQuerier_ListEmailSenders_Call {
+	_c.Call.Return(listEmailSendersRows, err)
+	return _c
+}
+
+func (_c *MockQuerier_ListEmailSenders_Call) RunAndReturn(run func(ctx context.Context, tenantID *string) ([]repository.ListEmailSendersRow, error)) *MockQuerier_ListEmailSenders_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListEmailSendersByDomain provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) ListEmailSendersByDomain(ctx context.Context, domainID *uuid.UUID) ([]repository.EmailSender, error) {
+	ret := _mock.Called(ctx, domainID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListEmailSendersByDomain")
+	}
+
+	var r0 []repository.EmailSender
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *uuid.UUID) ([]repository.EmailSender, error)); ok {
+		return returnFunc(ctx, domainID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *uuid.UUID) []repository.EmailSender); ok {
+		r0 = returnFunc(ctx, domainID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]repository.EmailSender)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *uuid.UUID) error); ok {
+		r1 = returnFunc(ctx, domainID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_ListEmailSendersByDomain_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListEmailSendersByDomain'
+type MockQuerier_ListEmailSendersByDomain_Call struct {
+	*mock.Call
+}
+
+// ListEmailSendersByDomain is a helper method to define mock.On call
+//   - ctx context.Context
+//   - domainID *uuid.UUID
+func (_e *MockQuerier_Expecter) ListEmailSendersByDomain(ctx any, domainID any) *MockQuerier_ListEmailSendersByDomain_Call {
+	return &MockQuerier_ListEmailSendersByDomain_Call{Call: _e.mock.On("ListEmailSendersByDomain", ctx, domainID)}
+}
+
+func (_c *MockQuerier_ListEmailSendersByDomain_Call) Run(run func(ctx context.Context, domainID *uuid.UUID)) *MockQuerier_ListEmailSendersByDomain_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *uuid.UUID
+		if args[1] != nil {
+			arg1 = args[1].(*uuid.UUID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_ListEmailSendersByDomain_Call) Return(emailSenders []repository.EmailSender, err error) *MockQuerier_ListEmailSendersByDomain_Call {
+	_c.Call.Return(emailSenders, err)
+	return _c
+}
+
+func (_c *MockQuerier_ListEmailSendersByDomain_Call) RunAndReturn(run func(ctx context.Context, domainID *uuid.UUID) ([]repository.EmailSender, error)) *MockQuerier_ListEmailSendersByDomain_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -3405,6 +4449,72 @@ func (_c *MockQuerier_ReserveEmailSend_Call) RunAndReturn(run func(ctx context.C
 	return _c
 }
 
+// SaveEmailDomainStatus provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) SaveEmailDomainStatus(ctx context.Context, arg repository.SaveEmailDomainStatusParams) (repository.EmailDomain, error) {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SaveEmailDomainStatus")
+	}
+
+	var r0 repository.EmailDomain
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.SaveEmailDomainStatusParams) (repository.EmailDomain, error)); ok {
+		return returnFunc(ctx, arg)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.SaveEmailDomainStatusParams) repository.EmailDomain); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Get(0).(repository.EmailDomain)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, repository.SaveEmailDomainStatusParams) error); ok {
+		r1 = returnFunc(ctx, arg)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_SaveEmailDomainStatus_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SaveEmailDomainStatus'
+type MockQuerier_SaveEmailDomainStatus_Call struct {
+	*mock.Call
+}
+
+// SaveEmailDomainStatus is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.SaveEmailDomainStatusParams
+func (_e *MockQuerier_Expecter) SaveEmailDomainStatus(ctx any, arg any) *MockQuerier_SaveEmailDomainStatus_Call {
+	return &MockQuerier_SaveEmailDomainStatus_Call{Call: _e.mock.On("SaveEmailDomainStatus", ctx, arg)}
+}
+
+func (_c *MockQuerier_SaveEmailDomainStatus_Call) Run(run func(ctx context.Context, arg repository.SaveEmailDomainStatusParams)) *MockQuerier_SaveEmailDomainStatus_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.SaveEmailDomainStatusParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.SaveEmailDomainStatusParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_SaveEmailDomainStatus_Call) Return(emailDomain repository.EmailDomain, err error) *MockQuerier_SaveEmailDomainStatus_Call {
+	_c.Call.Return(emailDomain, err)
+	return _c
+}
+
+func (_c *MockQuerier_SaveEmailDomainStatus_Call) RunAndReturn(run func(ctx context.Context, arg repository.SaveEmailDomainStatusParams) (repository.EmailDomain, error)) *MockQuerier_SaveEmailDomainStatus_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // SetActiveUserTenant provides a mock function for the type MockQuerier
 func (_mock *MockQuerier) SetActiveUserTenant(ctx context.Context, arg repository.SetActiveUserTenantParams) error {
 	ret := _mock.Called(ctx, arg)
@@ -3462,6 +4572,120 @@ func (_c *MockQuerier_SetActiveUserTenant_Call) RunAndReturn(run func(ctx contex
 	return _c
 }
 
+// SetEmailDomainMissing provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) SetEmailDomainMissing(ctx context.Context, arg repository.SetEmailDomainMissingParams) error {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SetEmailDomainMissing")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.SetEmailDomainMissingParams) error); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockQuerier_SetEmailDomainMissing_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SetEmailDomainMissing'
+type MockQuerier_SetEmailDomainMissing_Call struct {
+	*mock.Call
+}
+
+// SetEmailDomainMissing is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.SetEmailDomainMissingParams
+func (_e *MockQuerier_Expecter) SetEmailDomainMissing(ctx any, arg any) *MockQuerier_SetEmailDomainMissing_Call {
+	return &MockQuerier_SetEmailDomainMissing_Call{Call: _e.mock.On("SetEmailDomainMissing", ctx, arg)}
+}
+
+func (_c *MockQuerier_SetEmailDomainMissing_Call) Run(run func(ctx context.Context, arg repository.SetEmailDomainMissingParams)) *MockQuerier_SetEmailDomainMissing_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.SetEmailDomainMissingParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.SetEmailDomainMissingParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_SetEmailDomainMissing_Call) Return(err error) *MockQuerier_SetEmailDomainMissing_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockQuerier_SetEmailDomainMissing_Call) RunAndReturn(run func(ctx context.Context, arg repository.SetEmailDomainMissingParams) error) *MockQuerier_SetEmailDomainMissing_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SetEmailSenderSESTenant provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) SetEmailSenderSESTenant(ctx context.Context, arg repository.SetEmailSenderSESTenantParams) error {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SetEmailSenderSESTenant")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.SetEmailSenderSESTenantParams) error); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockQuerier_SetEmailSenderSESTenant_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SetEmailSenderSESTenant'
+type MockQuerier_SetEmailSenderSESTenant_Call struct {
+	*mock.Call
+}
+
+// SetEmailSenderSESTenant is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.SetEmailSenderSESTenantParams
+func (_e *MockQuerier_Expecter) SetEmailSenderSESTenant(ctx any, arg any) *MockQuerier_SetEmailSenderSESTenant_Call {
+	return &MockQuerier_SetEmailSenderSESTenant_Call{Call: _e.mock.On("SetEmailSenderSESTenant", ctx, arg)}
+}
+
+func (_c *MockQuerier_SetEmailSenderSESTenant_Call) Run(run func(ctx context.Context, arg repository.SetEmailSenderSESTenantParams)) *MockQuerier_SetEmailSenderSESTenant_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.SetEmailSenderSESTenantParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.SetEmailSenderSESTenantParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_SetEmailSenderSESTenant_Call) Return(err error) *MockQuerier_SetEmailSenderSESTenant_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockQuerier_SetEmailSenderSESTenant_Call) RunAndReturn(run func(ctx context.Context, arg repository.SetEmailSenderSESTenantParams) error) *MockQuerier_SetEmailSenderSESTenant_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // SetPolicyRules provides a mock function for the type MockQuerier
 func (_mock *MockQuerier) SetPolicyRules(ctx context.Context, arg repository.SetPolicyRulesParams) error {
 	ret := _mock.Called(ctx, arg)
@@ -3515,6 +4739,138 @@ func (_c *MockQuerier_SetPolicyRules_Call) Return(err error) *MockQuerier_SetPol
 }
 
 func (_c *MockQuerier_SetPolicyRules_Call) RunAndReturn(run func(ctx context.Context, arg repository.SetPolicyRulesParams) error) *MockQuerier_SetPolicyRules_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// TakeEmailDomainOwnership provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) TakeEmailDomainOwnership(ctx context.Context, id uuid.UUID) (int64, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for TakeEmailDomainOwnership")
+	}
+
+	var r0 int64
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, uuid.UUID) (int64, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, uuid.UUID) int64); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Get(0).(int64)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, uuid.UUID) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_TakeEmailDomainOwnership_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'TakeEmailDomainOwnership'
+type MockQuerier_TakeEmailDomainOwnership_Call struct {
+	*mock.Call
+}
+
+// TakeEmailDomainOwnership is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id uuid.UUID
+func (_e *MockQuerier_Expecter) TakeEmailDomainOwnership(ctx any, id any) *MockQuerier_TakeEmailDomainOwnership_Call {
+	return &MockQuerier_TakeEmailDomainOwnership_Call{Call: _e.mock.On("TakeEmailDomainOwnership", ctx, id)}
+}
+
+func (_c *MockQuerier_TakeEmailDomainOwnership_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockQuerier_TakeEmailDomainOwnership_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 uuid.UUID
+		if args[1] != nil {
+			arg1 = args[1].(uuid.UUID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_TakeEmailDomainOwnership_Call) Return(n int64, err error) *MockQuerier_TakeEmailDomainOwnership_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockQuerier_TakeEmailDomainOwnership_Call) RunAndReturn(run func(ctx context.Context, id uuid.UUID) (int64, error)) *MockQuerier_TakeEmailDomainOwnership_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateEmailSender provides a mock function for the type MockQuerier
+func (_mock *MockQuerier) UpdateEmailSender(ctx context.Context, arg repository.UpdateEmailSenderParams) (repository.EmailSender, error) {
+	ret := _mock.Called(ctx, arg)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateEmailSender")
+	}
+
+	var r0 repository.EmailSender
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.UpdateEmailSenderParams) (repository.EmailSender, error)); ok {
+		return returnFunc(ctx, arg)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, repository.UpdateEmailSenderParams) repository.EmailSender); ok {
+		r0 = returnFunc(ctx, arg)
+	} else {
+		r0 = ret.Get(0).(repository.EmailSender)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, repository.UpdateEmailSenderParams) error); ok {
+		r1 = returnFunc(ctx, arg)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockQuerier_UpdateEmailSender_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateEmailSender'
+type MockQuerier_UpdateEmailSender_Call struct {
+	*mock.Call
+}
+
+// UpdateEmailSender is a helper method to define mock.On call
+//   - ctx context.Context
+//   - arg repository.UpdateEmailSenderParams
+func (_e *MockQuerier_Expecter) UpdateEmailSender(ctx any, arg any) *MockQuerier_UpdateEmailSender_Call {
+	return &MockQuerier_UpdateEmailSender_Call{Call: _e.mock.On("UpdateEmailSender", ctx, arg)}
+}
+
+func (_c *MockQuerier_UpdateEmailSender_Call) Run(run func(ctx context.Context, arg repository.UpdateEmailSenderParams)) *MockQuerier_UpdateEmailSender_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 repository.UpdateEmailSenderParams
+		if args[1] != nil {
+			arg1 = args[1].(repository.UpdateEmailSenderParams)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockQuerier_UpdateEmailSender_Call) Return(emailSender repository.EmailSender, err error) *MockQuerier_UpdateEmailSender_Call {
+	_c.Call.Return(emailSender, err)
+	return _c
+}
+
+func (_c *MockQuerier_UpdateEmailSender_Call) RunAndReturn(run func(ctx context.Context, arg repository.UpdateEmailSenderParams) (repository.EmailSender, error)) *MockQuerier_UpdateEmailSender_Call {
 	_c.Call.Return(run)
 	return _c
 }

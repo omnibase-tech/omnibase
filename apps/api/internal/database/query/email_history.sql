@@ -12,7 +12,9 @@ INSERT INTO email.history (
     html_body,
     plaintext_body,
     template_type,
-    template_data
+    template_data,
+    sender_id,
+    provider_message_id
 )
 VALUES (
     sqlc.narg(tenant_id),
@@ -21,6 +23,8 @@ VALUES (
     sqlc.arg(html_body),
     sqlc.arg(plaintext_body),
     sqlc.narg(template_type),
-    sqlc.narg(template_data)
+    sqlc.narg(template_data),
+    sqlc.narg(sender_id),
+    sqlc.narg(provider_message_id)
 )
-RETURNING id, tenant_id, to_email, subject, html_body, plaintext_body, template_type, template_data, provider_message_id, created_at;
+RETURNING id, tenant_id, to_email, subject, html_body, plaintext_body, template_type, template_data, provider_message_id, created_at, sender_id;

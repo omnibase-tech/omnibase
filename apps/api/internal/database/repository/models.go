@@ -47,22 +47,50 @@ type AuthTenantUser struct {
 	JoinedAt time.Time `json:"joined_at"`
 }
 
+type EmailDomain struct {
+	ID           uuid.UUID  `json:"id"`
+	TenantID     *string    `json:"tenant_id"`
+	Domain       string     `json:"domain"`
+	Token        string     `json:"token"`
+	Status       string     `json:"status"`
+	Records      []byte     `json:"records"`
+	OwnedAt      *time.Time `json:"owned_at"`
+	MissingSince *time.Time `json:"missing_since"`
+	VerifiedAt   *time.Time `json:"verified_at"`
+	CheckedAt    *time.Time `json:"checked_at"`
+	CreatedAt    time.Time  `json:"created_at"`
+}
+
 type EmailHistory struct {
-	ID                uuid.UUID `json:"id"`
-	TenantID          *string   `json:"tenant_id"`
-	ToEmail           string    `json:"to_email"`
-	Subject           string    `json:"subject"`
-	HtmlBody          string    `json:"html_body"`
-	PlaintextBody     string    `json:"plaintext_body"`
-	TemplateType      *string   `json:"template_type"`
-	TemplateData      []byte    `json:"template_data"`
-	ProviderMessageID *string   `json:"provider_message_id"`
-	CreatedAt         time.Time `json:"created_at"`
+	ID                uuid.UUID  `json:"id"`
+	TenantID          *string    `json:"tenant_id"`
+	ToEmail           string     `json:"to_email"`
+	Subject           string     `json:"subject"`
+	HtmlBody          string     `json:"html_body"`
+	PlaintextBody     string     `json:"plaintext_body"`
+	TemplateType      *string    `json:"template_type"`
+	TemplateData      []byte     `json:"template_data"`
+	ProviderMessageID *string    `json:"provider_message_id"`
+	CreatedAt         time.Time  `json:"created_at"`
+	SenderID          *uuid.UUID `json:"sender_id"`
 }
 
 type EmailMonthlyUsage struct {
 	Period pgtype.Date `json:"period"`
 	Sends  int64       `json:"sends"`
+}
+
+type EmailSender struct {
+	ID            uuid.UUID  `json:"id"`
+	TenantID      *string    `json:"tenant_id"`
+	Name          string     `json:"name"`
+	FromName      string     `json:"from_name"`
+	FromEmail     *string    `json:"from_email"`
+	DomainID      *uuid.UUID `json:"domain_id"`
+	IsDefault     bool       `json:"is_default"`
+	SesTenantName *string    `json:"ses_tenant_name"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
 }
 
 type EmailSystemTemplate struct {

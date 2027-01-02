@@ -50,70 +50,80 @@ example().catch(console.error);
 
 All URIs are relative to _https://api.omnibase.tech_
 
-| Class             | Method                                                                                      | HTTP request                                                    | Description                                       |
-| ----------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------- |
-| _AuthApi_         | [**createUser**](docs/AuthApi.md#createuseroperation)                                       | **POST** /api/v1/auth/users                                     | Create a new user identity                        |
-| _AuthApi_         | [**getActiveTenant**](docs/AuthApi.md#getactivetenant)                                      | **GET** /api/v1/auth/active-tenant                              | Get the active tenant for the authenticated user  |
-| _AuthApi_         | [**getIdentity**](docs/AuthApi.md#getidentity)                                              | **GET** /api/v1/auth/identity                                   | Get current identity                              |
-| _AuthApi_         | [**getSession**](docs/AuthApi.md#getsession)                                                | **GET** /api/v1/auth/session                                    | Get current session                               |
-| _AuthApi_         | [**listTenants**](docs/AuthApi.md#listtenants)                                              | **GET** /api/v1/auth/tenants                                    | List tenants the authenticated user belongs to    |
-| _AuthApi_         | [**logout**](docs/AuthApi.md#logout)                                                        | **POST** /api/v1/auth/logout                                    | Logout user                                       |
-| _AuthApi_         | [**whoAmI**](docs/AuthApi.md#whoami)                                                        | **GET** /api/v1/auth/whoami                                     | Get authenticated user identity                   |
-| _DatabaseApi_     | [**generateDatabaseTypes**](docs/DatabaseApi.md#generatedatabasetypes)                      | **GET** /api/v1/database/typegen                                | Generate type definitions for the database schema |
-| _DatabaseApi_     | [**getDatabaseMigrationStatus**](docs/DatabaseApi.md#getdatabasemigrationstatus)            | **POST** /api/v1/database/migrations/status                     | Get applied and pending migrations                |
-| _DatabaseApi_     | [**getPlatformMigrations**](docs/DatabaseApi.md#getplatformmigrations)                      | **GET** /api/v1/database/migrations/platform                    | Download the embedded platform migrations         |
-| _DatabaseApi_     | [**rollbackDatabaseMigrations**](docs/DatabaseApi.md#rollbackdatabasemigrations)            | **POST** /api/v1/database/migrations/down                       | Roll back database migrations                     |
-| _DatabaseApi_     | [**uploadDatabaseMigrations**](docs/DatabaseApi.md#uploaddatabasemigrations)                | **POST** /api/v1/database/migrations                            | Apply database migrations                         |
-| _EmailApi_        | [**createOrUpdateEmailTemplate**](docs/EmailApi.md#createorupdateemailtemplate)             | **POST** /api/v1/email/templates                                | Create or update email template                   |
-| _EmailApi_        | [**createOrUpdateSystemEmailTemplate**](docs/EmailApi.md#createorupdatesystememailtemplate) | **POST** /api/v1/email/system-templates                         | Create or update a system email template          |
-| _EmailApi_        | [**deleteEmailTemplate**](docs/EmailApi.md#deleteemailtemplate)                             | **DELETE** /api/v1/email/templates/{type}                       | Delete email template                             |
-| _EmailApi_        | [**deleteSystemEmailTemplate**](docs/EmailApi.md#deletesystememailtemplate)                 | **DELETE** /api/v1/email/system-templates/{name}                | Delete a system email template                    |
-| _EmailApi_        | [**getEmailTemplates**](docs/EmailApi.md#getemailtemplates)                                 | **GET** /api/v1/email/templates                                 | Get all email templates                           |
-| _EmailApi_        | [**getSystemEmailTemplates**](docs/EmailApi.md#getsystememailtemplates)                     | **GET** /api/v1/email/system-templates                          | Get all system email templates                    |
-| _EmailApi_        | [**sendEmail**](docs/EmailApi.md#sendemail)                                                 | **POST** /api/v1/email/send                                     | Send an email using an app template               |
-| _EmailApi_        | [**sendEmailHTML**](docs/EmailApi.md#sendemailhtml)                                         | **POST** /api/v1/email/send/html                                | Send a raw HTML email                             |
-| _EmailApi_        | [**serveEmailTemplate**](docs/EmailApi.md#serveemailtemplate)                               | **GET** /api/v1/email/templates/{template_name}/{type}          | Serve an email template file                      |
-| _EmailApi_        | [**serveSystemEmailTemplate**](docs/EmailApi.md#servesystememailtemplate)                   | **GET** /api/v1/email/system-templates/{name}/{type}            | Serve a system email template file                |
-| _InvitesApi_      | [**acceptInvite**](docs/InvitesApi.md#acceptinvite)                                         | **PUT** /api/v1/tenants/invites/accept                          | Accept a tenant invite                            |
-| _InvitesApi_      | [**createInvite**](docs/InvitesApi.md#createinvite)                                         | **POST** /api/v1/tenants/invites                                | Create a tenant invite                            |
-| _MembersApi_      | [**listTenantUsers**](docs/MembersApi.md#listtenantusers)                                   | **GET** /api/v1/tenants/users                                   | List users in the tenant                          |
-| _MembersApi_      | [**removeTenantUser**](docs/MembersApi.md#removetenantuser)                                 | **DELETE** /api/v1/tenants/users                                | Remove a user from the tenant                     |
-| _MembersApi_      | [**updateTenantUserRole**](docs/MembersApi.md#updatetenantuserrole)                         | **PUT** /api/v1/tenants/users                                   | Update a tenant user\&#39;s role                  |
-| _PermissionsApi_  | [**checkPermission**](docs/PermissionsApi.md#checkpermission)                               | **POST** /api/v1/permissions/check                              | Check permission                                  |
-| _PermissionsApi_  | [**createRelationship**](docs/PermissionsApi.md#createrelationshipoperation)                | **POST** /api/v1/permissions/relationships                      | Create relationship                               |
-| _PermissionsApi_  | [**deleteRelationship**](docs/PermissionsApi.md#deleterelationshipoperation)                | **DELETE** /api/v1/permissions/relationships                    | Delete relationship                               |
-| _PermissionsApi_  | [**deployPermissionNamespaces**](docs/PermissionsApi.md#deploypermissionnamespaces)         | **POST** /api/v1/permissions/namespaces                         | Deploy Keto namespace configurations              |
-| _PermissionsApi_  | [**getPermissionRequirements**](docs/PermissionsApi.md#getpermissionrequirements)           | **GET** /api/v1/permissions/requirements                        | Get required permission namespaces                |
-| _PlatformApi_     | [**getPlatformRequirements**](docs/PlatformApi.md#getplatformrequirements)                  | **GET** /api/v1/requirements                                    | Get platform service requirements                 |
-| _RolesApi_        | [**createRole**](docs/RolesApi.md#createroleoperation)                                      | **POST** /api/v1/tenants/roles                                  | Create a role                                     |
-| _RolesApi_        | [**deleteRole**](docs/RolesApi.md#deleterole)                                               | **DELETE** /api/v1/tenants/roles/{role_id}                      | Delete a role                                     |
-| _RolesApi_        | [**listRoleDefinitions**](docs/RolesApi.md#listroledefinitions)                             | **GET** /api/v1/tenants/roles/definitions                       | List role definitions                             |
-| _RolesApi_        | [**listRoles**](docs/RolesApi.md#listroles)                                                 | **GET** /api/v1/tenants/roles                                   | List roles for the tenant                         |
-| _RolesApi_        | [**updateRole**](docs/RolesApi.md#updateroleoperation)                                      | **PUT** /api/v1/tenants/roles/{role_id}                         | Update a role                                     |
-| _StorageApi_      | [**deleteObject**](docs/StorageApi.md#deleteobjectoperation)                                | **DELETE** /api/v1/storage/object                               | Delete file from storage                          |
-| _StorageApi_      | [**downloadFile**](docs/StorageApi.md#downloadfile)                                         | **POST** /api/v1/storage/download                               | Download file from storage                        |
-| _StorageApi_      | [**getStorageCredentials**](docs/StorageApi.md#getstoragecredentials)                       | **GET** /api/v1/storage/credentials                             | Get temporary S3 credentials                      |
-| _StorageApi_      | [**makeFilePublic**](docs/StorageApi.md#makefilepublic)                                     | **POST** /api/v1/storage/make-public                            | Make a file publicly accessible                   |
-| _StorageApi_      | [**uploadFile**](docs/StorageApi.md#uploadfile)                                             | **POST** /api/v1/storage/upload                                 | Upload file to storage                            |
-| _StripeApi_       | [**calculatePriceCost**](docs/StripeApi.md#calculatepricecostoperation)                     | **POST** /api/v1/stripe/config/prices/{price_id}/calculate      | Calculate cost for a price                        |
-| _StripeApi_       | [**getMeterByID**](docs/StripeApi.md#getmeterbyid)                                          | **GET** /api/v1/stripe/config/meters/{meter_id}                 | Get meter by ID                                   |
-| _StripeApi_       | [**getPriceByID**](docs/StripeApi.md#getpricebyid)                                          | **GET** /api/v1/stripe/config/prices/{price_id}                 | Get price by ID                                   |
-| _StripeApi_       | [**getProductByID**](docs/StripeApi.md#getproductbyid)                                      | **GET** /api/v1/stripe/config/products/{product_id}             | Get product by ID                                 |
-| _StripeApi_       | [**getStripeConfig**](docs/StripeApi.md#getstripeconfig)                                    | **GET** /api/v1/stripe/config                                   | Get public Stripe config                          |
-| _StripeApi_       | [**getStripeConfigAdmin**](docs/StripeApi.md#getstripeconfigadmin)                          | **GET** /api/v1/stripe/admin/config                             | Get full Stripe config (admin)                    |
-| _StripeApi_       | [**getStripeConfigSchema**](docs/StripeApi.md#getstripeconfigschema)                        | **GET** /api/v1/stripe/schema                                   | Get Stripe config schema                          |
-| _StripeApi_       | [**listWebhooks**](docs/StripeApi.md#listwebhooks)                                          | **GET** /api/v1/stripe/admin/webhooks                           | List all webhooks                                 |
-| _StripeConfigApi_ | [**archiveAllStripeConfig**](docs/StripeConfigApi.md#archiveallstripeconfig)                | **POST** /api/v1/stripe/admin/config/archive-all                | Archive all Stripe config                         |
-| _StripeConfigApi_ | [**getStripeConfigHistory**](docs/StripeConfigApi.md#getstripeconfighistory)                | **GET** /api/v1/stripe/admin/config/history                     | Get config history                                |
-| _StripeConfigApi_ | [**getStripeConfigStatus**](docs/StripeConfigApi.md#getstripeconfigstatus)                  | **POST** /api/v1/stripe/admin/config/status                     | Get Stripe config status                          |
-| _StripeConfigApi_ | [**pullStripeConfig**](docs/StripeConfigApi.md#pullstripeconfig)                            | **GET** /api/v1/stripe/admin/config/pull                        | Pull config from Stripe                           |
-| _StripeConfigApi_ | [**updateStripeConfig**](docs/StripeConfigApi.md#updatestripeconfig)                        | **POST** /api/v1/stripe/admin/config                            | Update Stripe config                              |
-| _StripeConfigApi_ | [**validateStripeConfig**](docs/StripeConfigApi.md#validatestripeconfig)                    | **POST** /api/v1/stripe/admin/config/validate                   | Validate Stripe config                            |
-| _TenantsApi_      | [**createTenant**](docs/TenantsApi.md#createtenantoperation)                                | **POST** /api/v1/tenants                                        | Create a tenant                                   |
-| _TenantsApi_      | [**deleteTenant**](docs/TenantsApi.md#deletetenant)                                         | **DELETE** /api/v1/tenants                                      | Delete the current tenant                         |
-| _TenantsApi_      | [**getTenantByID**](docs/TenantsApi.md#gettenantbyid)                                       | **GET** /api/v1/tenants/by-id/{tenant_id}                       | Get tenant by ID                                  |
-| _TenantsApi_      | [**getTenantByStripeCustomerID**](docs/TenantsApi.md#gettenantbystripecustomerid)           | **GET** /api/v1/tenants/by-stripe-customer/{stripe_customer_id} | Get tenant by Stripe customer ID                  |
-| _TenantsApi_      | [**switchActiveTenant**](docs/TenantsApi.md#switchactivetenant)                             | **PUT** /api/v1/tenants/switch-active                           | Switch the active tenant                          |
+| Class             | Method                                                                                      | HTTP request                                                    | Description                                         |
+| ----------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------- |
+| _AuthApi_         | [**createUser**](docs/AuthApi.md#createuseroperation)                                       | **POST** /api/v1/auth/users                                     | Create a new user identity                          |
+| _AuthApi_         | [**getActiveTenant**](docs/AuthApi.md#getactivetenant)                                      | **GET** /api/v1/auth/active-tenant                              | Get the active tenant for the authenticated user    |
+| _AuthApi_         | [**getIdentity**](docs/AuthApi.md#getidentity)                                              | **GET** /api/v1/auth/identity                                   | Get current identity                                |
+| _AuthApi_         | [**getSession**](docs/AuthApi.md#getsession)                                                | **GET** /api/v1/auth/session                                    | Get current session                                 |
+| _AuthApi_         | [**listTenants**](docs/AuthApi.md#listtenants)                                              | **GET** /api/v1/auth/tenants                                    | List tenants the authenticated user belongs to      |
+| _AuthApi_         | [**logout**](docs/AuthApi.md#logout)                                                        | **POST** /api/v1/auth/logout                                    | Logout user                                         |
+| _AuthApi_         | [**whoAmI**](docs/AuthApi.md#whoami)                                                        | **GET** /api/v1/auth/whoami                                     | Get authenticated user identity                     |
+| _DatabaseApi_     | [**generateDatabaseTypes**](docs/DatabaseApi.md#generatedatabasetypes)                      | **GET** /api/v1/database/typegen                                | Generate type definitions for the database schema   |
+| _DatabaseApi_     | [**getDatabaseMigrationStatus**](docs/DatabaseApi.md#getdatabasemigrationstatus)            | **POST** /api/v1/database/migrations/status                     | Get applied and pending migrations                  |
+| _DatabaseApi_     | [**getPlatformMigrations**](docs/DatabaseApi.md#getplatformmigrations)                      | **GET** /api/v1/database/migrations/platform                    | Download the embedded platform migrations           |
+| _DatabaseApi_     | [**rollbackDatabaseMigrations**](docs/DatabaseApi.md#rollbackdatabasemigrations)            | **POST** /api/v1/database/migrations/down                       | Roll back database migrations                       |
+| _DatabaseApi_     | [**uploadDatabaseMigrations**](docs/DatabaseApi.md#uploaddatabasemigrations)                | **POST** /api/v1/database/migrations                            | Apply database migrations                           |
+| _EmailApi_        | [**checkEmailDomain**](docs/EmailApi.md#checkemaildomain)                                   | **POST** /api/v1/email/domains/{domain_id}/check                | Check an email domain's DNS records now             |
+| _EmailApi_        | [**createEmailDomain**](docs/EmailApi.md#createemaildomain)                                 | **POST** /api/v1/email/domains                                  | Add an email domain                                 |
+| _EmailApi_        | [**createEmailSender**](docs/EmailApi.md#createemailsender)                                 | **POST** /api/v1/email/senders                                  | Create an email sender                              |
+| _EmailApi_        | [**createOrUpdateEmailTemplate**](docs/EmailApi.md#createorupdateemailtemplate)             | **POST** /api/v1/email/templates                                | Create or update email template                     |
+| _EmailApi_        | [**createOrUpdateSystemEmailTemplate**](docs/EmailApi.md#createorupdatesystememailtemplate) | **POST** /api/v1/email/system-templates                         | Create or update a system email template            |
+| _EmailApi_        | [**deleteEmailDomain**](docs/EmailApi.md#deleteemaildomain)                                 | **DELETE** /api/v1/email/domains/{domain_id}                    | Delete an email domain                              |
+| _EmailApi_        | [**deleteEmailSender**](docs/EmailApi.md#deleteemailsender)                                 | **DELETE** /api/v1/email/senders/{sender_id}                    | Delete an email sender                              |
+| _EmailApi_        | [**deleteEmailTemplate**](docs/EmailApi.md#deleteemailtemplate)                             | **DELETE** /api/v1/email/templates/{type}                       | Delete email template                               |
+| _EmailApi_        | [**deleteSystemEmailTemplate**](docs/EmailApi.md#deletesystememailtemplate)                 | **DELETE** /api/v1/email/system-templates/{name}                | Delete a system email template                      |
+| _EmailApi_        | [**getEmailDomain**](docs/EmailApi.md#getemaildomain)                                       | **GET** /api/v1/email/domains/{domain_id}                       | Get an email domain                                 |
+| _EmailApi_        | [**getEmailSenderUsage**](docs/EmailApi.md#getemailsenderusage)                             | **GET** /api/v1/email/senders/{sender_id}/usage                 | Get sent, bounced and complaint counts for a sender |
+| _EmailApi_        | [**getEmailTemplates**](docs/EmailApi.md#getemailtemplates)                                 | **GET** /api/v1/email/templates                                 | Get all email templates                             |
+| _EmailApi_        | [**getSystemEmailTemplates**](docs/EmailApi.md#getsystememailtemplates)                     | **GET** /api/v1/email/system-templates                          | Get all system email templates                      |
+| _EmailApi_        | [**listEmailDomains**](docs/EmailApi.md#listemaildomains)                                   | **GET** /api/v1/email/domains                                   | List email domains                                  |
+| _EmailApi_        | [**listEmailSenders**](docs/EmailApi.md#listemailsenders)                                   | **GET** /api/v1/email/senders                                   | List email senders                                  |
+| _EmailApi_        | [**sendEmail**](docs/EmailApi.md#sendemail)                                                 | **POST** /api/v1/email/send                                     | Send an email using an app template                 |
+| _EmailApi_        | [**sendEmailHTML**](docs/EmailApi.md#sendemailhtml)                                         | **POST** /api/v1/email/send/html                                | Send a raw HTML email                               |
+| _EmailApi_        | [**serveEmailTemplate**](docs/EmailApi.md#serveemailtemplate)                               | **GET** /api/v1/email/templates/{template_name}/{type}          | Serve an email template file                        |
+| _EmailApi_        | [**serveSystemEmailTemplate**](docs/EmailApi.md#servesystememailtemplate)                   | **GET** /api/v1/email/system-templates/{name}/{type}            | Serve a system email template file                  |
+| _EmailApi_        | [**updateEmailSender**](docs/EmailApi.md#updateemailsender)                                 | **PUT** /api/v1/email/senders/{sender_id}                       | Update an email sender                              |
+| _InvitesApi_      | [**acceptInvite**](docs/InvitesApi.md#acceptinvite)                                         | **PUT** /api/v1/tenants/invites/accept                          | Accept a tenant invite                              |
+| _InvitesApi_      | [**createInvite**](docs/InvitesApi.md#createinvite)                                         | **POST** /api/v1/tenants/invites                                | Create a tenant invite                              |
+| _MembersApi_      | [**listTenantUsers**](docs/MembersApi.md#listtenantusers)                                   | **GET** /api/v1/tenants/users                                   | List users in the tenant                            |
+| _MembersApi_      | [**removeTenantUser**](docs/MembersApi.md#removetenantuser)                                 | **DELETE** /api/v1/tenants/users                                | Remove a user from the tenant                       |
+| _MembersApi_      | [**updateTenantUserRole**](docs/MembersApi.md#updatetenantuserrole)                         | **PUT** /api/v1/tenants/users                                   | Update a tenant user\&#39;s role                    |
+| _PermissionsApi_  | [**checkPermission**](docs/PermissionsApi.md#checkpermission)                               | **POST** /api/v1/permissions/check                              | Check permission                                    |
+| _PermissionsApi_  | [**createRelationship**](docs/PermissionsApi.md#createrelationshipoperation)                | **POST** /api/v1/permissions/relationships                      | Create relationship                                 |
+| _PermissionsApi_  | [**deleteRelationship**](docs/PermissionsApi.md#deleterelationshipoperation)                | **DELETE** /api/v1/permissions/relationships                    | Delete relationship                                 |
+| _PermissionsApi_  | [**deployPermissionNamespaces**](docs/PermissionsApi.md#deploypermissionnamespaces)         | **POST** /api/v1/permissions/namespaces                         | Deploy Keto namespace configurations                |
+| _PermissionsApi_  | [**getPermissionRequirements**](docs/PermissionsApi.md#getpermissionrequirements)           | **GET** /api/v1/permissions/requirements                        | Get required permission namespaces                  |
+| _PlatformApi_     | [**getPlatformRequirements**](docs/PlatformApi.md#getplatformrequirements)                  | **GET** /api/v1/requirements                                    | Get platform service requirements                   |
+| _RolesApi_        | [**createRole**](docs/RolesApi.md#createroleoperation)                                      | **POST** /api/v1/tenants/roles                                  | Create a role                                       |
+| _RolesApi_        | [**deleteRole**](docs/RolesApi.md#deleterole)                                               | **DELETE** /api/v1/tenants/roles/{role_id}                      | Delete a role                                       |
+| _RolesApi_        | [**listRoleDefinitions**](docs/RolesApi.md#listroledefinitions)                             | **GET** /api/v1/tenants/roles/definitions                       | List role definitions                               |
+| _RolesApi_        | [**listRoles**](docs/RolesApi.md#listroles)                                                 | **GET** /api/v1/tenants/roles                                   | List roles for the tenant                           |
+| _RolesApi_        | [**updateRole**](docs/RolesApi.md#updateroleoperation)                                      | **PUT** /api/v1/tenants/roles/{role_id}                         | Update a role                                       |
+| _StorageApi_      | [**deleteObject**](docs/StorageApi.md#deleteobjectoperation)                                | **DELETE** /api/v1/storage/object                               | Delete file from storage                            |
+| _StorageApi_      | [**downloadFile**](docs/StorageApi.md#downloadfile)                                         | **POST** /api/v1/storage/download                               | Download file from storage                          |
+| _StorageApi_      | [**getStorageCredentials**](docs/StorageApi.md#getstoragecredentials)                       | **GET** /api/v1/storage/credentials                             | Get temporary S3 credentials                        |
+| _StorageApi_      | [**makeFilePublic**](docs/StorageApi.md#makefilepublic)                                     | **POST** /api/v1/storage/make-public                            | Make a file publicly accessible                     |
+| _StorageApi_      | [**uploadFile**](docs/StorageApi.md#uploadfile)                                             | **POST** /api/v1/storage/upload                                 | Upload file to storage                              |
+| _StripeApi_       | [**calculatePriceCost**](docs/StripeApi.md#calculatepricecostoperation)                     | **POST** /api/v1/stripe/config/prices/{price_id}/calculate      | Calculate cost for a price                          |
+| _StripeApi_       | [**getMeterByID**](docs/StripeApi.md#getmeterbyid)                                          | **GET** /api/v1/stripe/config/meters/{meter_id}                 | Get meter by ID                                     |
+| _StripeApi_       | [**getPriceByID**](docs/StripeApi.md#getpricebyid)                                          | **GET** /api/v1/stripe/config/prices/{price_id}                 | Get price by ID                                     |
+| _StripeApi_       | [**getProductByID**](docs/StripeApi.md#getproductbyid)                                      | **GET** /api/v1/stripe/config/products/{product_id}             | Get product by ID                                   |
+| _StripeApi_       | [**getStripeConfig**](docs/StripeApi.md#getstripeconfig)                                    | **GET** /api/v1/stripe/config                                   | Get public Stripe config                            |
+| _StripeApi_       | [**getStripeConfigAdmin**](docs/StripeApi.md#getstripeconfigadmin)                          | **GET** /api/v1/stripe/admin/config                             | Get full Stripe config (admin)                      |
+| _StripeApi_       | [**getStripeConfigSchema**](docs/StripeApi.md#getstripeconfigschema)                        | **GET** /api/v1/stripe/schema                                   | Get Stripe config schema                            |
+| _StripeApi_       | [**listWebhooks**](docs/StripeApi.md#listwebhooks)                                          | **GET** /api/v1/stripe/admin/webhooks                           | List all webhooks                                   |
+| _StripeConfigApi_ | [**archiveAllStripeConfig**](docs/StripeConfigApi.md#archiveallstripeconfig)                | **POST** /api/v1/stripe/admin/config/archive-all                | Archive all Stripe config                           |
+| _StripeConfigApi_ | [**getStripeConfigHistory**](docs/StripeConfigApi.md#getstripeconfighistory)                | **GET** /api/v1/stripe/admin/config/history                     | Get config history                                  |
+| _StripeConfigApi_ | [**getStripeConfigStatus**](docs/StripeConfigApi.md#getstripeconfigstatus)                  | **POST** /api/v1/stripe/admin/config/status                     | Get Stripe config status                            |
+| _StripeConfigApi_ | [**pullStripeConfig**](docs/StripeConfigApi.md#pullstripeconfig)                            | **GET** /api/v1/stripe/admin/config/pull                        | Pull config from Stripe                             |
+| _StripeConfigApi_ | [**updateStripeConfig**](docs/StripeConfigApi.md#updatestripeconfig)                        | **POST** /api/v1/stripe/admin/config                            | Update Stripe config                                |
+| _StripeConfigApi_ | [**validateStripeConfig**](docs/StripeConfigApi.md#validatestripeconfig)                    | **POST** /api/v1/stripe/admin/config/validate                   | Validate Stripe config                              |
+| _TenantsApi_      | [**createTenant**](docs/TenantsApi.md#createtenantoperation)                                | **POST** /api/v1/tenants                                        | Create a tenant                                     |
+| _TenantsApi_      | [**deleteTenant**](docs/TenantsApi.md#deletetenant)                                         | **DELETE** /api/v1/tenants                                      | Delete the current tenant                           |
+| _TenantsApi_      | [**getTenantByID**](docs/TenantsApi.md#gettenantbyid)                                       | **GET** /api/v1/tenants/by-id/{tenant_id}                       | Get tenant by ID                                    |
+| _TenantsApi_      | [**getTenantByStripeCustomerID**](docs/TenantsApi.md#gettenantbystripecustomerid)           | **GET** /api/v1/tenants/by-stripe-customer/{stripe_customer_id} | Get tenant by Stripe customer ID                    |
+| _TenantsApi_      | [**switchActiveTenant**](docs/TenantsApi.md#switchactivetenant)                             | **PUT** /api/v1/tenants/switch-active                           | Switch the active tenant                            |
 
 ### Models
 
@@ -142,6 +152,8 @@ All URIs are relative to _https://api.omnibase.tech_
 - [CouponChange](docs/CouponChange.md)
 - [CouponChanges](docs/CouponChanges.md)
 - [CouponWithStripeID](docs/CouponWithStripeID.md)
+- [CreateEmailDomainRequest](docs/CreateEmailDomainRequest.md)
+- [CreateEmailSenderRequest](docs/CreateEmailSenderRequest.md)
 - [CreateRelationshipRequest](docs/CreateRelationshipRequest.md)
 - [CreateRelationshipResponse](docs/CreateRelationshipResponse.md)
 - [CreateRequest](docs/CreateRequest.md)
@@ -151,6 +163,8 @@ All URIs are relative to _https://api.omnibase.tech_
 - [CreateTenantRequest](docs/CreateTenantRequest.md)
 - [CreateTenantResponse](docs/CreateTenantResponse.md)
 - [CreateUserRequest](docs/CreateUserRequest.md)
+- [DeleteEmailDomainResponse](docs/DeleteEmailDomainResponse.md)
+- [DeleteEmailSenderResponse](docs/DeleteEmailSenderResponse.md)
 - [DeleteObjectRequest](docs/DeleteObjectRequest.md)
 - [DeleteObjectResponse](docs/DeleteObjectResponse.md)
 - [DeleteRelationshipRequest](docs/DeleteRelationshipRequest.md)
@@ -162,10 +176,15 @@ All URIs are relative to _https://api.omnibase.tech_
 - [DeployNamespacesResponse](docs/DeployNamespacesResponse.md)
 - [DownloadRequest](docs/DownloadRequest.md)
 - [DownloadResponse](docs/DownloadResponse.md)
+- [EmailDNSRecord](docs/EmailDNSRecord.md)
+- [EmailDomain](docs/EmailDomain.md)
+- [EmailSender](docs/EmailSender.md)
+- [EmailSenderUsage](docs/EmailSenderUsage.md)
 - [EmailSystemTemplate](docs/EmailSystemTemplate.md)
 - [EmailTemplate](docs/EmailTemplate.md)
 - [ErrorDetail](docs/ErrorDetail.md)
 - [ErrorModel](docs/ErrorModel.md)
+- [ModelFile](docs/ModelFile.md)
 - [FormFile](docs/FormFile.md)
 - [GetMeterResponse](docs/GetMeterResponse.md)
 - [GetPriceResponse](docs/GetPriceResponse.md)
@@ -174,6 +193,8 @@ All URIs are relative to _https://api.omnibase.tech_
 - [Identity](docs/Identity.md)
 - [IdentityCredentials](docs/IdentityCredentials.md)
 - [IdentityName](docs/IdentityName.md)
+- [ListEmailDomainsResponse](docs/ListEmailDomainsResponse.md)
+- [ListEmailSendersResponse](docs/ListEmailSendersResponse.md)
 - [ListRolesByTenantRow](docs/ListRolesByTenantRow.md)
 - [ListStripeWebhooksRow](docs/ListStripeWebhooksRow.md)
 - [ListSystemTemplatesResponse](docs/ListSystemTemplatesResponse.md)
@@ -191,7 +212,6 @@ All URIs are relative to _https://api.omnibase.tech_
 - [MeterValueSettings](docs/MeterValueSettings.md)
 - [MeterWithStripeID](docs/MeterWithStripeID.md)
 - [MigrationsDownResponse](docs/MigrationsDownResponse.md)
-- [ModelFile](docs/ModelFile.md)
 - [NamespaceDefinitionResponse](docs/NamespaceDefinitionResponse.md)
 - [ParsedNamespaceDefinition](docs/ParsedNamespaceDefinition.md)
 - [PendingMigration](docs/PendingMigration.md)
@@ -237,6 +257,7 @@ All URIs are relative to _https://api.omnibase.tech_
 - [SwitchActiveResponse](docs/SwitchActiveResponse.md)
 - [TenantPayload](docs/TenantPayload.md)
 - [Tier](docs/Tier.md)
+- [UpdateEmailSenderRequest](docs/UpdateEmailSenderRequest.md)
 - [UpdateRolePermissionsRow](docs/UpdateRolePermissionsRow.md)
 - [UpdateRoleRequest](docs/UpdateRoleRequest.md)
 - [UpdateUserRoleRequest](docs/UpdateUserRoleRequest.md)

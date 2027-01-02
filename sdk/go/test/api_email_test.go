@@ -22,6 +22,44 @@ func Test_omnibase_EmailAPIService(t *testing.T) {
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
 
+	t.Run("Test EmailAPIService CheckEmailDomain", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var domainId string
+
+		resp, httpRes, err := apiClient.EmailAPI.CheckEmailDomain(context.Background(), domainId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test EmailAPIService CreateEmailDomain", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		resp, httpRes, err := apiClient.EmailAPI.CreateEmailDomain(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test EmailAPIService CreateEmailSender", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		resp, httpRes, err := apiClient.EmailAPI.CreateEmailSender(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test EmailAPIService CreateOrUpdateEmailTemplate", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -39,6 +77,34 @@ func Test_omnibase_EmailAPIService(t *testing.T) {
 		t.Skip("skip test") // remove to run test
 
 		resp, httpRes, err := apiClient.EmailAPI.CreateOrUpdateSystemEmailTemplate(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test EmailAPIService DeleteEmailDomain", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var domainId string
+
+		resp, httpRes, err := apiClient.EmailAPI.DeleteEmailDomain(context.Background(), domainId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test EmailAPIService DeleteEmailSender", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var senderId string
+
+		resp, httpRes, err := apiClient.EmailAPI.DeleteEmailSender(context.Background(), senderId).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -74,6 +140,34 @@ func Test_omnibase_EmailAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test EmailAPIService GetEmailDomain", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var domainId string
+
+		resp, httpRes, err := apiClient.EmailAPI.GetEmailDomain(context.Background(), domainId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test EmailAPIService GetEmailSenderUsage", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var senderId string
+
+		resp, httpRes, err := apiClient.EmailAPI.GetEmailSenderUsage(context.Background(), senderId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test EmailAPIService GetEmailTemplates", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -91,6 +185,30 @@ func Test_omnibase_EmailAPIService(t *testing.T) {
 		t.Skip("skip test") // remove to run test
 
 		resp, httpRes, err := apiClient.EmailAPI.GetSystemEmailTemplates(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test EmailAPIService ListEmailDomains", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		resp, httpRes, err := apiClient.EmailAPI.ListEmailDomains(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test EmailAPIService ListEmailSenders", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		resp, httpRes, err := apiClient.EmailAPI.ListEmailSenders(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -145,6 +263,20 @@ func Test_omnibase_EmailAPIService(t *testing.T) {
 		var type_ string
 
 		resp, httpRes, err := apiClient.EmailAPI.ServeSystemEmailTemplate(context.Background(), name, type_).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test EmailAPIService UpdateEmailSender", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var senderId string
+
+		resp, httpRes, err := apiClient.EmailAPI.UpdateEmailSender(context.Background(), senderId).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

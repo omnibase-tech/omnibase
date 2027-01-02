@@ -276,6 +276,11 @@ Omnibase verifies the user has `tenant#delete_tenant` permission.
 </Step>
 
 <Step>
+### Email Cleanup
+The tenant's [email senders and domains](/guides/email#senders-and-domains) are removed. If that fails, the request returns `500` and the tenant is kept, so you can try again.
+</Step>
+
+<Step>
 ### Stripe Cleanup
 If a Stripe customer exists, it's archived and subscriptions are cancelled.
 </Step>

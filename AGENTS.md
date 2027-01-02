@@ -10,7 +10,7 @@ This repository contains the open-source Omnibase platform: the REST API, CLI, S
 - **Database** — Postgres with a Prisma schema, SQL migrations, RLS, and type generation.
 - **Storage** — S3-compatible uploads, downloads, and public objects. Paths are bucket-wide; prefix them with the tenant ID.
 - **Payments** — Stripe checkout, invoices, subscriptions, metered usage, and customer portal.
-- **Email** — templates and send APIs.
+- **Email** — templates, send APIs, and senders and custom domains for each tenant.
 - **Workers** — hosting for JavaScript and TypeScript apps on Cloudflare Workers, such as Next.js, Hono, and Vite. Only code, static assets, and `[vars]` are supported. KV, D1, R2 bindings, Durable Objects, Queues, Cron Triggers, and other Cloudflare bindings stop the deploy. The deployment `path` in `omnibase.toml` points at the worker directory, which can be the whole application.
 - **Managed hosting** — branches, domains, environment variables, and deploys through the omnibase CLI.
 - **SDKs** — `@omnibase/sdk` and `@omnibase/shadcn`.

@@ -270,6 +270,30 @@ func newEmail(api *omnibase.APIClient) *EmailService {
 	}
 }
 
+type EmailCheckEmailDomainParams struct {
+	DomainID string
+}
+
+func (s *EmailService) CheckEmailDomain(ctx context.Context, params EmailCheckEmailDomainParams) (*omnibase.EmailDomain, error) {
+	request := s.API.CheckEmailDomain(ctx, params.DomainID)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+func (s *EmailService) CreateEmailDomain(ctx context.Context, body omnibase.CreateEmailDomainRequest) (*omnibase.EmailDomain, error) {
+	request := s.API.CreateEmailDomain(ctx)
+	request = request.CreateEmailDomainRequest(body)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+func (s *EmailService) CreateEmailSender(ctx context.Context, body omnibase.CreateEmailSenderRequest) (*omnibase.EmailSender, error) {
+	request := s.API.CreateEmailSender(ctx)
+	request = request.CreateEmailSenderRequest(body)
+	out, _, err := request.Execute()
+	return out, err
+}
+
 func (s *EmailService) CreateOrUpdateEmailTemplate(ctx context.Context, body omnibase.UpsertTemplateRequest) (*omnibase.UpsertTemplateResponse, error) {
 	request := s.API.CreateOrUpdateEmailTemplate(ctx)
 	request = request.UpsertTemplateRequest(body)
@@ -280,6 +304,26 @@ func (s *EmailService) CreateOrUpdateEmailTemplate(ctx context.Context, body omn
 func (s *EmailService) CreateOrUpdateSystemEmailTemplate(ctx context.Context, body omnibase.UpsertSystemTemplateRequest) (*omnibase.UpsertSystemTemplateResponse, error) {
 	request := s.API.CreateOrUpdateSystemEmailTemplate(ctx)
 	request = request.UpsertSystemTemplateRequest(body)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type EmailDeleteEmailDomainParams struct {
+	DomainID string
+}
+
+func (s *EmailService) DeleteEmailDomain(ctx context.Context, params EmailDeleteEmailDomainParams) (*omnibase.DeleteEmailDomainResponse, error) {
+	request := s.API.DeleteEmailDomain(ctx, params.DomainID)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type EmailDeleteEmailSenderParams struct {
+	SenderID string
+}
+
+func (s *EmailService) DeleteEmailSender(ctx context.Context, params EmailDeleteEmailSenderParams) (*omnibase.DeleteEmailSenderResponse, error) {
+	request := s.API.DeleteEmailSender(ctx, params.SenderID)
 	out, _, err := request.Execute()
 	return out, err
 }
@@ -304,6 +348,30 @@ func (s *EmailService) DeleteSystemEmailTemplate(ctx context.Context, params Ema
 	return out, err
 }
 
+type EmailGetEmailDomainParams struct {
+	DomainID string
+}
+
+func (s *EmailService) GetEmailDomain(ctx context.Context, params EmailGetEmailDomainParams) (*omnibase.EmailDomain, error) {
+	request := s.API.GetEmailDomain(ctx, params.DomainID)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type EmailGetEmailSenderUsageParams struct {
+	SenderID string
+	Days     *int64
+}
+
+func (s *EmailService) GetEmailSenderUsage(ctx context.Context, params EmailGetEmailSenderUsageParams) (*omnibase.EmailSenderUsage, error) {
+	request := s.API.GetEmailSenderUsage(ctx, params.SenderID)
+	if params.Days != nil {
+		request = request.Days(*params.Days)
+	}
+	out, _, err := request.Execute()
+	return out, err
+}
+
 func (s *EmailService) GetEmailTemplates(ctx context.Context) (*omnibase.ListTemplatesResponse, error) {
 	request := s.API.GetEmailTemplates(ctx)
 	out, _, err := request.Execute()
@@ -312,6 +380,18 @@ func (s *EmailService) GetEmailTemplates(ctx context.Context) (*omnibase.ListTem
 
 func (s *EmailService) GetSystemEmailTemplates(ctx context.Context) (*omnibase.ListSystemTemplatesResponse, error) {
 	request := s.API.GetSystemEmailTemplates(ctx)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+func (s *EmailService) ListEmailDomains(ctx context.Context) (*omnibase.ListEmailDomainsResponse, error) {
+	request := s.API.ListEmailDomains(ctx)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+func (s *EmailService) ListEmailSenders(ctx context.Context) (*omnibase.ListEmailSendersResponse, error) {
+	request := s.API.ListEmailSenders(ctx)
 	out, _, err := request.Execute()
 	return out, err
 }
@@ -348,6 +428,18 @@ type EmailServeSystemEmailTemplateParams struct {
 
 func (s *EmailService) ServeSystemEmailTemplate(ctx context.Context, params EmailServeSystemEmailTemplateParams) (string, error) {
 	request := s.API.ServeSystemEmailTemplate(ctx, params.Name, params.Type)
+	out, _, err := request.Execute()
+	return out, err
+}
+
+type EmailUpdateEmailSenderParams struct {
+	SenderID string
+	Body     omnibase.UpdateEmailSenderRequest
+}
+
+func (s *EmailService) UpdateEmailSender(ctx context.Context, params EmailUpdateEmailSenderParams) (*omnibase.EmailSender, error) {
+	request := s.API.UpdateEmailSender(ctx, params.SenderID)
+	request = request.UpdateEmailSenderRequest(params.Body)
 	out, _, err := request.Execute()
 	return out, err
 }

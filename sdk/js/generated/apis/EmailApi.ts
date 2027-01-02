@@ -14,26 +14,54 @@
 
 import * as runtime from "../runtime";
 import type {
+	CreateEmailDomainRequest,
+	CreateEmailSenderRequest,
+	DeleteEmailDomainResponse,
+	DeleteEmailSenderResponse,
 	DeleteSystemTemplateResponse,
 	DeleteTemplateResponse,
+	EmailDomain,
+	EmailSender,
+	EmailSenderUsage,
 	ErrorModel,
+	ListEmailDomainsResponse,
+	ListEmailSendersResponse,
 	ListSystemTemplatesResponse,
 	ListTemplatesResponse,
 	SendHTMLRequest,
 	SendResponse,
 	SendTemplateRequest,
+	UpdateEmailSenderRequest,
 	UpsertSystemTemplateRequest,
 	UpsertSystemTemplateResponse,
 	UpsertTemplateRequest,
 	UpsertTemplateResponse,
 } from "../models/index";
 import {
+	CreateEmailDomainRequestFromJSON,
+	CreateEmailDomainRequestToJSON,
+	CreateEmailSenderRequestFromJSON,
+	CreateEmailSenderRequestToJSON,
+	DeleteEmailDomainResponseFromJSON,
+	DeleteEmailDomainResponseToJSON,
+	DeleteEmailSenderResponseFromJSON,
+	DeleteEmailSenderResponseToJSON,
 	DeleteSystemTemplateResponseFromJSON,
 	DeleteSystemTemplateResponseToJSON,
 	DeleteTemplateResponseFromJSON,
 	DeleteTemplateResponseToJSON,
+	EmailDomainFromJSON,
+	EmailDomainToJSON,
+	EmailSenderFromJSON,
+	EmailSenderToJSON,
+	EmailSenderUsageFromJSON,
+	EmailSenderUsageToJSON,
 	ErrorModelFromJSON,
 	ErrorModelToJSON,
+	ListEmailDomainsResponseFromJSON,
+	ListEmailDomainsResponseToJSON,
+	ListEmailSendersResponseFromJSON,
+	ListEmailSendersResponseToJSON,
 	ListSystemTemplatesResponseFromJSON,
 	ListSystemTemplatesResponseToJSON,
 	ListTemplatesResponseFromJSON,
@@ -44,6 +72,8 @@ import {
 	SendResponseToJSON,
 	SendTemplateRequestFromJSON,
 	SendTemplateRequestToJSON,
+	UpdateEmailSenderRequestFromJSON,
+	UpdateEmailSenderRequestToJSON,
 	UpsertSystemTemplateRequestFromJSON,
 	UpsertSystemTemplateRequestToJSON,
 	UpsertSystemTemplateResponseFromJSON,
@@ -54,6 +84,18 @@ import {
 	UpsertTemplateResponseToJSON,
 } from "../models/index";
 
+export interface CheckEmailDomainRequest {
+	domainId: string;
+}
+
+export interface CreateEmailDomainOperationRequest {
+	createEmailDomainRequest: CreateEmailDomainRequest;
+}
+
+export interface CreateEmailSenderOperationRequest {
+	createEmailSenderRequest: CreateEmailSenderRequest;
+}
+
 export interface CreateOrUpdateEmailTemplateRequest {
 	upsertTemplateRequest: UpsertTemplateRequest;
 }
@@ -62,12 +104,29 @@ export interface CreateOrUpdateSystemEmailTemplateRequest {
 	upsertSystemTemplateRequest: UpsertSystemTemplateRequest;
 }
 
+export interface DeleteEmailDomainRequest {
+	domainId: string;
+}
+
+export interface DeleteEmailSenderRequest {
+	senderId: string;
+}
+
 export interface DeleteEmailTemplateRequest {
 	type: string;
 }
 
 export interface DeleteSystemEmailTemplateRequest {
 	name: string;
+}
+
+export interface GetEmailDomainRequest {
+	domainId: string;
+}
+
+export interface GetEmailSenderUsageRequest {
+	senderId: string;
+	days?: number;
 }
 
 export interface SendEmailRequest {
@@ -88,10 +147,225 @@ export interface ServeSystemEmailTemplateRequest {
 	type: string;
 }
 
+export interface UpdateEmailSenderOperationRequest {
+	senderId: string;
+	updateEmailSenderRequest: UpdateEmailSenderRequest;
+}
+
 /**
  *
  */
 export class EmailApi extends runtime.BaseAPI {
+	/**
+	 * Check an email domain\'s DNS records now
+	 */
+	async checkEmailDomainRaw(
+		requestParameters: CheckEmailDomainRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<EmailDomain>> {
+		if (requestParameters["domainId"] == null) {
+			throw new runtime.RequiredError(
+				"domainId",
+				'Required parameter "domainId" was null or undefined when calling checkEmailDomain().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/domains/{domain_id}/check`;
+		urlPath = urlPath.replace(
+			`{${"domain_id"}}`,
+			encodeURIComponent(String(requestParameters["domainId"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "POST",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			EmailDomainFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Check an email domain\'s DNS records now
+	 */
+	async checkEmailDomain(
+		requestParameters: CheckEmailDomainRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<EmailDomain> {
+		const response = await this.checkEmailDomainRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * Returns the DNS records the domain\'s owner has to add.
+	 * Add an email domain
+	 */
+	async createEmailDomainRaw(
+		requestParameters: CreateEmailDomainOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<EmailDomain>> {
+		if (requestParameters["createEmailDomainRequest"] == null) {
+			throw new runtime.RequiredError(
+				"createEmailDomainRequest",
+				'Required parameter "createEmailDomainRequest" was null or undefined when calling createEmailDomain().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		headerParameters["Content-Type"] = "application/json";
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/domains`;
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "POST",
+				headers: headerParameters,
+				query: queryParameters,
+				body: CreateEmailDomainRequestToJSON(
+					requestParameters["createEmailDomainRequest"],
+				),
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			EmailDomainFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Returns the DNS records the domain\'s owner has to add.
+	 * Add an email domain
+	 */
+	async createEmailDomain(
+		requestParameters: CreateEmailDomainOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<EmailDomain> {
+		const response = await this.createEmailDomainRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * A tenant\'s first sender becomes its default. With `X-Service-Key` and no `X-Tenant-Id`, the sender belongs to the project itself.
+	 * Create an email sender
+	 */
+	async createEmailSenderRaw(
+		requestParameters: CreateEmailSenderOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<EmailSender>> {
+		if (requestParameters["createEmailSenderRequest"] == null) {
+			throw new runtime.RequiredError(
+				"createEmailSenderRequest",
+				'Required parameter "createEmailSenderRequest" was null or undefined when calling createEmailSender().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		headerParameters["Content-Type"] = "application/json";
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/senders`;
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "POST",
+				headers: headerParameters,
+				query: queryParameters,
+				body: CreateEmailSenderRequestToJSON(
+					requestParameters["createEmailSenderRequest"],
+				),
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			EmailSenderFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * A tenant\'s first sender becomes its default. With `X-Service-Key` and no `X-Tenant-Id`, the sender belongs to the project itself.
+	 * Create an email sender
+	 */
+	async createEmailSender(
+		requestParameters: CreateEmailSenderOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<EmailSender> {
+		const response = await this.createEmailSenderRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
 	/**
 	 * Create or update email template
 	 */
@@ -214,6 +488,142 @@ export class EmailApi extends runtime.BaseAPI {
 		initOverrides?: RequestInit | runtime.InitOverrideFunction,
 	): Promise<UpsertSystemTemplateResponse> {
 		const response = await this.createOrUpdateSystemEmailTemplateRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * Delete an email domain
+	 */
+	async deleteEmailDomainRaw(
+		requestParameters: DeleteEmailDomainRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<DeleteEmailDomainResponse>> {
+		if (requestParameters["domainId"] == null) {
+			throw new runtime.RequiredError(
+				"domainId",
+				'Required parameter "domainId" was null or undefined when calling deleteEmailDomain().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/domains/{domain_id}`;
+		urlPath = urlPath.replace(
+			`{${"domain_id"}}`,
+			encodeURIComponent(String(requestParameters["domainId"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "DELETE",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			DeleteEmailDomainResponseFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Delete an email domain
+	 */
+	async deleteEmailDomain(
+		requestParameters: DeleteEmailDomainRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<DeleteEmailDomainResponse> {
+		const response = await this.deleteEmailDomainRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * Delete an email sender
+	 */
+	async deleteEmailSenderRaw(
+		requestParameters: DeleteEmailSenderRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<DeleteEmailSenderResponse>> {
+		if (requestParameters["senderId"] == null) {
+			throw new runtime.RequiredError(
+				"senderId",
+				'Required parameter "senderId" was null or undefined when calling deleteEmailSender().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/senders/{sender_id}`;
+		urlPath = urlPath.replace(
+			`{${"sender_id"}}`,
+			encodeURIComponent(String(requestParameters["senderId"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "DELETE",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			DeleteEmailSenderResponseFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Delete an email sender
+	 */
+	async deleteEmailSender(
+		requestParameters: DeleteEmailSenderRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<DeleteEmailSenderResponse> {
+		const response = await this.deleteEmailSenderRaw(
 			requestParameters,
 			initOverrides,
 		);
@@ -347,6 +757,146 @@ export class EmailApi extends runtime.BaseAPI {
 	}
 
 	/**
+	 * Get an email domain
+	 */
+	async getEmailDomainRaw(
+		requestParameters: GetEmailDomainRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<EmailDomain>> {
+		if (requestParameters["domainId"] == null) {
+			throw new runtime.RequiredError(
+				"domainId",
+				'Required parameter "domainId" was null or undefined when calling getEmailDomain().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/domains/{domain_id}`;
+		urlPath = urlPath.replace(
+			`{${"domain_id"}}`,
+			encodeURIComponent(String(requestParameters["domainId"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "GET",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			EmailDomainFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Get an email domain
+	 */
+	async getEmailDomain(
+		requestParameters: GetEmailDomainRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<EmailDomain> {
+		const response = await this.getEmailDomainRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * Get sent, bounced and complaint counts for a sender
+	 */
+	async getEmailSenderUsageRaw(
+		requestParameters: GetEmailSenderUsageRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<EmailSenderUsage>> {
+		if (requestParameters["senderId"] == null) {
+			throw new runtime.RequiredError(
+				"senderId",
+				'Required parameter "senderId" was null or undefined when calling getEmailSenderUsage().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		if (requestParameters["days"] != null) {
+			queryParameters["days"] = requestParameters["days"];
+		}
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/senders/{sender_id}/usage`;
+		urlPath = urlPath.replace(
+			`{${"sender_id"}}`,
+			encodeURIComponent(String(requestParameters["senderId"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "GET",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			EmailSenderUsageFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Get sent, bounced and complaint counts for a sender
+	 */
+	async getEmailSenderUsage(
+		requestParameters: GetEmailSenderUsageRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<EmailSenderUsage> {
+		const response = await this.getEmailSenderUsageRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
 	 * Get all email templates
 	 */
 	async getEmailTemplatesRaw(
@@ -437,6 +987,110 @@ export class EmailApi extends runtime.BaseAPI {
 		initOverrides?: RequestInit | runtime.InitOverrideFunction,
 	): Promise<ListSystemTemplatesResponse> {
 		const response = await this.getSystemEmailTemplatesRaw(initOverrides);
+		return await response.value();
+	}
+
+	/**
+	 * List email domains
+	 */
+	async listEmailDomainsRaw(
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<ListEmailDomainsResponse>> {
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/domains`;
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "GET",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			ListEmailDomainsResponseFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * List email domains
+	 */
+	async listEmailDomains(
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<ListEmailDomainsResponse> {
+		const response = await this.listEmailDomainsRaw(initOverrides);
+		return await response.value();
+	}
+
+	/**
+	 * List email senders
+	 */
+	async listEmailSendersRaw(
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<ListEmailSendersResponse>> {
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/senders`;
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "GET",
+				headers: headerParameters,
+				query: queryParameters,
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			ListEmailSendersResponseFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * List email senders
+	 */
+	async listEmailSenders(
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<ListEmailSendersResponse> {
+		const response = await this.listEmailSendersRaw(initOverrides);
 		return await response.value();
 	}
 
@@ -719,6 +1373,88 @@ export class EmailApi extends runtime.BaseAPI {
 		initOverrides?: RequestInit | runtime.InitOverrideFunction,
 	): Promise<string> {
 		const response = await this.serveSystemEmailTemplateRaw(
+			requestParameters,
+			initOverrides,
+		);
+		return await response.value();
+	}
+
+	/**
+	 * Replaces all of the sender\'s settings. Settings you leave out are cleared.
+	 * Update an email sender
+	 */
+	async updateEmailSenderRaw(
+		requestParameters: UpdateEmailSenderOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<runtime.ApiResponse<EmailSender>> {
+		if (requestParameters["senderId"] == null) {
+			throw new runtime.RequiredError(
+				"senderId",
+				'Required parameter "senderId" was null or undefined when calling updateEmailSender().',
+			);
+		}
+
+		if (requestParameters["updateEmailSenderRequest"] == null) {
+			throw new runtime.RequiredError(
+				"updateEmailSenderRequest",
+				'Required parameter "updateEmailSenderRequest" was null or undefined when calling updateEmailSender().',
+			);
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		headerParameters["Content-Type"] = "application/json";
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Service-Key"] =
+				await this.configuration.apiKey("X-Service-Key"); // ServiceKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-App-Key"] =
+				await this.configuration.apiKey("X-App-Key"); // AppKeyAuth authentication
+		}
+
+		if (this.configuration && this.configuration.apiKey) {
+			headerParameters["X-Session-Token"] =
+				await this.configuration.apiKey("X-Session-Token"); // SessionTokenAuth authentication
+		}
+
+		let urlPath = `/api/v1/email/senders/{sender_id}`;
+		urlPath = urlPath.replace(
+			`{${"sender_id"}}`,
+			encodeURIComponent(String(requestParameters["senderId"])),
+		);
+
+		const response = await this.request(
+			{
+				path: urlPath,
+				method: "PUT",
+				headers: headerParameters,
+				query: queryParameters,
+				body: UpdateEmailSenderRequestToJSON(
+					requestParameters["updateEmailSenderRequest"],
+				),
+			},
+			initOverrides,
+		);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) =>
+			EmailSenderFromJSON(jsonValue),
+		);
+	}
+
+	/**
+	 * Replaces all of the sender\'s settings. Settings you leave out are cleared.
+	 * Update an email sender
+	 */
+	async updateEmailSender(
+		requestParameters: UpdateEmailSenderOperationRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction,
+	): Promise<EmailSender> {
+		const response = await this.updateEmailSenderRaw(
 			requestParameters,
 			initOverrides,
 		);

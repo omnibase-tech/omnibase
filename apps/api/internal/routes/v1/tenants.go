@@ -33,8 +33,10 @@ func SetUpTenantRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 	authSvc := auth.New(auth.Deps{AdminURL: cfg.AuthConfig.AuthAdminURL})
 	tenantsSvc := tenants.New(tenants.Deps{Repo: repo, Auth: authSvc})
 	rbacSvc := rbac.New(rbac.Deps{Repo: repo, Perms: perms})
+	senders := newEmailSenders(cfg, repo)
 	emailSvc, err := email.New(email.Deps{
 		Repo:          repo,
+		Senders:       senders,
 		CapSource:     managed_limits.CapSource(cfg),
 		ConnectionURI: cfg.SMTPConfig.ConnectionURI,
 		DefaultFrom:   cfg.SMTPConfig.FromEmail,
@@ -75,6 +77,7 @@ func SetUpTenantRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 		RBAC:    rbacSvc,
 		Perms:   perms,
 		Auth:    authSvc,
+		Senders: senders,
 	})
 
 	lifecycleTag := []string{"Tenants"}

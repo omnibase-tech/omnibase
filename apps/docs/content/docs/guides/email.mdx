@@ -157,6 +157,148 @@ Without `X-User-Id` and `X-Tenant-Id`, a service-key send is recorded without te
 
 ---
 
+## Senders and domains
+
+A **sender** has its own name, address and sending reputation. Use one for each kind of email, such as `billing` and `updates`. If people mark your updates as spam, your invoices still arrive.
+
+A **domain** lets senders use your own address, such as `invoices@billing.example.com`. Without one, emails come from your project's default address.
+
+Both can belong to:
+
+- **A tenant**, so your customers can send from their own domain. Create them with a session or app key.
+- **The project**, for every tenant that doesn't have its own. Create them with `X-Service-Key` and no `X-Tenant-Id`, or on the **Email** page in the dashboard.
+
+Managing them needs the `manage_email_senders` and `manage_email_domains` tenant permissions. No role has these until you add them. Sending still only needs `send_email`.
+
+### Create a sender
+
+```typescript
+const sender = await omnibase.email.createEmailSender({
+  name: 'billing',
+  fromName: 'Acme Billing',
+});
+```
+
+The name uses lowercase letters, numbers and hyphens, and can't be changed later. A tenant's first sender becomes its default.
+
+### Send with it
+
+Add `sender` to either send endpoint:
+
+```typescript
+await omnibase.email.sendEmail({
+  to: 'jane@example.com',
+  templateType: 'invoice',
+  sender: 'billing',
+});
+```
+
+Without `sender`, Omnibase uses the tenant's default sender, then the project's default sender, then the project's default address. Invitation emails follow the same order.
+
+Sign-in, verification and recovery emails always come from the project's default address, because the auth service sends them.
+
+`from` sets a different address for one email. It must be on the sender's verified domain, or the API returns `400`.
+
+### Change a sender
+
+`updateEmailSender` replaces all of a sender's settings. Anything you leave out is cleared, so send the settings you want to keep too:
+
+```typescript
+await omnibase.email.updateEmailSender({
+  senderId: sender.id,
+  body: {
+    fromName: 'Acme Invoices',
+    domainId: sender.domainId ?? undefined,
+    fromEmail: sender.fromEmail ?? undefined,
+    isDefault: sender.isDefault,
+  },
+});
+```
+
+### See how a sender is doing
+
+```typescript
+const usage = await omnibase.email.getEmailSenderUsage({
+  senderId: sender.id,
+  days: 30,
+});
+```
+
+This returns how many emails were `sent`, `bounced` and marked as spam (`spamComplaints`). `days` can be 1 to 90, and is 30 if you leave it out.
+
+### Use your own domain
+
+1. Add the domain. The response lists the DNS records to create.
+
+   ```typescript
+   const domain = await omnibase.email.createEmailDomain({
+     domain: 'billing.example.com',
+   });
+   ```
+
+2. Create the records where the domain's DNS is managed. It can be any provider.
+3. Check it with `checkEmailDomain({ domainId: domain.id })`, or wait. On Omnibase Cloud we check every 10 minutes.
+4. Once its status is `verified`, set the sender's `domainId`.
+
+| Record | What it does |
+|--------|--------------|
+| `TXT _omnibase.<domain>` | Proves the domain is yours |
+| 3 × `CNAME ..._domainkey.<domain>` | Signs your emails (DKIM) |
+| `MX` and `TXT bounce.<domain>` | Handles bounces and approves the sending server (SPF) |
+| `TXT _dmarc.<domain>` | Optional. Tells inboxes what to do with fakes |
+
+<Callout type="info">
+Use a subdomain for each sender, such as `billing.example.com` and `updates.example.com`. Each one builds its own reputation, and your website and normal email stay unaffected.
+</Callout>
+
+| Status | Meaning |
+|--------|---------|
+| `pending` | Some records aren't there yet |
+| `verified` | Ready to send |
+| `taken` | Someone else has already verified this domain |
+| `failed` | The ownership record was removed for more than 3 days. Put it back and check again |
+| `expired` | The records weren't found within 14 days. Delete the domain and add it again |
+
+Adding a domain doesn't reserve it. It belongs to whoever creates the `_omnibase` record with their own value, so nobody can claim a domain they don't control. Until a domain is verified, its senders use the default address.
+
+### Components
+
+`@omnibase/shadcn` has `EmailSenders` and `EmailDomains`, with the records, copy buttons and status included. Each callback can return `{ error }` to show a message:
+
+```tsx
+<EmailSenders senders={senders} domains={domains} onCreate={createSender} onUpdate={updateSender} onDelete={deleteSender} />
+<EmailDomains domains={domains} onCreate={createDomain} onCheck={checkDomain} onDelete={deleteDomain} />
+```
+
+### Limits
+
+On Omnibase Cloud, an organization can have 10 senders and 10 domains on Free, and 250 of each on pay as you go, across all its projects. Emails from senders count towards your plan like any other email.
+
+A tenant can have 5 of each by default. Service-key requests aren't held to this.
+
+Deleting a tenant also deletes its senders and domains.
+
+### Self-hosting senders
+
+Senders and domains need your own Amazon SES account. Other SMTP providers keep working for normal email, but creating a sender returns `400`.
+
+1. In SES, verify the domain of `SMTP_FROM_EMAIL` and create a configuration set.
+2. Set these on the API:
+
+| Variable | Default | |
+|----------|---------|---|
+| `SES_REGION` | | Your SES region |
+| `SES_ACCESS_KEY`, `SES_SECRET_KEY` | | An IAM user's keys |
+| `SES_CONFIGURATION_SET` | | The configuration set's name |
+| `SES_TENANT_PREFIX` | `omnibase` | Starts the name of each SES tenant. Use a different one for each install that shares an AWS account |
+| `EMAIL_SENDERS_PER_TENANT` | `5` | Also limits domains. `0` means no limit |
+
+The IAM user needs `ses:SendEmail`, `ses:GetEmailIdentity`, `ses:CreateEmailIdentity`, `ses:DeleteEmailIdentity`, `ses:PutEmailIdentityMailFromAttributes`, `ses:TagResource`, `ses:CreateTenant`, `ses:GetTenant`, `ses:DeleteTenant`, `ses:PutTenantSuppressionAttributes`, `ses:CreateTenantResourceAssociation`, `ses:DeleteTenantResourceAssociation`, `ses:ListTenantResources` and `cloudwatch:GetMetricStatistics`.
+
+Domains you already set up in SES yourself can be used too. Omnibase never changes or deletes them.
+
+---
+
 ## Send limits
 
 Two independent limits apply:
@@ -181,10 +323,10 @@ EMAIL_MONTHLY_CAP=0
 
 ### Delivery history
 
-Every successful send is written to `email.history` with the tenant, recipient, subject, rendered HTML, plaintext body, template type, template data, and timestamp. Use it for auditing and support:
+Every successful send is written to `email.history` with the tenant, recipient, subject, rendered HTML, plaintext body, template type, template data, and timestamp. Emails sent with a sender also have its `sender_id` and the `provider_message_id` from SES. Use it for auditing and support:
 
 ```sql
-SELECT to_email, subject, template_type, created_at
+SELECT to_email, subject, template_type, sender_id, provider_message_id, created_at
 FROM email.history
 WHERE tenant_id = 'your-tenant-id'
 ORDER BY created_at DESC

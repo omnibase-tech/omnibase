@@ -33,8 +33,8 @@ func TestEmbeddedNamespaceKeys(t *testing.T) {
 
 	tenant, ok := byNamespace["Tenant"]
 	require.True(t, ok)
-	require.Len(t, tenant.relations, 13)
-	require.Len(t, tenant.permits, 13)
+	require.Len(t, tenant.relations, 15)
+	require.Len(t, tenant.permits, 15)
 	require.Contains(t, tenant.relations, "can_manage_email_templates")
 	require.Contains(t, tenant.permits, "manage_email_templates")
 	require.Contains(t, tenant.relations, "can_manage_billing")

@@ -19,6 +19,7 @@ var (
 )
 
 type SendWithTemplateRequest struct {
+	Sender       string
 	From         string
 	To           string
 	TemplateType string
@@ -63,18 +64,14 @@ func (s *Service) SendWithTemplate(ctx context.Context, req SendWithTemplateRequ
 		return fmt.Errorf("%w: %w", TemplateError, err)
 	}
 
-	from := s.fromOrDefault(req.From)
-	msg := buildMessage(from, req.To, subject.String(), body.String(), s.extraHeaders...)
-
-	release, err := s.reserve(ctx)
-	if err != nil {
-		return err
-	}
-
-	if err := s.send(from, req.To, msg); err != nil {
-		release()
-		return fmt.Errorf("%w: %w", SendError, err)
-	}
-	s.recordHistory(ctx, req.TenantID, req.To, subject.String(), body.String(), "", req.TemplateType, req.Data)
-	return nil
+	return s.deliver(ctx, message{
+		TenantID:     req.TenantID,
+		Sender:       req.Sender,
+		From:         req.From,
+		To:           req.To,
+		Subject:      subject.String(),
+		HTML:         body.String(),
+		TemplateType: req.TemplateType,
+		TemplateData: req.Data,
+	})
 }

@@ -10,18 +10,40 @@
  * Do not edit the class manually.
  */
 import * as runtime from "../runtime";
-import type { DeleteSystemTemplateResponse, DeleteTemplateResponse, ListSystemTemplatesResponse, ListTemplatesResponse, SendHTMLRequest, SendResponse, SendTemplateRequest, UpsertSystemTemplateRequest, UpsertSystemTemplateResponse, UpsertTemplateRequest, UpsertTemplateResponse } from "../models/index";
+import type { CreateEmailDomainRequest, CreateEmailSenderRequest, DeleteEmailDomainResponse, DeleteEmailSenderResponse, DeleteSystemTemplateResponse, DeleteTemplateResponse, EmailDomain, EmailSender, EmailSenderUsage, ListEmailDomainsResponse, ListEmailSendersResponse, ListSystemTemplatesResponse, ListTemplatesResponse, SendHTMLRequest, SendResponse, SendTemplateRequest, UpdateEmailSenderRequest, UpsertSystemTemplateRequest, UpsertSystemTemplateResponse, UpsertTemplateRequest, UpsertTemplateResponse } from "../models/index";
+export interface CheckEmailDomainRequest {
+    domainId: string;
+}
+export interface CreateEmailDomainOperationRequest {
+    createEmailDomainRequest: CreateEmailDomainRequest;
+}
+export interface CreateEmailSenderOperationRequest {
+    createEmailSenderRequest: CreateEmailSenderRequest;
+}
 export interface CreateOrUpdateEmailTemplateRequest {
     upsertTemplateRequest: UpsertTemplateRequest;
 }
 export interface CreateOrUpdateSystemEmailTemplateRequest {
     upsertSystemTemplateRequest: UpsertSystemTemplateRequest;
 }
+export interface DeleteEmailDomainRequest {
+    domainId: string;
+}
+export interface DeleteEmailSenderRequest {
+    senderId: string;
+}
 export interface DeleteEmailTemplateRequest {
     type: string;
 }
 export interface DeleteSystemEmailTemplateRequest {
     name: string;
+}
+export interface GetEmailDomainRequest {
+    domainId: string;
+}
+export interface GetEmailSenderUsageRequest {
+    senderId: string;
+    days?: number;
 }
 export interface SendEmailRequest {
     sendTemplateRequest: SendTemplateRequest;
@@ -37,10 +59,42 @@ export interface ServeSystemEmailTemplateRequest {
     name: string;
     type: string;
 }
+export interface UpdateEmailSenderOperationRequest {
+    senderId: string;
+    updateEmailSenderRequest: UpdateEmailSenderRequest;
+}
 /**
  *
  */
 export declare class EmailApi extends runtime.BaseAPI {
+    /**
+     * Check an email domain\'s DNS records now
+     */
+    checkEmailDomainRaw(requestParameters: CheckEmailDomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailDomain>>;
+    /**
+     * Check an email domain\'s DNS records now
+     */
+    checkEmailDomain(requestParameters: CheckEmailDomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailDomain>;
+    /**
+     * Returns the DNS records the domain\'s owner has to add.
+     * Add an email domain
+     */
+    createEmailDomainRaw(requestParameters: CreateEmailDomainOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailDomain>>;
+    /**
+     * Returns the DNS records the domain\'s owner has to add.
+     * Add an email domain
+     */
+    createEmailDomain(requestParameters: CreateEmailDomainOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailDomain>;
+    /**
+     * A tenant\'s first sender becomes its default. With `X-Service-Key` and no `X-Tenant-Id`, the sender belongs to the project itself.
+     * Create an email sender
+     */
+    createEmailSenderRaw(requestParameters: CreateEmailSenderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailSender>>;
+    /**
+     * A tenant\'s first sender becomes its default. With `X-Service-Key` and no `X-Tenant-Id`, the sender belongs to the project itself.
+     * Create an email sender
+     */
+    createEmailSender(requestParameters: CreateEmailSenderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailSender>;
     /**
      * Create or update email template
      */
@@ -58,6 +112,22 @@ export declare class EmailApi extends runtime.BaseAPI {
      */
     createOrUpdateSystemEmailTemplate(requestParameters: CreateOrUpdateSystemEmailTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UpsertSystemTemplateResponse>;
     /**
+     * Delete an email domain
+     */
+    deleteEmailDomainRaw(requestParameters: DeleteEmailDomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteEmailDomainResponse>>;
+    /**
+     * Delete an email domain
+     */
+    deleteEmailDomain(requestParameters: DeleteEmailDomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteEmailDomainResponse>;
+    /**
+     * Delete an email sender
+     */
+    deleteEmailSenderRaw(requestParameters: DeleteEmailSenderRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteEmailSenderResponse>>;
+    /**
+     * Delete an email sender
+     */
+    deleteEmailSender(requestParameters: DeleteEmailSenderRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteEmailSenderResponse>;
+    /**
      * Delete email template
      */
     deleteEmailTemplateRaw(requestParameters: DeleteEmailTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteTemplateResponse>>;
@@ -74,6 +144,22 @@ export declare class EmailApi extends runtime.BaseAPI {
      */
     deleteSystemEmailTemplate(requestParameters: DeleteSystemEmailTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteSystemTemplateResponse>;
     /**
+     * Get an email domain
+     */
+    getEmailDomainRaw(requestParameters: GetEmailDomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailDomain>>;
+    /**
+     * Get an email domain
+     */
+    getEmailDomain(requestParameters: GetEmailDomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailDomain>;
+    /**
+     * Get sent, bounced and complaint counts for a sender
+     */
+    getEmailSenderUsageRaw(requestParameters: GetEmailSenderUsageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailSenderUsage>>;
+    /**
+     * Get sent, bounced and complaint counts for a sender
+     */
+    getEmailSenderUsage(requestParameters: GetEmailSenderUsageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailSenderUsage>;
+    /**
      * Get all email templates
      */
     getEmailTemplatesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ListTemplatesResponse>>;
@@ -89,6 +175,22 @@ export declare class EmailApi extends runtime.BaseAPI {
      * Get all system email templates
      */
     getSystemEmailTemplates(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListSystemTemplatesResponse>;
+    /**
+     * List email domains
+     */
+    listEmailDomainsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ListEmailDomainsResponse>>;
+    /**
+     * List email domains
+     */
+    listEmailDomains(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListEmailDomainsResponse>;
+    /**
+     * List email senders
+     */
+    listEmailSendersRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ListEmailSendersResponse>>;
+    /**
+     * List email senders
+     */
+    listEmailSenders(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListEmailSendersResponse>;
     /**
      * Send an email using an app template
      */
@@ -121,4 +223,14 @@ export declare class EmailApi extends runtime.BaseAPI {
      * Serve a system email template file
      */
     serveSystemEmailTemplate(requestParameters: ServeSystemEmailTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string>;
+    /**
+     * Replaces all of the sender\'s settings. Settings you leave out are cleared.
+     * Update an email sender
+     */
+    updateEmailSenderRaw(requestParameters: UpdateEmailSenderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailSender>>;
+    /**
+     * Replaces all of the sender\'s settings. Settings you leave out are cleared.
+     * Update an email sender
+     */
+    updateEmailSender(requestParameters: UpdateEmailSenderOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailSender>;
 }

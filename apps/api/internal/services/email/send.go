@@ -8,9 +8,11 @@ import (
 	"github.com/google/uuid"
 
 	"api/internal/logger"
+	"api/internal/services/email_senders"
 )
 
 type SendArgs struct {
+	Sender   string
 	From     string
 	To       string
 	Subject  string
@@ -22,19 +24,15 @@ type SendArgs struct {
 func (s *Service) Send(ctx context.Context, args SendArgs) error {
 	logger.Logger.Debug("Sending email", "to", args.To, "subject", args.Subject)
 
-	release, err := s.reserve(ctx)
-	if err != nil {
-		return err
-	}
-
-	from := s.fromOrDefault(args.From)
-	msg := buildMessageMultipart(from, args.To, args.Subject, args.HTML, args.Plain, s.extraHeaders...)
-	if err := s.send(from, args.To, msg); err != nil {
-		release()
-		return fmt.Errorf("%w: %w", SendError, err)
-	}
-	s.recordHistory(ctx, args.TenantID, args.To, args.Subject, args.HTML, args.Plain, "", nil)
-	return nil
+	return s.deliver(ctx, message{
+		TenantID: args.TenantID,
+		Sender:   args.Sender,
+		From:     args.From,
+		To:       args.To,
+		Subject:  args.Subject,
+		HTML:     args.HTML,
+		Plain:    args.Plain,
+	})
 }
 
 func buildMessageMultipart(from, to, subject, htmlBody, plainBody string, extraHeaders ...string) string {
@@ -45,9 +43,7 @@ func buildMessageMultipart(from, to, subject, htmlBody, plainBody string, extraH
 	const boundary = "----=_Part_0_omnibase"
 
 	var msg strings.Builder
-	fmt.Fprintf(&msg, "From: %s\r\n", from)
-	fmt.Fprintf(&msg, "To: %s\r\n", to)
-	fmt.Fprintf(&msg, "Subject: %s\r\n", subject)
+	writeAddressHeaders(&msg, from, to, subject)
 	for _, h := range extraHeaders {
 		msg.WriteString(h)
 		msg.WriteString("\r\n")
@@ -68,4 +64,10 @@ func buildMessageMultipart(from, to, subject, htmlBody, plainBody string, extraH
 
 	fmt.Fprintf(&msg, "--%s--\r\n", boundary)
 	return msg.String()
+}
+
+func writeAddressHeaders(msg *strings.Builder, from, to, subject string) {
+	fmt.Fprintf(msg, "From: %s\r\n", email_senders.HeaderValue(from))
+	fmt.Fprintf(msg, "To: %s\r\n", email_senders.HeaderValue(to))
+	fmt.Fprintf(msg, "Subject: %s\r\n", email_senders.HeaderValue(subject))
 }

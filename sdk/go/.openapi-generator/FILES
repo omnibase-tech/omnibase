@@ -50,6 +50,8 @@ docs/CouponChange.md
 docs/CouponChanges.md
 docs/CouponWithStripeID.md
 docs/CreateAuthFlowRequest.md
+docs/CreateEmailDomainRequest.md
+docs/CreateEmailSenderRequest.md
 docs/CreateRelationshipRequest.md
 docs/CreateRelationshipResponse.md
 docs/CreateRequest.md
@@ -60,6 +62,8 @@ docs/CreateTenantRequest.md
 docs/CreateTenantResponse.md
 docs/CreateUserRequest.md
 docs/DatabaseAPI.md
+docs/DeleteEmailDomainResponse.md
+docs/DeleteEmailSenderResponse.md
 docs/DeleteObjectRequest.md
 docs/DeleteObjectResponse.md
 docs/DeleteRelationshipRequest.md
@@ -72,6 +76,10 @@ docs/DeployNamespacesResponse.md
 docs/DownloadRequest.md
 docs/DownloadResponse.md
 docs/EmailAPI.md
+docs/EmailDNSRecord.md
+docs/EmailDomain.md
+docs/EmailSender.md
+docs/EmailSenderUsage.md
 docs/EmailSystemTemplate.md
 docs/EmailTemplate.md
 docs/ErrorDetail.md
@@ -88,6 +96,8 @@ docs/Identity.md
 docs/IdentityCredentials.md
 docs/IdentityName.md
 docs/InvitesAPI.md
+docs/ListEmailDomainsResponse.md
+docs/ListEmailSendersResponse.md
 docs/ListRolesByTenantRow.md
 docs/ListStripeWebhooksRow.md
 docs/ListSystemTemplatesResponse.md
@@ -162,6 +172,7 @@ docs/TenantsAPI.md
 docs/Tier.md
 docs/UiNodeMeta.md
 docs/UiText.md
+docs/UpdateEmailSenderRequest.md
 docs/UpdateRolePermissionsRow.md
 docs/UpdateRoleRequest.md
 docs/UpdateUserRoleRequest.md
@@ -214,6 +225,8 @@ model_coupon_change.go
 model_coupon_changes.go
 model_coupon_with_stripe_id.go
 model_create_auth_flow_request.go
+model_create_email_domain_request.go
+model_create_email_sender_request.go
 model_create_relationship_request.go
 model_create_relationship_response.go
 model_create_request.go
@@ -223,6 +236,8 @@ model_create_role_row.go
 model_create_tenant_request.go
 model_create_tenant_response.go
 model_create_user_request.go
+model_delete_email_domain_response.go
+model_delete_email_sender_response.go
 model_delete_object_request.go
 model_delete_object_response.go
 model_delete_relationship_request.go
@@ -234,6 +249,10 @@ model_delete_tenant_response.go
 model_deploy_namespaces_response.go
 model_download_request.go
 model_download_response.go
+model_email_dns_record.go
+model_email_domain.go
+model_email_sender.go
+model_email_sender_usage.go
 model_email_system_template.go
 model_email_template.go
 model_error_detail.go
@@ -249,6 +268,8 @@ model_get_storage_credentials_response.go
 model_identity.go
 model_identity_credentials.go
 model_identity_name.go
+model_list_email_domains_response.go
+model_list_email_senders_response.go
 model_list_roles_by_tenant_row.go
 model_list_stripe_webhooks_row.go
 model_list_system_templates_response.go
@@ -315,6 +336,7 @@ model_tenant_payload.go
 model_tier.go
 model_ui_node_meta.go
 model_ui_text.go
+model_update_email_sender_request.go
 model_update_role_permissions_row.go
 model_update_role_request.go
 model_update_user_role_request.go

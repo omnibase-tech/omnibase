@@ -8,46 +8,44 @@ import (
 
 	"api/internal/database/repository"
 	"api/internal/logger"
+	"api/internal/services/email_senders"
 )
 
-func (s *Service) recordHistory(ctx context.Context, tenantID uuid.UUID, to, subject, html, plain, templateType string, templateData any) {
+func (s *Service) recordHistory(ctx context.Context, msg message, delivery *email_senders.Delivery) {
 	if s.repo == nil {
 		return
 	}
 
-	var tenant *string
-	if tenantID != uuid.Nil {
-		id := tenantID.String()
-		tenant = &id
+	params := repository.RecordEmailSendParams{
+		ToEmail:       msg.To,
+		Subject:       msg.Subject,
+		HtmlBody:      msg.HTML,
+		PlaintextBody: msg.Plain,
 	}
-
-	var ttype *string
-	if templateType != "" {
-		ttype = &templateType
+	if msg.TenantID != uuid.Nil {
+		id := msg.TenantID.String()
+		params.TenantID = &id
 	}
-
-	var data []byte
-	if templateData != nil {
-		encoded, err := json.Marshal(templateData)
+	if msg.TemplateType != "" {
+		params.TemplateType = &msg.TemplateType
+	}
+	if delivery != nil {
+		params.SenderID = &delivery.SenderID
+		params.ProviderMessageID = &delivery.MessageID
+	}
+	if msg.TemplateData != nil {
+		encoded, err := json.Marshal(msg.TemplateData)
 		if err != nil {
-			logger.Logger.Warn("Failed to marshal email template data", "template", templateType, "error", err)
+			logger.Logger.Warn("Failed to marshal email template data", "template", msg.TemplateType, "error", err)
 		} else {
-			data = encoded
+			params.TemplateData = encoded
 		}
 	}
 
-	if _, err := s.repo.RecordEmailSend(ctx, repository.RecordEmailSendParams{
-		TenantID:      tenant,
-		ToEmail:       to,
-		Subject:       subject,
-		HtmlBody:      html,
-		PlaintextBody: plain,
-		TemplateType:  ttype,
-		TemplateData:  data,
-	}); err != nil {
+	if _, err := s.repo.RecordEmailSend(ctx, params); err != nil {
 		logger.Logger.Error("Failed to record email history",
-			"to", to,
-			"template", templateType,
+			"to", msg.To,
+			"template", msg.TemplateType,
 			"error", err)
 	}
 }

@@ -74,6 +74,21 @@ export type DatabaseGenerateDatabaseTypesParams = Pick<
 	"language" | "schemas"
 >;
 
+export type EmailCheckEmailDomainParams = Pick<
+	NonNullable<Parameters<EmailApi["checkEmailDomain"]>[0]>,
+	"domainId"
+>;
+
+export type EmailDeleteEmailDomainParams = Pick<
+	NonNullable<Parameters<EmailApi["deleteEmailDomain"]>[0]>,
+	"domainId"
+>;
+
+export type EmailDeleteEmailSenderParams = Pick<
+	NonNullable<Parameters<EmailApi["deleteEmailSender"]>[0]>,
+	"senderId"
+>;
+
 export type EmailDeleteEmailTemplateParams = Pick<
 	NonNullable<Parameters<EmailApi["deleteEmailTemplate"]>[0]>,
 	"type"
@@ -82,6 +97,16 @@ export type EmailDeleteEmailTemplateParams = Pick<
 export type EmailDeleteSystemEmailTemplateParams = Pick<
 	NonNullable<Parameters<EmailApi["deleteSystemEmailTemplate"]>[0]>,
 	"name"
+>;
+
+export type EmailGetEmailDomainParams = Pick<
+	NonNullable<Parameters<EmailApi["getEmailDomain"]>[0]>,
+	"domainId"
+>;
+
+export type EmailGetEmailSenderUsageParams = Pick<
+	NonNullable<Parameters<EmailApi["getEmailSenderUsage"]>[0]>,
+	"senderId" | "days"
 >;
 
 export type EmailServeEmailTemplateParams = Pick<
@@ -93,6 +118,15 @@ export type EmailServeSystemEmailTemplateParams = Pick<
 	NonNullable<Parameters<EmailApi["serveSystemEmailTemplate"]>[0]>,
 	"name" | "type"
 >;
+
+export type EmailUpdateEmailSenderParams = Pick<
+	NonNullable<Parameters<EmailApi["updateEmailSender"]>[0]>,
+	"senderId"
+> & {
+	body: NonNullable<
+		Parameters<EmailApi["updateEmailSender"]>[0]
+	>["updateEmailSenderRequest"];
+};
 
 export type StripeCalculatePriceCostParams = Pick<
 	NonNullable<Parameters<StripeApi["calculatePriceCost"]>[0]>,
@@ -290,6 +324,22 @@ export function createDatabase(
 }
 
 export interface EmailNamespace {
+	checkEmailDomain(
+		params: EmailCheckEmailDomainParams,
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["checkEmailDomain"]>;
+	createEmailDomain(
+		body: NonNullable<
+			Parameters<EmailApi["createEmailDomain"]>[0]
+		>["createEmailDomainRequest"],
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["createEmailDomain"]>;
+	createEmailSender(
+		body: NonNullable<
+			Parameters<EmailApi["createEmailSender"]>[0]
+		>["createEmailSenderRequest"],
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["createEmailSender"]>;
 	createOrUpdateEmailTemplate(
 		body: NonNullable<
 			Parameters<EmailApi["createOrUpdateEmailTemplate"]>[0]
@@ -302,6 +352,14 @@ export interface EmailNamespace {
 		>["upsertSystemTemplateRequest"],
 		opts?: RequestOptions,
 	): ReturnType<EmailApi["createOrUpdateSystemEmailTemplate"]>;
+	deleteEmailDomain(
+		params: EmailDeleteEmailDomainParams,
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["deleteEmailDomain"]>;
+	deleteEmailSender(
+		params: EmailDeleteEmailSenderParams,
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["deleteEmailSender"]>;
 	deleteEmailTemplate(
 		params: EmailDeleteEmailTemplateParams,
 		opts?: RequestOptions,
@@ -310,12 +368,26 @@ export interface EmailNamespace {
 		params: EmailDeleteSystemEmailTemplateParams,
 		opts?: RequestOptions,
 	): ReturnType<EmailApi["deleteSystemEmailTemplate"]>;
+	getEmailDomain(
+		params: EmailGetEmailDomainParams,
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["getEmailDomain"]>;
+	getEmailSenderUsage(
+		params: EmailGetEmailSenderUsageParams,
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["getEmailSenderUsage"]>;
 	getEmailTemplates(
 		opts?: RequestOptions,
 	): ReturnType<EmailApi["getEmailTemplates"]>;
 	getSystemEmailTemplates(
 		opts?: RequestOptions,
 	): ReturnType<EmailApi["getSystemEmailTemplates"]>;
+	listEmailDomains(
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["listEmailDomains"]>;
+	listEmailSenders(
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["listEmailSenders"]>;
 	sendEmail(
 		body: NonNullable<
 			Parameters<EmailApi["sendEmail"]>[0]
@@ -336,11 +408,20 @@ export interface EmailNamespace {
 		params: EmailServeSystemEmailTemplateParams,
 		opts?: RequestOptions,
 	): ReturnType<EmailApi["serveSystemEmailTemplate"]>;
+	updateEmailSender(
+		params: EmailUpdateEmailSenderParams,
+		opts?: RequestOptions,
+	): ReturnType<EmailApi["updateEmailSender"]>;
 }
 
 export function createEmail(configuration: Configuration): EmailNamespace {
 	const emailApi = new EmailApi(configuration);
 	return {
+		checkEmailDomain: (params, opts) => emailApi.checkEmailDomain(params, opts),
+		createEmailDomain: (body, opts) =>
+			emailApi.createEmailDomain({ createEmailDomainRequest: body }, opts),
+		createEmailSender: (body, opts) =>
+			emailApi.createEmailSender({ createEmailSenderRequest: body }, opts),
 		createOrUpdateEmailTemplate: (body, opts) =>
 			emailApi.createOrUpdateEmailTemplate(
 				{ upsertTemplateRequest: body },
@@ -351,12 +432,21 @@ export function createEmail(configuration: Configuration): EmailNamespace {
 				{ upsertSystemTemplateRequest: body },
 				opts,
 			),
+		deleteEmailDomain: (params, opts) =>
+			emailApi.deleteEmailDomain(params, opts),
+		deleteEmailSender: (params, opts) =>
+			emailApi.deleteEmailSender(params, opts),
 		deleteEmailTemplate: (params, opts) =>
 			emailApi.deleteEmailTemplate(params, opts),
 		deleteSystemEmailTemplate: (params, opts) =>
 			emailApi.deleteSystemEmailTemplate(params, opts),
+		getEmailDomain: (params, opts) => emailApi.getEmailDomain(params, opts),
+		getEmailSenderUsage: (params, opts) =>
+			emailApi.getEmailSenderUsage(params, opts),
 		getEmailTemplates: (opts) => emailApi.getEmailTemplates(opts),
 		getSystemEmailTemplates: (opts) => emailApi.getSystemEmailTemplates(opts),
+		listEmailDomains: (opts) => emailApi.listEmailDomains(opts),
+		listEmailSenders: (opts) => emailApi.listEmailSenders(opts),
 		sendEmail: (body, opts) =>
 			emailApi.sendEmail({ sendTemplateRequest: body }, opts),
 		sendEmailHTML: (body, opts) =>
@@ -365,6 +455,11 @@ export function createEmail(configuration: Configuration): EmailNamespace {
 			emailApi.serveEmailTemplate(params, opts),
 		serveSystemEmailTemplate: (params, opts) =>
 			emailApi.serveSystemEmailTemplate(params, opts),
+		updateEmailSender: (params, opts) =>
+			emailApi.updateEmailSender(
+				{ senderId: params.senderId, updateEmailSenderRequest: params.body },
+				opts,
+			),
 	};
 }
 

@@ -22,6 +22,7 @@ type Config struct {
 	AuthConfig           AuthConfig
 	SessionCacheConfig   SessionCacheConfig
 	SMTPConfig           SMTPConfig
+	SESConfig            SESConfig
 	PermissionsConfig    PermissionsConfig
 	ManagedHostingConfig ManagedHostingConfig
 	PostgRESTURL         string
@@ -125,6 +126,20 @@ type SMTPConfig struct {
 	SendLimit     int
 	SendWindow    time.Duration
 	MonthlyCap    int64
+	SenderLimit   int
+}
+
+type SESConfig struct {
+	Region           string
+	AccessKey        string
+	SecretKey        string
+	ConfigurationSet string
+	TenantPrefix     string
+	Endpoint         string
+}
+
+func (c SESConfig) Enabled() bool {
+	return c.Region != "" && c.AccessKey != "" && c.SecretKey != "" && c.ConfigurationSet != ""
 }
 
 func New() *Config {
@@ -185,6 +200,15 @@ func New() *Config {
 			SendLimit:     getIntEnv("EMAIL_SEND_LIMIT", 100),
 			SendWindow:    getDurationEnv("EMAIL_SEND_WINDOW", time.Hour),
 			MonthlyCap:    int64(getIntEnv("EMAIL_MONTHLY_CAP", 0)),
+			SenderLimit:   getIntEnv("EMAIL_SENDERS_PER_TENANT", 5),
+		},
+		SESConfig: SESConfig{
+			Region:           os.Getenv("SES_REGION"),
+			AccessKey:        os.Getenv("SES_ACCESS_KEY"),
+			SecretKey:        os.Getenv("SES_SECRET_KEY"),
+			ConfigurationSet: os.Getenv("SES_CONFIGURATION_SET"),
+			TenantPrefix:     getEnvOrDefault("SES_TENANT_PREFIX", "omnibase"),
+			Endpoint:         os.Getenv("SES_ENDPOINT"),
 		},
 		PermissionsConfig: PermissionsConfig{
 			ReadURL:  os.Getenv("PERMISSIONS_READ_URL"),

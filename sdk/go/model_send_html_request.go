@@ -22,8 +22,12 @@ var _ MappedNullable = &SendHTMLRequest{}
 
 // SendHTMLRequest struct for SendHTMLRequest
 type SendHTMLRequest struct {
-	Body    string  `json:"body"`
-	Plain   *string `json:"plain,omitempty"`
+	Body string `json:"body"`
+	// Address to send from. Must be on the sender's verified domain.
+	From  *string `json:"from,omitempty"`
+	Plain *string `json:"plain,omitempty"`
+	// Name of the sender to use. Defaults to the tenant's default sender.
+	Sender  *string `json:"sender,omitempty"`
 	Subject string  `json:"subject"`
 	To      string  `json:"to"`
 }
@@ -74,6 +78,38 @@ func (o *SendHTMLRequest) SetBody(v string) {
 	o.Body = v
 }
 
+// GetFrom returns the From field value if set, zero value otherwise.
+func (o *SendHTMLRequest) GetFrom() string {
+	if o == nil || IsNil(o.From) {
+		var ret string
+		return ret
+	}
+	return *o.From
+}
+
+// GetFromOk returns a tuple with the From field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendHTMLRequest) GetFromOk() (*string, bool) {
+	if o == nil || IsNil(o.From) {
+		return nil, false
+	}
+	return o.From, true
+}
+
+// HasFrom returns a boolean if a field has been set.
+func (o *SendHTMLRequest) HasFrom() bool {
+	if o != nil && !IsNil(o.From) {
+		return true
+	}
+
+	return false
+}
+
+// SetFrom gets a reference to the given string and assigns it to the From field.
+func (o *SendHTMLRequest) SetFrom(v string) {
+	o.From = &v
+}
+
 // GetPlain returns the Plain field value if set, zero value otherwise.
 func (o *SendHTMLRequest) GetPlain() string {
 	if o == nil || IsNil(o.Plain) {
@@ -104,6 +140,38 @@ func (o *SendHTMLRequest) HasPlain() bool {
 // SetPlain gets a reference to the given string and assigns it to the Plain field.
 func (o *SendHTMLRequest) SetPlain(v string) {
 	o.Plain = &v
+}
+
+// GetSender returns the Sender field value if set, zero value otherwise.
+func (o *SendHTMLRequest) GetSender() string {
+	if o == nil || IsNil(o.Sender) {
+		var ret string
+		return ret
+	}
+	return *o.Sender
+}
+
+// GetSenderOk returns a tuple with the Sender field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendHTMLRequest) GetSenderOk() (*string, bool) {
+	if o == nil || IsNil(o.Sender) {
+		return nil, false
+	}
+	return o.Sender, true
+}
+
+// HasSender returns a boolean if a field has been set.
+func (o *SendHTMLRequest) HasSender() bool {
+	if o != nil && !IsNil(o.Sender) {
+		return true
+	}
+
+	return false
+}
+
+// SetSender gets a reference to the given string and assigns it to the Sender field.
+func (o *SendHTMLRequest) SetSender(v string) {
+	o.Sender = &v
 }
 
 // GetSubject returns the Subject field value
@@ -165,8 +233,14 @@ func (o SendHTMLRequest) MarshalJSON() ([]byte, error) {
 func (o SendHTMLRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["body"] = o.Body
+	if !IsNil(o.From) {
+		toSerialize["from"] = o.From
+	}
 	if !IsNil(o.Plain) {
 		toSerialize["plain"] = o.Plain
+	}
+	if !IsNil(o.Sender) {
+		toSerialize["sender"] = o.Sender
 	}
 	toSerialize["subject"] = o.Subject
 	toSerialize["to"] = o.To

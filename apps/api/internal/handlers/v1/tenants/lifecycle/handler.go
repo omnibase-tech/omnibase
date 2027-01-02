@@ -1,6 +1,8 @@
 package lifecycle
 
 import (
+	"context"
+
 	"github.com/google/uuid"
 
 	"api/internal/database/repository"
@@ -11,6 +13,10 @@ import (
 	"api/internal/services/tenants"
 )
 
+type EmailSenders interface {
+	DeleteForTenant(ctx context.Context, tenantID string) error
+}
+
 type Handler struct {
 	repo    repository.Querier
 	tenants *tenants.Service
@@ -18,6 +24,7 @@ type Handler struct {
 	rbac    *rbac.Service
 	perms   *permissions.Service
 	auth    *auth.Service
+	senders EmailSenders
 }
 
 type Deps struct {
@@ -27,6 +34,7 @@ type Deps struct {
 	RBAC    *rbac.Service
 	Perms   *permissions.Service
 	Auth    *auth.Service
+	Senders EmailSenders
 }
 
 func New(deps Deps) *Handler {
@@ -37,6 +45,7 @@ func New(deps Deps) *Handler {
 		rbac:    deps.RBAC,
 		perms:   deps.Perms,
 		auth:    deps.Auth,
+		senders: deps.Senders,
 	}
 }
 
