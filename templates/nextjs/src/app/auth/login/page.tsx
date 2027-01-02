@@ -26,6 +26,7 @@ export default async function LoginPage({
 			variant="plain"
 			flow={flow}
 			register_url={withReturnTo("/auth/registration", returnTo)}
+			recovery_url={withReturnTo("/auth/recovery", returnTo)}
 			Header={
 				<div className="flex flex-col gap-1">
 					<span className="text-2xl">Welcome back</span>

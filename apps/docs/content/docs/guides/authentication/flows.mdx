@@ -552,12 +552,18 @@ ui_url = "{AUTH_WEBSITE_URL}/auth/recovery"
 2. Submit `method: "code"` with `code`. A correct code returns `state: "continue"` with a `set_ory_session_token` item, which signs the person in, and a `show_settings_ui` item.
 3. Send them to that settings flow to choose a new password.
 
-A wrong code returns `state: "flow"` with a message, so they can try again. Recovery links carry a `token`; pass it through on submit so the flow resumes.
+A wrong code returns `state: "flow"` with a message, so they can try again.
+
+Once a code is sent, the flow has two submit nodes: `method`, labelled "Continue", and `email`, labelled "Resend code". If you render the form yourself, put the `email` one in its own form that submits `method: "code"` with its value as `email`. `RecoveryForm` does this for you.
+
+Recovery links carry a `token`; pass it through on submit so the flow resumes.
 
 The recovery email can use `{{.RecoveryCode}}`. `{{.RecoveryURL}}` isn't available in it, and using it stops the email from being sent. Projects created before this was fixed have it in `omnibase/email/auth/recovery/valid/`: remove it from both files.
+
+Nothing is sent when someone enters an address that has no account. To email them that there's no account, set `notify_unknown_recipients = true` under `[auth.selfservice.flows.recovery]`. That email comes from `omnibase/email/auth/recovery/invalid/`. Older projects have a "Recovery Link Expired" message there, so reword it before you turn this on.
 </Accordion>
 <Accordion title="Verification">
-Submit `method: "code"` with `code`. Verification links carry a `token`; pass it through on submit. Re-render `state: "flow"` results to show an invalid-code message.
+Submit `method: "code"` with `code`. To resend the code, submit `method: "code"` with `email` and no `code`. `VerificationForm` doesn't show a resend button, so add your own form for it next to the component. Verification links carry a `token`; pass it through on submit. Re-render `state: "flow"` results to show an invalid-code message.
 </Accordion>
 <Accordion title="Settings">
 Settings flows require a session. Create one with a client configured with `X-Session-Token` or the session cookie. Submit `method: "profile"`, `"password"`, or `"totp"` depending on the section.
