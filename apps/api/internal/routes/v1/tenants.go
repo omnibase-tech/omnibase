@@ -92,7 +92,8 @@ func SetUpTenantRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 		OperationID: "createTenant", Method: http.MethodPost, Path: "/api/v1/tenants",
 		Errors:  []int{400, 401, 404, 409, 429},
 		Summary: "Create a tenant", Tags: lifecycleTag,
-	}, authn.AuthSessionOrBackendKey, nil, lifecycleHandler.CreateTenant)
+		Description: "Creates a tenant owned by the user in `X-User-Id`. Call it from your server with `X-Service-Key`, after checking that the user may have another tenant. User sessions and `X-App-Key` are not accepted.",
+	}, authn.AuthServiceKey, nil, lifecycleHandler.CreateTenant)
 
 	register(api, d.Auth, huma.Operation{
 		OperationID: "deleteTenant", Method: http.MethodDelete, Path: "/api/v1/tenants",
@@ -116,7 +117,8 @@ func SetUpTenantRoutes(_ *gin.RouterGroup, api huma.API, d Deps) {
 		OperationID: "acceptInvite", Method: http.MethodPut, Path: "/api/v1/tenants/invites/accept",
 		Errors:  []int{400, 401, 403},
 		Summary: "Accept a tenant invite", Tags: invitesTag,
-	}, authn.AuthSessionOrBackendKey, nil, invitesHandler.Accept)
+		Description: "Adds the user in `X-User-Id` to the tenant that invited them. The invite must have been sent to that user's email address. Call it from your server with `X-Service-Key`, after checking that the user may join. User sessions and `X-App-Key` are not accepted.",
+	}, authn.AuthServiceKey, nil, invitesHandler.Accept)
 
 	register(api, d.Auth, huma.Operation{
 		OperationID: "listRoles", Method: http.MethodGet, Path: "/api/v1/tenants/roles",

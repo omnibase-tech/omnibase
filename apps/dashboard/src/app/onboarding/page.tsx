@@ -1,21 +1,26 @@
 import { TenantCreator } from "@omnibase/shadcn";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AcceptTerms } from "@/components/accept-terms";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { findFreeOrganization } from "@/lib/free-organization";
+import { onboardingErrorMessage } from "@/lib/onboarding";
 import { safeReturnTo } from "@/lib/return-to";
-import { createClient } from "@/lib/server";
+import { createServiceDatabase } from "@/lib/server";
 import { hasActiveTenant, protectedRoute } from "@/lib/session";
 import { hasAcceptedTerms } from "@/lib/terms";
+import { createOrganization, joinOrganization } from "./actions";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
-function AuthErrorBanner({ error }: { error?: string }) {
-	if (!error) return null;
-
-	return (
-		<div className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-			Unable to complete the request. Please try again.
-		</div>
-	);
+async function loadFreeOrganization(userId: string) {
+	try {
+		return await findFreeOrganization(createServiceDatabase(), userId);
+	} catch (error) {
+		console.error("Failed to check for a Free organization:", error);
+		return undefined;
+	}
 }
 
 export default async function OnboardingPage({
@@ -27,34 +32,55 @@ export default async function OnboardingPage({
 	const returnTo = safeReturnTo(search.return_to);
 	const session = await protectedRoute("/auth/login", returnTo);
 	const destination = returnTo ?? "/";
-	const authError =
-		typeof search.auth_error === "string" ? search.auth_error : undefined;
+	const error = onboardingErrorMessage(search.error);
 	const token = typeof search.token === "string" ? search.token : undefined;
 
 	if (!hasAcceptedTerms(session.identity.traits)) {
 		return <AcceptTerms />;
 	}
 
-	if (hasActiveTenant(session)) {
+	const inOrganization = hasActiveTenant(session);
+	if (inOrganization && search.new !== "1" && !token) {
 		redirect(destination);
 	}
 
+	const freeOrganization = inOrganization
+		? await loadFreeOrganization(session.identity.id)
+		: undefined;
+
 	return (
-		<div>
-			<AuthErrorBanner error={authError} />
+		<div className="w-full max-w-md space-y-4">
+			{error && (
+				<Alert variant="destructive">
+					<AlertDescription>{error}</AlertDescription>
+				</Alert>
+			)}
+			{freeOrganization && (
+				<Alert>
+					<AlertTitle>{freeOrganization.name} is on the Free plan</AlertTitle>
+					<AlertDescription>
+						You can be in one Free organization. Move it to pay as you go, or
+						leave it, before you create another. You can still join
+						organizations on pay as you go.
+					</AlertDescription>
+				</Alert>
+			)}
 			<TenantCreator
 				config={{
+					defaultMode: freeOrganization ? "join" : "create",
 					createForm: {
 						billingEmail: {
-							defaultValue: session.identity?.traits.email,
+							defaultValue: session.identity.traits.email,
 						},
 						organizationName: {
-							defaultValue: [
-								session.identity.traits.name?.first,
-								session.identity.traits.name?.last,
-							]
-								.filter(Boolean)
-								.join(" "),
+							defaultValue: inOrganization
+								? ""
+								: [
+										session.identity.traits.name?.first,
+										session.identity.traits.name?.last,
+									]
+										.filter(Boolean)
+										.join(" "),
 						},
 					},
 					joinForm: {
@@ -64,36 +90,15 @@ export default async function OnboardingPage({
 					},
 				}}
 				formActions={{
-					createOrganizationAction: async (formData: FormData) => {
-						"use server";
-
-						const organizationName = formData
-							.get("organizationName")
-							?.toString();
-						const billingEmail = formData.get("billingEmail")?.toString();
-						if (!organizationName || !billingEmail) return;
-
-						const omnibase = await createClient();
-						await omnibase.tenants.createTenant({
-							name: organizationName,
-							billingEmail: billingEmail,
-							type: "organization",
-						});
-
-						redirect(destination);
-					},
-					async joinOrganizationAction(formData) {
-						"use server";
-						const token = formData.get("token")?.toString();
-						if (!token) return;
-
-						const omnibase = await createClient();
-						await omnibase.tenants.invites.acceptInvite({ token });
-
-						redirect(destination);
-					},
+					createOrganizationAction: createOrganization.bind(null, returnTo),
+					joinOrganizationAction: joinOrganization.bind(null, returnTo),
 				}}
 			/>
+			{inOrganization && (
+				<Button asChild variant="ghost" className="w-full">
+					<Link href={destination}>Back to dashboard</Link>
+				</Button>
+			)}
 		</div>
 	);
 }

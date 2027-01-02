@@ -24,24 +24,22 @@ omnibase --env main workers deploy`,
 const omnibase = createClient(
   new Configuration({
     basePath: process.env.OMNIBASE_API_URL,
-    headers: { 'X-Session-Token': sessionToken },
+    headers: {
+      'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
+      'X-User-Id': userId,
+    },
   }),
 );
 
-// Create a tenant, with its own Stripe customer
+// On your server, create a tenant with its own Stripe customer
 const { tenant } = await omnibase.tenants.createTenant({
   name: 'Acme Corporation',
   type: 'organization',
   billingEmail: 'billing@acme.com',
 });
 
-// Work in it, then invite the team
-await omnibase.tenants.switchActiveTenant({ tenantId: tenant.id });
-await omnibase.tenants.invites.createInvite({
-  email: 'teammate@acme.com',
-  role: 'member',
-  inviteUrl: 'https://app.acme.com/accept-invite',
-});`,
+// It's now the user's active tenant
+console.log(tenant.id, tenant.stripeCustomerId);`,
 	},
 	permission: {
 		language: "typescript",

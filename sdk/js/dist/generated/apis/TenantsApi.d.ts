@@ -28,10 +28,12 @@ export interface SwitchActiveTenantRequest {
  */
 export declare class TenantsApi extends runtime.BaseAPI {
     /**
+     * Creates a tenant owned by the user in `X-User-Id`. Call it from your server with `X-Service-Key`, after checking that the user may have another tenant. User sessions and `X-App-Key` are not accepted.
      * Create a tenant
      */
     createTenantRaw(requestParameters: CreateTenantOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateTenantResponse>>;
     /**
+     * Creates a tenant owned by the user in `X-User-Id`. Call it from your server with `X-Service-Key`, after checking that the user may have another tenant. User sessions and `X-App-Key` are not accepted.
      * Create a tenant
      */
     createTenant(requestParameters: CreateTenantOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateTenantResponse>;

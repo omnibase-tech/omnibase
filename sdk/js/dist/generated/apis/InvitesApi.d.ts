@@ -22,10 +22,12 @@ export interface CreateInviteRequest {
  */
 export declare class InvitesApi extends runtime.BaseAPI {
     /**
+     * Adds the user in `X-User-Id` to the tenant that invited them. The invite must have been sent to that user\'s email address. Call it from your server with `X-Service-Key`, after checking that the user may join. User sessions and `X-App-Key` are not accepted.
      * Accept a tenant invite
      */
     acceptInviteRaw(requestParameters: AcceptInviteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AcceptResponse>>;
     /**
+     * Adds the user in `X-User-Id` to the tenant that invited them. The invite must have been sent to that user\'s email address. Call it from your server with `X-Service-Key`, after checking that the user may join. User sessions and `X-App-Key` are not accepted.
      * Accept a tenant invite
      */
     acceptInvite(requestParameters: AcceptInviteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AcceptResponse>;

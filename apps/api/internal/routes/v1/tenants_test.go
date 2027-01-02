@@ -15,7 +15,7 @@ import (
 	"api/internal/middleware"
 )
 
-func TestSetUpTenantRoutes_RolesCantBeChangedWithASession(t *testing.T) {
+func TestSetUpTenantRoutes_SomeRoutesNeedABackendKey(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
 	kratosCalls := 0
@@ -37,6 +37,8 @@ func TestSetUpTenantRoutes_RolesCantBeChangedWithASession(t *testing.T) {
 	})
 
 	for _, route := range []struct{ method, path, body string }{
+		{http.MethodPost, "/api/v1/tenants", `{"name":"Another tenant","billing_email":"a@example.com","type":"organization"}`},
+		{http.MethodPut, "/api/v1/tenants/invites/accept", `{"token":"tok"}`},
 		{http.MethodPost, "/api/v1/tenants/roles", `{"role_name":"viewer","permissions":["project:someone-elses#can_view"]}`},
 		{http.MethodPut, "/api/v1/tenants/roles/5b6f1a52-1d3e-4a77-9a55-0a5d6a3f2c11", `{"permissions":["project:someone-elses#can_view"]}`},
 	} {

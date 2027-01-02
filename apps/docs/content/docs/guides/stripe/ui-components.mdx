@@ -411,7 +411,7 @@ The `TenantCreator` component includes billing-related functionality for initial
 import { TenantCreator } from '@omnibase/shadcn';
 import { Configuration, createClient } from '@omnibase/sdk';
 
-export function OnboardingPage() {
+export function OnboardingPage({ userId }: { userId: string }) {
   return (
     <TenantCreator
       config={{
@@ -434,12 +434,16 @@ export function OnboardingPage() {
           const omnibase = createClient(
             new Configuration({
               basePath: process.env.OMNIBASE_API_URL,
+              headers: {
+                'X-Service-Key': process.env.OMNIBASE_SERVICE_KEY!,
+                'X-User-Id': userId,
+              },
             }),
           );
 
           await omnibase.tenants.createTenant({
-            name: formData.get('name') as string,
-            billingEmail: formData.get('billing_email') as string,
+            name: formData.get('organizationName') as string,
+            billingEmail: formData.get('billingEmail') as string,
             type: 'organization',
           });
         },

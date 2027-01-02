@@ -29,7 +29,7 @@ The app is built with [OpenNext](https://opennext.js.org/cloudflare) and runs on
 
 ## Key files
 
-- `src/lib/server.ts` — session-scoped Omnibase and PostgREST clients for server components and actions, plus an app-key client for creating and editing roles
+- `src/lib/server.ts` — session-scoped Omnibase and PostgREST clients for server components and actions, plus key clients for creating and joining workspaces, and for creating and editing roles
 - `src/lib/client.ts` — browser SDK configuration
 - `src/app/auth/` — auth flow pages using `@omnibase/shadcn` forms and the Omnibase API auth routes
 - `src/app/error.tsx` — the "Try again" page people see when a page fails to load, for example while the API is down
@@ -46,6 +46,8 @@ The policies use the permissions in `omnibase/permissions/`:
 
 - `tenants.ts` says what each role can do. Everyone in a workspace can see its projects. Only owners and admins can create, update or delete them.
 - `project.ts` lets you share one project with one person. Create a `can_view`, `can_update` or `can_delete` relationship on it.
+
+Creating and joining a workspace use `OMNIBASE_SERVICE_KEY` on the server, in `src/app/onboarding/actions.ts`. Add your own checks there, such as a limit on free workspaces.
 
 Creating and editing roles uses `OMNIBASE_SERVICE_KEY` on the server, because a role can name a single project. Permissions on projects outside the workspace are dropped.
 

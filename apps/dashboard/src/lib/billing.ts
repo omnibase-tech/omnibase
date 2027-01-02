@@ -40,9 +40,9 @@ export type BillingItem = {
 
 export type BillingOverview = {
 	plan: TenantPlan;
-	status: "active" | "canceling" | "grace";
+	status: "active" | "grace";
 	subscribed: boolean;
-	grace_reason: "payment_failed" | "over_free_limit" | null;
+	grace_reason: "payment_failed" | "subscription_ended" | null;
 	delete_after: string | null;
 	branches_used: number;
 	workers_blocked: boolean;
@@ -63,17 +63,7 @@ export function paymentFailedMessage(
 ): string {
 	const pay = `Pay your open invoice to keep your projects. If it is not paid by ${deleteOn}, every project in this organization will be deleted.`;
 	if (overview.subscribed || overview.plan.id !== PAYG_PLAN_ID) return pay;
-	return `${pay} Your subscription has ended, so paying moves you to the Free plan. If you have too many branches for Free, you get 14 more days to delete some or restart pay as you go.`;
-}
-
-export function canMoveToFree(
-	overview: Pick<BillingOverview, "subscribed" | "plan" | "status">,
-): boolean {
-	return (
-		overview.plan.id === PAYG_PLAN_ID &&
-		(overview.status === "active" ||
-			(overview.status === "grace" && !overview.subscribed))
-	);
+	return `${pay} Your subscription has ended, so after paying you have 14 more days to restart pay as you go.`;
 }
 
 export type UsageRow = {

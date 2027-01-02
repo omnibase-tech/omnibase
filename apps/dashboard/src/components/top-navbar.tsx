@@ -119,8 +119,8 @@ export function TopNavbar({
 					formAction={async (formData) => {
 						await switchTenant(formData);
 					}}
-					createTenantLabel="Create Tenant"
-					onCreateTenant={() => router.push("/onboarding/create-tenant")}
+					createTenantLabel="Create organization"
+					onCreateTenant={() => router.push("/onboarding?new=1")}
 				/>
 			</div>
 
