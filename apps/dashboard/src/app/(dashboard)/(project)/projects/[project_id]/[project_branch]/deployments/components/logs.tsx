@@ -47,11 +47,14 @@ async function fetchLogs(
 	projectId: string,
 	workerName: string,
 	range: { startTime: string; endTime: string },
+	severity?: string,
 ): Promise<WorkerLogsResponse> {
 	const params = new URLSearchParams({
 		start_time: range.startTime,
 		end_time: range.endTime,
+		tail: "true",
 	});
+	if (severity) params.set("severity", severity);
 
 	const response = await fetch(
 		`${process.env.NEXT_PUBLIC_MANAGED_HOSTING_API_URL}/api/v1/project_branches/${projectId}/workers/${workerName}/logs?${params}`,
@@ -78,8 +81,10 @@ export default function Logs({
 
 	React.useEffect(() => {
 		let cancelled = false;
+		const severity = typeFilter === "errors" ? "ERROR" : undefined;
+
 		setLoading(true);
-		fetchLogs(projectId, workerName, { startTime, endTime })
+		fetchLogs(projectId, workerName, { startTime, endTime }, severity)
 			.then((res) => {
 				if (!cancelled) setLogs(res.data.logs);
 			})
@@ -93,7 +98,7 @@ export default function Logs({
 		return () => {
 			cancelled = true;
 		};
-	}, [projectId, workerName, startTime, endTime]);
+	}, [projectId, workerName, startTime, endTime, typeFilter]);
 
 	return (
 		<Card className="py-0 gap-0">
