@@ -1,3 +1,10 @@
+# [0.25.0](https://github.com/omnibase-tech/omnibase/compare/cli-v0.24.1...cli-v0.25.0) (2027-01-02)
+
+
+### Features
+
+* add email senders and custom domains for each tenant ([#398](https://github.com/omnibase-tech/omnibase/issues/398)) ([91f317a](https://github.com/omnibase-tech/omnibase/commit/91f317a68735c4568c02fde2105521a8ae55c13d))
+
 ## [0.24.1](https://github.com/omnibase-tech/omnibase/compare/cli-v0.24.0...cli-v0.24.1) (2027-01-01)
 
 
