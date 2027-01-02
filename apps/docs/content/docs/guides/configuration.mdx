@@ -105,6 +105,7 @@ The settings every project needs:
 - **`selfservice.allowed_return_urls`** — URLs Kratos will redirect back to after a flow
 - **`selfservice.flows.*.ui_url`** — the UI routes for login, registration, settings, recovery, verification, and error flows
 - **`selfservice.flows.recovery.enabled`** — turns on [password reset](/guides/authentication/flows). Off unless you set it to `true`; the Next.js template does
+- **`selfservice.flows.recovery.notify_unknown_recipients`** — emails people who ask for a reset with an address that has no account. Off unless you set it to `true`
 - **`selfservice.methods.password`** / **`selfservice.methods.code`** — enable password and email code flows
 - **`identity.schemas`** — the identity schema, usually `file://auth/identity.schema.json`
 - **`secrets.cookie`** / **`secrets.cipher`** — secrets used to sign session cookies and encrypt data. Local and self-hosted only: every cloud branch has its own, so these are never pushed
