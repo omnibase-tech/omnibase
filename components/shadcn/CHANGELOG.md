@@ -1,3 +1,10 @@
+# [0.15.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.14.0...shadcn-v0.15.0) (2027-01-02)
+
+
+### Features
+
+* **email:** organization-wide email domains, and project emails through Omnibase Cloud ([#409](https://github.com/omnibase-tech/omnibase/issues/409)) ([905bce4](https://github.com/omnibase-tech/omnibase/commit/905bce4a30c66ce6cf22ac516f64cfeec156c1ff))
+
 # [0.14.0](https://github.com/omnibase-tech/omnibase/compare/shadcn-v0.13.1...shadcn-v0.14.0) (2027-01-02)
 
 
