@@ -1,9 +1,19 @@
+import type { AuthFlow } from "@omnibase/sdk";
 import { LoginForm } from "@omnibase/shadcn";
 import { formDataToSubmitBody, handleAuthFlowResult } from "@/lib/auth";
 import { safeReturnTo, withReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/server";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+async function existingLoginFlow(id: string): Promise<AuthFlow | undefined> {
+	const omnibase = await createClient();
+	try {
+		return await omnibase.auth.getAuthFlow({ type: "login", id });
+	} catch {
+		return undefined;
+	}
+}
 
 export default async function LoginPage({
 	searchParams,
@@ -14,12 +24,15 @@ export default async function LoginPage({
 	const returnTo = safeReturnTo(params.return_to);
 	const verified = params.verified === "true";
 	const omnibase = await createClient();
-	const flow = await omnibase.auth.createAuthFlow({
-		type: "login",
-		body: {
-			returnTo: `${process.env.NEXT_PUBLIC_WEBSITE_URL}${withReturnTo("/auth/callback", returnTo)}`,
-		},
-	});
+	const flowId = typeof params.flow === "string" ? params.flow : undefined;
+	const flow =
+		(flowId && (await existingLoginFlow(flowId))) ||
+		(await omnibase.auth.createAuthFlow({
+			type: "login",
+			body: {
+				returnTo: `${process.env.NEXT_PUBLIC_WEBSITE_URL}${withReturnTo("/auth/callback", returnTo)}`,
+			},
+		}));
 
 	return (
 		<div>

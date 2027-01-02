@@ -49,10 +49,12 @@ export default async function OnboardingPage({
 							defaultValue: session.identity?.traits.email,
 						},
 						organizationName: {
-							defaultValue:
-								session.identity?.traits.name.first +
-								" " +
-								session.identity?.traits.name.last,
+							defaultValue: [
+								session.identity.traits.name?.first,
+								session.identity.traits.name?.last,
+							]
+								.filter(Boolean)
+								.join(" "),
 						},
 					},
 					joinForm: {
