@@ -31,6 +31,11 @@ Search by every name the diff touches (identifiers, command names, flags, config
 - Package READMEs: `apps/*/README.md`, `packages/*/README.md`, `components/shadcn/README.md`, `sdk/js/README.md`, `sdk/go/README.md`
 - `packages/cli/templates/**`: scaffolded into user projects by `omnibase init`, including the `AGENTS.md` users' agents read
 
+## Who the docs are for
+
+- **Self-hosting** (`apps/docs/content/docs/self-hosting/**`) is about running the API (`apps/api`) and the services it needs. Nobody self-hosts the dashboard. Never ask for a change there because of `apps/dashboard`, and never ask to list dashboard pages or features as managed-only.
+- `apps/dashboard` is the Omnibase Cloud console, and `apps/website` is our marketing site. Only we run them. A change there needs docs only when it changes what an Omnibase Cloud user does, and those belong in `apps/docs/content/docs/guides/**`.
+
 ## Generated docs and code (never suggest editing these)
 
 `bun run generate:docs` (`scripts/generate-docs.ts`) writes the reference docs when the docs deploy. A release creates a new version folder; older version folders are frozen and never need changes.
